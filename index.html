@@ -336,7 +336,7 @@ function renderSetup(){
   <div class="panel"><span class="lab">Kaarten om te winnen</span><div class="row">${[5,8,10,15].map(n=>`<button class="chip" data-target="${n}" aria-pressed="${setup.target===n}">${n}</button>`).join('')}</div></div>
   <div class="panel"><details ${setup.theme==='eigen'?'open':''}><summary>Eigen nummers toevoegen</summary>
     <div style="display:grid;gap:8px;margin-top:8px"><label for="custom" class="note">Eén nummer per regel: Artiest - Titel - Jaar</label>
-    <textarea id="custom" placeholder="BLØF - Zoutelande - 2016">${esc(customText)}</textarea>
+    <textarea id="custom" placeholder="Jouw artiest - Jouw nummer - 1999">${esc(customText)}</textarea>
     <p class="note" id="ccount">${custom.length} eigen nummers herkend. Ze tellen mee bij "Alles" en vormen samen het thema "Eigen lijst".</p></div></details></div>
   <div><button class="main" id="start">Start het spel</button></div>
   <p class="note">Fragmenten komen van iTunes (of Deezer als reserve) en hebben internet nodig. Versie ${VERSION}.</p></div>`;
