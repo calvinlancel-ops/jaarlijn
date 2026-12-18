@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jaarlijn</title>
+<meta name="description" content="Muziekquiz: luister naar een fragment, raad artiest en titel en leg het nummer op de juiste plek in je tijdlijn.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#141217;--panel:#211d27;--line:#3a3442;--ink:#f6f2ea;--mute:#b6aec0;--pink:#ff3d8b;--blue:#3d6bff;--ok:#33d17a;--bad:#ff5a4f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.big{font-family:"Archivo Black",Archivo,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:10px 20px;background:var(--panel);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button.main{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600}
+button.main:disabled{opacity:.4;cursor:default}
+input[type=text]{width:100%;font-size:16px;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#100e13}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line)}
+header h1{font-size:24px;letter-spacing:.5px}
+header h1 span{color:var(--pink)}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+.note{color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{border-radius:999px;padding:8px 16px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+.setup{display:grid;gap:18px;max-width:640px;margin:0 auto}
+.setup h2{font-size:40px}
+.setup label{font-weight:600;display:block;margin-bottom:8px}
+.pl{display:flex;gap:8px;margin-bottom:8px}
+.pl button{flex:none;padding:0 16px}
+.scores{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.scores div{padding:6px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:14px}
+.scores .on{border-color:var(--pink);color:#fff;background:#3a1a2b}
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:center}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.vinyl,.bar{width:min(52vw,230px)}.guess h2{display:none}}
+.deck{display:grid;place-items:center;gap:14px;text-align:center}
+.vinyl{width:min(62vw,320px);aspect-ratio:1;border-radius:50%;border:0;padding:0;position:relative;background:transparent}
+.vinyl svg{width:100%;height:100%;display:block}
+.vinyl.spin svg{animation:spin 1.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.vinyl.spin svg{animation:none}}
+.vinyl .lbl{position:absolute;inset:0;display:grid;place-items:center;font-family:"Archivo Black",Archivo,system-ui,sans-serif;font-size:15px;color:#fff;pointer-events:none}
+.bar{width:min(62vw,320px);height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--pink)}
+.guess{display:grid;gap:12px}
+.guess h2{font-size:clamp(26px,4vw,36px)}
+.opts{display:grid;gap:8px}
+.opts button{border-radius:14px;text-align:left}
+.opts button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tl-wrap{margin-top:26px}
+.tl-wrap h3{margin:0 0 10px;font-size:17px}
+.tl{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.card{width:118px;min-height:132px;border-radius:14px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;color:#141217;font-size:12.5px;line-height:1.25}
+.card b{font-family:"Archivo Black",Archivo,system-ui,sans-serif;font-weight:400;font-size:30px;line-height:1}
+.card .t{font-weight:600}
+.card.mys{background:repeating-linear-gradient(45deg,#ff3d8b,#ff3d8b 10px,#ff5c9e 10px,#ff5c9e 20px);color:#fff;display:grid;place-items:center;font-family:"Archivo Black",Archivo,system-ui,sans-serif;font-size:40px}
+.gap{width:34px;min-height:132px;border-radius:12px;padding:0;border:2px dashed var(--line);background:transparent;color:var(--mute);font-size:22px}
+.gap:hover{border-color:var(--pink);color:var(--pink)}
+.res{display:grid;gap:10px}
+.res .line{display:flex;gap:10px;align-items:center;font-size:17px}
+.res .ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#141217}
+.ok{background:var(--ok)}.bad{background:var(--bad)}
+.reveal{display:flex;gap:16px;align-items:center}
+.reveal img{width:110px;height:110px;border-radius:12px;flex:none;background:var(--line)}
+.reveal .big{font-size:52px;color:var(--pink)}
+.err{color:var(--bad)}
+.center{text-align:center;display:grid;gap:16px;place-items:center;padding:40px 0}
+.center h2{font-size:clamp(32px,6vw,52px)}
+.rank{display:grid;gap:8px;width:min(100%,420px)}
+.rank div{display:flex;justify-content:space-between;padding:12px 16px;border-radius:14px;background:var(--panel)}
+a{color:var(--pink)}
+</style>
+</head>
+<body>
+<header><h1>Jaar<span>lijn</span></h1><button id="quit" hidden>Nieuw spel</button></header>
+<main id="app"><p class="note">Laden…</p></main>
+
+<script>
+{
+// [artiest, titel, jaar van de oorspronkelijke single/release]
+const SONGS = [
+["The Beatles","Hey Jude",1968],["The Rolling Stones","(I Can't Get No) Satisfaction",1965],["Elvis Presley","Suspicious Minds",1969],
+["The Beach Boys","Good Vibrations",1966],["Aretha Franklin","Respect",1967],["Ben E. King","Stand by Me",1961],
+["The Kinks","Waterloo Sunset",1967],["The Animals","The House of the Rising Sun",1964],["Shocking Blue","Venus",1969],
+["Nancy Sinatra","These Boots Are Made for Walkin'",1966],["Marvin Gaye","I Heard It Through the Grapevine",1968],
+["Procol Harum","A Whiter Shade of Pale",1967],["The Doors","Light My Fire",1967],["Simon & Garfunkel","Mrs. Robinson",1968],
+["Boudewijn de Groot","Welterusten Meneer de President",1966],["Lenny Kuhr","De troubadour",1969],
+["Queen","Bohemian Rhapsody",1975],["ABBA","Dancing Queen",1976],["Fleetwood Mac","Dreams",1977],["Bee Gees","Stayin' Alive",1977],
+["Led Zeppelin","Stairway to Heaven",1971],["Eagles","Hotel California",1977],["Gloria Gaynor","I Will Survive",1978],
+["David Bowie","Heroes",1977],["Golden Earring","Radar Love",1973],["Lynyrd Skynyrd","Sweet Home Alabama",1974],
+["John Lennon","Imagine",1971],["Earth, Wind & Fire","September",1978],["Donna Summer","I Feel Love",1977],
+["Boney M.","Rivers of Babylon",1978],["Pink Floyd","Another Brick in the Wall, Pt. 2",1979],["The Police","Roxanne",1978],
+["Stevie Wonder","Superstition",1972],["Elton John","Your Song",1970],["Kate Bush","Wuthering Heights",1978],
+["George Baker Selection","Paloma Blanca",1975],["Earth & Fire","Weekend",1979],
+["Michael Jackson","Billie Jean",1983],["Madonna","Like a Prayer",1989],["Prince","Purple Rain",1984],["a-ha","Take On Me",1985],
+["Whitney Houston","I Wanna Dance with Somebody (Who Loves Me)",1987],["Bon Jovi","Livin' on a Prayer",1986],["Toto","Africa",1982],
+["Dire Straits","Money for Nothing",1985],["Cyndi Lauper","Girls Just Want to Have Fun",1983],["Queen & David Bowie","Under Pressure",1981],
+["Europe","The Final Countdown",1986],["Survivor","Eye of the Tiger",1982],["Guns N' Roses","Sweet Child o' Mine",1988],
+["U2","With or Without You",1987],["Tears for Fears","Everybody Wants to Rule the World",1985],["Kim Wilde","Kids in America",1981],
+["André Hazes","Een beetje verliefd",1982],["Golden Earring","Twilight Zone",1982],["Nena","99 Luftballons",1983],
+["Bruce Springsteen","Born in the U.S.A.",1984],["Wham!","Last Christmas",1984],["The Cure","Just Like Heaven",1987],
+["Rick Astley","Never Gonna Give You Up",1987],["Eurythmics","Sweet Dreams (Are Made of This)",1983],["Kate Bush","Running Up That Hill",1985],
+["Nirvana","Smells Like Teen Spirit",1991],["Oasis","Wonderwall",1995],["Britney Spears","...Baby One More Time",1998],
+["Spice Girls","Wannabe",1996],["Backstreet Boys","I Want It That Way",1999],["Alanis Morissette","Ironic",1996],
+["Whitney Houston","I Will Always Love You",1992],["Coolio","Gangsta's Paradise",1995],["Haddaway","What Is Love",1993],
+["2 Unlimited","No Limit",1993],["Céline Dion","My Heart Will Go On",1997],["R.E.M.","Losing My Religion",1991],
+["The Cranberries","Zombie",1994],["Red Hot Chili Peppers","Under the Bridge",1992],["Radiohead","Creep",1992],
+["Ricky Martin","Livin' la Vida Loca",1999],["Marco Borsato","Dromen zijn bedrog",1994],["Anouk","Nobody's Wife",1997],
+["Blur","Song 2",1997],["TLC","No Scrubs",1999],["Robbie Williams","Angels",1997],["Fugees","Killing Me Softly with His Song",1996],
+["OutKast","Hey Ya!",2003],["Beyoncé","Crazy in Love",2003],["The Killers","Somebody Told Me",2004],["Amy Winehouse","Rehab",2006],
+["Coldplay","Viva la Vida",2008],["Gnarls Barkley","Crazy",2006],["Eminem","Lose Yourself",2002],["Shakira","Hips Don't Lie",2006],
+["Rihanna","Umbrella",2007],["Kings of Leon","Sex on Fire",2008],["Lady Gaga","Poker Face",2008],["Black Eyed Peas","I Gotta Feeling",2009],
+["Daft Punk","One More Time",2000],["Nelly Furtado","Maneater",2006],["Leona Lewis","Bleeding Love",2007],["Krezip","I Would Stay",2000],
+["Britney Spears","Toxic",2004],["Kelly Clarkson","Since U Been Gone",2004],
+["Adele","Rolling in the Deep",2010],["Pharrell Williams","Happy",2013],["Mark Ronson & Bruno Mars","Uptown Funk",2014],
+["Ed Sheeran","Shape of You",2017],["Gotye","Somebody That I Used to Know",2011],["Avicii","Wake Me Up",2013],
+["Daft Punk","Get Lucky",2013],["Luis Fonsi & Daddy Yankee","Despacito",2017],["Billie Eilish","bad guy",2019],
+["The Weeknd","Blinding Lights",2019],["Lorde","Royals",2013],["PSY","Gangnam Style",2012],["Taylor Swift","Shake It Off",2014],
+["Duncan Laurence","Arcade",2019],["Imagine Dragons","Radioactive",2012],["Hozier","Take Me to Church",2013],
+["Lil Nas X","Old Town Road",2018],["The Common Linnets","Calm After the Storm",2014],
+["Dua Lipa","Levitating",2020],["Harry Styles","As It Was",2022],["Olivia Rodrigo","drivers license",2021],["Miley Cyrus","Flowers",2023],
+["Sabrina Carpenter","Espresso",2024],["Glass Animals","Heat Waves",2020],["Teddy Swims","Lose Control",2023],
+["Benson Boone","Beautiful Things",2024],["Chappell Roan","Good Luck, Babe!",2024],["Joost","Europapa",2024],
+["Billie Eilish","BIRDS OF A FEATHER",2024],["Lady Gaga & Bruno Mars","Die With A Smile",2024],["Tate McRae","greedy",2023]
+];
+const DECADES=[1960,1970,1980,1990,2000,2010,2020];
+const COLORS={1960:"#ffb84d",1970:"#ff8a5c",1980:"#ff6fb5",1990:"#b58cff",2000:"#5ec8ff",2010:"#5ee0a8",2020:"#e8f060"};
+const dec=y=>Math.floor(y/10)*10;
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ---------- tekst vergelijken ----------
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/\(.*?\)|\[.*?\]/g,' ').replace(/ - .*$/,'').replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,'')
+  .replace(/^the /,'').replace(/\s+/g,' ').trim();
+const normFull=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,'').replace(/^the /,'').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const sim=(a,b)=>{if(!a||!b)return 0;return 1-lev(a,b)/Math.max(a.length,b.length)};
+const parts=a=>[a,...a.split(/\s*(?:&|,| and | en | feat\.? | ft\.? | x | with )\s*/i)].map(norm).filter(Boolean);
+function artistOk(guess,artist){const g=norm(guess);if(g.length<2)return false;return parts(artist).some(p=>sim(g,p)>=.8||(g.length>=4&&p.includes(g)&&g.length>=p.length*.5))}
+function titleOk(guess,title){const g=norm(guess),g2=normFull(guess);if(g.length<2)return false;const t=norm(title),t2=normFull(title);return sim(g,t)>=.78||sim(g2,t2)>=.78||(g.length>=5&&t2.includes(g)&&g.length>=t.length*.5)}
+
+// ---------- fragment opzoeken via iTunes (JSONP, werkt ook vanaf een lokaal bestand) ----------
+function jsonp(url){return new Promise((res,rej)=>{const cb='jl'+Math.random().toString(36).slice(2);const s=document.createElement('script');
+  const done=()=>{clearTimeout(tm);window[cb]=()=>{};s.remove()};const tm=setTimeout(()=>{done();rej(new Error('timeout'))},9000);
+  window[cb]=d=>{done();res(d)};s.onerror=()=>{done();rej(new Error('net'))};s.src=url+'&callback='+cb;document.head.appendChild(s)})}
+let cache={};try{cache=JSON.parse(localStorage.getItem('jl-cache')||'{}')}catch(e){}
+const saveCache=()=>{try{localStorage.setItem('jl-cache',JSON.stringify(cache))}catch(e){}};
+async function findPreview(i){
+  if(cache[i])return cache[i];
+  const [a,t]=SONGS[i];
+  const term=encodeURIComponent((a.split(/ & /)[0]+' '+t.replace(/\(.*?\)/g,'')).trim());
+  const d=await jsonp(`https://itunes.apple.com/search?term=${term}&media=music&entity=song&limit=20&country=NL`);
+  const bad=/live|karaoke|instrumental|remix|cover|tribute|acoustic|re-?record|sped up|slowed/i;
+  let best=null,score=0;
+  for(const r of d.results||[]){
+    if(!r.previewUrl)continue;
+    const as=Math.max(...parts(a).map(p=>sim(norm(r.artistName),p)),...parts(r.artistName).map(p=>sim(p,norm(a))));
+    const ts=Math.max(sim(norm(r.trackName),norm(t)),sim(normFull(r.trackName),normFull(t)));
+    if(as<.6||ts<.6)continue;
+    let s=as+ts-(bad.test(r.trackName+' '+r.collectionName)&&!bad.test(t)?.5:0);
+    if(s>score){score=s;best=r}
+  }
+  if(!best)throw new Error('niet gevonden');
+  cache[i]={url:best.previewUrl,art:(best.artworkUrl100||'').replace('100x100','300x300')};saveCache();
+  return cache[i];
+}
+
+// ---------- spelstatus ----------
+let S=null;
+const save=()=>{try{localStorage.setItem('jl-game',JSON.stringify(S))}catch(e){}};
+try{S=JSON.parse(localStorage.getItem('jl-game')||'null')}catch(e){}
+let setup={names:['Speler 1','Speler 2'],target:10,mode:'type',decades:DECADES.slice()};
+try{Object.assign(setup,JSON.parse(localStorage.getItem('jl-setup')||'{}'))}catch(e){}
+const audio=new Audio();audio.preload='auto';
+let prefetch=null;
+
+function startGame(){
+  const pool=shuffle(SONGS.map((_,i)=>i).filter(i=>setup.decades.includes(dec(SONGS[i][2]))));
+  const names=setup.names.map(n=>n.trim()).filter(Boolean);
+  if(!names.length)names.push('Speler 1');
+  if(pool.length<names.length+5){alertBox('Kies meer decennia: er zijn te weinig nummers.');return}
+  S={players:names.map(n=>({name:n,cards:[pool.pop()],bonus:0})),cur:0,target:setup.target,mode:setup.mode,deck:pool,
+     phase:names.length>1?'handoff':'load',song:null,slot:null,opts:null,pick:null,guess:{a:'',t:''},result:null,skipped:0};
+  save();go();
+}
+function alertBox(msg){const p=document.createElement('p');p.className='err';p.textContent=msg;app.querySelector('.setup')?.append(p)}
+
+async function loadSong(){
+  S.phase='loading';render();
+  for(let tries=0;tries<6&&S.deck.length;tries++){
+    const i=S.deck.pop();
+    try{
+      const p=prefetch&&prefetch.i===i?await prefetch.p:await findPreview(i);
+      S.song=i;S.preview=p;S.slot=null;S.pick=null;S.guess={a:'',t:''};S.result=null;
+      if(S.mode==='mc'){const others=shuffle(SONGS.map((_,k)=>k).filter(k=>k!==i)).slice(0,3);S.opts=shuffle([i,...others])}
+      S.phase='play';save();audio.src=p.url;render();
+      const nx=S.deck[S.deck.length-1];if(nx!=null)prefetch={i:nx,p:findPreview(nx).catch(()=>null)};
+      return;
+    }catch(e){S.skipped++;if(tries===0&&e.message!=='niet gevonden'){/* netwerkfout: nog één keer proberen */}}
+  }
+  S.phase='neterr';render();
+}
+
+function check(){
+  const p=S.players[S.cur],cards=p.cards,y=SONGS[S.song][2],i=S.slot;
+  const placed=(i===0||SONGS[cards[i-1]][2]<=y)&&(i===cards.length||y<=SONGS[cards[i]][2]);
+  let aOk,tOk;
+  if(S.mode==='mc'){aOk=tOk=S.pick===S.song}
+  else{aOk=artistOk(S.guess.a,SONGS[S.song][0]);tOk=titleOk(S.guess.t,SONGS[S.song][1])}
+  if(placed){cards.splice(i,0,S.song)}
+  p.bonus+=(aOk?1:0)+(tOk?1:0);
+  S.result={placed,aOk,tOk,a:S.guess.a,t:S.guess.t};
+  S.phase='reveal';audio.pause();save();render();
+}
+function next(){
+  const p=S.players[S.cur];
+  if(p.cards.length>=S.target){S.phase='end';save();render();return}
+  S.cur=(S.cur+1)%S.players.length;
+  S.phase=S.players.length>1?'handoff':'load';save();go();
+}
+function go(){if(S.phase==='load')loadSong();else render()}
+
+// ---------- weergave ----------
+const vinyl=`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="#0b0a0d"/>${[88,78,68,58,50].map(r=>`<circle cx="100" cy="100" r="${r}" fill="none" stroke="#25222b" stroke-width="1"/>`).join('')}<path d="M100 8 A92 92 0 0 1 180 54" stroke="#3a3542" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="100" cy="100" r="38" fill="#ff3d8b"/><circle cx="100" cy="100" r="30" fill="none" stroke="#ff7fb2" stroke-width="1.5"/></svg>`;
+const card=i=>{const [a,t,y]=SONGS[i];return `<div class="card" style="background:${COLORS[dec(y)]}"><b>${y}</b><div><div class="t">${esc(t)}</div><div>${esc(a)}</div></div></div>`};
+function timeline(p,interactive){
+  let h='';const c=p.cards;
+  for(let i=0;i<=c.length;i++){
+    if(interactive){h+=S.slot===i?`<button class="card mys" data-slot="${i}" aria-label="Gekozen plek">?</button>`:`<button class="gap" data-slot="${i}" aria-label="Leg hier neer">+</button>`}
+    if(i<c.length)h+=card(c[i]);
+  }
+  return `<div class="tl">${h}</div>`;
+}
+const scores=()=>`<div class="scores">${S.players.map((p,i)=>`<div class="${i===S.cur?'on':''}">${esc(p.name)} · ${p.cards.length}/${S.target} kaarten · ${p.bonus} bonus</div>`).join('')}</div>`;
+
+function render(){
+  document.getElementById('quit').hidden=!S||S.phase==='end';
+  if(!S){renderSetup();return}
+  const p=S.players[S.cur];
+  if(S.phase==='handoff'){app.innerHTML=scores()+`<div class="center"><h2>${esc(p.name)} is aan de beurt</h2><p class="note">Geef de telefoon door. De rest mag meeluisteren, maar niet voorzeggen.</p><button class="main" id="ready">Ik ben er klaar voor</button></div>`;return}
+  if(S.phase==='loading'||S.phase==='load'){app.innerHTML=scores()+`<div class="center"><div class="vinyl spin">${vinyl}</div><p class="note">Fragment zoeken…</p></div>`;return}
+  if(S.phase==='neterr'){app.innerHTML=`<div class="center"><h2>Geen fragmenten</h2><p class="note">De fragmenten komen van de iTunes-zoekdienst. Controleer je internetverbinding en open dit bestand in een gewone browser (Chrome, Safari, Firefox).</p><button class="main" id="retry">Opnieuw proberen</button></div>`;return}
+  if(S.phase==='end'){const r=[...S.players].sort((a,b)=>b.cards.length-a.cards.length||b.bonus-a.bonus);
+    app.innerHTML=`<div class="center"><h2>${esc(r[0].name)} wint!</h2><div class="rank">${r.map(x=>`<div><span>${esc(x.name)}</span><span>${x.cards.length} kaarten · ${x.bonus} bonus</span></div>`).join('')}</div><button class="main" id="again">Nog een potje</button></div><div class="tl-wrap"><h3>Tijdlijn van ${esc(r[0].name)}</h3><div class="tl">${r[0].cards.map(card).join('')}</div></div>`;return}
+  if(S.phase==='play'){
+    const ready=S.slot!=null&&(S.mode==='mc'?S.pick!=null:true);
+    const g=S.mode==='mc'
+      ?`<div class="opts">${S.opts.map(k=>`<button data-opt="${k}" aria-pressed="${S.pick===k}">${esc(SONGS[k][0])} – ${esc(SONGS[k][1])}</button>`).join('')}</div>`
+      :`<div><label for="ga" class="note">Artiest</label><input type="text" id="ga" autocomplete="off" value="${esc(S.guess.a)}"></div><div><label for="gt" class="note">Titel</label><input type="text" id="gt" autocomplete="off" value="${esc(S.guess.t)}"></div>`;
+    app.innerHTML=scores()+`<div class="stage"><div class="deck"><button class="vinyl" id="play" aria-label="Fragment afspelen">${vinyl}<span class="lbl" id="lbl">▶ Speel</span></button><div class="bar"><i id="prog"></i></div><p class="note">Fragment van 30 seconden</p></div>
+      <div class="guess"><h2>Wat hoor je?</h2>${g}<p class="note">${S.slot==null?'Kies hieronder waar het nummer in je tijdlijn hoort.':'Plek gekozen. Klik op een andere plek om te wisselen.'}</p><div><button class="main" id="check" ${ready?'':'disabled'}>Controleer</button></div></div></div>
+      <div class="tl-wrap"><h3>Tijdlijn van ${esc(p.name)}</h3>${timeline(p,true)}</div>`;
+    syncPlay();return}
+  if(S.phase==='reveal'){
+    const [a,t,y]=SONGS[S.song],r=S.result;
+    const line=(ok,txt)=>`<div class="line"><span class="ic ${ok?'ok':'bad'}">${ok?'✓':'✕'}</span><span>${txt}</span></div>`;
+    const lines=[line(r.placed,r.placed?'Goed geplaatst: de kaart is voor jou':'Verkeerde plek: de kaart gaat weg')];
+    if(S.mode==='mc')lines.push(line(r.aOk,r.aOk?'Juiste keuze: +2 bonus':'Verkeerde keuze'));
+    else{lines.push(line(r.aOk,r.aOk?'Artiest goed: +1 bonus':`Artiest fout${r.a?` (je zei: ${esc(r.a)})`:''}`));lines.push(line(r.tOk,r.tOk?'Titel goed: +1 bonus':`Titel fout${r.t?` (je zei: ${esc(r.t)})`:''}`))}
+    app.innerHTML=scores()+`<div class="stage"><div class="panel reveal">${S.preview.art?`<img src="${esc(S.preview.art)}" alt="">`:''}<div><div class="big">${y}</div><div><b>${esc(t)}</b></div><div>${esc(a)}</div></div></div>
+      <div class="res">${lines.join('')}<div><button class="main" id="next">${p.cards.length>=S.target?'Bekijk de winnaar':'Volgende beurt'}</button></div></div></div>
+      <div class="tl-wrap"><h3>Tijdlijn van ${esc(p.name)}</h3>${timeline(p,false)}</div>`;return}
+}
+function renderSetup(){
+  app.innerHTML=`<div class="setup"><h2>Raad het nummer, leg het op de tijdlijn</h2>
+  <p class="note">Je hoort een fragment. Raad artiest en titel voor bonuspunten en leg het nummer op de juiste plek tussen je kaarten. Wie het eerst het doel aantal kaarten heeft, wint.</p>
+  <div class="panel"><label>Spelers</label><div id="pls">${setup.names.map((n,i)=>`<div class="pl"><input type="text" id="pn${i}" data-pn="${i}" value="${esc(n)}" aria-label="Naam speler ${i+1}">${setup.names.length>1?`<button data-del="${i}" aria-label="Verwijder speler">✕</button>`:''}</div>`).join('')}</div>${setup.names.length<8?'<button id="add">+ Speler</button>':''}</div>
+  <div class="panel"><label>Raden</label><div class="row"><button class="chip" data-mode="type" aria-pressed="${setup.mode==='type'}">Zelf typen</button><button class="chip" data-mode="mc" aria-pressed="${setup.mode==='mc'}">Kies uit 4</button></div></div>
+  <div class="panel"><label>Kaarten om te winnen</label><div class="row">${[5,8,10,15].map(n=>`<button class="chip" data-target="${n}" aria-pressed="${setup.target===n}">${n}</button>`).join('')}</div></div>
+  <div class="panel"><label>Decennia</label><div class="row">${DECADES.map(d=>`<button class="chip" data-dec="${d}" aria-pressed="${setup.decades.includes(d)}">${String(d).slice(2)}'s</button>`).join('')}</div><p class="note">${SONGS.filter(s=>setup.decades.includes(dec(s[2]))).length} nummers in de stapel</p></div>
+  <div><button class="main" id="start">Start het spel</button></div>
+  <p class="note">Fragmenten komen van de iTunes-zoekdienst en hebben internet nodig.</p></div>`;
+}
+const saveSetup=()=>{try{localStorage.setItem('jl-setup',JSON.stringify(setup))}catch(e){}};
+
+function syncPlay(){const b=document.getElementById('play'),l=document.getElementById('lbl');if(!b)return;const on=!audio.paused;b.classList.toggle('spin',on);l.textContent=on?'❚❚ Pauze':(audio.currentTime>0?'▶ Verder':'▶ Speel')}
+audio.addEventListener('play',syncPlay);audio.addEventListener('pause',syncPlay);audio.addEventListener('ended',()=>{audio.currentTime=0;syncPlay()});
+audio.addEventListener('timeupdate',()=>{const i=document.getElementById('prog');if(i&&audio.duration)i.style.width=(audio.currentTime/audio.duration*100)+'%'});
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(!S){
+    if(b.dataset.del!=null){setup.names.splice(+b.dataset.del,1)}
+    else if(b.id==='add'){setup.names.push('Speler '+(setup.names.length+1))}
+    else if(b.dataset.mode){setup.mode=b.dataset.mode}
+    else if(b.dataset.target){setup.target=+b.dataset.target}
+    else if(b.dataset.dec){const d=+b.dataset.dec,k=setup.decades.indexOf(d);k<0?setup.decades.push(d):setup.decades.splice(k,1)}
+    else if(b.id==='start'){saveSetup();startGame();return}
+    saveSetup();renderSetup();return;
+  }
+  if(b.id==='ready'){S.phase='load';go()}
+  else if(b.id==='retry'){S.phase='load';go()}
+  else if(b.id==='play'){audio.paused?audio.play().catch(()=>{document.getElementById('lbl').textContent='Kan niet afspelen'}):audio.pause()}
+  else if(b.dataset.slot!=null){S.slot=+b.dataset.slot;save();keepFocus(()=>render())}
+  else if(b.dataset.opt!=null){S.pick=+b.dataset.opt;save();render()}
+  else if(b.id==='check'){check()}
+  else if(b.id==='next'){next()}
+  else if(b.id==='again'){S=null;save();render()}
+});
+function keepFocus(f){const y=scrollY;f();scrollTo(0,y)}
+app.addEventListener('input',e=>{
+  const t=e.target;
+  if(!S&&t.dataset.pn!=null){setup.names[+t.dataset.pn]=t.value;saveSetup()}
+  if(S&&t.id==='ga'){S.guess.a=t.value;save()}
+  if(S&&t.id==='gt'){S.guess.t=t.value;save()}
+});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&S&&(e.target.id==='ga'||e.target.id==='gt')){const c=document.getElementById('check');if(c&&!c.disabled)check()}});
+document.getElementById('quit').addEventListener('click',()=>{audio.pause();S=null;save();render()});
+
+if(S&&S.phase==='play'&&S.preview)audio.src=S.preview.url;
+if(S&&(S.phase==='loading'))S.phase='load';
+S?go():render();
+}
+</script>
+</body>
+</html>
