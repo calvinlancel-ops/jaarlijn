@@ -170,16 +170,16 @@ async function findPreview(i){
   const [a,t]=SONGS[i],key=a+'|'+t,c=cache[key];
   if(c&&(!c.dz||Date.now()-c.at<3*36e5))return c; // Deezer-links verlopen na een paar uur
   const q=encodeURIComponent((firstArtist(a)+' '+t.replace(/\(.*?\)/g,'')).trim());
-  let found=false;
+  let found=false,errored=false;
   for(const k of srcOrder){
     const src=SOURCES[k];
     try{
       const best=pickBest(await src.get(q),a,t);
       if(!best){found=true;continue}
-      srcOrder=[k,...srcOrder.filter(x=>x!==k)];
+      if(errored)srcOrder=[k,...srcOrder.filter(x=>x!==k)]; // alleen als een eerdere bron onbereikbaar was
       cache[key]={url:best.url,art:best.art,dz:best.dz||0,at:Date.now()};store.set('jl-cache2',cache);
       return cache[key];
-    }catch(e){lastErrors.push(`${src.name}: ${e.message||e}`);if(lastErrors.length>6)lastErrors.shift()}
+    }catch(e){errored=true;lastErrors.push(`${src.name}: ${e.message||e}`);if(lastErrors.length>6)lastErrors.shift()}
   }
   throw new Error(found?'niet gevonden':'netwerk');
 }
