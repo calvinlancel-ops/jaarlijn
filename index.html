@@ -151,24 +151,46 @@ function jsonp(url){return new Promise((res,rej)=>{const cb='jl'+Math.random().t
   window[cb]=d=>{done();res(d)};s.onerror=()=>{done();rej(new Error('net'))};s.src=url+'&callback='+cb;document.head.appendChild(s)})}
 let cache={};try{cache=JSON.parse(localStorage.getItem('jl-cache')||'{}')}catch(e){}
 const saveCache=()=>{try{localStorage.setItem('jl-cache',JSON.stringify(cache))}catch(e){}};
-async function findPreview(i){
-  if(cache[i])return cache[i];
-  const [a,t]=SONGS[i];
-  const term=encodeURIComponent((a.split(/ & /)[0]+' '+t.replace(/\(.*?\)/g,'')).trim());
-  const d=await jsonp(`https://itunes.apple.com/search?term=${term}&media=music&entity=song&limit=20&country=NL`);
+const lastErrors=[];
+const pickBest=(list,a,t)=>{
   const bad=/live|karaoke|instrumental|remix|cover|tribute|acoustic|re-?record|sped up|slowed/i;
   let best=null,score=0;
-  for(const r of d.results||[]){
-    if(!r.previewUrl)continue;
-    const as=Math.max(...parts(a).map(p=>sim(norm(r.artistName),p)),...parts(r.artistName).map(p=>sim(p,norm(a))));
-    const ts=Math.max(sim(norm(r.trackName),norm(t)),sim(normFull(r.trackName),normFull(t)));
+  for(const r of list){
+    if(!r.url)continue;
+    const as=Math.max(...parts(a).map(p=>sim(norm(r.artist),p)),...parts(r.artist).map(p=>sim(p,norm(a))));
+    const ts=Math.max(sim(norm(r.title),norm(t)),sim(normFull(r.title),normFull(t)));
     if(as<.6||ts<.6)continue;
-    let s=as+ts-(bad.test(r.trackName+' '+r.collectionName)&&!bad.test(t)?.5:0);
+    const s=as+ts-(bad.test(r.title+' '+(r.album||''))&&!bad.test(t)?.5:0);
     if(s>score){score=s;best=r}
   }
-  if(!best)throw new Error('niet gevonden');
-  cache[i]={url:best.previewUrl,art:(best.artworkUrl100||'').replace('100x100','300x300')};saveCache();
-  return cache[i];
+  return best;
+};
+const fromItunes=d=>(d.results||[]).map(r=>({artist:r.artistName,title:r.trackName,album:r.collectionName,url:r.previewUrl,art:(r.artworkUrl100||'').replace('100x100','300x300')}));
+const fromDeezer=d=>(d.data||[]).map(r=>({artist:r.artist?.name||'',title:r.title,album:r.album?.title,url:r.preview,art:r.album?.cover_medium||'',dz:1}));
+// Drie routes: iTunes via fetch, iTunes via JSONP, Deezer via JSONP. De eerste die werkt wint.
+const SOURCES=[
+  {name:'iTunes',get:async q=>{const r=await fetch(`https://itunes.apple.com/search?term=${q}&media=music&entity=song&limit=20&country=NL`);if(!r.ok)throw new Error('HTTP '+r.status);return fromItunes(await r.json())}},
+  {name:'iTunes (JSONP)',get:async q=>fromItunes(await jsonp(`https://itunes.apple.com/search?term=${q}&media=music&entity=song&limit=20&country=NL`))},
+  {name:'Deezer',get:async q=>{const d=await jsonp(`https://api.deezer.com/search?q=${q}&limit=20&output=jsonp`);if(d.error)throw new Error(d.error.message||'fout');return fromDeezer(d)}}
+];
+let srcOrder=[0,1,2];
+async function findPreview(i){
+  const c=cache[i];
+  if(c&&(!c.dz||Date.now()-c.at<3*36e5))return c; // Deezer-links verlopen na een paar uur
+  const [a,t]=SONGS[i];
+  const q=encodeURIComponent((a.split(/ & /)[0]+' '+t.replace(/\(.*?\)/g,'')).trim());
+  let found=false;
+  for(const k of srcOrder){
+    const src=SOURCES[k];
+    try{
+      const best=pickBest(await src.get(q),a,t);
+      if(!best){found=true;continue}
+      srcOrder=[k,...srcOrder.filter(x=>x!==k)]; // werkende route voortaan eerst
+      cache[i]={url:best.url,art:best.art,dz:best.dz||0,at:Date.now()};saveCache();
+      return cache[i];
+    }catch(e){lastErrors.push(`${src.name}: ${e.message||e}`);if(lastErrors.length>6)lastErrors.shift()}
+  }
+  throw new Error(found?'niet gevonden':'netwerk');
 }
 
 // ---------- spelstatus ----------
@@ -245,7 +267,7 @@ function render(){
   const p=S.players[S.cur];
   if(S.phase==='handoff'){app.innerHTML=scores()+`<div class="center"><h2>${esc(p.name)} is aan de beurt</h2><p class="note">Geef de telefoon door. De rest mag meeluisteren, maar niet voorzeggen.</p><button class="main" id="ready">Ik ben er klaar voor</button></div>`;return}
   if(S.phase==='loading'||S.phase==='load'){app.innerHTML=scores()+`<div class="center"><div class="vinyl spin">${vinyl}</div><p class="note">Fragment zoeken…</p></div>`;return}
-  if(S.phase==='neterr'){app.innerHTML=`<div class="center"><h2>Geen fragmenten</h2><p class="note">De fragmenten komen van de iTunes-zoekdienst. Controleer je internetverbinding en open dit bestand in een gewone browser (Chrome, Safari, Firefox).</p><button class="main" id="retry">Opnieuw proberen</button></div>`;return}
+  if(S.phase==='neterr'){app.innerHTML=`<div class="center"><h2>Geen fragmenten</h2><p class="note">De fragmenten komen van iTunes of Deezer. Controleer je internetverbinding. Gebruik je een adblocker of de Claude-app als viewer, open de link dan in een gewone browser (Chrome, Safari, Firefox).</p><p class="note">Details: ${esc(lastErrors.slice(-3).join(' · ')||'onbekend')}</p><button class="main" id="retry">Opnieuw proberen</button></div>`;return}
   if(S.phase==='end'){const r=[...S.players].sort((a,b)=>b.cards.length-a.cards.length||b.bonus-a.bonus);
     app.innerHTML=`<div class="center"><h2>${esc(r[0].name)} wint!</h2><div class="rank">${r.map(x=>`<div><span>${esc(x.name)}</span><span>${x.cards.length} kaarten · ${x.bonus} bonus</span></div>`).join('')}</div><button class="main" id="again">Nog een potje</button></div><div class="tl-wrap"><h3>Tijdlijn van ${esc(r[0].name)}</h3><div class="tl">${r[0].cards.map(card).join('')}</div></div>`;return}
   if(S.phase==='play'){
@@ -275,7 +297,7 @@ function renderSetup(){
   <div class="panel"><label>Kaarten om te winnen</label><div class="row">${[5,8,10,15].map(n=>`<button class="chip" data-target="${n}" aria-pressed="${setup.target===n}">${n}</button>`).join('')}</div></div>
   <div class="panel"><label>Decennia</label><div class="row">${DECADES.map(d=>`<button class="chip" data-dec="${d}" aria-pressed="${setup.decades.includes(d)}">${String(d).slice(2)}'s</button>`).join('')}</div><p class="note">${SONGS.filter(s=>setup.decades.includes(dec(s[2]))).length} nummers in de stapel</p></div>
   <div><button class="main" id="start">Start het spel</button></div>
-  <p class="note">Fragmenten komen van de iTunes-zoekdienst en hebben internet nodig.</p></div>`;
+  <p class="note">Fragmenten komen van iTunes (of Deezer als reserve) en hebben internet nodig.</p></div>`;
 }
 const saveSetup=()=>{try{localStorage.setItem('jl-setup',JSON.stringify(setup))}catch(e){}};
 
