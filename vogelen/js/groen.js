@@ -14,16 +14,16 @@ function gemiddeld(t, cx, cy, nx, ny) { // gemiddelde (lineaire) kleur van een v
   const n = 32, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d', { willReadFrequently: true }), b = t.image; if (!b) return new THREE.Color(.2, .25, .12); x.drawImage(b, cx * b.width / nx, cy * b.height / ny, b.width / nx, b.height / ny, 0, 0, n, n); const d = x.getImageData(0, 0, n, n).data; let r = 0, g = 0, l = 0, w = 0; for (let i = 0; i < d.length; i += 4) { const a = d[i + 3]; r += d[i] * a; g += d[i + 1] * a; l += d[i + 2] * a; w += a; } return new THREE.Color().setRGB(r / w / 255, g / w / 255, l / w / 255, THREE.SRGBColorSpace);
 }
 // ───── shaders ─────
-const RUIS = 'float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }\n';
+const RUIS = '#ifndef KORREL\n#define KORREL .3\n#endif\nfloat ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }\n';
 const DEKKING = `#ifdef USE_MAP
-  vec4 sampledDiffuseColor = texture2D(map, vMapUv); { vec2 q = vMapUv * vec2(textureSize(map, 0)); float l = max(0., .5 * log2(max(dot(dFdx(q), dFdx(q)), dot(dFdy(q), dFdy(q))))); sampledDiffuseColor.a = min(1., sampledDiffuseColor.a * (1. + l * .3)); } diffuseColor *= sampledDiffuseColor;
+  vec4 sampledDiffuseColor = texture2D(map, vMapUv); { vec2 q = vMapUv * vec2(textureSize(map, 0)); float l = max(0., .5 * log2(max(dot(dFdx(q), dFdx(q)), dot(dFdy(q), dFdy(q))))); sampledDiffuseColor.a = min(1., sampledDiffuseColor.a * (1. + l * KORREL)); } diffuseColor *= sampledDiffuseColor;
 #endif`;
 const DOORSCHIJN = `#include <lights_fragment_end>
   { vec3 zv = normalize((viewMatrix * vec4(uZon, 0.)).xyz); reflectedLight.directDiffuse += diffuseColor.rgb * uZonK * pow(max(dot(-normalize(vViewPosition), zv), 0.), 4.) * .3; }`;
 const ENKEL = THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0');
 // wiegen: hele plant buigt mee, blad trilt extra
 export function groen(map, sway, opt = {}, o = {}) {
-  const m = new THREE.MeshLambertMaterial({ map, alphaTest: .42, side: THREE.DoubleSide, ...opt }), blad = !o.hout;
+  const m = new THREE.MeshLambertMaterial({ map, alphaTest: .4, side: THREE.DoubleSide, ...opt }), blad = !o.hout;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, licht, lod, { uT: wind });
     s.vertexShader = 'uniform float uT; uniform vec2 uMid; uniform float uLod; varying float vD;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -34,7 +34,7 @@ export function groen(map, sway, opt = {}, o = {}) {
       ${o.tril ? 'transformed += vec3(sin(uT*4.1 + position.x*3. + position.y*2. + wp.x), sin(uT*3.3 + position.z*3. + wp.y), cos(uT*3.7 + position.y*3.)) * .022 * uv2w;' : ''}
       vD = distance(wp, uMid) - uLod;
       #endif`).replace('void main() {', (o.tril ? 'attribute float uv2w;\n' : '') + 'void main() { vD = -99.;');
-    s.fragmentShader = RUIS + 'uniform vec3 uZon, uZonK; varying float vD;\n' + s.fragmentShader.replace('#include <map_fragment>', (o.lod ? 'if (smoothstep(8., -8., vD) < ign(gl_FragCoord.xy)) discard;\n' : '') + (blad ? DEKKING : '#include <map_fragment>'));
+    s.fragmentShader = RUIS + 'uniform vec3 uZon, uZonK; varying float vD;\n' + s.fragmentShader.replace('#include <map_fragment>', (o.lod ? 'if (smoothstep(8., -8., vD) < ign(gl_FragCoord.xy)) discard;\n' : '') + (blad ? DEKKING + (o.tril ? '\n { vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); if (abs(dot(fn, normalize(vViewPosition))) < .14 + .26 * ign(gl_FragCoord.xy + 7.)) discard; }' : '') : '#include <map_fragment>')); if (o.tril) s.fragmentShader = '#define KORREL .12\n' + s.fragmentShader;
     if (blad) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', ENKEL).replace('#include <lights_fragment_end>', DOORSCHIJN);
   }; m.customProgramCacheKey = () => 'g' + sway + JSON.stringify(o); return m;
 }
@@ -56,15 +56,15 @@ class Vlecht { // verzamelt vierhoeken en buizen
       for (let a = 0; a <= k; a++) { const h = a / k * 6.2832, c = Math.cos(h), s = Math.sin(h), nx = A.x * c + B.x * s, ny = A.y * c + B.y * s, nz = A.z * c + B.z * s; this.p.push(q.x + nx * r[j], q.y + ny * r[j], q.z + nz * r[j]); this.n.push(nx, ny, nz); this.u.push(a / k * Math.max(1, Math.round(r[0] * 5)), v); const l = cl(.75 + q.y * .05, .6, 1); this.c.push(l, l, l); this.w.push(0); if (j && a) { const e = o + j * (k + 1) + a; this.i.push(e - k - 2, e - 1, e - k - 1, e - k - 1, e - 1, e); } } });
   }
   kaart(q, op, zij, m, cel, K, ao) { // takkaart: steel op q, groeit langs op
-    const o = this.p.length / 3, [cx, cy] = cel, e = .004; for (const [a, b] of [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1]]) { const x = q.x + zij.x * a * m + op.x * b * m, y = q.y + zij.y * a * m + op.y * b * m, z = q.z + zij.z * a * m + op.z * b * m; this.p.push(x, y, z); let nx = x / K.r, ny = (y - K.cy) / K.ch + .3, nz = z / K.r, l = Math.hypot(nx, ny, nz) || 1; this.n.push(nx / l, ny / l, nz / l); this.u.push((cx + e + (a + .5) * (1 - 2 * e)) / 3, 1 - (cy + 1 - e - b * (1 - 2 * e)) / 2); const d = cl(Math.hypot(x / K.r, (y - K.cy) / K.ch, z / K.r)), g = ao * mix(.55, 1.08, d * d) * mix(.78, 1.08, cl((y - K.cy) / K.ch * .5 + .5)); this.c.push(g, g, g); this.w.push(b); } this.i.push(o, o + 1, o + 2, o, o + 2, o + 3);
+    const o = this.p.length / 3, [cx, cy] = cel, e = .004; for (const [a, b] of [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1]]) { const x = q.x + zij.x * a * m + op.x * b * m, y = q.y + zij.y * a * m + op.y * b * m, z = q.z + zij.z * a * m + op.z * b * m; this.p.push(x, y, z); let nx = x / K.r, ny = (y - K.cy) / K.ch + .3, nz = z / K.r, l = Math.hypot(nx, ny, nz) || 1; this.n.push(nx / l, ny / l, nz / l); this.u.push((cx + e + (a + .5) * (1 - 2 * e)) / 3, 1 - (cy + 1 - e - b * (1 - 2 * e)) / 2); const d = cl(Math.hypot(x / K.r, (y - K.cy) / K.ch, z / K.r)), g = ao * mix(.42, 1.1, d * d) * mix(.78, 1.08, cl((y - K.cy) / K.ch * .5 + .5)); this.c.push(g, g, g); this.w.push(b); } this.i.push(o, o + 1, o + 2, o, o + 2, o + 3);
   }
   klaar() { const g = new THREE.BufferGeometry(), f = (n, a, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); f('position', this.p, 3); f('normal', this.n, 3); f('uv', this.u, 2); f('color', this.c, 3); f('uv2w', this.w, 1); g.setIndex(this.i); return g; }
 }
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const KROON = { // straal, midden, halve hoogte, stamstraal; cel in de bladplaat
-  loof: { r: 3.3, cy: 7, ch: 3, sr: .27, cel: [0, 0], n: 46, k: 3, m: 1.75, schors: 'oak', van: 3.6, op: .35 }, berk: { r: 1.9, cy: 6.4, ch: 3.2, sr: .12, cel: [1, 0], n: 34, k: 3, m: 1.15, schors: 'birch', van: 3.1, op: -.25 },
+  loof: { r: 3.3, cy: 7, ch: 3, sr: .27, cel: [0, 0], n: 58, k: 3, m: 1.95, schors: 'oak', van: 3.6, op: .35 }, berk: { r: 1.9, cy: 6.4, ch: 3.2, sr: .12, cel: [1, 0], n: 40, k: 3, m: 1.3, schors: 'birch', van: 3.1, op: -.25 },
   den: { r: 2.4, cy: 9.2, ch: 2, sr: .2, cel: [1, 1], n: 30, k: 3, m: 1.35, schors: 'pine', van: 6.6, op: .5 }, wilg: { r: 1.7, cy: 3.3, ch: 1.5, sr: .42, cel: [2, 0], n: 34, k: 2, m: 1.25, schors: 'willow', van: 2, op: .7 },
-  struik: { r: 1.15, cy: .75, ch: .8, sr: 0, cel: [0, 1], n: 20, k: 2, m: .95, schors: 'oak', van: .05, op: .8 }, duin: { r: 1.15, cy: .75, ch: .8, sr: 0, cel: [2, 1], n: 16, k: 2, m: 1.0, schors: 'oak', van: .05, op: .9 } };
+  struik: { r: 1.15, cy: .75, ch: .8, sr: 0, cel: [0, 1], n: 24, k: 3, m: 1.05, schors: 'oak', van: .05, op: .8 }, duin: { r: 1.15, cy: .75, ch: .8, sr: 0, cel: [2, 1], n: 16, k: 2, m: 1.0, schors: 'oak', van: .05, op: .9 } };
 function maakBoom(t, zaad) {
   let s = zaad * 7919 + 17; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, K = KROON[t], H = new Vlecht(), L = new Vlecht(), zit = [], laag = !K.sr, top = K.cy + K.ch * .55;
   const kr = (y) => V(Math.sin(y * .7 + zaad) * .16 * cl((y - 5) / 3) * K.r / 3, y, Math.cos(y * .9 + zaad * 2) * .16 * cl((y - 5) / 3) * K.r / 3); // stam: onder recht, boven licht slingerend
@@ -94,7 +94,7 @@ export class Bomen {
   }
   async seizoen(S) { const t = plaat('loof' + S, { los: 1 }); this.S = S; if (!t.klaar) await t.belofte; if (this.S !== S) return; this.mLoof.map = t; this.bak(t); }
   bak(t) { // foto's van de boommodellen voor in de verte
-    const r = this.ren, sc = new THREE.Scene(), oud = { rt: r.getRenderTarget(), k: r.getClearColor(new THREE.Color()), a: r.getClearAlpha(), auto: r.autoClear, s: r.shadowMap.enabled }, wissel = map => { const m = new THREE.MeshBasicMaterial({ map, vertexColors: true, side: THREE.DoubleSide, alphaTest: .4, toneMapped: false }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', DEKKING).replace('#include <colorspace_fragment>', 'gl_FragColor = vec4(sqrt(gl_FragColor.rgb), 1.);'); }; return m; }, mb = wissel(t), mh = {}; const cm = new THREE.OrthographicCamera(-1, 1, 1, -1, -20, 20); const kl = gemiddeld(t, 0, 0, 3, 2);
+    const r = this.ren, sc = new THREE.Scene(), oud = { rt: r.getRenderTarget(), k: r.getClearColor(new THREE.Color()), a: r.getClearAlpha(), auto: r.autoClear, s: r.shadowMap.enabled }, wissel = map => { const m = new THREE.MeshBasicMaterial({ map, vertexColors: true, side: THREE.DoubleSide, alphaTest: .4, toneMapped: false }); m.onBeforeCompile = s => { s.fragmentShader = '#define KORREL .12\n' + s.fragmentShader.replace('#include <map_fragment>', DEKKING).replace('#include <colorspace_fragment>', 'gl_FragColor = vec4(sqrt(gl_FragColor.rgb), 1.);'); }; return m; }, mb = wissel(t), mh = {}; const cm = new THREE.OrthographicCamera(-1, 1, 1, -1, -20, 20); const kl = gemiddeld(t, 0, 0, 3, 2);
     r.shadowMap.enabled = false; this.rt.texture.generateMipmaps = false; r.setRenderTarget(this.rt); this.rt.viewport.set(0, 0, this.rt.width, this.rt.height); this.rt.scissorTest = false; r.setClearColor(new THREE.Color(Math.sqrt(kl.r), Math.sqrt(kl.g), Math.sqrt(kl.b)), 0); r.autoClear = false; r.clear();
     this.modellen.forEach((m, i) => { const c = this.rt.width / 4, a = new THREE.Mesh(m.hout, mh[m.mh.map.uuid] ??= wissel(m.mh.map)), b = new THREE.Mesh(m.loof, mb); sc.clear(); sc.add(a, b); cm.left = -m.e; cm.right = m.e; cm.bottom = -.03 * m.e; cm.top = 1.97 * m.e; cm.updateProjectionMatrix(); this.rt.viewport.set(m.cel[0] * c, (2 - m.cel[1]) * c, c, c); this.rt.scissor.copy(this.rt.viewport); this.rt.scissorTest = true; if (i === this.modellen.length - 1) this.rt.texture.generateMipmaps = true; r.setRenderTarget(this.rt); r.render(sc, cm); });
     r.setRenderTarget(oud.rt); r.setClearColor(oud.k, oud.a); r.autoClear = oud.auto; r.shadowMap.enabled = oud.s; mb.dispose(); Object.values(mh).forEach(m => m.dispose());
@@ -144,6 +144,6 @@ export function wegMat(w) { // 1.5 fietspad, 2.9 landweg met rode stroken, 3.4 k
     s.fragmentShader = 'uniform sampler2D tRuis; varying vec3 vP; varying vec2 vB;\n' + s.fragmentShader.replace('#include <map_fragment>', `{ float x = (vB.x - .5) * ${(2 * w).toFixed(2)}, r = texture2D(tRuis, vP.xz / 5.3).g + texture2D(tRuis, vP.zx / 17.).g - 1., rand = ${w.toFixed(2)} - abs(x); if (rand < .1 + r * .55) discard;
       vec3 a = texture2D(map, ${st ? 'vP.xz / 1.7' : 'vP.xz / 1.1'}).rgb; vec3 as = vec3(.30, .305, .31), rood = vec3(.40, .215, .17); float slijt = clamp(.75 + r * 2.4, 0., 1.), stip = step(fract(vB.y * .5), .3);
       ${st ? 'vec3 k = a * vec3(.85, .72, .66); float g = step(rand, .42); k = mix(k, vec3(.44, .43, .41) * (.8 + a.g * .6) * (1. - .5 * step(rand, .46) * step(.40, rand)), g);' : `vec3 k = ${fz ? 'rood' : 'mix(rood, as, step(.95, rand))'} * a * 3.1; ${fz ? 'float l = step(abs(x), .05) * stip;' : 'float l = step(abs(rand - 1.0), .06) * step(fract(vB.y * .5), .5);'} k = mix(k, vec3(.78, .77, .73), l * slijt * .9);`}
-      k *= .92 + r * ${st ? .7 : .35}; k = mix(k, vec3(.17, .15, .09), smoothstep(.34, .05, rand - r * .5) * .55); diffuseColor.rgb = k; }`);
+      k *= .95 + (texture2D(tRuis, vP.zx / 23.7 + .3).g - .5) * .25 + (texture2D(tRuis, vP.xz / 3.1).g - .5) * .2; k = mix(k, vec3(.17, .15, .09), smoothstep(.34, .05, rand - r * .5) * .55); diffuseColor.rgb = k; }`);
   }; m.customProgramCacheKey = () => 'weg' + w; return m;
 }
