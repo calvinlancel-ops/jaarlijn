@@ -153,7 +153,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .sec{margin-top:28px;display:grid;gap:12px}
 .sec h3{margin:0;font-size:18px}
 .ac{position:relative}
-.sug{position:absolute;left:0;right:0;top:100%;z-index:20;margin:4px 0 0;padding:4px;list-style:none;background:var(--pop);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-height:300px;overflow-y:auto}
+.sug{margin:6px 0 0;padding:4px;list-style:none;background:var(--pop);border:1px solid var(--line);border-radius:12px;max-height:264px;overflow-y:auto}
 .sug li{padding:12px;border-radius:8px;cursor:pointer;min-height:44px;line-height:20px}
 .sug li[aria-selected=true],.sug li:hover{background:var(--blue);color:#fff}
 .sug mark{background:none;color:inherit;font-weight:700;text-decoration:underline}
@@ -186,9 +186,24 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--ink);padding:0;width:min(92vw,520px);max-height:86vh}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 .mbody{display:grid;gap:16px;padding:20px}
+.pclose{position:sticky;bottom:0;margin:0 -20px -20px;padding:12px 20px;background:var(--panel);border-top:1px solid var(--line)}
 .mbody h2{font-size:26px}
 .mbody h3{margin:0;font-size:16px}
 @media(max-width:560px){header{gap:8px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px}header h1{font-size:20px}.hdr-l{gap:10px}.tabs button,#quit{padding:6px 12px;min-height:40px;font-size:14px}.icon{width:40px;min-height:40px}}
+.obar{position:sticky;top:0;z-index:15;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;margin:-10px 0 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.seg button{border:0;min-height:38px;padding:6px 16px;background:transparent}
+.seg button[aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.sess{flex:1 1 200px;font-size:14px;color:var(--mute)}
+.sess b{color:var(--ink)}
+.res-c{display:flex;flex-wrap:wrap;gap:8px}
+.res-c span{padding:6px 12px;border-radius:999px;font-weight:600;font-size:15px;color:#141217}
+.warn{color:var(--bad);font-weight:600;margin:0}
+.amsg{color:var(--gold);font-weight:600;max-width:300px}
+.amsg:empty{display:none}
+.jk{color:var(--gold);font-weight:700}
+.more2 summary{min-height:40px;font-size:14px;color:var(--mute)}
+.steal{display:grid;gap:12px}
 .replist{margin:0;padding-left:18px;font-size:14px;max-height:200px;overflow:auto}
 </style>
 </head>
@@ -202,7 +217,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <script src="songs.js"></script>
 <script>
 {
-const VERSION='5';
+const VERSION='6';
 const BASE=window.JL_SONGS||[];
 let SONGS=BASE.slice();
 const DECADES=[1950,1960,1970,1980,1990,2000,2010,2020];
@@ -234,14 +249,16 @@ const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JS
 const skey=s=>s[0]+'|'+s[1];
 
 // ---------- weergave-instellingen ----------
-let UI=Object.assign({theme:document.documentElement.dataset.ui,autoplay:true},store.get('jl-ui',{}));
+let UI=Object.assign({theme:document.documentElement.dataset.ui,autoplay:true,sfx:true},store.get('jl-ui',{}));
 const saveUI=()=>store.set('jl-ui',UI);
 function applyUI(){document.documentElement.dataset.ui=UI.theme;document.getElementById('uitoggle').textContent=UI.theme==='light'?'☾':'☀';
   document.querySelector('meta[name=theme-color]').content=UI.theme==='light'?'#f6f1e8':'#141217'}
 
 // ---------- meldingen ----------
 let REP=store.get('jl-reports',[]);
-let BLOCK=new Set(REP.filter(r=>r.why==='fragment').map(r=>r.a+'|'+r.t));
+let BLOCK=new Set(store.get('jl-block',REP.filter(r=>r.why==='fragment').map(r=>r.a+'|'+r.t)));
+let REJ=store.get('jl-rej',{}); // fragmenten die als verkeerd zijn gemeld, per nummer
+const saveBlock=()=>store.set('jl-block',[...BLOCK]);
 const REASONS={fragment:'Verkeerd fragment',jaar:'Jaartal klopt niet',naam:'Titel of artiest klopt niet'};
 
 // ---------- eigen lijst ----------
@@ -273,6 +290,7 @@ function jsonp(url){return new Promise((res,rej)=>{const cb='jl'+Math.random().t
 let cache=store.get('jl-cache2',{});
 const lastErrors=[];
 const pickBest=(list,a,t)=>{
+  const rej=REJ[a+'|'+t]||[];list=list.filter(r=>!rej.includes(r.url));
   const bad=/live|karaoke|instrumental|remix|cover|tribute|acoustic|re-?record|sped up|slowed/i;
   let best=null,score=0;
   for(const r of list){
@@ -316,12 +334,24 @@ const PTS={a:3,t:3,y:5};
 const HINTS={dec:2,letter:1,cover:3};
 // Jaarpunten: precies goed 5, daarna aflopend tot 1 punt aan de rand van de marge
 function yearPts(d,tol){if(d==null)return 0;if(d===0)return PTS.y;if(d>tol)return 0;return Math.max(1,PTS.y-Math.ceil(d/tol*4))}
+// bekende covers: de artiest van het origineel telt ook als goed
+const COVERS={};
+[['Whitney Houston','I Will Always Love You','Dolly Parton'],['Jeff Buckley','Hallelujah','Leonard Cohen'],['Johnny Cash','Hurt','Nine Inch Nails'],
+ ['Michael Andrews ft. Gary Jules','Mad World','Tears for Fears'],['Soft Cell','Tainted Love','Gloria Jones'],['Joe Cocker','With a Little Help from My Friends','The Beatles'],
+ ['The Jimi Hendrix Experience','All Along the Watchtower','Bob Dylan'],["Sinéad O'Connor",'Nothing Compares 2 U','Prince'],["Guns N' Roses","Knockin' on Heaven's Door",'Bob Dylan'],
+ ['Fugees','Killing Me Softly','Roberta Flack'],['UB40','Red Red Wine','Neil Diamond'],['Aretha Franklin','Respect','Otis Redding'],['Ike & Tina Turner','Proud Mary','Creedence Clearwater Revival'],
+ ['Metallica','Whiskey in the Jar','Thin Lizzy'],['Nirvana','The Man Who Sold the World','David Bowie'],['Amy Winehouse & Mark Ronson','Valerie','The Zutons'],
+ ['Natalie Imbruglia','Torn','Ednaswap'],["Phil Collins","You Can't Hurry Love",'The Supremes'],['Hermes House Band','I Will Survive','Gloria Gaynor'],
+ ['Eva Cassidy','Fields of Gold','Sting'],['Joe Cocker','You Are So Beautiful','Billy Preston'],['Ram Jam','Black Betty','Lead Belly'],['Kaoma','Lambada','Los Kjarkas']
+].forEach(([a,t,o])=>{COVERS[anorm(a)+'|'+anorm(t)]=o});
+const coverOf=s=>COVERS[anorm(s[0])+'|'+anorm(s[1])];
 function judge(s,guess,mc,pickKey){
-  let aOk,tOk;
+  let aOk,tOk,cover=null;
   if(mc){aOk=tOk=pickKey===s[0]+'|'+s[1]}
-  else{aOk=artistOk(guess.a,s[0]);tOk=titleOk(guess.t,s[1])}
+  else{aOk=artistOk(guess.a,s[0]);tOk=titleOk(guess.t,s[1]);
+    const o=coverOf(s);if(!aOk&&o&&artistOk(guess.a,o)){aOk=true;cover=o}}
   const gy=parseInt(guess.y,10),yd=isNaN(gy)?null:Math.abs(gy-s[2]);
-  return {aOk,tOk,gy:isNaN(gy)?null:gy,yd};
+  return {aOk,tOk,gy:isNaN(gy)?null:gy,yd,cover};
 }
 const ROUNDTHEMES=[['dec1960','Jaren 60'],['dec1970','Jaren 70'],['dec1980','Jaren 80'],['dec1990','Jaren 90'],['dec2000','Jaren 00'],['dec2010','Jaren 10'],['nl','Nederlandstalig & Vlaams'],['film','Filmmuziek'],['ohw','One-hit wonders'],['zomer','Zomerhits'],['esc','Eurovisie'],['h','Hiphop'],['d','Dance'],['r','Rock'],['s','Soul & disco'],['f','Feestnummers']];
 const rtLabel=k=>(ROUNDTHEMES.find(x=>x[0]===k)||[k,k])[1];
@@ -331,7 +361,7 @@ const rtMatch=(s,k)=>k.startsWith('dec')?dec(s[2])===+k.slice(3):tags(s).include
 let S=store.get('jl-game',null);
 if(S&&S.v!==VERSION)S=null; // oude spelversie: opnieuw beginnen
 const save=()=>store.set('jl-game',S);
-let setup=Object.assign({names:['Speler 1','Speler 2'],team:[0,1],teams:false,target:10,rounds:10,game:'punten',mode:'type',decades:DECADES.slice(),theme:'all',timer:0,diff:'normaal',samen:false,themeRounds:true,finale:true},store.get('jl-setup',{}));
+let setup=Object.assign({names:['Speler 1','Speler 2'],team:[0,1],teams:false,target:10,rounds:10,game:'punten',mode:'type',decades:DECADES.slice(),theme:'all',timer:0,diff:'normaal',samen:false,themeRounds:true,finale:true,steal:true},store.get('jl-setup',{}));
 let customText=store.get('jl-custom','');
 const saveSetup=()=>store.set('jl-setup',setup);
 const audio=new Audio();audio.preload='auto';
@@ -373,7 +403,7 @@ function startGame(){
     let c=0;for(let r=3;r<=setup.rounds;r+=3){if(setup.finale&&r===setup.rounds)break;if(!cands.length)break;plan[r]=cands[c++%cands.length]}
   }
   S={v:VERSION,game:setup.game,samen,teams:setup.teams,custom,players,
-     cur:0,target:setup.target,rounds:setup.rounds,mode:setup.mode,timer:samen?0:setup.timer,diff:setup.diff,deck:pool,plan,finale:pg&&setup.finale,
+     cur:0,target:setup.target,rounds:setup.rounds,mode:setup.mode,timer:samen?0:setup.timer,diff:setup.diff,deck:pool,plan,finale:pg&&setup.finale,steal:pg&&!samen&&setup.steal,
      phase:'load',song:null,slot:null,opts:null,pick:null,guess:{a:'',t:'',y:''},hints:{},joker:false,deadline:null,result:null,clip:null};
   S.phase=(players.length>1&&!samen)||isSpecial(1)?'handoff':'load';
   save();go();
@@ -385,8 +415,11 @@ function drawIdx(){
   if(sp.theme){for(let k=S.deck.length-1;k>=0;k--)if(rtMatch(SONGS[S.deck[k]],sp.theme))return S.deck.splice(k,1)[0]}
   return S.deck.pop();
 }
+const warmA=new Audio();warmA.preload='auto';
+const warm=p=>{if(p&&p.url){try{warmA.src=p.url;warmA.load()}catch(e){}}return p};
+function laterLoader(isLoading){setTimeout(()=>{if(isLoading())render()},250)}
 async function loadSong(){
-  S.phase='loading';render();
+  S.phase='loading';laterLoader(()=>view==='spel'&&S&&S.phase==='loading');
   for(let tries=0;tries<6&&S.deck.length;tries++){
     const i=drawIdx();
     try{
@@ -396,7 +429,7 @@ async function loadSong(){
       S.si=0;S.guesses=[];S.sstep='enter';S.clip=newClip(S.diff);
       if(S.mode==='mc')S.opts=mcOptions(SONGS,SONGS[i]);
       S.phase='play';save();setSrc(p.url,S.clip);render();autoPlay();
-      const nx=S.deck[S.deck.length-1];if(nx!=null)prefetch={i:nx,p:findPreview(SONGS[nx]).catch(()=>null)};
+      const nx=S.deck[S.deck.length-1];if(nx!=null)prefetch={i:nx,p:findPreview(SONGS[nx]).then(warm).catch(()=>null)};
       return;
     }catch(e){}
   }
@@ -421,6 +454,8 @@ function check(timeUp){
     const total=(aP+tP+yP+fast)*mult-cost;if(S.joker)p.joker=0;
     p.pts+=total;p.played++;if(j.yd===0)p.exact++;
     S.result={...j,aP,tP,yP,fast,total,cost,joker:S.joker,finale:sp.finale,timeUp:!!timeUp,a:S.guess.a,t:S.guess.t};
+    sfx(j.aOk&&j.tOk&&j.yd===0?'top':total>0?'good':'bad');
+    if(S.steal&&S.players.length>1&&(!j.aOk||!j.tOk)){S.stealer=(S.cur+1)%S.players.length;S.sguess={a:'',t:'',y:''};S.spick=null;S.phase='steal';save();render();return}
   }else{
     const cards=p.cards;
     let placed=S.slot!=null&&slotFits(cards,S.slot,y),saved=false,earned=false;
@@ -429,7 +464,20 @@ function check(timeUp){
     const yPts=j.yd===0?3:j.yd===1?1:0;
     p.bonus+=(j.aOk?1:0)+(j.tOk?1:0)+yPts;
     S.result={...j,placed,saved,earned,yPts,timeUp:!!timeUp,noSlot:S.slot==null,a:S.guess.a,t:S.guess.t};
+    sfx(placed||saved?'good':'bad');
   }
+  S.phase='reveal';save();render();
+}
+// stelen: de volgende speler raadt wat nog open is, voor de helft van de punten (naar boven afgerond)
+function doSteal(pass){
+  const s=SONGS[S.song],q=S.players[S.stealer],r=S.result,sp=special(S.players[S.cur].played),mc=S.mode==='mc';
+  let aOk=false,tOk=false,pts=0;
+  if(!pass){const j=judge(s,S.sguess,mc,S.spick);
+    if(mc){aOk=tOk=j.aOk;pts=j.aOk?Math.ceil((PTS.a+PTS.t)/2):0}
+    else{aOk=!r.aOk&&j.aOk;tOk=!r.tOk&&j.tOk;pts=(aOk?Math.ceil(PTS.a/2):0)+(tOk?Math.ceil(PTS.t/2):0)}
+    pts*=sp.finale?2:1}
+  q.pts+=pts;r.steal={name:who(q),color:q.color,aOk,tOk,pts,pass:!!pass};
+  if(!pass)sfx(pts?'good':'bad');
   S.phase='reveal';save();render();
 }
 // samen raden: iedereen heeft een antwoord ingevuld
@@ -440,7 +488,7 @@ function checkSamen(){
     const aP=j.aOk?PTS.a:0,tP=j.tOk?PTS.t:0,yP=yearPts(j.yd,5),total=(aP+tP+yP)*(g.joker?2:1)*(sp.finale?2:1);
     if(g.joker)p.joker=0;p.pts+=total;p.played++;if(j.yd===0)p.exact++;
     return {...j,aP,tP,yP,total,joker:!!g.joker,a:g.a,t:g.t,pick:g.pick}});
-  S.result={rows,finale:sp.finale};S.phase='reveal';save();render();
+  S.result={rows,finale:sp.finale};S.phase='reveal';sfx(rows.some(x=>x.total>0)?'good':'bad');save();render();
 }
 function gameOver(){
   if(S.game==='punten')return S.players.every(p=>p.played>=S.rounds);
@@ -469,7 +517,7 @@ function updateTimer(){
 const grooves=[88,78,68,58,50].map(r=>`<circle cx="100" cy="100" r="${r}" fill="none" stroke="#25222b" stroke-width="1"/>`).join('');
 const vinylSvg=art=>`<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="lab"><circle cx="100" cy="100" r="40"/></clipPath></defs><circle cx="100" cy="100" r="98" fill="#0b0a0d"/>${grooves}<path d="M100 8 A92 92 0 0 1 180 54" stroke="#3a3542" stroke-width="3" fill="none" stroke-linecap="round"/>${art?`<image href="${esc(art)}" x="60" y="60" width="80" height="80" clip-path="url(#lab)" preserveAspectRatio="xMidYMid slice"/><circle cx="100" cy="100" r="4" fill="#0b0a0d"/>`:`<circle cx="100" cy="100" r="38" fill="#ff3d8b"/><circle cx="100" cy="100" r="30" fill="none" stroke="#ff7fb2" stroke-width="1.5"/>`}</svg>`;
 const vinyl=vinylSvg('');
-const deckHtml=extra=>`<div class="deck"><button class="vinyl" id="play" aria-label="Fragment afspelen of pauzeren">${vinyl}<span class="lbl" id="lbl">▶ Speel</span></button><div class="bar"><i id="prog"></i></div><div class="row" style="justify-content:center"><button id="restart">↺ Opnieuw beginnen</button></div>${extra}</div>`;
+const deckHtml=extra=>`<div class="deck"><button class="vinyl" id="play" aria-label="Fragment afspelen of pauzeren">${vinyl}<span class="lbl" id="lbl">▶ Speel</span></button><div class="bar"><i id="prog"></i></div><div class="row" style="justify-content:center"><button id="restart">↺ Opnieuw beginnen</button></div><p class="amsg" id="amsg" aria-live="polite"></p>${extra}</div>`;
 const yearInput=(v,label)=>`<div><label for="gyn" class="note">${label}</label><div class="yr"><button data-ystep="-1" aria-label="Jaar lager">−</button><input type="range" id="gy" min="1950" max="2026" step="1" value="${v||1990}" aria-label="Jaar (schuif)"><button data-ystep="1" aria-label="Jaar hoger">+</button><input type="number" id="gyn" inputmode="numeric" min="1950" max="2026" placeholder="jaar" value="${esc(v||'')}"></div></div>`;
 const guessHtml=(mode,opts,pick,guess,artistOnly)=>mode==='mc'
   ?`<div class="opts">${opts.map(([a,t])=>{const k=a+'|'+t;return `<button data-opt="${esc(k)}" aria-pressed="${pick===k}">${esc(a)} – ${esc(t)}</button>`}).join('')}</div>`
@@ -481,17 +529,18 @@ function factHtml(s){
   if(pos)f=`Top 2000 van 2026: plek ${pos}${hp&&hp<pos?` · hoogste plek ooit: ${hp}`:hp===pos?' · de hoogste plek ooit':''}`;
   else if(hp)f=`Stond eerder in de Top 2000 (hoogste plek ${hp}), in 2026 niet meer`;
   const tg=tags(s).trim().split(' ').filter(k=>TAGNAMES[k]);
+  const o=coverOf(s);if(o)f+=(f?'<br>':'')+`Dit is een cover; het origineel is van ${esc(o)}`;
   return (f?`<p class="fact">${f}</p>`:'')+(tg.length?`<div class="tagc">${tg.map(k=>`<span>${TAGNAMES[k]}</span>`).join('')}</div>`:'');
 }
 let lastReveal=null;
 function revealCard(s,art){lastReveal=s;amb(art,s[2]);
   return `<div class="panel reveal"><button class="vinyl" id="play" aria-label="Fragment afspelen of pauzeren">${vinylSvg(art)}</button>
-  <div class="info"><div class="yearpill">${s[2]}</div><div class="rtitle">${esc(s[1])}</div><div>${esc(s[0])}</div>${factHtml(s)}
-  <div class="rep" id="rep"><button class="link" id="repbtn">Klopt hier iets niet?</button></div></div></div>`}
+  <div class="info"><div class="yearpill">${s[2]}</div><div class="rtitle">${esc(s[1])}</div><div>${esc(s[0])}</div>
+  <details class="more2"><summary>Meer over dit nummer</summary>${factHtml(s)}<div class="rep" id="rep"><button class="link" id="repbtn">Klopt hier iets niet?</button></div></details></div></div>`}
 function answerLines(r,mc,yLabel){
   const L=[];
   if(mc)L.push(r.aOk?line('ok','✓',`Juiste keuze${yLabel.ab}`):line('bad','✕','Verkeerde keuze'));
-  else{L.push(r.aOk?line('ok','✓',`Artiest goed${yLabel.a}`):line('bad','✕',`Artiest fout${r.a?` (je zei: ${esc(r.a)})`:''}`));
+  else{L.push(r.aOk?line('ok','✓',`Artiest goed${r.cover?` (je noemde de originele artiest, ${esc(r.cover)})`:''}${yLabel.a}`):line('bad','✕',`Artiest fout${r.a?` (je zei: ${esc(r.a)})`:''}`));
        L.push(r.tOk?line('ok','✓',`Titel goed${yLabel.t}`):line('bad','✕',`Titel fout${r.t?` (je zei: ${esc(r.t)})`:''}`))}
   if(r.gy==null)L.push(line('bad','–','Geen jaar gekozen'));
   else L.push(yLabel.yOk?line('ok','✓',`${r.gy}: ${r.yd===0?'precies goed':r.yd+' jaar ernaast'}${yLabel.y}`):line('bad','✕',`${r.gy}: ${r.yd} jaar ernaast`));
@@ -510,7 +559,7 @@ function timeline(p,interactive,hl){
   return `<div class="tl">${h}</div>`;
 }
 const board=(hl=S.cur)=>`<div class="board">${S.players.map((p,i)=>{const pg=S.game==='punten';
-  const sub=pg?(p.joker?'joker nog over':'joker gebruikt'):`${p.bonus} bonus${p.net?' · <span class="net">vangnet</span>':p.streak?` · reeks ${p.streak}/3`:''}`;
+  const sub=pg?(p.joker&&i===hl&&S.joker&&S.phase==='play'?'<span class="jk">★ joker ingezet</span>':p.joker?'joker nog over':'joker gebruikt'):`${p.bonus} bonus${p.net?' · <span class="net">vangnet</span>':p.streak?` · reeks ${p.streak}/3`:''}`;
   return `<div class="sc ${i===hl?'on':''}" style="--pc:${p.color}"><span class="nm">${esc(p.name)}</span>${p.members?`<span class="mem">${esc(p.members.join(', '))}</span>`:''}<b>${pg?p.pts:p.cards.length+'/'+S.target}</b><small>${sub}</small></div>`}).join('')}</div>`;
 const banners=sp=>(sp.theme?`<div class="banner"><small>Themaronde</small><b>${esc(rtLabel(sp.theme))}</b></div>`:'')+(sp.finale?`<div class="banner fin"><small>Finale</small><b>Alle punten tellen dubbel</b></div>`:'');
 const taglines=sp=>(sp.theme?`<span class="tagline">Themaronde: ${esc(rtLabel(sp.theme))}</span> `:'')+(sp.finale?`<span class="tagline fin">Finale: punten ×2</span>`:'');
@@ -549,19 +598,27 @@ function renderSpel(){
     app.innerHTML=`<div class="center"><h2>${tie?'Gelijkspel!':esc(r[0].name)+' wint!'}</h2><div class="rank">${r.map(x=>`<div style="--pc:${x.color}"><span>${esc(x.name)}${x.members?`<br><small class="note">${esc(x.members.join(', '))}</small>`:''}</span><span>${pg?`${x.pts} punten · ${x.exact}× jaar exact`:`${x.cards.length} kaarten · ${x.bonus} bonus`}</span></div>`).join('')}</div><button class="main" id="again">Nog een potje</button></div>`+
       (pg?'':`<div class="tl-wrap"><h3>Tijdlijn van ${esc(r[0].name)}</h3><div class="tl">${r[0].cards.map(i=>card(i)).join('')}</div></div>`);return}
   const timerEl=S.timer?`<div class="timer" id="timer">${S.deadline?Math.max(0,Math.ceil((S.deadline-Date.now())/1000)):S.timer} s</div><p class="note">${S.deadline?'De tijd loopt':'De tijd start zodra het fragment speelt'}</p>`:`<p class="note">${S.clip?'Moeilijk: stukje van 10 seconden':'Fragment van 30 seconden'}</p>`;
+  if(S.phase==='steal'){
+    const q=S.players[S.stealer],r=S.result,mc=S.mode==='mc',open=[!r.aOk&&'de artiest',!r.tOk&&'de titel'].filter(Boolean);
+    const inputs=mc?`<div class="opts">${S.opts.filter(([a,t])=>a+'|'+t!==S.pick).map(([a,t])=>{const k=a+'|'+t;return `<button data-spick="${esc(k)}" aria-pressed="${S.spick===k}">${esc(a)} – ${esc(t)}</button>`}).join('')}</div>`
+      :(!r.aOk?`<div class="ac"><label for="ga" class="note">Artiest</label><input type="text" id="ga" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug-ga" value="${esc(S.sguess.a)}"><ul class="sug" id="sug-ga" role="listbox" hidden></ul></div>`:'')+
+       (!r.tOk?`<div class="ac"><label for="gt" class="note">Titel</label><input type="text" id="gt" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug-gt" value="${esc(S.sguess.t)}"><ul class="sug" id="sug-gt" role="listbox" hidden></ul></div>`:'');
+    app.innerHTML=board(S.stealer)+`<div class="stage">${deckHtml('')}<div class="guess steal"><p class="round">Stelen</p><h2>${esc(who(q))} mag stelen!</h2>
+      <p class="note">${esc(who(p))} had niet alles goed. Raad ${mc?'het juiste nummer':open.join(' en ')} en krijg de helft van de punten (${mc?Math.ceil((PTS.a+PTS.t)/2):Math.ceil(PTS.a/2)+' per onderdeel'}).</p>
+      ${inputs}<div class="row"><button class="main" id="sgo">Stelen</button><button id="spass">Pas</button></div></div></div>`;
+    syncPlay();return}
   if(S.phase==='play'&&S.samen){
     const sp=special(roundNo()),q=S.players[S.si],last=S.si===S.players.length-1;
     if(S.sstep==='hand'){app.innerHTML=board(S.si)+`<div class="center"><h2>Geef door aan ${esc(q.name)}</h2><p class="note">Het fragment speelt gewoon door. De antwoorden van de anderen blijven verborgen.</p><button class="main" id="sready">Ik ben ${esc(q.name)}</button></div>`;return}
     app.innerHTML=board(S.si)+`<div class="stage">${deckHtml(timerEl)}
       <div class="guess"><p class="round">Ronde ${roundNo()} van ${S.rounds} · ${esc(q.name)} (${S.si+1} van ${S.players.length})</p>${taglines(sp)}${guessHtml(S.mode,S.opts,S.pick,S.guess)}${yearInput(S.guess.y,'Jaartal (precies goed 5 punten, tot 5 jaar ernaast nog punten)')}
-      ${q.joker?`<div><button class="joker" id="joker" aria-pressed="${S.joker}">${S.joker?'Joker ingezet: dubbele punten':'Joker inzetten (1× per spel)'}</button></div>`:''}
+      ${q.joker?jokerBtn():''}
       <div><button class="main" id="ssave">${last?'Klaar: laat de antwoorden zien':'Klaar: verberg en geef door'}</button></div></div></div>`;
     syncPlay();return}
   if(S.phase==='play'&&pg){
     const sp=special(roundNo());
-    const jokerBtn=p.joker?`<div><button class="joker" id="joker" aria-pressed="${S.joker}">${S.joker?'Joker ingezet: dubbele punten':'Joker inzetten (1× per spel, dubbele punten)'}</button></div>`:'';
     app.innerHTML=board()+`<div class="stage">${deckHtml(timerEl)}
-      <div class="guess"><p class="round">${esc(who(p))} · ronde ${roundNo()} van ${S.rounds}</p>${taglines(sp)}${guessHtml(S.mode,S.opts,S.pick,S.guess)}${yearInput(S.guess.y,'Jaartal (precies goed 5 punten, tot 5 jaar ernaast nog punten)')}${hintsHtml()}${jokerBtn}
+      <div class="guess"><p class="round">${esc(who(p))} · ronde ${roundNo()} van ${S.rounds}</p>${taglines(sp)}${guessHtml(S.mode,S.opts,S.pick,S.guess)}${yearInput(S.guess.y,'Jaartal (precies goed 5 punten, tot 5 jaar ernaast nog punten)')}${hintsHtml()}${p.joker?jokerBtn():''}
       <div><button class="main" id="check">Controleer</button></div></div></div>`;
     syncPlay();if(S.deadline&&!tick)startTick();return}
   if(S.phase==='play'){
@@ -588,6 +645,8 @@ function renderSpel(){
       if(r.joker)L.push(line('gd','★','Joker: punten verdubbeld'));
       if(r.finale)L.push(line('gd','★','Finale: punten verdubbeld'));
       if(r.cost)L.push(line('bad','−',`Hints gekocht: −${r.cost}`));
+      if(r.steal){const st=r.steal,what=[st.aOk&&'de artiest',st.tOk&&'de titel'].filter(Boolean);
+        L.push(st.pass?line('gd','⇄',`${esc(st.name)} paste`):st.pts?line('ok','⇄',`${esc(st.name)} stal ${S.mode==='mc'?'het nummer':what.join(' en ')}: +${st.pts}`):line('bad','⇄',`${esc(st.name)} probeerde te stelen, maar had het ook niet`))}
       app.innerHTML=board()+`<div class="stage">${revealCard(s,S.preview.art)}
         <div class="res"><div class="pts">${r.total>=0?'+':''}${r.total}</div>${L.join('')}${nextBtn}</div></div>`;return}
     const L=[];
@@ -614,6 +673,7 @@ const RULES={
     <li><b>Joker:</b> één keer per spel zet je je joker in. Die ronde telt dubbel.</li>
     <li><b>Hints:</b> koop het decennium (−2), de beginletter van de artiest (−1) of de hoes (−3).</li>
     <li><b>Themarondes</b> en een <b>finale</b> waarin alles dubbel telt maken het spannend.</li>
+    <li><b>Stelen:</b> had de speler de artiest of titel fout? Dan mag de volgende speler het stelen voor de helft van de punten.</li>
     <li><b>Snelheidsbonus:</b> met tijdslimiet krijg je +1 als je binnen de helft van de tijd antwoordt.</li>
     <li>Gelijkspel? Dan wint wie de meeste jaartallen precies goed had.</li>`,
   tijdlijn:`<li>Je legt elk nummer op de juiste plek tussen je kaarten. Goed gelegd? Dan mag je de kaart houden.</li>
@@ -648,7 +708,7 @@ function renderSetup(){
   ${pg?`<div class="opt"><span class="lab">Wie raadt er?</span>${chips('samen',setup.samen,[[false,'Om de beurt een eigen nummer'],[true,'Samen raden: iedereen hetzelfde nummer']])}<p class="note">${setup.samen?'Iedereen vult om de beurt een verborgen antwoord in. Daarna zie je alle antwoorden naast elkaar.':'Elke speler krijgt een eigen fragment.'}</p></div>`:''}
   ${pg&&setup.samen?'':`<div class="opt"><span class="lab">Tijd per beurt</span>${chips('timer',setup.timer,[[0,'Geen'],[30,'30 s'],[45,'45 s'],[60,'60 s']])}</div>`}
   ${pg?`<div class="opt"><span class="lab">Rondes${setup.samen?'':' per speler'}</span>${chips('rounds',setup.rounds,[[5,'5'],[10,'10'],[15,'15']])}</div>
-      <div class="opt"><span class="lab">Extra's</span>${chips('trounds',setup.themeRounds,[[true,'Themarondes aan'],[false,'Uit']])}<p class="note">Elke derde ronde heeft een thema, zoals de jaren 80 of filmmuziek.</p>${chips('finale',setup.finale,[[true,'Finale dubbel aan'],[false,'Uit']])}<p class="note">In de laatste ronde tellen alle punten dubbel.</p></div>`
+      <div class="opt"><span class="lab">Extra's</span>${chips('trounds',setup.themeRounds,[[true,'Themarondes aan'],[false,'Uit']])}<p class="note">Elke derde ronde heeft een thema, zoals de jaren 80 of filmmuziek.</p>${chips('finale',setup.finale,[[true,'Finale dubbel aan'],[false,'Uit']])}<p class="note">In de laatste ronde tellen alle punten dubbel.</p>${setup.samen?'':`${chips('steal',setup.steal,[[true,'Stelen aan'],[false,'Uit']])}<p class="note">Had iemand de artiest of titel fout? Dan mag de volgende speler dat stelen voor de helft van de punten.</p>`}</div>`
       :`<div class="opt"><span class="lab">Kaarten om te winnen</span>${chips('target',setup.target,[[5,'5'],[8,'8'],[10,'10'],[15,'15']])}</div>`}
   <div class="opt"><details ${setup.theme==='eigen'?'open':''}><summary>Eigen nummers toevoegen</summary>
     <div style="display:grid;gap:8px;margin-top:8px"><label for="custom" class="note">Eén nummer per regel: Artiest - Titel - Jaar</label>
@@ -660,20 +720,23 @@ function renderSetup(){
 
 // ---------- oefenarena ----------
 const emptyStats=()=>({n:0,pts:0,a:0,t:0,yin:0,exact:0,streak:0,best:0,byDec:{}});
-let P=Object.assign({theme:'all',decades:DECADES.slice(),mode:'type',tol:5,diff:'normaal',repeat:true,retry:[],phase:'idle',cur:null,guess:{a:'',t:'',y:''},pick:null,opts:null,result:null,stats:emptyStats(),hist:[]},store.get('jl-oefen',{}));
+let P=Object.assign({theme:'all',decades:DECADES.slice(),mode:'type',tol:5,diff:'normaal',repeat:true,retry:[],retryOnly:false,sub:'play',sess:{n:0,pts:0},phase:'idle',cur:null,guess:{a:'',t:'',y:''},pick:null,opts:null,result:null,stats:emptyStats(),hist:[]},store.get('jl-oefen',{}));
 const saveP=()=>store.set('jl-oefen',P);
-let pDeck=[],pPrefetch=null;
+let pDeck=[],pPrefetch=null,pMsg='';
 const pSongs=()=>BASE.concat(parseCustom(customText));
 function pBuildDeck(){const songs=pSongs(),recent=new Set([...P.hist.map(h=>h.a+'|'+h.t),...P.retry.map(r=>skey(r.s))]);
   let pool=poolFor(songs,P).map(i=>songs[i]);const fresh=pool.filter(s=>!recent.has(skey(s)));
   pDeck=shuffle(fresh.length>=5?fresh:pool);}
 async function pLoad(){
-  // herhaalstapel: een fout nummer komt na 5 tot 10 nummers terug
-  const k=P.repeat?P.retry.findIndex(r=>r.due<=P.stats.n):-1;
-  let forced=k>=0?P.retry.splice(k,1)[0].s:null;
+  pMsg='';
+  // alleen de herhaalstapel oefenen
+  if(P.retryOnly&&!P.retry.length){P.retryOnly=false;pMsg='Je herhaalstapel is leeg. Je oefent weer gewoon verder.'}
+  // herhaalstapel: een gemist nummer komt na 5 tot 10 nummers terug
+  const k=P.retryOnly?0:P.repeat?P.retry.findIndex(r=>r.due<=P.stats.n):-1;
+  let forced=k>=0&&P.retry.length?P.retry.splice(k,1)[0].s:null;
   if(!forced&&!pDeck.length)pBuildDeck();
   if(!forced&&!pDeck.length){P.phase='idle';render();return}
-  P.phase='loading';render();
+  P.phase='loading';P.sub='play';laterLoader(()=>view==='oefen'&&P.phase==='loading');
   for(let tries=0;tries<6&&(forced||pDeck.length);tries++){
     const s=forced||pDeck.pop(),isRetry=!!forced;forced=null;
     try{
@@ -683,11 +746,15 @@ async function pLoad(){
       P.opts=P.mode==='mc'?mcOptions(pSongs(),s):null;
       P.phase='play';saveP();setSrc(p.url,P.cur.clip);render();autoPlay();
       if(!pDeck.length)pBuildDeck();
-      const nx=pDeck[pDeck.length-1];if(nx)pPrefetch={s:nx,p:findPreview(nx).catch(()=>null)};
+      const nx=pDeck[pDeck.length-1];if(nx)pPrefetch={s:nx,p:findPreview(nx).then(warm).catch(()=>null)};
       return;
     }catch(e){}
   }
   P.phase='neterr';render();
+}
+function pSkip(){ // overslaan: telt niet mee
+  if(P.cur&&P.cur.retry)P.retry.unshift({s:P.cur.s,due:P.stats.n});
+  prime();pLoad();
 }
 function pCheck(){
   clip=null;
@@ -697,18 +764,20 @@ function pCheck(){
   st.n++;st.pts+=aP+tP+yP;if(j.aOk)st.a++;if(j.tOk)st.t++;if(yIn)st.yin++;if(j.yd===0)st.exact++;
   st.streak=yIn?st.streak+1:0;st.best=Math.max(st.best,st.streak);
   const bd=st.byDec[d]||(st.byDec[d]={n:0,ok:0,a:0});bd.n++;if(yIn)bd.ok++;if(j.aOk)bd.a++;
+  P.sess.n++;P.sess.pts+=aP+tP+yP;
   const allOk=j.aOk||j.tOk||yIn;let again=false; // alleen terug als je echt niets wist
   if(P.repeat&&!allOk&&!P.retry.some(r=>skey(r.s)===skey(s))){P.retry.push({s,due:st.n+5+(Math.random()*6|0)});again=true}
   P.result={...j,aP,tP,yP,yIn,a:P.guess.a,t:P.guess.t,again,retryOk:P.cur.retry&&allOk};
   P.hist.unshift({a:s[0],t:s[1],y:s[2],gy:j.gy,aOk:j.aOk,tOk:j.tOk,yIn,pts:aP+tP+yP});P.hist=P.hist.slice(0,50);
+  sfx(j.aOk&&j.tOk&&j.yd===0?'top':aP+tP+yP>0?'good':'bad');
   P.phase='reveal';saveP();render();
 }
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
 function statsHtml(){
   const st=P.stats;
-  if(!st.n)return `<div class="sec"><h3>Je statistieken</h3><p class="note">Nog niets gespeeld. Je resultaten worden in deze browser bewaard.</p></div>`;
+  if(!st.n)return `<div class="sec"><p class="note">Nog niets gespeeld. Je resultaten worden in deze browser bewaard.</p></div>`;
   const decs=DECADES.filter(d=>st.byDec[d]);
-  return `<div class="sec"><h3>Je statistieken</h3>
+  return `<div class="sec">
   <div class="stats">
     <div class="stat"><b>${st.n}</b><span>nummers gespeeld</span></div>
     <div class="stat"><b>${(st.pts/st.n).toFixed(1)}</b><span>gemiddeld per nummer (max ${PTS.a+PTS.t+PTS.y})</span></div>
@@ -719,34 +788,52 @@ function statsHtml(){
     <div class="stat"><b>${st.streak}</b><span>reeks jaar goed nu (beste ${st.best})</span></div>
     ${P.repeat?`<div class="stat"><b>${P.retry.length}</b><span>nummers in de herhaalstapel</span></div>`:''}
   </div>
+  ${P.retry.length?`<div class="row"><button class="main" id="pretry">Oefen je herhaalstapel (${P.retry.length})</button></div>`:''}
   <h3>Jaar goed per decennium</h3>
   <div class="bars">${decs.map(d=>{const b=st.byDec[d],w=Math.round(b.ok/b.n*100);return `<div class="brow"><span>${String(d).slice(2)}'s</span><div class="btrack"><i style="width:${w}%;background:${COLORS[d]}"></i></div><span>${w}% van ${b.n}</span></div>`}).join('')}</div>
   <h3>Laatst geraden</h3>
   <ul class="hist">${P.hist.slice(0,10).map(h=>`<li><span><b>${esc(h.t)}</b> · ${esc(h.a)}<br><span class="m">${h.y}${h.gy!=null?` · jij: ${h.gy}`:''} · artiest ${h.aOk?'✓':'✕'} · titel ${h.tOk?'✓':'✕'} · jaar ${h.yIn?'✓':'✕'}</span></span><b>+${h.pts}</b></li>`).join('')}</ul>
   <div><button id="preset">Statistieken wissen</button></div></div>`;
 }
-function renderOefen(){
+function pSettingsInner(){
   const count=poolFor(pSongs(),P).length;
-  const settings=`<details class="panel" ${P.phase==='idle'?'open':''}><summary>Instellingen</summary><div style="display:grid;gap:12px">
-    ${themePanel(P,count,'pcount')}
-    <span class="lab">Moeilijkheid</span>${diffChips(P.diff)}
-    <span class="lab">Raden</span>${chips('mode',P.mode,[['type','Zelf typen'],['mc','Kies uit 4']])}
-    <span class="lab">Jaar telt als goed binnen</span>${chips('tol',P.tol,[[2,'±2 jaar'],[5,'±5 jaar'],[10,'±10 jaar']])}
-    <span class="lab">Herhaalstapel</span>${chips('repeat',P.repeat,[[true,'Aan'],[false,'Uit']])}<p class="note">Nummers waarvan je echt niets wist (artiest, titel én jaartal fout), komen na 5 tot 10 nummers nog eens terug.</p></div></details>`;
+  return `<h2>Instellingen</h2>${themePanel(P,count,'pcount')}
+    <div style="display:grid;gap:8px"><span class="lab">Moeilijkheid</span>${diffChips(P.diff)}</div>
+    <div style="display:grid;gap:8px"><span class="lab">Raden</span>${chips('mode',P.mode,[['type','Zelf typen'],['mc','Kies uit 4']])}</div>
+    <div style="display:grid;gap:8px"><span class="lab">Jaar telt als goed binnen</span>${chips('tol',P.tol,[[2,'±2 jaar'],[5,'±5 jaar'],[10,'±10 jaar']])}</div>
+    <div style="display:grid;gap:8px"><span class="lab">Herhaalstapel</span>${chips('repeat',P.repeat,[[true,'Aan'],[false,'Uit']])}<p class="note">Nummers waarvan je echt niets wist (artiest, titel én jaartal fout), komen na 5 tot 10 nummers nog eens terug.</p></div>
+    <div class="pclose"><button class="main" id="psetclose">Klaar</button></div>`;
+}
+function pSummary(){const th=THEMES.find(t=>t[0]===P.theme)[1];
+  return [th,P.theme==='eigen'||P.decades.length===DECADES.length?'alle decennia':P.decades.length+' decennia',P.diff,P.mode==='mc'?'kies uit 4':'zelf typen','jaar ±'+P.tol].join(' · ')}
+function renderOefen(){
+  const ss=P.sess;
+  const bar=`<div class="obar"><div class="seg" role="tablist" aria-label="Oefenarena"><button role="tab" data-sub="play" aria-selected="${P.sub!=='stats'}">Oefenen</button><button role="tab" data-sub="stats" aria-selected="${P.sub==='stats'}">Statistieken</button></div>
+    <span class="sess">${ss.n?`Deze sessie: <b>${ss.n}</b> ${ss.n===1?'nummer':'nummers'} · <b>${ss.pts}</b> punten · gem. ${(ss.pts/ss.n).toFixed(1)}`:'Nieuwe sessie'}${P.repeat?` · herhaalstapel <b>${P.retry.length}</b>`:''}${P.retryOnly?' · <b>alleen herhaalstapel</b>':''}</span>
+    <button class="icon" id="pgear" aria-label="Instellingen">⚙</button></div>`;
+  const dlg=`<dialog id="psetd" aria-label="Instellingen oefenarena"><div class="mbody" id="psetb">${pSettingsInner()}</div></dialog>`;
+  const msg=pMsg?`<p class="hintmsg" role="status">${esc(pMsg)}</p>`:'';
   let top='';
-  if(P.phase==='idle')top=`<div class="setup"><h2>Oefenarena</h2><p class="note">Oefen in je eigen tempo. Raad bij elk fragment de artiest, de titel en het jaartal. Artiest en titel leveren elk 3 punten op, het jaartal tot 5 (precies goed 5, aflopend tot 1 punt aan de rand van je marge).</p>${settings}<div><button class="main" id="pstart">Begin met oefenen</button></div></div>`;
+  if(P.sub==='stats')top=statsHtml();
+  else if(P.phase==='idle')top=`<div class="setup"><h2>Oefenarena</h2>${msg}<p class="note">Oefen in je eigen tempo. Raad bij elk fragment de artiest, de titel en het jaartal. Artiest en titel leveren elk 3 punten op, het jaartal tot 5 (precies goed 5, aflopend tot 1 punt aan de rand van je marge).</p>
+    <div class="panel"><span class="lab">Je instellingen</span><p class="note">${esc(pSummary())}</p><div><button id="pgear2">⚙ Instellingen aanpassen</button></div></div>
+    <div class="row"><button class="main" id="pstart">Begin met oefenen</button>${P.retry.length?`<button id="pretry">Oefen je herhaalstapel (${P.retry.length})</button>`:''}</div></div>`;
   else if(P.phase==='loading')top=loader;
   else if(P.phase==='neterr')top=netErr.replace('{ERR}',esc(lastErrors.slice(-3).join(' · ')||'onbekend')).replace('id="retry"','id="pnext"');
-  else if(P.phase==='play')top=`<div class="stage">${deckHtml(`<p class="note">${P.cur.clip?'Moeilijk: stukje van 10 seconden':'Oefenen · geen tijdslimiet'}</p>`)}
-    <div class="guess"><h2>Wat hoor je?</h2>${P.cur.retry?'<span class="tagline">Herhaling: deze had je eerder fout</span>':''}${guessHtml(P.mode,P.opts,P.pick,P.guess)}${yearInput(P.guess.y,`Jaartal (goed binnen ±${P.tol} jaar)`)}
-    <div class="row"><button class="main" id="pcheck">Controleer</button><button id="pgive">Weet ik niet</button></div></div></div>`;
-  else if(P.phase==='reveal'){const r=P.result;
+  else if(P.phase==='play')top=`${msg}<div class="stage">${deckHtml(`<p class="note">${P.cur.clip?'Moeilijk: stukje van 10 seconden':'Geen tijdslimiet'}</p>`)}
+    <div class="guess"><h2>Wat hoor je?</h2>${P.cur.retry?'<span class="tagline">Herhaling: deze wist je eerder niet</span>':''}${guessHtml(P.mode,P.opts,P.pick,P.guess)}${yearInput(P.guess.y,`Jaartal (goed binnen ±${P.tol} jaar)`)}
+    <div class="row"><button class="main" id="pcheck">Controleer</button><button id="pgive">Weet ik niet</button><button id="pskip">Overslaan</button></div><p class="note">Overslaan telt niet mee in je statistieken.</p></div></div>`;
+  else if(P.phase==='reveal'){const r=P.result,mc=P.mode==='mc';
+    const chip=(ok,txt,warm)=>`<span style="background:${ok?'var(--ok)':warm?'var(--gold)':'var(--bad)'}">${ok?'✓':'✕'} ${txt}</span>`;
+    const yTxt=r.gy==null?'geen jaar':r.yd===0?`${r.gy} precies`:`${r.gy}: ${r.yd} ernaast`;
     top=`<div class="stage">${revealCard(P.cur.s,P.cur.preview.art)}<div class="res"><div class="pts">+${r.aP+r.tP+r.yP}</div>
-    ${answerLines(r,P.mode==='mc',{ab:` +${PTS.a+PTS.t}`,a:` +${PTS.a}`,t:` +${PTS.t}`,y:` +${r.yP}`,yOk:r.yIn})}
-    ${r.again?line('gd','↻','Komt straks terug in de herhaalstapel'):''}${r.retryOk?line('ok','✓','Herhaling goed: van de stapel af'):''}
-    <div class="row"><button class="main" id="pnext">Volgend nummer</button></div><p class="note">Tip: veeg naar links voor het volgende nummer.</p></div></div>`}
-  app.innerHTML=top+(P.phase==='idle'?'':`<div class="sec">${settings}</div>`)+statsHtml();
-  if(P.phase==='play'||P.phase==='reveal')syncPlay();
+    <div class="res-c">${mc?chip(r.aOk,'keuze'):chip(r.aOk,'artiest')+chip(r.tOk,'titel')}${chip(r.yIn,yTxt,r.yd!=null&&r.yd<=P.tol*2)}</div>
+    ${r.cover?`<p class="note">Goed gerekend: ${esc(r.cover)} is de artiest van het origineel.</p>`:''}
+    ${!mc&&!r.aOk&&r.a?`<p class="note">Je zei: ${esc(r.a)}${!r.tOk&&r.t?` – ${esc(r.t)}`:''}</p>`:!mc&&!r.tOk&&r.t?`<p class="note">Je zei: ${esc(r.t)}</p>`:''}
+    ${r.again?line('gd','↻','Komt straks terug in de herhaalstapel'):''}${r.retryOk?line('ok','✓','Herhaling: nu wist je het, van de stapel af'):''}
+    <div class="row"><button class="main" id="pnext">Volgend nummer</button>${P.retryOnly?'<button id="pretrystop">Stop met de herhaalstapel</button>':''}</div><p class="note">Tip: veeg naar links voor het volgende nummer.</p></div></div>`}
+  app.innerHTML=bar+top+dlg;
+  if(P.sub!=='stats'&&(P.phase==='play'||P.phase==='reveal'))syncPlay();
 }
 
 // ---------- minispellen ----------
@@ -790,8 +877,8 @@ function speedTick(){if(!G||G.k!=='speed'||!G.end)return;const left=Math.max(0,M
   const el=document.getElementById('mt');if(el){el.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');el.classList.toggle('low',left<=15)}
   if(left<=0){if(G.cur&&G.phase==='play')G.log.push({s:G.cur.s,ok:false});miniEnd();render()}}
 function speedCheck(){const g=G,s=g.cur.s;
-  if(artistOk(g.guess.a,s[0])){g.score++;g.log.push({s,ok:true});speedNext()}
-  else{const i=document.getElementById('ga');if(i){i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake')}const n=document.getElementById('mmsg');if(n)n.textContent='Niet goed. Probeer opnieuw of sla over.'}}
+  if(artistOk(g.guess.a,s[0])){g.score++;g.log.push({s,ok:true});sfx('good');speedNext()}
+  else{sfx('bad');const i=document.getElementById('ga');if(i){i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake')}const n=document.getElementById('mmsg');if(n)n.textContent='Niet goed. Probeer opnieuw of sla over.'}}
 // wie is het?
 async function wieNext(){
   const g=G;g.round++;g.phase='loading';render();
@@ -805,7 +892,8 @@ async function wieNext(){
 }
 function wiePlay(i){const c=G.cur;if(i>c.step)return;if(c.on===i&&!audio.paused){audio.pause();return}c.on=i;setSrc(c.clips[i].p.url);playA().catch(()=>{});render()}
 function wieCheck(give){const c=G.cur;
-  if(!give&&artistOk(G.guess.a,c.artist)){const pts=3-c.step;G.score+=pts;G.log.push({a:c.artist,pts});c.pts=pts;G.phase='reveal';render();return}
+  if(!give&&artistOk(G.guess.a,c.artist)){const pts=3-c.step;sfx('good');G.score+=pts;G.log.push({a:c.artist,pts});c.pts=pts;G.phase='reveal';render();return}
+  if(!give)sfx('bad');
   if(c.step<c.clips.length-1){c.step++;c.on=c.step;G.guess={a:''};setSrc(c.clips[c.step].p.url);render();autoPlay();
     const n=document.getElementById('mmsg');if(n&&!give)n.textContent='Niet goed. Luister naar het volgende fragment.';return}
   c.pts=0;G.log.push({a:c.artist,pts:0});G.phase='reveal';render();
@@ -819,7 +907,7 @@ async function mPlay(i,s){const g=G;if(g.on===i&&!audio.paused){audio.pause();re
   try{const p=await findPreview(s);if(G!==g||g.on!==i)return;g.loadingI=null;setSrc(p.url);await playA()}catch(e){if(G===g){g.loadingI=null;g.on=-1;g.err=i}}render()}
 // reeks
 function reeksPick(older){const g=G,ok=older?g.cur[2]<=g.ref[2]:g.cur[2]>=g.ref[2];g.last={ok,s:g.cur,ref:g.ref};
-  if(ok){g.streak++;g.phase='ok'}else{miniEnd()}audio.pause();render()}
+  sfx(ok?'good':'bad');if(ok){g.streak++;g.phase='ok'}else{miniEnd()}audio.pause();render()}
 function reeksNext(){const g=G;g.ref=g.cur;g.cur=g.pool.pop();g.on=-1;if(!g.cur){miniEnd();render();return}g.phase='play';render()}
 const songCard=(s,i,showYear,extra='')=>{const g=G,playing=g.on===i&&!audio.paused;
   return `<div class="pick ${extra}"><div class="t">${esc(s[1])}</div><div>${esc(s[0])}</div>${showYear?`<div class="yy" style="background:${COLORS[dec(s[2])]}">${s[2]}</div>`:''}
@@ -872,11 +960,23 @@ function renderMini(){
 let clip=null,primeTok=0;
 function setSrc(url,c){clip=c||null;audio.src=url;if(clip){const st=clip.start;const f=()=>{try{audio.currentTime=st}catch(e){}};if(audio.readyState>=1)f();else audio.addEventListener('loadedmetadata',f,{once:true})}}
 function playA(){primeTok++;audio.muted=false;if(clip&&(audio.currentTime<clip.start-.5||audio.currentTime>=clip.start+clip.len)){try{audio.currentTime=clip.start}catch(e){}}return audio.play()}
-function autoPlay(){if(UI.autoplay)playA().catch(()=>syncPlay())}
+function amsg(t){const el=document.getElementById('amsg');if(el)el.textContent=t}
+function autoPlay(){if(UI.autoplay)playA().catch(()=>{syncPlay();amsg('Tik op de plaat om het fragment te starten.')})}
+// geluidseffecten bij goed en fout (kort, zacht, uit te zetten in het menu)
+let actx=null;
+function sfx(kind){if(!UI.sfx)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+  const N=kind==='top'?[[660,0],[880,.1],[1320,.2]]:kind==='good'?[[660,0],[990,.12]]:[[196,0],[156,.16]];const t0=actx.currentTime;
+  for(const [f,d] of N){const o=actx.createOscillator(),g=actx.createGain();o.type=kind==='bad'?'triangle':'sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(kind==='bad'?.18:.14,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+.28);
+    o.connect(g);g.connect(actx.destination);o.start(t0+d);o.stop(t0+d+.32)}}catch(e){}}
 // tijdens een klik alvast het geluid "ontgrendelen", zodat het volgende fragment vanzelf mag starten
 function prime(){if(!audio.src)return;const t=++primeTok;audio.muted=true;const p=audio.play();if(p)p.then(()=>{if(t===primeTok)audio.pause();audio.muted=false}).catch(()=>{audio.muted=false})}
 function syncPlay(){const b=document.getElementById('play'),l=document.getElementById('lbl');const on=!audio.paused&&!audio.muted;
   if(b)b.classList.toggle('spin',on);if(l)l.textContent=on?'❚❚ Pauze':(audio.currentTime>(clip?clip.start+.3:0)?'▶ Verder':'▶ Speel')}
+audio.addEventListener('playing',()=>{if(audio.muted)return;amsg('');
+  // eenmalige tip op telefoons: geluid uit of stille modus?
+  try{if(matchMedia('(pointer:coarse)').matches&&!sessionStorage.getItem('jl-tip')){sessionStorage.setItem('jl-tip','1');amsg('Hoor je niets? Zet het volume hoger en zet je telefoon niet op stil (op een iPhone: de schakelaar aan de zijkant).');setTimeout(()=>amsg(''),9000)}}catch(e){}});
+audio.addEventListener('error',()=>{if(audio.src&&!audio.src.startsWith('data:'))amsg('Het fragment laadt niet. Tik op Opnieuw beginnen, of meld het na het onthullen.')});
 audio.addEventListener('play',()=>{syncPlay();
   if(!audio.muted&&view==='spel'&&S&&S.phase==='play'&&S.timer&&!S.deadline){S.deadline=Date.now()+S.timer*1000;save();const n=document.querySelector('.deck .note');if(n)n.textContent='De tijd loopt';startTick()}});
 audio.addEventListener('pause',syncPlay);
@@ -885,10 +985,14 @@ audio.addEventListener('timeupdate',()=>{
   if(clip&&audio.currentTime>=clip.start+clip.len){audio.pause();audio.currentTime=clip.start}
   const i=document.getElementById('prog');if(!i)return;
   const f=clip?(audio.currentTime-clip.start)/clip.len:(audio.duration?audio.currentTime/audio.duration:0);i.style.width=Math.max(0,Math.min(1,f))*100+'%'});
-function togglePlay(){if(audio.paused||audio.muted){playA().catch(()=>{const l=document.getElementById('lbl');if(l)l.textContent='Kan niet afspelen'});return true}audio.pause();return false}
+function togglePlay(){if(audio.paused||audio.muted){playA().catch(()=>{const l=document.getElementById('lbl');if(l)l.textContent='Kan niet afspelen';amsg('Afspelen lukt niet. Controleer je internetverbinding en probeer het opnieuw.')});return true}audio.pause();return false}
 const keepY=f=>{const y=scrollY;f();scrollTo(0,y)};
+const jokerBtn=()=>`<div><button class="joker" id="joker" aria-pressed="${S.joker}">${S.joker?'★ Joker ingezet: deze ronde telt dubbel. Tik om terug te nemen':'Joker inzetten (1× per spel): deze ronde telt dubbel'}</button></div>`;
+// waarschuwing als er nog geen jaartal is gekozen; een tweede tik gaat toch door
+function yearCheck(b,g){if(g.y!==''||b.dataset.warned)return true;b.dataset.warned=1;
+  b.closest('.guess')?.querySelector('.warn')?.remove();b.closest('.row,div').insertAdjacentHTML('afterend','<p class="warn" role="alert">Je hebt nog geen jaartal gekozen. Tik nog een keer om zonder jaartal verder te gaan.</p>');return false}
 function setYear(target,v){v=Math.max(1950,Math.min(2026,v));target.y=String(v);const r=document.getElementById('gy'),o=document.getElementById('gyn');if(r)r.value=v;if(o)o.value=v}
-const curGuess=()=>view==='oefen'?P.guess:view==='mini'?G?.guess:S?.guess;
+const curGuess=()=>view==='oefen'?P.guess:view==='mini'?G?.guess:S?.phase==='steal'?S.sguess:S?.guess;
 const curSave=()=>view==='oefen'?saveP():view==='mini'?null:save();
 
 // ---------- suggesties bij typen ----------
@@ -949,7 +1053,8 @@ app.addEventListener('keydown',e=>{
   else if(e.key==='Enter'&&a>=0){e.preventDefault();e.stopImmediatePropagation();pickSug(input,items[a].dataset.val)}
   else if(e.key==='Escape'){hideSug(input)}
 },true);
-app.addEventListener('focusout',e=>{if(/^(ga|gt)$/.test(e.target.id)){const i=e.target;setTimeout(()=>{if(document.activeElement!==i)hideSug(i)},120)}});
+app.addEventListener('focusout',e=>{if(/^(ga|gt)$/.test(e.target.id)){const i=e.target;setTimeout(()=>{const a=document.activeElement;if(a!==i&&a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))hideSug(i)},120)}});
+document.addEventListener('click',e=>{if(!e.target.closest('.ac'))document.querySelectorAll('#ga,#gt').forEach(hideSug)});
 app.addEventListener('input',e=>{if(/^(ga|gt)$/.test(e.target.id))showSug(e.target)});
 
 // ---------- menu, thema, melden ----------
@@ -961,8 +1066,9 @@ function renderMenu(){
   mbody.innerHTML=`<h2>Menu</h2>
   <div style="display:grid;gap:8px"><h3>Weergave</h3>${chips('ui',UI.theme,[['dark','Donker'],['light','Licht']])}</div>
   <div style="display:grid;gap:8px"><h3>Automatisch afspelen</h3>${chips('auto',UI.autoplay,[[true,'Aan'],[false,'Uit']])}<p class="note">Start het fragment vanzelf bij een nieuw nummer. Sommige telefoons blokkeren dat; tik dan op de plaat.</p></div>
+  <div style="display:grid;gap:8px"><h3>Geluidseffecten</h3>${chips('sfx',UI.sfx,[[true,'Aan'],[false,'Uit']])}<p class="note">Een kort geluidje bij goed en fout.</p></div>
   <div style="display:grid;gap:8px"><h3>Op je beginscherm</h3>${standalone?'<p class="note">Jaarlijn draait al als app.</p>':`${installEvt?'<div><button class="main" id="install">Installeer als app</button></div>':''}<p class="note">iPhone: tik in Safari op de deelknop en kies "Zet op beginscherm". Android: open het menu van Chrome en kies "App installeren" of "Toevoegen aan startscherm".</p>`}</div>
-  <div style="display:grid;gap:8px"><h3>Gemelde nummers (${REP.length})</h3>${REP.length?`<ol class="replist">${REP.map(r=>`<li>${esc(r.a)} – ${esc(r.t)} (${r.y}): ${esc(REASONS[r.why]||r.why)}</li>`).join('')}</ol><p class="note">Nummers met een verkeerd fragment komen niet meer voorbij.</p><div class="row"><button id="repcopy">Kopieer de lijst</button><button id="repclear">Lijst wissen</button></div><p class="note" id="repmsg" aria-live="polite"></p>`:'<p class="note">Nog niets gemeld. Na het onthullen kun je melden dat een fragment, jaartal of naam niet klopt.</p>'}</div>
+  <div style="display:grid;gap:8px"><h3>Gemelde nummers (${REP.length})</h3>${REP.length?`<ol class="replist">${REP.map(r=>`<li>${esc(r.a)} – ${esc(r.t)} (${r.y}): ${esc(REASONS[r.why]||r.why)}</li>`).join('')}</ol><p class="note">Bij een verkeerd fragment zoekt Jaarlijn eerst een ander fragment; is er geen, dan komt het nummer niet meer voorbij.</p><div class="row"><button id="repcopy">Kopieer de lijst</button><button id="repclear">Lijst wissen</button></div><p class="note" id="repmsg" aria-live="polite"></p>`:'<p class="note">Nog niets gemeld. Na het onthullen kun je melden dat een fragment, jaartal of naam niet klopt.</p>'}</div>
   <div><button class="main" id="mclose">Sluiten</button></div>`;
 }
 document.getElementById('menubtn').addEventListener('click',()=>{renderMenu();menu.showModal()});
@@ -972,23 +1078,34 @@ menu.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ui){UI.theme=b.dataset.ui;saveUI();applyUI()}
   else if(b.dataset.auto){UI.autoplay=b.dataset.auto==='true';saveUI()}
+  else if(b.dataset.sfx){UI.sfx=b.dataset.sfx==='true';saveUI();sfx('good')}
   else if(b.id==='install'&&installEvt){installEvt.prompt();installEvt=null}
   else if(b.id==='repcopy'){const txt=REP.map(r=>`${r.a} - ${r.t} (${r.y}): ${REASONS[r.why]||r.why}`).join('\n');
     try{await navigator.clipboard.writeText(txt);document.getElementById('repmsg').textContent='Gekopieerd.'}catch(err){document.getElementById('repmsg').textContent='Kopiëren lukt niet in deze browser.'}return}
-  else if(b.id==='repclear'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Zeker weten? Klik nog eens';return}REP=[];BLOCK=new Set();store.set('jl-reports',REP)}
+  else if(b.id==='repclear'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Zeker weten? Klik nog eens';return}REP=[];BLOCK=new Set();REJ={};saveBlock();store.set('jl-rej',REJ);store.set('jl-reports',REP)}
   else if(b.id==='mclose'){menu.close();return}
   else return;
   renderMenu();
 });
 function report(why){const s=lastReveal;if(!s)return;
   if(!REP.some(r=>r.a===s[0]&&r.t===s[1]&&r.why===why))REP.push({a:s[0],t:s[1],y:s[2],why,at:Date.now()});store.set('jl-reports',REP);
-  if(why==='fragment'){BLOCK.add(skey(s));delete cache[skey(s)];store.set('jl-cache2',cache)}
-  const el=document.getElementById('rep');if(el)el.innerHTML=`<p class="note" role="status">Gemeld, dank je. Je vindt de lijst in het menu (☰).${why==='fragment'?' Dit nummer komt niet meer voorbij.':''}</p>`}
+  const el=document.getElementById('rep');
+  if(why==='fragment'){altFragment(s,el);return}
+  if(el)el.innerHTML=`<p class="note" role="status">Gemeld, dank je. Je vindt de lijst in het menu (☰).</p>`}
+async function altFragment(s,el){
+  const k=skey(s),holder=view==='oefen'?P.cur:S,url=holder?.preview?.url||cache[k]?.url;
+  if(url){REJ[k]=[...new Set([...(REJ[k]||[]),url])];store.set('jl-rej',REJ)}
+  delete cache[k];store.set('jl-cache2',cache);
+  if(el)el.innerHTML='<p class="note" role="status">Gemeld. Ik zoek een ander fragment…</p>';
+  try{const p=await findPreview(s);if(lastReveal!==s)return;
+    if(holder)holder.preview=p;view==='oefen'?saveP():save();setSrc(p.url);playA().catch(()=>{});
+    const e2=document.getElementById('rep');if(e2)e2.innerHTML='<p class="note" role="status">Ander fragment gevonden, dat speelt nu.</p><button class="link" id="repbtn">Klopt het nog steeds niet? Meld opnieuw</button>'}
+  catch(err){BLOCK.add(k);saveBlock();const e2=document.getElementById('rep');if(e2)e2.innerHTML='<p class="note" role="status">Geen ander fragment gevonden. Dit nummer komt niet meer voorbij. De lijst staat in het menu (☰).</p>'}}
 
 // ---------- invoer ----------
 function setView(v){if(v===view)return;view=v;audio.pause();stopTick();
   history.replaceState(null,'',v==='oefen'?'#oefenen':v==='mini'?'#minispellen':location.pathname+location.search);
-  if(v==='spel'&&S&&(S.phase==='play'||S.phase==='reveal')&&S.preview)setSrc(S.preview.url,S.phase==='play'?S.clip:null);
+  if(v==='spel'&&S&&/^(play|reveal|steal)$/.test(S.phase)&&S.preview)setSrc(S.preview.url,S.phase==='play'?S.clip:null);
   if(v==='oefen'&&(P.phase==='play'||P.phase==='reveal')&&P.cur)setSrc(P.cur.preview.url,P.phase==='play'?P.cur.clip:null);
   if(v==='oefen'&&P.phase==='loading')P.phase='idle';
   if(v!=='mini'&&G){clearInterval(mTick);mTick=null;G=null}
@@ -1018,24 +1135,34 @@ app.addEventListener('click',e=>{
     else if(b.id==='mnext'){prime();G.k==='wie'?wieNext():G.k==='oj'?ojNext():reeksNext()}
     else if(b.id==='mfinish'){miniEnd();render()}
     else if(b.dataset.mplay!=null){const i=+b.dataset.mplay;mPlay(i,G.k==='oj'?G.pair[i]:i===0?G.ref:G.cur)}
-    else if(b.dataset.older!=null){G.pickI=+b.dataset.older;if(G.pair[G.pickI][2]<G.pair[1-G.pickI][2])G.score++;G.phase='reveal';audio.pause();render()}
+    else if(b.dataset.older!=null){G.pickI=+b.dataset.older;const ok=G.pair[G.pickI][2]<G.pair[1-G.pickI][2];sfx(ok?'good':'bad');if(ok)G.score++;G.phase='reveal';audio.pause();render()}
     else if(b.dataset.reeks!=null){reeksPick(b.dataset.reeks==='1')}
     return;
   }
   if(view==='oefen'){
+    const inSet=!!b.closest('#psetd');
+    if(b.id==='pgear'||b.id==='pgear2'){document.getElementById('psetd').showModal();return}
+    if(b.id==='psetclose'){document.getElementById('psetd').close();return}
+    if(b.dataset.sub){P.sub=b.dataset.sub;saveP();render();return}
+    if(b.id==='pskip'){pSkip();return}
+    if(b.id==='pretry'){P.retryOnly=true;P.sess={n:0,pts:0};saveP();prime();pLoad();return}
+    if(b.id==='pretrystop'){P.retryOnly=false;saveP();prime();pLoad();return}
     if(b.dataset.theme){P.theme=b.dataset.theme;pDeck=[]}
     else if(b.dataset.dec){const d=+b.dataset.dec,k=P.decades.indexOf(d);k<0?P.decades.push(d):P.decades.splice(k,1);pDeck=[]}
     else if(b.dataset.mode){P.mode=b.dataset.mode}
     else if(b.dataset.tol){P.tol=+b.dataset.tol}
     else if(b.dataset.diff){P.diff=b.dataset.diff;pDeck=[]}
     else if(b.dataset.repeat){P.repeat=b.dataset.repeat==='true'}
-    else if(b.id==='pstart'||b.id==='pnext'){prime();pLoad();return}
+    else if(b.id==='pstart'){P.sess={n:0,pts:0};P.retryOnly=false;saveP();prime();pLoad();return}
+    else if(b.id==='pnext'){prime();pLoad();return}
     else if(b.dataset.opt!=null){P.pick=b.dataset.opt;saveP();keepY(render);return}
-    else if(b.id==='pcheck'){pCheck();return}
+    else if(b.id==='pcheck'){if(yearCheck(b,P.guess))pCheck();return}
     else if(b.id==='pgive'){P.guess={a:'',t:'',y:''};P.pick=null;pCheck();return}
     else if(b.id==='preset'){if(b.dataset.sure){P.stats=emptyStats();P.hist=[];P.retry=[];saveP();keepY(render)}else{b.dataset.sure=1;b.textContent='Zeker weten? Klik nog eens'};return}
     else return;
-    saveP();keepY(render);return;
+    saveP();
+    if(inSet){document.getElementById('psetb').innerHTML=pSettingsInner();return}
+    keepY(render);return;
   }
   if(!S){
     if(b.dataset.del!=null){const i=+b.dataset.del;setup.names.splice(i,1);setup.team.splice(i,1)}
@@ -1049,6 +1176,7 @@ app.addEventListener('click',e=>{
     else if(b.dataset.samen){setup.samen=b.dataset.samen==='true'}
     else if(b.dataset.trounds){setup.themeRounds=b.dataset.trounds==='true'}
     else if(b.dataset.finale){setup.finale=b.dataset.finale==='true'}
+    else if(b.dataset.steal){setup.steal=b.dataset.steal==='true'}
     else if(b.dataset.timer!=null){setup.timer=+b.dataset.timer}
     else if(b.dataset.target){setup.target=+b.dataset.target}
     else if(b.dataset.rounds){setup.rounds=+b.dataset.rounds}
@@ -1063,9 +1191,14 @@ app.addEventListener('click',e=>{
   else if(b.dataset.opt!=null){S.pick=b.dataset.opt;save();keepY(render)}
   else if(b.id==='hint'){const p=S.players[S.cur];if(p.bonus>=3){p.bonus-=3;S.hint=true;save();keepY(render)}}
   else if(b.dataset.hint){S.hints[b.dataset.hint]=1;save();keepY(render)}
-  else if(b.id==='joker'){S.joker=!S.joker;save();b.setAttribute('aria-pressed',S.joker);b.textContent=S.joker?'Joker ingezet: dubbele punten':'Joker inzetten (1× per spel, dubbele punten)'}
-  else if(b.id==='check'){check(false)}
-  else if(b.id==='ssave'){S.guesses[S.si]={...S.guess,pick:S.pick,joker:S.joker};S.guess={a:'',t:'',y:''};S.pick=null;S.joker=false;S.si++;
+  else if(b.id==='joker'){
+    if(!S.joker&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Zeker? Tik nog een keer om je joker in te zetten';return}
+    S.joker=!S.joker;save();keepY(render)}
+  else if(b.id==='check'){if(S.game!=='punten'||yearCheck(b,S.guess))check(false)}
+  else if(b.dataset.spick!=null){S.spick=b.dataset.spick;save();keepY(render)}
+  else if(b.id==='sgo'){doSteal(false)}
+  else if(b.id==='spass'){doSteal(true)}
+  else if(b.id==='ssave'){if(!yearCheck(b,S.guess))return;S.guesses[S.si]={...S.guess,pick:S.pick,joker:S.joker};S.guess={a:'',t:'',y:''};S.pick=null;S.joker=false;S.si++;
     if(S.si>=S.players.length)checkSamen();else{S.sstep='hand';save();render();scrollTo(0,0)}}
   else if(b.id==='sready'){S.sstep='enter';save();render()}
   else if(b.id==='next'){prime();next()}
@@ -1085,19 +1218,22 @@ app.addEventListener('input',e=>{
 });
 app.addEventListener('keydown',e=>{if(e.key!=='Enter'||!/^(ga|gt|gyn)$/.test(e.target.id))return;e.preventDefault();
   if(view==='mini'){if(G&&G.phase==='play')G.k==='speed'?speedCheck():wieCheck(false);return}
-  if(view==='oefen'){if(P.phase==='play')pCheck();return}
-  const c=document.getElementById('check')||document.getElementById('ssave');if(c&&!c.disabled)c.click()});
+  if(view==='oefen'){const c=document.getElementById('pcheck');if(c)c.click();return}
+  const c=document.getElementById('check')||document.getElementById('ssave')||document.getElementById('sgo');if(c&&!c.disabled)c.click()});
 // vegen in de oefenarena: naar links = volgend nummer
 let touch=null;
 app.addEventListener('touchstart',e=>{touch=view==='oefen'&&P.phase==='reveal'&&!e.target.closest('input,textarea')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
 app.addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],dx=t.clientX-touch[0],dy=t.clientY-touch[1];touch=null;
   if(dx<-70&&Math.abs(dy)<60&&P.phase==='reveal'){app.classList.add('swipe');prime();setTimeout(()=>{app.classList.remove('swipe');pLoad()},250)}},{passive:true});
-document.getElementById('quit').addEventListener('click',()=>{audio.pause();stopTick();if(view==='mini'){clearInterval(mTick);mTick=null;G=null;render();return}S=null;save();render()});
+document.getElementById('quit').addEventListener('click',e=>{const q=e.currentTarget;
+  if(view==='mini'){audio.pause();clearInterval(mTick);mTick=null;G=null;render();return}
+  if(!q.dataset.sure){q.dataset.sure=1;q.textContent='Zeker? Tik nog eens';setTimeout(()=>{delete q.dataset.sure;if(view==='spel')q.textContent='Nieuw spel'},3500);return}
+  delete q.dataset.sure;audio.pause();stopTick();S=null;save();render()});
 
 applyUI();
 if(S){SONGS=BASE.concat(S.custom||[]);if(S.phase==='loading')S.phase='load'}
 if(P.phase==='loading'||P.phase==='neterr')P.phase='idle';
-if(view==='spel'&&S&&S.preview&&(S.phase==='play'||S.phase==='reveal'))setSrc(S.preview.url,S.phase==='play'?S.clip:null);
+if(view==='spel'&&S&&S.preview&&/^(play|reveal|steal)$/.test(S.phase))setSrc(S.preview.url,S.phase==='play'?S.clip:null);
 if(view==='oefen'&&P.cur&&(P.phase==='play'||P.phase==='reveal'))setSrc(P.cur.preview.url,P.phase==='play'?P.cur.clip:null);
 if(view==='spel'&&S)go();else render();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
