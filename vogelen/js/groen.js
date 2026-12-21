@@ -34,8 +34,9 @@ export function groen(map, sway, opt = {}, o = {}) {
       ${o.tril ? 'transformed += vec3(sin(uT*4.1 + position.x*3. + position.y*2. + wp.x), sin(uT*3.3 + position.z*3. + wp.y), cos(uT*3.7 + position.y*3.)) * .022 * uv2w;' : ''}
       vD = distance(wp, uMid) - uLod;
       #endif`).replace('void main() {', (o.tril ? 'attribute float uv2w;\n' : '') + 'void main() { vD = -99.;');
-    s.fragmentShader = RUIS + 'uniform vec3 uZon, uZonK; varying float vD;\n' + s.fragmentShader.replace('#include <map_fragment>', (o.lod ? 'if (smoothstep(8., -8., vD) < ign(gl_FragCoord.xy)) discard;\n' : '') + (blad ? DEKKING + (o.tril ? '\n { vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); if (abs(dot(fn, normalize(vViewPosition))) < .14 + .26 * ign(gl_FragCoord.xy + 7.)) discard; }' : '') : '#include <map_fragment>')); if (o.tril) s.fragmentShader = '#define KORREL .12\n' + s.fragmentShader;
+    s.fragmentShader = RUIS + 'uniform vec3 uZon, uZonK; varying float vD;\n' + s.fragmentShader.replace('#include <map_fragment>', (o.lod ? 'if (smoothstep(1.5, -1.5, vD) < ign(gl_FragCoord.xy)) discard;\n' : '') + (blad ? DEKKING + (o.tril ? '\n { vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); if (abs(dot(fn, normalize(vViewPosition))) < .14 + .26 * ign(gl_FragCoord.xy + 7.)) discard; }' : '') : '#include <map_fragment>')); if (o.tril) s.fragmentShader = '#define KORREL .12\n' + s.fragmentShader;
     if (blad) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', ENKEL).replace('#include <lights_fragment_end>', DOORSCHIJN);
+    if (o.bloei) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '\n#ifdef USE_COLOR\n diffuseColor.rgb *= mix(vec3(.9), vColor, smoothstep(.3, .5, min(diffuseColor.r, diffuseColor.b)));\n#endif\n#ifdef USE_INSTANCING_COLOR\n#ifndef USE_COLOR\n diffuseColor.rgb *= mix(vec3(.9), vColor, smoothstep(.3, .5, min(diffuseColor.r, diffuseColor.b)));\n#endif\n#endif\n'); // alleen de bloem krijgt de kleur
   }; m.customProgramCacheKey = () => 'g' + sway + JSON.stringify(o); return m;
 }
 function plaatjes(rt) { // verre bomen
@@ -44,7 +45,7 @@ function plaatjes(rt) { // verre bomen
     Object.assign(s.uniforms, licht, lod);
     s.vertexShader = 'attribute vec4 aP, aC; attribute vec3 aK; uniform vec2 uMid; uniform float uLod; varying float vD; varying vec3 vR, vK; varying vec2 vQ;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vQ = uv * 2. - 1.; vMapUv = (aC.xy + vec2(aC.w < 0. ? 1. - uv.x : uv.x, uv.y) * vec2(.992) + .004) / vec2(4., 3.); vK = aK;')
       .replace('#include <begin_vertex>', 'vec2 rv = normalize(cameraPosition.xz - aP.xz + 1e-4); vec3 rr = vec3(rv.y, 0., -rv.x); float e = aC.z * aP.w; vec3 transformed = aP.xyz + rr * (uv.x * 2. - 1.) * e + vec3(0., uv.y * 2. * e - .03 * e, 0.); vR = normalize((viewMatrix * vec4(rr, 0.)).xyz); vD = distance(aP.xz, uMid) - uLod;');
-    s.fragmentShader = RUIS + 'uniform vec3 uZon, uZonK; varying float vD; varying vec3 vR, vK; varying vec2 vQ;\n' + s.fragmentShader.replace('#include <map_fragment>', 'if (smoothstep(-8., 8., vD) <= ign(gl_FragCoord.xy)) discard;\n' + DEKKING + '\n diffuseColor.rgb *= sampledDiffuseColor.rgb * vK * 1.15;')
+    s.fragmentShader = RUIS + 'uniform vec3 uZon, uZonK; varying float vD; varying vec3 vR, vK; varying vec2 vQ;\n' + s.fragmentShader.replace('#include <map_fragment>', 'if (smoothstep(-1.5, 1.5, vD) <= ign(gl_FragCoord.xy)) discard;\n' + DEKKING + '\n diffuseColor.rgb *= sampledDiffuseColor.rgb * vK * 1.15;')
       .replace('#include <normal_fragment_begin>', 'vec3 bu = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz), bf = cross(vR, bu); vec3 normal = normalize(vR * vQ.x * .9 + bu * (vQ.y * .8 + .2) + bf * sqrt(max(.05, 1. - dot(vQ, vQ) * .6))); vec3 nonPerturbedNormal = normal;').replace('#include <lights_fragment_end>', DOORSCHIJN);
   }; return m;
 }

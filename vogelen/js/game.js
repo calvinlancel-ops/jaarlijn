@@ -24,7 +24,7 @@ export const GEREEDSCHAP = {
 };
 
 // ───── opslag ─────
-const leeg = () => ({ soorten: {}, punten: 0, dag: 1, uur: 7.2, x: 150, z: -262.6, yaw: 0, uitleg: 0, opties: { hulp: true, geluid: true, schaduw: !TOUCH, gevoel: 1, buiten: false, draai: true }, geld: 50, spul: {}, meld: [], klus: null, ontdekt: {}, klussen: 0, reeks: 0, dl: { dag: 1, l: [] }, rec: 0, meldU: 0 });
+const leeg = () => ({ soorten: {}, punten: 0, dag: 1, uur: 7.2, x: 150, z: -262.6, yaw: 0, uitleg: 0, opties: { hulp: true, geluid: true, schaduw: true, gevoel: 1, buiten: false, draai: true }, geld: 50, spul: {}, meld: [], klus: null, ontdekt: {}, klussen: 0, reeks: 0, dl: { dag: 1, l: [] }, rec: 0, meldU: 0 });
 export let S = leeg();
 try { const d = JSON.parse(localStorage.getItem(BEWAAR)); if (d) S = { ...leeg(), ...d, opties: { ...leeg().opties, ...d.opties } }; for (const k of Object.keys(S.soorten)) if (!BY_ID[k]) { if (OUD[k]) S.soorten[OUD[k]] ??= S.soorten[k]; delete S.soorten[k]; } } catch { }
 export let had = !!Object.keys(S.soorten).length || S.dag > 1;
@@ -48,7 +48,7 @@ ren.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.6 : 1.75)); ren.tone
 export const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(64, 1, .12, 2600); cam.rotation.order = 'YXZ'; scene.add(cam);
 scene.fog = new THREE.Fog(0xc8d4dc, 250, 1400);
 const zon = new THREE.DirectionalLight(0xffffff, 3), lucht = new THREE.HemisphereLight(0xffffff, 0x887755, 1.2); scene.add(zon, zon.target, lucht);
-zon.castShadow = true; zon.shadow.mapSize.set(2048, 2048); zon.shadow.bias = -.0006; zon.shadow.normalBias = .05; const sc = zon.shadow.camera; sc.near = 1; sc.far = 260; sc.left = sc.bottom = -55; sc.right = sc.top = 55;
+zon.castShadow = true; zon.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048); zon.shadow.bias = -.0006; zon.shadow.normalBias = .05; const sc = zon.shadow.camera; sc.near = 1; sc.far = 260; sc.left = sc.bottom = -55; sc.right = sc.top = 55;
 const lamp = new THREE.SpotLight(0xfff0d0, 0, 90, .24, .55, 1.1); cam.add(lamp, lamp.target); lamp.position.set(.25, -.2, 0); lamp.target.position.set(0, 0, -10);
 const hemelMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, zonr: { value: new THREE.Vector3() }, zonk: { value: new THREE.Color() }, wolk: { value: new THREE.Color() }, wsch: { value: new THREE.Color() }, nacht: { value: 0 }, dek: { value: .5 }, t: { value: 0 } },
   vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position=p.xyww; }',
@@ -208,7 +208,7 @@ function zoekPlek(sp, x, z, r, alleen) {
     if (s === 'vloedlijn') { if (h > -.05 && h < .65) return uitz(V(X, h, Z)); continue; }
     if (s === 'oever') { if (h > -.32 && h < .32) return uitz(V(X, Math.max(h, -.1), Z)); continue; }
     if (s === 'rots') { if (g === 'haven') { if (h > .1 && h < 1.75 && HAVEN.pieren.some(p => Math.abs(Z - p[0]) < 12) && X < -965) return uitz(V(X, h + .35, Z)); continue; } if (Math.hypot(X - 1060, Z - 1120) < 125 && h > 12) return uitz(V(X, h, Z)); continue; }
-    if (s === 'grond' && h > .2 && !(g === 'stad' && STADRIJ.some(b => X > b.x0 - 1 && X < b.x1 + 1 && Z > b.z0 - 1 && Z < b.z1 + 1)) && (g !== 'naald' && g !== 'bos' || W.bomenBij(X, Z, 2).length === 0)) return uitz(V(X, h, Z));
+    if (s === 'grond' && h > .2 && !(g === 'stad' && STADRIJ.some(b => X > b.x0 - 1 && X < b.x1 + 1 && Z > b.z0 - 1 && Z < b.z1 + 1)) && (g !== 'naald' && g !== 'bos' || W.bomenBij(X, Z, 2).length === 0) && !W.botst(X, Z, .4, h)) return uitz(V(X, h, Z));
   } return null;
 }
 const tijdvak = () => dag < .22 ? 'n' : dag < .75 ? 's' : 'd';
@@ -287,7 +287,7 @@ export function stap(dt) {
   if ((omT -= dt) < 0) { omT = 1; const g = zone(P.x, P.z), stil = spel.pauze && !spel.titel; geluid.omgeving({ wind: stil ? 0 : g === 'bos' || g === 'naald' ? .015 : .04, zee: stil ? 0 : .22 * cl(1 - (P.x + 1050) / 330) + (P.z < -900 && P.x < 700 ? .06 : 0), blad: g === 'bos' || g === 'naald' ? .012 : g === 'riet' ? .02 : .004, krekel: dag < .4 && 'Z' === seizoen() ? .03 : 0 }); }
 }
 let zbT = 0, gem = .016, prT = 4; // te traag? dan iets minder pixels
-function lus(n) { requestAnimationFrame(lus); const dt = Math.min(.06, (n - vorig) / 1000 || .016); vorig = n; if (n > 6000 && dt > 0) { gem += (dt - gem) * .03; if (gem > .036 && (prT -= dt) < 0 && ren.getPixelRatio() > .8) { ren.setPixelRatio(Math.max(.8, ren.getPixelRatio() * .82)); prT = 4; gem = .02; } } stap(dt); ren.render(scene, cam); meld('beeld', dt); }
+function lus(n) { requestAnimationFrame(lus); const dt = Math.min(.06, (n - vorig) / 1000 || .016); vorig = n; if (n > 6000 && dt > 0) { gem += (dt - gem) * .03; if (gem > .036 && (prT -= dt) < 0) { if (ren.getPixelRatio() > 1) ren.setPixelRatio(Math.max(1, ren.getPixelRatio() * .82)); else if (S.opties.schaduw && TOUCH) schaduw(false); else if (ren.getPixelRatio() > .8) ren.setPixelRatio(.8); prT = 4; gem = .02; } } stap(dt); ren.render(scene, cam); meld('beeld', dt); }
 export const laad = () => Promise.all([laadGroen(seizoen()), laadMensen()]);
 export function begin() { maat_(); addEventListener('resize', maat_); W = new World(scene, TOUCH, ren); laadMeldingen(); haak.begin?.(); W.seizoen(szNu = seizoen()); licht(); loop(.01); camera(1); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); requestAnimationFrame(lus); }
 export function speel() { spel.titel = false; spel.pauze = false; P.yaw = S.yaw; P.x = S.x; P.z = S.z; P.gy = undefined; P.pitch = 0; kx = ky = zx = 0; staan(); trekT = 12; ruim(true); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); geluid.start(); geluid.zet(S.opties.geluid); }
