@@ -301,7 +301,8 @@ export class World {
   huis(x, z, ry, k = 0, groot = 1) {
     const g = new THREE.Group(), w = 7 * groot, d = 9.5 * groot, h = (groot > 1.2 ? 2.6 : 3.2); g.position.set(x, grond(x, z), z); g.rotation.y = ry; const muur = [0x94705c, 0x9c7864, 0x7c6052, 0xe4ddcc][k % 4], dakk = [0xa4745a, 0x5a5c60, 0x946a54][k % 3];
     this.doos(g, w, h + .4, d, 0, h / 2 - .2, 0, muur); this.dak(g, w + .9, w * .72, d + .8, h, dakk); this.doos(g, .7, 1.8, .7, 0, h + w * .72, d * .28, muur);
-    for (const s of [-1, 1]) { this.doos(g, 1.3, 1.4, .1, s * w * .25, 1.7, d / 2 + .02, 0xf2f0ea); this.doos(g, 1.05, 1.15, .1, s * w * .25, 1.7, d / 2 + .06, 0x3a4a54); for (const q of [-.25, .25]) { this.doos(g, .1, 1.4, 1.4, s * w / 2, 1.7, d * q, 0xf2f0ea); this.doos(g, .12, 1.15, 1.15, s * w / 2 + s * .02, 1.7, d * q, 0x3a4a54); } } this.doos(g, 1, 2.1, .12, 0, 1.05, d / 2 + .02, 0x1e4a38);
+    const fijn = new THREE.Group(); g.add(fijn); (this.afstand ??= []).push([fijn, x, z, 190, 0], [g, x, z, 1700, 0]);
+    for (const s of [-1, 1]) { this.doos(fijn, 1.3, 1.4, .1, s * w * .25, 1.7, d / 2 + .02, 0xf2f0ea); this.doos(fijn, 1.05, 1.15, .1, s * w * .25, 1.7, d / 2 + .06, 0x3a4a54); for (const q of [-.25, .25]) { this.doos(fijn, .1, 1.4, 1.4, s * w / 2, 1.7, d * q, 0xf2f0ea); this.doos(fijn, .12, 1.15, 1.15, s * w / 2 + s * .02, 1.7, d * q, 0x3a4a54); } } this.doos(fijn, 1, 2.1, .12, 0, 1.05, d / 2 + .02, 0x1e4a38); fijn.traverse(o => { o.castShadow = false; });
     this.g.add(g); this.obst.push([x, z, Math.max(w, d) * .55]); g.updateMatrixWorld(); for (const q of [-.4, -.15, .1, .45]) this.daken.push(new THREE.Vector3(0, h + w * .72 * ((w) / (w + .9)) + .32 * groot, d * q).applyMatrix4(g.matrixWorld));
   }
   gebouwen() {
