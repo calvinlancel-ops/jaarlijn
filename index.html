@@ -697,7 +697,7 @@ function pCheck(){
   st.n++;st.pts+=aP+tP+yP;if(j.aOk)st.a++;if(j.tOk)st.t++;if(yIn)st.yin++;if(j.yd===0)st.exact++;
   st.streak=yIn?st.streak+1:0;st.best=Math.max(st.best,st.streak);
   const bd=st.byDec[d]||(st.byDec[d]={n:0,ok:0,a:0});bd.n++;if(yIn)bd.ok++;if(j.aOk)bd.a++;
-  const allOk=j.aOk&&j.tOk;let again=false; // alleen artiest en titel tellen: het jaartal is te moeilijk om in één keer te weten
+  const allOk=j.aOk||j.tOk||yIn;let again=false; // alleen terug als je echt niets wist
   if(P.repeat&&!allOk&&!P.retry.some(r=>skey(r.s)===skey(s))){P.retry.push({s,due:st.n+5+(Math.random()*6|0)});again=true}
   P.result={...j,aP,tP,yP,yIn,a:P.guess.a,t:P.guess.t,again,retryOk:P.cur.retry&&allOk};
   P.hist.unshift({a:s[0],t:s[1],y:s[2],gy:j.gy,aOk:j.aOk,tOk:j.tOk,yIn,pts:aP+tP+yP});P.hist=P.hist.slice(0,50);
@@ -732,7 +732,7 @@ function renderOefen(){
     <span class="lab">Moeilijkheid</span>${diffChips(P.diff)}
     <span class="lab">Raden</span>${chips('mode',P.mode,[['type','Zelf typen'],['mc','Kies uit 4']])}
     <span class="lab">Jaar telt als goed binnen</span>${chips('tol',P.tol,[[2,'±2 jaar'],[5,'±5 jaar'],[10,'±10 jaar']])}
-    <span class="lab">Herhaalstapel</span>${chips('repeat',P.repeat,[[true,'Aan'],[false,'Uit']])}<p class="note">Nummers waarvan je de artiest of de titel niet wist, komen na 5 tot 10 nummers nog eens terug. Alleen het jaartal fout telt niet.</p></div></details>`;
+    <span class="lab">Herhaalstapel</span>${chips('repeat',P.repeat,[[true,'Aan'],[false,'Uit']])}<p class="note">Nummers waarvan je echt niets wist (artiest, titel én jaartal fout), komen na 5 tot 10 nummers nog eens terug.</p></div></details>`;
   let top='';
   if(P.phase==='idle')top=`<div class="setup"><h2>Oefenarena</h2><p class="note">Oefen in je eigen tempo. Raad bij elk fragment de artiest, de titel en het jaartal. Artiest en titel leveren elk 3 punten op, het jaartal tot 5 (precies goed 5, aflopend tot 1 punt aan de rand van je marge).</p>${settings}<div><button class="main" id="pstart">Begin met oefenen</button></div></div>`;
   else if(P.phase==='loading')top=loader;
