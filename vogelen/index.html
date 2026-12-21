@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Soortenjager</title>
-<meta name="claude:search" content="Soortenjager is een 3D-vogelspel in de browser: een open landschap dat op Nederland lijkt, met zee, wad, duin, polder, riet, bos en heide. Je zoekt vogels met verrekijker, telescoop, camera, zaklamp en warmtekijker, brengt ze op naam en vult je soortenlijst. Met dag en nacht, seizoenen, vogelgeluiden en meldingen van zeldzame soorten.">
+<meta name="claude:search" content="Soortenjager is een 3D open-wereldspel over vogels kijken in een landschap dat op Nederland lijkt: zee, een waddeneiland, haven, polder, plassen, bos, heide, dorp en stad. Je rijdt, vaart en fietst rond, zoekt 417 soorten met verrekijker, telescoop, camera, zaklamp en warmtekijker, en jaagt op meldingen van zeldzame vogels en dwaalgasten. Met echte foto's en vogelgeluiden in de gids, maanden en seizoenen, klussen, een winkel en een boswachter.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#20333b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,11 +21,14 @@
   <nav id="knoppen">
     <button id="k-kaart" title="Kaart (M)"></button><button id="k-gids" title="Vogelgids (G)"></button><button id="k-menu" title="Menu (Esc)"></button>
   </nav>
+  <div id="rechts"><span id="geld"></span><span id="sterren" role="img"></span><div id="geldlog"></div></div>
+  <div id="links"><canvas id="mini" width="170" height="170" title="Kaart (M)"></canvas><div id="snelheid" hidden></div><div id="doelregel" hidden></div></div>
+  <div id="ontdekt" aria-live="polite"></div>
   <div id="horen"></div><div id="ringen"></div><div id="stip"></div>
   <div id="kader"><i></i><i></i><i></i><i></i><span id="kadernaam"></span></div>
   <div id="uitleg" hidden></div>
   <div id="optiek"><span id="optiektekst"></span><input id="zoom" type="range" min="0" max="1" step="0.01" aria-label="Zoom"></div>
-  <div id="acties"><button id="a-geluid" hidden></button><button id="a-det" hidden></button><button id="a-foto" hidden aria-label="Maak foto"></button></div>
+  <div id="acties"><button id="a-geluid" hidden></button><button id="a-det" hidden></button><button id="a-actie" hidden></button><button id="a-toeter" hidden aria-label="Claxon"></button><button id="a-foto" hidden aria-label="Maak foto"></button></div>
   <div id="stick"><i></i></div>
   <div id="riem"></div>
 </div>
@@ -34,7 +37,7 @@
 <section id="titel">
   <div class="paal">
     <h1>Soortenjager</h1>
-    <p>Zoek, bekijk en herken de vogels van Nederland. Van rietgors tot oehoe.</p>
+    <p>Trek door een open wereld vol vogels. Te voet, op de fiets, met de auto of de boot, van huismus tot dwaalgast.</p>
     <button id="start" disabled>Landschap laden…</button>
     <p class="klein" id="stand"></p>
   </div>

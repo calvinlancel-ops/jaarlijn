@@ -10,6 +10,9 @@
 //
 // plek: 'gebied/plaats'. seizoen: L lente, Z zomer, H herfst, W winter. tijd: d dag, n nacht, s schemering.
 
+import D from './data.js';
+import nieuw from './soorten2.js';
+
 export const SPECIES = [];
 const S = (id, naam, latijn, cm, arch, look, info) => SPECIES.push({ id, naam, latijn, cm, arch, look, ...info });
 
@@ -290,10 +293,36 @@ S('oehoe','Oehoe','Bubo bubo',65,'uil',{b:'7d5a34',u:'d0a468',vb:.45,m:'s 3.4 5.
 S('nachtzwaluw','Nachtzwaluw','Caprimulgus europaeus',27,'zwaluw',{b:'8a7a66',u:'8c7660',m:'d 0 8 0 1 3a2e22 90;s 1 8 .7 1 1c1610 10;l .6 .3 2.4 .3 .06 eee',w:'80705c',wm:'d 0 1 0 1 34281c 30;l 0 .4 .6 .3 .1 e0d0b0',t:'80705c',tm:'b 0 1 0 1 34281c 6',tail:[.4,.1],vork:0,kopgroot:1,bill:[.02,.02,'111'],leg:[.02,'776'],span:2,fly:'7c6c58 8c7a64 33281e',fm:'e .78 .5 .06 .2 fff'},
  {fam:'nacht',plek:'heide/grond,heide/lucht,heide/boom',sz:'LZ',r:3,ti:'ns',flush:9,song:'(1900:.022 _.008)*90',tekst:'Schorskleurige camouflage, actief na zonsondergang op de heide. Minutenlang snorrende "motor".'});
 
-export const BY_ID = Object.fromEntries(SPECIES.map(s => [s.id, s]));
-for (const s of SPECIES) {
-  s.ti ??= 'ds'; s.fl ??= 1; s.flush ??= 9;
-  s.plekken = s.plek.split(',').map(p => p.split('/'));
+// Oude, korte namen → namen van de quiz en de telling (ook nodig om oude spelstanden te kunnen lezen)
+export const OUD = {"karekiet":"kleine-karekiet","bruinekiek":"bruine-kiekendief","blauwereiger":"blauwe-reiger","zilverreiger":"grote-zilverreiger","zwarteooievaar":"zwarte-ooievaar","rossegrutto":"rosse-grutto","wittekwik":"witte-kwikstaart","gelekwik":"gele-kwikstaart","wildeeend":"wilde-eend","zwartezeeeend":"zwarte-zee-eend","wildezwaan":"wilde-zwaan","grauwegans":"grauwe-gans","canadesegans":"grote-canadese-gans","kleinemantel":"kleine-mantelmeeuw","grotestern":"grote-stern","drieteen":"drieteenstrandloper","bontestrandloper":"bonte-strandloper","janvangent":"jan-van-gent","zwartemees":"zwarte-mees","grotebonte":"grote-bonte-specht","groenespecht":"groene-specht","zwartespecht":"zwarte-specht","turksetortel":"turkse-tortel","rodewouw":"rode-wouw","zwartekraai":"zwarte-kraai","grauweklauwier":"grauwe-klauwier"};
+const BOUW = {"rietgors":"vink","kneu":"vink","vink":"vink","goudvink":"vink","appelvink":"vink","kruisbek":"vink","huismus":"vink","ringmus":"vink","putter":"vink","groenling":"vink","geelgors":"vink","rietzanger":"zanger","karekiet":"zanger","tjiftjaf":"zanger","zwartkop":"zanger","baardman":"mees","koolmees":"mees","pimpelmees":"mees","kuifmees":"mees","zwartemees":"mees","goudhaan":"mees","staartmees":"staartmees","blauwborst":"roodb","roodborst":"roodb","nachtegaal":"roodb","heggenmus":"roodb","merel":"lijster","zanglijster":"lijster","koperwiek":"lijster","wielewaal":"lijster","graspieper":"pieper","wittekwik":"kwik","gelekwik":"kwik","veldleeuwerik":"leeuw","boomleeuwerik":"leeuw","winterkoning":"winterk","klapekster":"klauw","grauweklauwier":"klauw","tapuit":"tapuit","roodborsttapuit":"tapuit","spreeuw":"spreeuw","pestvogel":"spreeuw","boomklever":"klever","boomkruiper":"kruiper","ekster":"ekster","kauw":"kraai","zwartekraai":"kraai","gaai":"kraai","gierzwaluw":"gierzw","nachtzwaluw":"nachtz","ijsvogel":"ijsvogel","hop":"hop","bijeneter":"bijeneter","koekoek":"koekoek","houtduif":"duif","turksetortel":"duif","kuifeend":"duikeend","tafeleend":"duikeend","nonnetje":"duikeend","zwartezeeeend":"zeeeend","eider":"eider","dodaars":"dodaars","fuut":"fuut","meerkoet":"koet","janvangent":"gent","kokmeeuw":"kleinm","kievit":"kievit","drieteen":"strand","bontestrandloper":"strand","steenloper":"strand","tureluur":"ruiter","kemphaan":"ruiter","steltkluut":"ruiter","wulp":"wulp","watersnip":"snip","kluut":"kluut","ooievaar":"ooievaar","zwarteooievaar":"ooievaar","kraanvogel":"kraan","roerdomp":"roerdomp","lepelaar":"ibis","torenvalk":"valk","slechtvalk":"valk","bruinekiek":"kiek","sperwer":"sperwer","zeearend":"arend","visarend":"arend","rodewouw":"wouw","ransuil":"ooruil","patrijs":"hoen","fazant":"hoen","korhoen":"hoen","grutto":"stelt","rossegrutto":"stelt","scholekster":"stelt"};
+
+for (const s of SPECIES) { // de eerste 132 soorten: fijnere bouw en de juiste maten van staart, poot en lijf uit het vogeltype
+  const o = s.id, b = BOUW[o]; s.oud = o; if (b) { s.arch = b; if (!['fazant', 'korhoen'].includes(o)) delete s.look.tail; delete s.look.dik; delete s.look.span; if (s.look.leg) s.look.leg = [undefined, s.look.leg[1]]; } delete s.look.kopgroot; delete s.look.recht; delete s.look.breed; s.id = OUD[o] ?? o;
 }
-export const PUNTEN = [0, 10, 20, 40, 80, 150];
-export const ZELDZAAM = ['', 'Algemeen', 'Vrij algemeen', 'Schaars', 'Zeldzaam', 'Zeer zeldzaam'];
+export const BY_ID = Object.fromEntries(SPECIES.map(s => [s.id, s]));
+const zet = (a, b) => { for (const k in b) if (k === 'mm') a.m = (a.m ? a.m + ';' : '') + b.mm; else if (k === 'vorm') a.vorm = { ...a.vorm, ...b.vorm }; else a[k] = b[k]; return a; };
+const V = (id, look) => { if (!BY_ID[id]) throw Error('onbekend: ' + id); zet(BY_ID[id].look, look); };
+const DAAROM = ['wit', 'fam', 'plek', 'ti', 'fl', 'flush', 'duik', 'bid', 'rent'];
+const N = (id, bouw, look, info = {}) => {
+  let basis = {}, arch = bouw; const s = { id };
+  if (bouw[0] === '=') { const [b, a] = bouw.slice(1).split(':'), B = BY_ID[b]; if (!B) throw Error('geen basis: ' + b + ' voor ' + id); arch = a ?? B.arch; basis = { ...B.look }; for (const k of DAAROM) if (B[k] !== undefined) s[k] = B[k]; if (B.look.vorm) basis.vorm = { ...B.look.vorm }; if (look.m !== undefined || look.b) for (const k of ['v', 'wi', 'zo', 'j']) delete basis[k]; }
+  Object.assign(s, info, { arch, look: zet(basis, look) }); SPECIES.push(s); BY_ID[id] = s;
+};
+nieuw(N, V);
+
+// ───── gegevens en kansen uit de telling en de quiz ─────
+const ROEP = { eend: 'w500>420:.16 _.12 w480>400:.16', gans: 'w520>640:.14 _.08 w560>480:.16', strandl: '3200>3600:.1 _.08 3200>3600:.1', steltl: '(2600>2300:.1 _.07)*3', ral: '(2400:.05 _.3)*4', roof: '(2800>2200:.24 _.1)*3', reiger: 'w420>300:.3', meeuw: 'w900>700:.2 _.1 w850>650:.2', fuut: 'w700>500:.3', hoen: '(n900:.1 _.1)*3', tapuit: 'n3000:.04 _.1 2800:.08', zanger: '4200>4800:.12' };
+// Zelfde rekenwijze als in de quiz: hoe lastig is een soort in deze maand (0 = overal, 9 = bijna nooit)
+const ZELD_GEWICHT = { 1: 0, 2: .5, 3: 1.5, 4: 4, 5: 6 };
+export const kansIn = (s, m) => { const d = s.d; if (d.zk) return 0; let k = d.k; if (d.piek?.length && !d.piek.includes(m)) k = Math.min(3, k + 1); return k; };
+export const moeilijk = (s, m) => kansIn(s, m) + ZELD_GEWICHT[s.z];
+// Gewicht waarmee een soort op zijn plek opduikt: per stap ruim 2,5 keer zo schaars; buiten zijn maanden niet
+export const gewicht = (s, m) => { const n = +s.d.m[m - 1]; return n ? Math.exp(-.95 * moeilijk(s, m)) * (n === 2 ? 1 : .35) : 0; };
+export const inMaand = (s, m) => s.d.m[m - 1] !== '0';
+for (const s of SPECIES) {
+  const d = s.d = D[s.id]; if (!d) throw Error('geen gegevens: ' + s.id); s.naam = d.n; s.latijn = d.la; s.cm = d.cm; s.z = d.z; s.tekst ??= d.kort; s.song ??= ROEP[s.fam] ?? '3800>4200:.1 _.12 3800>4200:.1';
+  s.ti ??= 'ds'; s.fl ??= 1; s.flush ??= 9; s.plekken = s.plek.split(',').map(p => p.split('/'));
+}
+export const PUNTEN = [0, 10, 20, 40, 100, 250];
+export const ZELDZAAM = ['', 'Algemeen', 'Vrij algemeen', 'Schaars', 'Zeldzaam', 'Dwaalgast'];

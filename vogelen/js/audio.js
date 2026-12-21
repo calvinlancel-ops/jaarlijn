@@ -30,4 +30,27 @@ export function zing(song, vol = 1, pan = 0, ver = 0) {
   }
   setTimeout(() => e.disconnect(), (t - ctx.currentTime + 1) * 1000); return t - ctx.currentTime;
 }
-export const tik = { sluiter: () => zing('n3000:.02 _.05 n1800:.03', .9), goed: () => zing('880:.09 _.02 1175:.1 _.02 1568:.22', .7), fout: () => zing('330:.14 _.03 260:.22', .7), melding: () => zing('1320:.07 _.05 1760:.12', .5), klik: () => zing('n2500:.012', .5) };
+// ───── echte opnamen (zelfde als in de quiz) ─────
+const pak = new Map(), klank = new Map(); // pakketten en gedecodeerde fragmenten, elk met een maximum
+const beperk = (m, n) => { while (m.size > n) m.delete(m.keys().next().value); };
+function pakket(n) { let p = pak.get(n); if (p) { pak.delete(n); pak.set(n, p); return p; } p = fetch(`media/g${String(n).padStart(2, '0')}.mp3`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }); p.catch(() => setTimeout(() => pak.delete(n), 20000)); pak.set(n, p); beperk(pak, 7); return p; }
+export const heeft = sp => sp.d?.g?.[2] > 3000;
+export function laad(sp) {
+  if (!ctx || !heeft(sp)) return null; const k = klank.get(sp.id); if (k) { klank.delete(sp.id); klank.set(sp.id, k); return k; } const e = { b: null, fout: false }; klank.set(sp.id, e); beperk(klank, 40);
+  const [n, a, l] = sp.d.g; e.p = pakket(n).then(b => new Promise((ja, nee) => { const p = ctx.decodeAudioData(b.slice(a, a + l), ja, nee); p?.catch?.(() => { }); })).then(b => { e.b = b; }, () => { e.fout = true; setTimeout(() => klank.delete(sp.id), 20000); }); return e;
+}
+let bezet = 0;
+export function vogel(sp, vol = 1, pan = 0, ver = 0, lang = 4.5) {
+  if (!ctx || !aan || ctx.state !== 'running') return 0; const e = laad(sp); if (!e || e.fout) return zing(sp.song, vol, pan, ver); if (!e.b || (lang < 9 && bezet > 4)) return 0;
+  const s = ctx.createBufferSource(), g = ctx.createGain(), l = ctx.createBiquadFilter(), t = ctx.currentTime, D = Math.min(lang, e.b.duration); s.buffer = e.b; l.type = 'lowpass'; l.frequency.value = 14000 - ver * 9000; g.gain.setValueAtTime(vol * .95, t); g.gain.setValueAtTime(vol * .95, t + Math.max(.05, D - .5)); g.gain.linearRampToValueAtTime(0, t + D); s.connect(g).connect(l); let u = l; if (ctx.createStereoPanner) { u = ctx.createStereoPanner(); u.pan.value = pan; l.connect(u); } u.connect(uit); s.start(t, 0, D); bezet++; s.onended = () => { bezet--; u.disconnect(); }; speelt = s; return D;
+}
+let speelt; export const stil = () => { try { speelt?.stop(); } catch { } };
+// Speel een soort helemaal af in de gids, ook als de opname nog binnen moet komen
+export function speel(sp) { start(); stil(); const e = laad(sp); if (e && !e.b && !e.fout) e.p.then(() => vogel(sp, .9, 0, 0, 9)); else vogel(sp, .9, 0, 0, 9); }
+// ───── motor ─────
+let mot; export function motor(v, soort = 'auto') { // v: 0…1, null = uit
+  if (!ctx) return; if (v === null) { if (mot) { mot.g.gain.setTargetAtTime(0, ctx.currentTime, .15); const m = mot; mot = null; setTimeout(() => { m.o.stop(); m.p.stop(); m.g.disconnect(); }, 900); } return; }
+  if (!mot) { const o = ctx.createOscillator(), p = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; p.type = 'square'; f.type = 'lowpass'; g.gain.value = 0; o.connect(f); p.connect(f); f.connect(g).connect(uit); o.start(); p.start(); mot = { o, p, f, g }; }
+  const [b, r, w] = { auto: [46, 120, .05], scooter: [95, 210, .035], boot: [60, 90, .07], jeep: [38, 95, .07] }[soort] ?? [46, 120, .05], t = ctx.currentTime, gang = (v * 3.2) % 1 * .35 + v * .65, h = b + r * gang; mot.o.frequency.setTargetAtTime(h, t, .08); mot.p.frequency.setTargetAtTime(h * .5, t, .08); mot.f.frequency.setTargetAtTime(260 + v * 900, t, .1); mot.g.gain.setTargetAtTime(w * (.45 + v * .7), t, .1);
+}
+export const tik = { sluiter: () => zing('n3000:.02 _.05 n1800:.03', .9), goed: () => zing('880:.09 _.02 1175:.1 _.02 1568:.22', .7), fout: () => zing('330:.14 _.03 260:.22', .7), melding: () => zing('1320:.07 _.05 1760:.12', .5), klik: () => zing('n2500:.012', .5), claxon: () => zing('w415:.28', 1), bots: () => zing('n240:.12 n120:.2', 1.4), kassa: () => zing('1760:.05 _.03 2349:.05 _.03 2794:.2', .55), deur: () => zing('n320:.06', 1), bel: () => zing('2600:.05 _.04 2600:.18', .5), fluit: () => zing('2900~200:.5@30', .5) };

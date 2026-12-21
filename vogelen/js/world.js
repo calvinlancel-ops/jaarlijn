@@ -2,67 +2,112 @@
 // x: west → oost, z: noord → zuid, in meters. Waterpeil = 0.
 import * as THREE from '../vendor/three.module.min.js';
 
-export const HALF = 1500;
-const N = 400, CEL = HALF * 2 / N; // hoogteraster
+export const HALF = 2400;
+const N = 640, CEL = HALF * 2 / N; // hoogteraster
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 export function hash(x, y) { let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
 export function noise(x, y) { const i = Math.floor(x), j = Math.floor(y), u = ss(0, 1, x - i), v = ss(0, 1, y - j); return mix(mix(hash(i, j), hash(i + 1, j), u), mix(hash(i, j + 1), hash(i + 1, j + 1), u), v); }
 const fbm = (x, y) => noise(x, y) * .55 + noise(x * 2.1 + 9, y * 2.1) * .3 + noise(x * 4.3, y * 4.3 + 7) * .15;
 
 export const DORP = { x: -190, z: 70, r: 150 };
-const PLAS = { x: 150, z: -480, a: 270, b: 200 };
+export const STAD = { x: -150, z: 1800, r: 330 }, EIL = { x: -150, z: -1850, a: 640, b: 210 }, GEUL = -230;
+export const HAVEN = { x0: -1300, x1: -862, z0: 402, z1: 562, pieren: [[420, -1290], [545, -1190]] };
+const PLASSEN = [{ x: 150, z: -480, a: 270, b: 200 }, { x: 1500, z: -1800, a: 400, b: 300 }];
+const PARK = { x: STAD.x + 160, z: STAD.z - 160, a: 40, b: 27 };
 const VENNEN = [[860, -760, 52], [1130, -560, 40]];
 const GROEVE = [1060, 1120, 95];
 export const rivierZ = x => 640 + 70 * Math.sin(x / 260) + 25 * Math.sin(x / 97);
-const BRUGGEN = [-180, 760];
-const plasD = (x, z) => { const h = Math.atan2(z - PLAS.z, x - PLAS.x); return Math.hypot((x - PLAS.x) / PLAS.a, (z - PLAS.z) / PLAS.b) * (1 + .1 * Math.sin(h * 3 + 1) + .07 * Math.sin(h * 7)); };
+export const BRUGGEN = [-180, 760, 1980];
+const plasE = (P, x, z) => { const h = Math.atan2(z - P.z, x - P.x); return Math.hypot((x - P.x) / P.a, (z - P.z) / P.b) * (1 + .1 * Math.sin(h * 3 + 1) + .07 * Math.sin(h * 7)); };
+const plasD = (x, z) => Math.min(plasE(PLASSEN[0], x, z), plasE(PLASSEN[1], x, z));
+const eilD = (x, z, n) => Math.hypot((x - EIL.x) / EIL.a, (z - EIL.z) / EIL.b) * (1 + (n - .5) * .3);
 const warp = (x, z) => [(noise(x / 130, z / 130) - .5) * 90, (noise(x / 130 + 40, z / 130 + 11) - .5) * 90];
 
-export const GEBIED = { zee: 'Noordzee', strand: 'Strand', duin: 'Duinen', wad: 'Wad', weiland: 'Weiland', plas: 'Open water', riet: 'Rietmoeras', bos: 'Loofbos', naald: 'Naaldbos', heide: 'Heide', dorp: 'Dorp', akker: 'Akkers', rivier: 'Uiterwaarden', heuvel: 'Heuvelland' };
+export const GEBIED = { zee: 'Noordzee', strand: 'Strand', duin: 'Duinen', wad: 'Wad', weiland: 'Weiland', plas: 'Open water', riet: 'Rietmoeras', bos: 'Loofbos', naald: 'Naaldbos', heide: 'Heide', dorp: 'Dorp', stad: 'Stad', haven: 'Haven', akker: 'Akkers', rivier: 'Uiterwaarden', heuvel: 'Heuvelland' };
 export function zone(x, z) {
+  if (x > HAVEN.x0 && x < HAVEN.x1 && z > HAVEN.z0 && z < HAVEN.z1) return 'haven';
   const [wx, wz] = warp(x, z), X = x + wx * .8, Z = z + wz * .8, kx = x + wx * .25;
-  if (kx < -1060) return 'zee'; if (kx < -985) return 'strand';
-  if (z < -1010 && x > -800 && x < 640) return z < -1330 ? 'zee' : 'wad';
+  if (z < -1300 && x < 640) { const e = eilD(x, z, noise(x / 90, z / 90)), u = (z - EIL.z) / EIL.b; if (e < 1) return u < -.42 && e > .62 ? 'strand' : u > .5 && Math.abs(x - EIL.x) > 190 ? 'weiland' : 'duin'; if (e < 1.5 && u > 0) return 'wad'; if (e < 1.08) return 'strand'; }
+  if (kx < -1060) return 'zee'; if (x < -800 && z < -1145) return z < -1192 ? 'zee' : 'strand'; if (kx < -985) return 'strand';
+  if (z < -1010 && x > -800 && x < 655) return z < -1330 ? 'zee' : 'wad';
   if (X < -770) return 'duin';
+  if (Math.hypot((x - PARK.x) / PARK.a, (z - PARK.z) / PARK.b) < 1) return 'plas'; if (Math.max(Math.abs(x - PARK.x), Math.abs(z - PARK.z)) < 74) return 'dorp';
+  if (Math.max(Math.abs(x - STAD.x), Math.abs(z - STAD.z)) < STAD.r) return 'stad';
   const p = plasD(x, z); if (p < 1) return 'plas'; if (p < 1.38) return 'riet';
   if (Math.hypot(x - DORP.x, z - DORP.z) < DORP.r) return 'dorp';
+  if (x > 600 && z < -1130) return 'weiland';
   const r = Math.abs(z - rivierZ(x)); if (r < 105) return 'rivier';
-  if (z > rivierZ(x)) return X > 380 ? 'heuvel' : 'akker';
-  if (X > 560) { if (Z < -270) return 'heide'; return X > 990 || Z < -120 ? 'naald' : 'bos'; }
+  if (z > rivierZ(x)) return X > 380 && X < 1560 ? 'heuvel' : 'akker';
+  if (X > 560) { if (Z < -270) return X > 1680 ? noise(x / 210 + 5, z / 210) > .52 ? 'heide' : 'bos' : 'heide'; return X > 1720 ? 'bos' : X > 990 || Z < -120 ? 'naald' : 'bos'; }
   return 'weiland';
 }
 function hoogteFn(x, z) {
   const [wx, wz] = warp(x, z), kx = x + wx * .25, X = x + wx * .8, Z = z + wz * .8, n = fbm(x / 60, z / 60);
   let h = .75 + (n - .5) * .25;
-  const oost = ss(480, 640, X) * ss(520, 380, z); h = mix(h, 2 + n * 5 + noise(x / 170, z / 170) * 4, oost);
+  const oost = ss(480, 640, X) * ss(520, 380, z) * ss(-1190, -1080, z); h = mix(h, 2 + n * 5 + noise(x / 170, z / 170) * 4, oost);
   const heuvel = ss(330, 620, X) * ss(rivierZ(x) + 90, rivierZ(x) + 330, z); h += heuvel * (8 + 34 * fbm(x / 260 + 3, z / 260));
   const g = Math.hypot(x - GROEVE[0], z - GROEVE[1]) + (n - .5) * 30; h = mix(h, Math.min(h, 9 + n * 1.5), ss(GROEVE[2] + 9, GROEVE[2] - 9, g));
   const duin = ss(-1010, -940, kx) * ss(-690, -800, X); h = mix(h, 2.5 + 15 * Math.pow(fbm(x / 75 + 5, z / 75), 1.6) + 3 * ss(-900, -960, kx), duin);
   const st = ss(-960, -1000, kx); h = mix(h, mix(1.9, .25, cl((-995 - kx) / 62)) + n * .12, st);
   const zee = ss(-1052, -1130, kx); h = mix(h, -3.5, zee);
-  const w = ss(-985, -1035, z) * ss(-860, -800, x) * ss(700, 630, x); h = mix(h, (fbm(x / 95, z / 38) - .485) * 1.9 - ss(-1290, -1400, z) * 4, w);
+  const w = ss(-985, -1035, z) * ss(-860, -800, x) * ss(700, 630, x); h = mix(h, (fbm(x / 95, z / 38) - .485) * 1.9 - ss(-1290, -1400, z) * 4, w); h = mix(h, -3.5, ss(-1135, -1230, z) * ss(-780, -840, x));
+  if (z < -1290 && x < 700) { const e = eilD(x, z, noise(x / 90, z / 90)), u = (z - EIL.z) / EIL.b; if (u > -.2) h = mix(h, Math.max(h, (fbm(x / 90, z / 40) - .47) * 1.7), ss(1.55, 1.3, e) * ss(-.2, .1, u)); h = mix(h, .2 + ss(1.05, .75, e) * 1.2 + n * .2 + 13 * Math.pow(fbm(x / 70 + 8, z / 70), 1.7) * ss(.92, .55, e) * ss(.75, .35, u), ss(1.12, .98, e)); }
+  if (x > -262 && x < -198 && z < -1000 && z > -1660) h = Math.min(h, mix(h, -2.6, ss(27, 11, Math.abs(x - GEUL)) * ss(-1002, -1018, z) * ss(-1655, -1640, z)));
   const dijk = Math.max(0, 1 - Math.abs(z + 985) / 22) * ss(-800, -760, x) * ss(600, 540, x); if (dijk > 0) h = Math.max(h, 5.2 * ss(0, .75, dijk));
   const p = plasD(x, z); if (p < 1.5) { h = mix(h, .3 - ss(1.3, 1, p) * .55, ss(1.48, 1.32, p)); h = mix(h, -2.6, ss(1.02, .8, p)); }
   for (const [a, b, c] of VENNEN) { const d = Math.hypot(x - a, z - b) / c * (1 + (n - .5) * .3); h = mix(h, d < 1 ? -1.4 : .25, ss(1.9, .95, d)); }
   const r = Math.abs(z - rivierZ(x)); const inzee = ss(-1050, -960, kx);
   h = mix(h, .55 + (n - .5) * .5, ss(150, 105, r) * inzee); h = mix(h, -2.8, ss(40, 22, r) * inzee);
   const D = Math.hypot(x - DORP.x, z - DORP.z); h = mix(h, 1, ss(DORP.r + 40, DORP.r - 20, D) * ss(80, 120, r));
-  for (const b of BRUGGEN) { const op = Math.max(0, 1 - Math.abs(x - b) / 9) * ss(75, 40, r) * (r > 34 ? 1 : 0); if (op > 0) h = Math.max(h, 2.3 * ss(0, .6, op)); }
+  h = mix(h, 1.35, ss(425, 345, Math.max(Math.abs(x - STAD.x), Math.abs(z - STAD.z)))); h = mix(h, -1.5, ss(1.12, .85, Math.hypot((x - PARK.x) / PARK.a, (z - PARK.z) / PARK.b)));
+  if (z > 380 && z < 585 && x < -845) { h = mix(h, x < -962 ? -3 : 2, ss(-845, -862, x) * ss(385, 402, z) * ss(580, 562, z)); for (const [pz, px] of HAVEN.pieren) if (x > px) h = Math.max(h, 2.2 - Math.max(0, Math.abs(z - pz) - 5) * .34); }
+  for (const b of BRUGGEN) { const op = Math.max(0, 1 - Math.abs(x - b) / 11) * ss(75, 40, r) * (r > 34 ? 1 : 0); if (op > 0) h = Math.max(h, 2.3 * ss(0, .5, op)); }
   return h;
 }
+// [breedte (halve), punten]: 2.9 asfalt, 3.4 straat, 1.5 fietspad
+const straat = []; for (const o of [-240, -80, 80, 240]) { straat.push([3.4, [[STAD.x + o, STAD.z - 330], [STAD.x + o, STAD.z + 330]]], [3.4, [[STAD.x - 330, STAD.z + o], [STAD.x + 330, STAD.z + o]]]); }
+export const WEGEN = [
+  [2.9, [[-985, 180], [-760, 130], [-420, 100], [-330, 80], [-190, 70], [-60, 70], [250, 90], [540, 130], [740, 155], [960, 120], [1130, 40], [1420, 50], [1700, 100], [1950, -40], [2100, -150]]],
+  [2.9, [[-190, 70], [-180, 250], [-180, 420], [-180, 900], [-160, 1200], [-70, 1400], [-70, 1475]]],
+  [2.9, [[-190, 70], [-330, -120], [-470, -320], [-420, -620], [-260, -962], [100, -966], [450, -958], [690, -900], [880, -960], [1000, -1190], [1200, -1285], [1500, -1275], [1900, -1330], [2020, -1120], [2060, -900], [2110, -500], [2100, -150]]],
+  [2.9, [[-895, 480], [-760, 430], [-600, 375], [-420, 400], [-180, 420]]], [2.9, [[-180, 900], [-420, 1010], [-800, 1050], [-790, 1400], [-480, 1720]]],
+  [2.9, [[740, 155], [760, 420], [760, 680], [760, 960], [900, 1040], [1000, 1080], [1250, 1160], [1500, 1200], [1880, 950], [1980, 840], [1980, 740], [1980, 520], [1880, 260], [1700, 100]]],
+  [2.9, [[-180, 900], [250, 960], [760, 960]]], [2.9, [[180, 1720], [450, 1650], [700, 1400], [760, 1150], [760, 960]]],
+  [2.9, [[-150, 1200], [-390, 1300], [-390, 1475]]], [2.9, [[1500, 1200], [1450, 1650], [1000, 2050], [500, 2000], [180, 1880]]],
+  [1.5, [[-985, 180], [-1012, 150]]], [1.5, [[-190, 70], [-180, -40]]], [1.5, [[-60, 70], [40, -80], [140, -190], [150, -228]]],
+  [1.5, [[-470, -320], [-700, -280], [-880, -250], [-930, 0], [-895, 180], [-895, 480]]], [1.5, [[740, 155], [760, -100], [830, -420], [900, -650], [1120, -720], [1300, -650], [1650, -780], [2060, -900]]],
+  [1.5, [[-180, 420], [60, 470], [310, rivierZ(300) - 80], [560, 480], [760, 420]]], [1.5, [[1500, -1275], [1500, -1392]]], [1.5, [[1130, 40], [1250, -250], [1120, -720]]],
+  [1.5, [[-240, -1668], [-190, -1760], [-420, -1850], [-600, -1840]]], [1.5, [[-190, -1760], [100, -1840], [340, -1850]]], [1.5, [[-190, -1760], [-150, -1985]]],
+  ...straat,
+].map(([w, p]) => { const c = new THREE.CatmullRomCurve3(p.map(p => new THREE.Vector3(p[0], 0, p[1])), false, 'centripetal'), l = c.getSpacedPoints(Math.ceil(c.getLength() / 5)).map(p => [p.x, p.z]); l.w = w; return l; });
+const wegSet = new Set(); for (const w of WEGEN) for (const [x, z] of w) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) wegSet.add((Math.round(x / 4) + a) * 4096 + Math.round(z / 4) + b);
+export const opWeg = (x, z) => wegSet.has(Math.round(x / 4) * 4096 + Math.round(z / 4));
+const opBrug = (x, z, m = 0) => BRUGGEN.some(b => Math.abs(x - b) < 4 + m && Math.abs(z - rivierZ(b)) < 46 + m);
+// huizenrijen in de stad: rechthoeken met de voorkant naar de straat
+export const STADRIJ = []; { const L = [[-330, -246], [-234, -86], [-74, 74], [86, 234], [246, 330]], D = 10; for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) { if ((a === 2 && b === 2) || (a === 3 && b === 1)) continue; const [p, q] = L[a].map(v => v + STAD.x), [u, v] = L[b].map(k => k + STAD.z), zet = (x0, z0, x1, z1, kant) => STADRIJ.push({ x0, z0, x1, z1, kant, vak: a * 5 + b }); const n0 = a > 0 ? 3.5 : 0, n1 = a < 4 ? 3.5 : 0, m0 = b > 0 ? 3.5 : 0, m1 = b < 4 ? 3.5 : 0, mx = (p + q) / 2, mz = (u + v) / 2;
+  if (b > 0) { zet(p + n0, u + m0, mx - 4, u + m0 + D, 'n'); zet(mx + 4, u + m0, q - n1, u + m0 + D, 'n'); } if (b < 4) { zet(p + n0, v - m1 - D, mx - 4, v - m1, 'z'); zet(mx + 4, v - m1 - D, q - n1, v - m1, 'z'); }
+  const s0 = u + (b > 0 ? m0 + D + 5 : 0), s1 = v - (b < 4 ? m1 + D + 5 : 0); if (a > 0) zet(p + n0, s0, p + n0 + D, s1, 'w'); if (a < 4) zet(q - n1 - D, s0, q - n1, s1, 'o'); } }
+// steigers en brugdekken: [x0, z0, x1, z1, hoogte]
+export const DEK = [[GEUL - 17, -1052, GEUL - 13, -1000, 1.3], [GEUL - 15, -1052, GEUL - 7, -1048, 1.3], [GEUL - 17, -1672, GEUL - 13, -1618, 1.3], [GEUL - 15, -1622, GEUL - 7, -1618, 1.3], [1498.5, -1520, 1501.5, -1388, 1.1], [1494, -1524, 1506, -1516, 1.1]];
 const H = new Float32Array((N + 1) ** 2);
 for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) H[j * (N + 1) + i] = hoogteFn(i * CEL - HALF, j * CEL - HALF);
+{ // wegen liggen vlak in het terrein
+  const dicht = new Map(), ruw = (x, z) => H[Math.round((z + HALF) / CEL) * (N + 1) + Math.round((x + HALF) / CEL)];
+  for (const w of WEGEN) { const y = w.map(p => ruw(p[0], p[1])); w.forEach(([x, z], i) => { if (BRUGGEN.some(b => Math.abs(x - b) < 14 && Math.abs(z - rivierZ(b)) < 90)) return; let s = 0, n = 0; for (let k = Math.max(0, i - 8); k <= Math.min(w.length - 1, i + 8); k++) { s += y[k]; n++; } const h = Math.max(.6, s / n); for (let j = Math.floor((z + HALF - 15) / CEL); j <= (z + HALF + 15) / CEL; j++) for (let k = Math.floor((x + HALF - 15) / CEL); k <= (x + HALF + 15) / CEL; k++) { const d = Math.hypot(k * CEL - HALF - x, j * CEL - HALF - z), q = j * (N + 1) + k, o = dicht.get(q); if (d < 15 && (!o || o[0] > d)) dicht.set(q, [d, h]); } }); }
+  for (const [q, [d, h]] of dicht) if (H[q] > .1) H[q] = mix(H[q], h, ss(15, 7, d));
+}
+const ZV = []; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) ZV.push(zone(i * CEL - HALF, j * CEL - HALF)); // gebied per rasterpunt
 export function grond(x, z) { // hoogte van het getekende terrein
   const a = cl((x + HALF) / CEL, 0, N - .001), b = cl((z + HALF) / CEL, 0, N - .001), i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, k = j * (N + 1) + i;
   const h00 = H[k], h10 = H[k + 1], h01 = H[k + N + 1], h11 = H[k + N + 2]; return u + v < 1 ? h00 + (h10 - h00) * u + (h01 - h00) * v : h11 + (h01 - h11) * (1 - u) + (h10 - h11) * (1 - v);
 }
-export function loopHoogte(x, z) { for (const b of BRUGGEN) if (Math.abs(x - b) < 3 && Math.abs(z - rivierZ(b)) < 46) return 2.45; return Math.max(grond(x, z), hutVloer(x, z)); }
+export function loopHoogte(x, z) { if (opBrug(x, z)) return 2.45; for (const d of DEK) if (x > d[0] && x < d[2] && z > d[1] && z < d[3]) return d[4]; return Math.max(grond(x, z), hutVloer(x, z)); }
 const HUT = { x: 150, z: -262, r: 0 }; HUT.y = 1.2;
 function hutVloer(x, z) { return Math.abs(x - HUT.x) < 3.2 && Math.abs(z - HUT.z) < 2.4 ? HUT.y : Math.abs(x - HUT.x) < 1.1 && z > HUT.z && z < HUT.z + 34 ? Math.min(HUT.y, 1.2) : -99; }
 
 export const PLEKKEN = [
   { id: 'hut', naam: 'Kijkhut Rietveen', x: 150, z: -262.6, kijk: 0, zones: ['riet', 'plas'] },
-  { id: 'strand', naam: 'Strand Zilt', x: -1022, z: 150, kijk: Math.PI / 2 - .35, zones: ['strand', 'zee'] },
+  { id: 'strand', naam: 'Strand Zilt', x: -1016, z: 150, kijk: Math.PI / 2 - .35, zones: ['strand', 'zee'] },
   { id: 'duin', naam: 'De Blonde Duinen', x: -870, z: -250, kijk: -.6, zones: ['duin'] },
   { id: 'wad', naam: 'Wierdijk aan het wad', x: -250, z: -985, kijk: 0, zones: ['wad'] },
   { id: 'polder', naam: 'Gruttopolder', x: -482.3, z: -331.4, kijk: -1.2, zones: ['weiland'] },
@@ -73,19 +118,12 @@ export const PLEKKEN = [
   { id: 'rivier', naam: 'Uiterwaard De Bocht', x: 300, z: 0, kijk: Math.PI, zones: ['rivier'] },
   { id: 'akker', naam: 'De Korenakkers', x: -420, z: 1000, kijk: 2, zones: ['akker'] },
   { id: 'groeve', naam: 'Groeve Mergelberg', x: 1000, z: 1080, kijk: -2.4, zones: ['heuvel'] },
+  { id: 'haven', naam: 'Haven van Zilt', x: -950, z: 452, kijk: Math.PI / 2, zones: ['haven', 'zee'] },
+  { id: 'stad', naam: 'Merelstad', x: -76, z: 1712, kijk: .8, zones: ['stad'] },
+  { id: 'meer', naam: 'Het Wijde Meer', x: 1500, z: -1505, kijk: 0, zones: ['plas', 'riet', 'weiland'] },
+  { id: 'eiland', naam: 'Eiland Vlierplaat', x: -150, z: -1975, kijk: 0, zones: ['strand', 'duin', 'wad'] },
 ];
 PLEKKEN[9].z = rivierZ(300) - 62;
-export const WEGEN = [
-  [[-1010, 150], [-760, 130], [-420, 100], [-330, 80], [-60, 70], [250, 90], [540, 130], [740, 155], [960, 120], [1130, 40]],
-  [[-180, -40], [-190, 70], [-180, 250], [-180, 420], [-180, 900], [-420, 1010], [-800, 1050]],
-  [[-60, 70], [40, -80], [140, -190], [150, -228]], [[-190, 70], [-330, -120], [-470, -320], [-420, -620], [-260, -965], [100, -970], [450, -960]],
-  [[-470, -320], [-700, -280], [-880, -250]], [[740, 155], [760, -100], [830, -420], [900, -650], [1120, -720], [1300, -650]],
-  [[-180, 420], [60, 470], [310, rivierZ(300) - 80], [560, 480], [760, 420], [760, 155]], [[760, 420], [760, 960], [900, 1040], [1000, 1080]], [[-180, 900], [250, 960], [760, 960]],
-].map(w => { const c = new THREE.CatmullRomCurve3(w.map(p => new THREE.Vector3(p[0], 0, p[1])), false, 'centripetal'); return c.getSpacedPoints(Math.ceil(c.getLength() / 5)).map(p => [p.x, p.z]); });
-// raster met 'dicht bij een weg'
-const wegSet = new Set(); for (const w of WEGEN) for (const [x, z] of w) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) wegSet.add(Math.round(x / 4) + a + ',' + (Math.round(z / 4) + b));
-export const opWeg = (x, z) => wegSet.has(Math.round(x / 4) + ',' + Math.round(z / 4));
-
 // ───── kleuren per seizoen ─────
 const C = h => new THREE.Color(h);
 const KL = {
@@ -142,13 +180,15 @@ export class World {
       case 'naald': return m(k.naaldg, k.bos, n);
       case 'heide': return n > .64 && n2 > .4 ? m(k.zand, k.heide2, .3) : m(k.heide, k.heide2, ss(.4, .62, n));
       case 'dorp': return m(k.gras, k.gras2, n);
+      case 'stad': return m(k.steen, k.gras, STADRIJ.some(b => x > b.x0 - 9 && x < b.x1 + 9 && y > b.z0 - 9 && y < b.z1 + 9) || Math.max(Math.abs(x - STAD.x), Math.abs(y - STAD.z)) < 88 ? n2 * .1 : .75);
+      case 'haven': return h > .3 ? m(k.steen, k.zand, n2 * .4) : m(k.nat2, k.steen, .4);
       case 'akker': { const v = hash(Math.floor((x + n * 6) / 115), Math.floor(y / 150)); return v < .4 ? m(k.akker, k.modder, .1 + n2 * .15) : v < .75 ? m(k.akker2, k.gras2, n * .4) : m(k.gras, k.gras2, n); }
       case 'heuvel': if (Math.hypot(x - GROEVE[0], y - GROEVE[1]) < GROEVE[2] + 14 && h < 30) return m(k.mergel, k.zand, n2 * .6); return m(k.gras, k.gras2, n + n2 * .2);
       default: { const v = hash(Math.floor((x + 700) / 90), Math.floor(y / 220)); m(k.gras, k.gras2, v * .8 + n * .4); return uit; }
     }
   }
   terrein() {
-    this.chunks = []; const K = 8, S = N / K; this.mGrond = new THREE.MeshLambertMaterial({ vertexColors: true, map: this.tGrond });
+    this.chunks = []; const K = 16, S = N / K; this.mGrond = new THREE.MeshLambertMaterial({ vertexColors: true, map: this.tGrond });
     for (let cj = 0; cj < K; cj++) for (let ci = 0; ci < K; ci++) {
       const p = [], u = [], ix = [], nn = [];
       for (let j = 0; j <= S; j++) for (let i = 0; i <= S; i++) {
@@ -157,25 +197,25 @@ export class World {
       }
       for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const a = j * (S + 1) + i, b = a + 1, c = a + S + 1; ix.push(a, c, b, b, c, c + 1); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(p.length), 3)); g.setIndex(ix);
-      const m = new THREE.Mesh(g, this.mGrond); m.receiveShadow = true; m.matrixAutoUpdate = false; this.g.add(m); this.chunks.push(m);
+      const m = new THREE.Mesh(g, this.mGrond); m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.i = [ci * S, cj * S]; g.computeBoundingSphere(); this.ver(m, 2000); this.g.add(m); this.chunks.push(m);
     }
   }
   seizoen(S) {
-    const k = this.pal = {}; for (const [a, b] of Object.entries({ ...KL[S], zand: '#dcc99c', nat: '#a8946c', slik: '#8a7c64', nat2: '#6c6452', duin: S === 'W' ? '#9c9660' : '#8f9a58', modder: '#5a4c38', naaldg: '#6e5a3c', mergel: '#e6d9b0' })) k[a] = C(b);
-    const c = new THREE.Color(); for (const m of this.chunks) { const p = m.geometry.attributes.position, q = m.geometry.attributes.color; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); this.kleur(zone(x, z), x, z, S, c); const v = 1.06 + (noise(x / 5, z / 5) - .5) * .14; q.setXYZ(i, c.r * v, c.g * v, c.b * v); } q.needsUpdate = true; }
+    const k = this.pal = {}; for (const [a, b] of Object.entries({ ...KL[S], zand: '#dcc99c', nat: '#a8946c', slik: '#8a7c64', nat2: '#6c6452', duin: S === 'W' ? '#9c9660' : '#8f9a58', modder: '#5a4c38', naaldg: '#6e5a3c', mergel: '#e6d9b0', steen: '#a39c92' })) k[a] = C(b);
+    const c = new THREE.Color(); for (const m of this.chunks) { const p = m.geometry.attributes.position, q = m.geometry.attributes.color; const [i0, j0] = m.userData.i, w = N / 16 + 1; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); this.kleur(ZV[(j0 + (i / w | 0)) * (N + 1) + i0 + i % w], x, z, S, c); const v = 1.06 + (noise(x / 5, z / 5) - .5) * .14; q.setXYZ(i, c.r * v, c.g * v, c.b * v); } q.needsUpdate = true; }
     const kaal = S === 'W', M = this.mat; M.loof.map = M.berk.map = kaal ? this.tTak : this.tBlad; M.loof.needsUpdate = M.berk.needsUpdate = true;
     M.loof.color.copy(k.blad); M.berk.color.copy(k.blad).lerp(C(S === 'H' ? '#e8c040' : '#a8c468'), kaal ? 0 : .5); M.wilg.color.copy(k.blad).lerp(C('#b0b890'), .45); M.wilg.map = kaal ? this.tTak : this.tBlad; M.struik.color.copy(k.blad).lerp(C('#7a8a50'), .5); M.struik.map = this.tBlad;
-    M.riet.color.copy(k.rietk); M.heide.color.copy(k.heidek); M.gras.color.copy(k.gras).multiplyScalar(1.75); M.helm.color.set('#b4b878'); M.graan.color.copy(k.graan);
+    M.riet.color.copy(k.rietk); M.heide.color.copy(k.heidek); M.gras.color.copy(k.gras).multiplyScalar(1.75); M.helm.color.set('#b4b878'); M.graan.color.copy(k.graan); for (const t in this.verM) this.verM[t].color.copy({ den: C('#3f5436'), berk: M.berk.color, wilg: M.wilg.color, struik: M.struik.color }[t] ?? M.loof.color).multiplyScalar(kaal && t !== 'den' ? .75 : .62);
     this.S = S; this.nabijKey = null;
   }
   water() {
     const n = tex(256, 256, (x, w, h) => { const d = x.createImageData(w, h), f = (a, b) => { let s = 0; for (const [i, j, p, q] of [[3, 1, 0, 1], [1, 4, 2, .8], [5, -3, 1, .5], [-4, 7, 4, .35], [9, 5, 3, .25], [-11, 8, 5, .18], [13, -12, 1, .13]]) s += Math.sin((a * i + b * j) / w * 6.2832 + p) * q; return s; }; for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) { const i = (b * w + a) * 4, dx = f(a + 1, b) - f(a - 1, b), dy = f(a, b + 1) - f(a, b - 1); d.data[i] = 128 + dx * 190; d.data[i + 1] = 128 + dy * 190; d.data[i + 2] = 255; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); });
-    n.colorSpace = THREE.NoColorSpace; n.repeat.set(900, 900); this.tWater = n;
+    n.colorSpace = THREE.NoColorSpace; n.repeat.set(1500, 1500); this.tWater = n;
     this.mWater = new THREE.MeshPhongMaterial({ color: 0x55707a, normalMap: n, normalScale: new THREE.Vector2(.22, .22), shininess: 90, specular: 0x8899a0, transparent: true, opacity: .84 });
     this.uHor = { value: new THREE.Color('#c3d8e6') }; this.spiegel(this.mWater);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), this.mWater); m.rotation.x = -Math.PI / 2; m.position.y = 0; this.g.add(m); this.waterMesh = m;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(10000, 10000), this.mWater); m.rotation.x = -Math.PI / 2; m.position.y = 0; this.g.add(m); this.waterMesh = m;
     const s = this.schuim = []; const t = tex(256, 32, (x) => { for (let i = 0; i < 420; i++) { x.fillStyle = `rgba(255,255,255,${R() * .7})`; x.beginPath(); x.arc(R() * 256, 16 + (R() - .5) * 22 * R(), 1 + R() * 3, 0, 7); x.fill(); } }); t.repeat.set(60, 1);
-    for (let i = 0; i < 4; i++) { const p = [], u = [], ix = []; for (let k = 0; k <= 200; k++) { const z = -HALF + k * 15; let x = -1100; while (grond(x, z) < 0 && x < -900) x += 2; for (const o of [-2.2, 2.2]) { p.push(x + o, 0, z); u.push(k / 200, (o + 2.2) / 4.4); } if (k) { const a = k * 2; ix.push(a - 2, a, a - 1, a - 1, a, a + 1); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals(); const q = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide })); q.position.y = .16; q.frustumCulled = false; this.g.add(q); s.push(q); }
+    for (let i = 0; i < 4; i++) { const p = [], u = [], ix = []; for (let k = 0; k <= 238; k++) { const z = -1170 + k * 15; let x = -1100; while (grond(x, z) < 0 && x < -900) x += 2; for (const o of [-2.2, 2.2]) { p.push(x + o, z > 380 && z < 600 ? -9 : 0, z); u.push(k / 200, (o + 2.2) / 4.4); } if (k) { const a = k * 2; ix.push(a - 2, a, a - 1, a - 1, a, a + 1); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals(); const q = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide })); q.position.y = .16; q.frustumCulled = false; this.g.add(q); s.push(q); }
   }
   spiegel(m) { // water kaatst de horizon terug bij een lage kijkhoek
     m.onBeforeCompile = s => { s.uniforms.uHor = this.uHor; s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale * (.12 + .88 * exp(-length(vViewPosition) / 30.));')); s.fragmentShader = 'uniform vec3 uHor;\n' + s.fragmentShader.replace('#include <opaque_fragment>', 'float fr = pow(1. - max(dot(normal, normalize(vViewPosition)), 0.), 3.); outgoingLight = mix(outgoingLight, uHor * .82, fr * .8); diffuseColor.a = mix(diffuseColor.a, 1., fr);\n#include <opaque_fragment>'); };
@@ -186,7 +226,7 @@ export class World {
   }
   sloten() {
     this.sloot = []; const wat = [], oev = [];
-    for (let i = 0; i < 16; i++) { const x = -700 + i * 90; let s = []; for (let z = -960; z < 560; z += 7.5) { const ok = zone(x, z) === 'weiland' && zone(x, z + 25) === 'weiland' && zone(x, z - 25) === 'weiland' && !opWeg(x, z) && grond(x, z) < 1.3; if (ok) s.push([x, z]); else { if (s.length > 3) this.sloot.push(s); s = []; } } if (s.length > 3) this.sloot.push(s); }
+    for (let i = 0; i < 34; i++) { const x = -700 + i * 90; let s = []; for (let z = -2350; z < 560; z += 7.5) { const ok = zone(x, z) === 'weiland' && zone(x, z + 25) === 'weiland' && zone(x, z - 25) === 'weiland' && !opWeg(x, z) && grond(x, z) < 1.3 && (z > -1000 || x > 700); if (ok) s.push([x, z]); else { if (s.length > 3) this.sloot.push(s); s = []; } } if (s.length > 3) this.sloot.push(s); }
     for (const s of this.sloot) { oev.push({ pts: s, w: 2.6, y: (x, z) => grond(x, z) + .03 }); wat.push({ pts: s, w: 1.7, y: (x, z) => grond(x, z) + .06 }); }
     const po = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
     this.strook(oev, new THREE.MeshLambertMaterial({ color: 0x5c6a34, ...po })); this.mSloot = new THREE.MeshPhongMaterial({ color: 0x4a6470, shininess: 80, specular: 0x778890, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); this.spiegel(this.mSloot); this.strook(wat, this.mSloot);
@@ -206,49 +246,60 @@ export class World {
     // soort: [stam, kroon, stamkleur, kroonmateriaal, kroonstraal, kroonmidden, kroonhoogte, stamstraal]
     this.T = { loof: [st(.17, .32, 6), this.kroon(30, 3.3, 3, 7, 1.6), 0x6a5a48, M.loof, 3.3, 7, 3, .27], berk: [st(.08, .15, 7), this.kroon(22, 1.9, 3.2, 6.4, 1.15), 0xdcd8cc, M.berk, 1.9, 6.4, 3.2, .12], den: [st(.13, .24, 8.6), this.kroon(24, 2.4, 2, 9.2, 1.5, 1), 0x8a5a3c, M.den, 2.4, 9.2, 2, .2], wilg: [st(.42, .38, 2.1), this.kroon(20, 1.7, 1.5, 3.3, .95), 0x5c5040, M.wilg, 1.7, 3.3, 1.5, .42], struik: [null, this.kroon(13, 1.15, .8, .75, .7), 0, M.struik, 1.15, .75, .8, 0] };
     const vak = 250, per = new Map(), zet = (t, x, z, s) => { const y = grond(x, z) - .08, b = { t, x, z, y, s, r: this.T[t][4] * s, cy: y + this.T[t][5] * s, ch: this.T[t][6] * s, sr: this.T[t][7] * s, h: R() * 7 }; const k = t + Math.floor(x / vak) + ',' + Math.floor(z / vak); (per.get(k) ?? per.set(k, []).get(k)).push(b); this.bomen.push(b); const q = Math.floor(x / 20) + ',' + Math.floor(z / 20); (this.vak.get(q) ?? this.vak.set(q, []).get(q)).push(b); };
-    const vrij = PLEKKEN.map(p => [p.x, p.z]);
+    const vrij = PLEKKEN.map(p => [p.x, p.z]), rij = (x, z, m) => STADRIJ.some(b => x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m);
     for (let z = -HALF; z < HALF; z += 7) for (let x = -HALF; x < HALF; x += 7) {
       const a = hash(x, z), X = x + (hash(z, x) - .5) * 6, Z = z + (hash(x + 5, z) - .5) * 6; if (opWeg(X, Z) || grond(X, Z) < .12) continue; const g = zone(X, Z), n = noise(X / 45, Z / 45), s = .75 + hash(x, z + 9) * .55; if (vrij.some(p => Math.hypot(p[0] - X, p[1] - Z) < 11)) continue;
       if (g === 'bos') { if (a < .4 && n > .25) zet(a < .09 ? 'berk' : 'loof', X, Z, s * 1.2); else if (a > .87) zet('struik', X, Z, s * 1.3); }
       else if (g === 'naald') { if (a < .42 && n > .2) zet(a < .03 ? 'berk' : 'den', X, Z, s * 1.15); else if (a > .95) zet('struik', X, Z, s); }
       else if (g === 'heide') { if (a < .014) zet(a < .007 ? 'den' : 'berk', X, Z, s * .8); else if (a > .965) zet('struik', X, Z, s * .75); }
       else if (g === 'duin') { if (a < .1 && n > .52) zet(a < .015 ? 'berk' : 'struik', X, Z, s * (a < .015 ? .65 : 1.15)); }
+      else if (g === 'stad') { if (a < .05 && !rij(X, Z, 4) && Math.max(Math.abs(X - STAD.x), Math.abs(Z - STAD.z)) > 95) zet(a < .036 ? 'loof' : 'struik', X, Z, s * .8); }
       else if (g === 'dorp') { if (a < .06) zet(a < .035 ? 'loof' : 'struik', X, Z, s * (a < .035 ? .8 : 1)); }
       else if (g === 'riet') { if (a < .018) zet(a < .008 ? 'wilg' : 'struik', X, Z, s * 1.1); }
       else if (g === 'rivier') { if (a < .03 && n > .45) zet(a < .02 ? 'wilg' : 'struik', X, Z, s * 1.3); }
       else if (g === 'heuvel') { if ((n > .66 && a < .4) || a < .006) zet(a < .27 ? 'loof' : 'struik', X, Z, s * 1.05); else if (a > .985) zet('struik', X, Z, s); }
+      else if (g === 'weiland') { if (X > 640 && a > .9975) zet(a > .9985 ? 'wilg' : 'struik', X, Z, s); }
       else if (g === 'akker') { if (Math.abs(((Z % 150) + 150) % 150 - 3) < 4 && a < .5) zet(a < .1 ? 'loof' : 'struik', X, Z, s); }
     }
     this.sloot.forEach((s, i) => { if (i % 2) return; for (let k = 3; k < s.length - 2; k += 3) if (hash(i, k) < .55) zet('wilg', s[k][0] + 3.6, s[k][1], .85 + hash(k, i) * .3); });
     // bomenrijen langs de dorpsweg
-    WEGEN[0].forEach(([x, z], i) => { if (i % 4 === 0 && x > -720 && x < 500 && Math.abs(x + 190) > 60) for (const s of [-6.5, 6.5]) if (!opWeg(x, z + s)) zet('loof', x, z + s, .85); });
-    const d = new THREE.Object3D(), c = new THREE.Color(); this.im = [];
-    for (const [k, L] of per) { const t = this.T[L[0].t]; for (const deel of [0, 1]) { if (!t[deel]) continue; const im = new THREE.InstancedMesh(t[deel], deel ? t[3] : (this['st' + L[0].t] ??= new THREE.MeshLambertMaterial({ color: t[2] })), L.length); L.forEach((b, i) => { d.position.set(b.x, b.y, b.z); d.rotation.set(0, b.h, 0); d.scale.setScalar(b.s); d.updateMatrix(); im.setMatrixAt(i, d.matrix); if (deel) { const v = .8 + hash(b.x * 9, b.z * 9) * .4; im.setColorAt(i, c.setRGB(v * (.95 + hash(b.z, b.x) * .15), v, v * .9)); } }); im.castShadow = true; im.receiveShadow = !!deel; im.computeBoundingSphere(); this.g.add(im); this.im.push(im); } }
+    WEGEN[0].forEach(([x, z], i) => { if (i % 4 === 0 && x > -720 && x < 500 && Math.abs(x + 190) > 60) for (const s of [-8, 8]) if (!opWeg(x, z + s)) zet('loof', x, z + s, .85); });
+    WEGEN[6].forEach(([x, z], i) => { if (i % 5 === 2 && x > -120 && x < 700) for (const s of [-8, 8]) if (!opWeg(x, z + s) && Math.hypot(x - 760, z - 960) > 30) zet('loof', x, z + s, .9); });
+    for (const w of WEGEN.slice(-8)) w.forEach(([x, z], i) => { if (i % 5 === 3 && Math.max(Math.abs(x - STAD.x), Math.abs(z - STAD.z)) < 318) { const v = w[0][0] === w[1][0], s = i % 2 ? 5.6 : -5.6, X = v ? x + s : x, Z = v ? z : z + s; if (!opWeg(X + Math.sign(s) * (v ? 0 : 0), Z) || 1) if (![-240, -80, 80, 240].some(o => Math.abs((v ? z - STAD.z : x - STAD.x) - o) < 10)) zet('berk', X, Z, .62); } });
+    const d = new THREE.Object3D(), c = new THREE.Color(); this.im = []; this.verM = {}; const bol = new THREE.IcosahedronGeometry(1, 0), dicht = this.laag ? 330 : 480;
+    for (const [k, L] of per) { const t = this.T[L[0].t]; for (const deel of [0, 1]) { if (!t[deel]) continue; const im = new THREE.InstancedMesh(t[deel], deel ? t[3] : (this['st' + L[0].t] ??= new THREE.MeshLambertMaterial({ color: t[2] })), L.length); L.forEach((b, i) => { d.position.set(b.x, b.y, b.z); d.rotation.set(0, b.h, 0); d.scale.setScalar(b.s); d.updateMatrix(); im.setMatrixAt(i, d.matrix); if (deel) { const v = .8 + hash(b.x * 9, b.z * 9) * .4; im.setColorAt(i, c.setRGB(v * (.95 + hash(b.z, b.x) * .15), v, v * .9)); } }); im.castShadow = true; im.receiveShadow = !!deel; im.computeBoundingSphere(); this.ver(im, dicht, 0); this.g.add(im); this.im.push(im); }
+      { const im = new THREE.InstancedMesh(bol, this.verM[L[0].t] ??= new THREE.MeshLambertMaterial({ color: 0x556633 }), L.length); L.forEach((b, i) => { d.position.set(b.x, b.cy - b.ch * .12, b.z); d.rotation.set(0, b.h, 0); d.scale.set(b.r * 1.02, b.ch * 1.1, b.r * 1.02); d.updateMatrix(); im.setMatrixAt(i, d.matrix); const v = .8 + hash(b.x * 9, b.z * 9) * .4; im.setColorAt(i, c.setRGB(v, v, v * .9)); }); im.computeBoundingSphere(); this.ver(im, L[0].t === 'struik' ? 900 : 1750, dicht); this.g.add(im); } }
     // riet
     const rp = new Map(); const rg = this.kruis(2.2, 2.3), stap = this.laag ? 2.7 : 2.1; this.rietrand = [];
     const rz = (x0, x1, z0, z1, f) => { for (let z = z0; z < z1; z += stap) for (let x = x0; x < x1; x += stap) { const X = x + (hash(x * 7, z * 7) - .5) * 2, Z = z + (hash(z * 7, x * 7) - .5) * 2, h = grond(X, Z); if (h < -.75 || !f(X, Z, h)) continue; const k = Math.floor(X / 130) + ',' + Math.floor(Z / 130); (rp.get(k) ?? rp.set(k, []).get(k)).push([X, h, Z]); } };
+    rz(930, 2080, -2260, -1370, (x, z, h) => { const p = plasE(PLASSEN[1], x, z); if (opWeg(x, z) || Math.abs(x - 1500) < 3 + Math.max(0, -1440 - z) * .5 && z > -1560) return false; const o = p > .95 && p < 1.27 && noise(x / 26, z / 26) > (p < 1.02 ? .45 : .4); if (o && p < 1.06 && hash(x * 3, z * 3) < .2) this.rietrand.push([x, z]); return o; });
     rz(-240, 530, -780, -200, (x, z, h) => { const p = plasD(x, z); if (Math.abs(x - HUT.x) < 26 - (z + 330) * .2 && z > -330 && Math.abs(x - HUT.x) < 34 || opWeg(x, z)) return z > -290 && Math.abs(x - HUT.x) > 7 && !opWeg(x, z) && z > -262; const o = p > .93 && p < 1.33 && noise(x / 22, z / 22) > (p < 1.02 ? .42 : .3); if (o && p < 1.06 && hash(x * 3, z * 3) < .25) this.rietrand.push([x, z]); return o; });
     for (const s of this.sloot) for (const [x, z] of s) if (hash(x, z * 3) < .22) { const X = x - 2.1, k = Math.floor(X / 130) + ',' + Math.floor(z / 130); (rp.get(k) ?? rp.set(k, []).get(k)).push([X, grond(X, z) - .7, z]); }
-    for (let x = -700; x < 1450; x += 3) for (const s of [-1, 1]) if (noise(x / 40, s * 9) > .55 && !BRUGGEN.some(b => Math.abs(x - b) < 14)) { const z = rivierZ(x) + s * (32 + hash(x, s) * 3), k = Math.floor(x / 130) + ',' + Math.floor(z / 130), h = grond(x, z); if (h < .6) (rp.get(k) ?? rp.set(k, []).get(k)).push([x, h, z]); }
-    for (const L of rp.values()) { const im = new THREE.InstancedMesh(rg, M.riet, L.length); L.forEach(([x, y, z], i) => { d.position.set(x, y - .1, z); d.rotation.set(0, hash(x * 5, z * 5) * 7, 0); d.scale.set(1, .75 + hash(z * 5, x) * .5, 1); d.updateMatrix(); im.setMatrixAt(i, d.matrix); const v = .78 + hash(x, z * 2) * .35; im.setColorAt(i, c.setRGB(v, v, v)); }); im.computeBoundingSphere(); this.g.add(im); this.im.push(im); }
+    for (let x = -700; x < 2380; x += 3) for (const s of [-1, 1]) if (noise(x / 40, s * 9) > .55 && !BRUGGEN.some(b => Math.abs(x - b) < 14)) { const z = rivierZ(x) + s * (32 + hash(x, s) * 3), k = Math.floor(x / 130) + ',' + Math.floor(z / 130), h = grond(x, z); if (h < .6) (rp.get(k) ?? rp.set(k, []).get(k)).push([x, h, z]); }
+    for (const L of rp.values()) { const im = new THREE.InstancedMesh(rg, M.riet, L.length); L.forEach(([x, y, z], i) => { d.position.set(x, y - .1, z); d.rotation.set(0, hash(x * 5, z * 5) * 7, 0); d.scale.set(1, .75 + hash(z * 5, x) * .5, 1); d.updateMatrix(); im.setMatrixAt(i, d.matrix); const v = .78 + hash(x, z * 2) * .35; im.setColorAt(i, c.setRGB(v, v, v)); }); im.computeBoundingSphere(); this.ver(im, this.laag ? 520 : 760); this.g.add(im); this.im.push(im); }
   }
+  ver(m, r1, r0 = 0) { const b = m.boundingSphere ?? m.geometry?.boundingSphere, c = b ? b.center : m.position; (this.afstand ??= []).push([m, c.x, c.z, r1, r0]); return m; } // zichtbaar tussen r0 en r1 meter
   bomenBij(x, z, r) { const o = []; for (let a = Math.floor((x - r) / 20); a <= Math.floor((x + r) / 20); a++) for (let b = Math.floor((z - r) / 20); b <= Math.floor((z + r) / 20); b++) for (const t of this.vak.get(a + ',' + b) ?? []) if ((t.x - x) ** 2 + (t.z - z) ** 2 < r * r) o.push(t); return o; }
   zicht(a, b, eigen) { // vrij zicht van a naar b? (kronen als ellipsoïde)
     const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, L = Math.hypot(dx, dz); let blok = 0; const gezien = new Set();
     for (let s = 8; s < L - 1; s += 12) for (const t of this.bomenBij(a.x + dx * s / L, a.z + dz * s / L, 14)) { if (t === eigen || gezien.has(t)) continue; gezien.add(t); const u = cl(((t.x - a.x) * dx + (t.z - a.z) * dz) / (L * L)), px = a.x + dx * u - t.x, py = a.y + dy * u - t.cy, pz = a.z + dz * u - t.z, q = (px * px + pz * pz) / (t.r * t.r * .55) + py * py / (t.ch * t.ch * .55); if (q < 1) blok += this.S === 'W' && t.t !== 'den' ? .3 : 1; if (px * px + pz * pz < t.sr * t.sr && py < 0) blok += 1; }
     if (blok >= 1) return false; const T = Math.hypot(L, dy); this.straal.set(a, new THREE.Vector3(dx / T, dy / T, dz / T)); this.straal.far = T - .35; if (this.straal.intersectObjects(this.dichtbij(a, T), false).length) return false; for (let s = 10; s < L; s += 10) { const u = s / L; if (u > .97) break; if (grond(a.x + dx * u, a.z + dz * u) > a.y + dy * u + .1) return false; } return true;
   }
-  dichtbij(a, T) { return this.muren.filter(m => { const e = m.matrixWorld.elements; return Math.hypot(e[12] - a.x, e[14] - a.z) < T + 14; }); }
+  vrij(a, b) { const d = b.clone().sub(a), T = d.length(); if (T < .01) return 1; this.straal.set(a, d.multiplyScalar(1 / T)); this.straal.far = T + .3; const h = this.straal.intersectObjects(this.dichtbij(a, T), false)[0]; return h ? Math.max(.05, (h.distance - .3) / T) : 1; }
+  dichtbij(a, T) { return this.muren.filter(m => { const e = m.matrixWorld.elements; return Math.hypot(e[12] - a.x, e[14] - a.z) < T + (m.userData.r ?? 14); }); }
   wegen() {
-    const t = tex(128, 128, x => { x.fillStyle = '#a5695a'; x.fillRect(0, 0, 128, 128); for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${R() < .5 ? '70,40,34' : '214,170,152'},.16)`; x.fillRect(R() * 128, R() * 128, 1.5, 1.5); } x.fillStyle = '#e8e2d6'; x.fillRect(62, 20, 4, 44); x.fillStyle = 'rgba(90,96,60,.5)'; x.fillRect(0, 0, 4, 128); x.fillRect(124, 0, 4, 128); });
-    this.strook(WEGEN.map(w => ({ pts: w.filter(([x, z]) => !BRUGGEN.some(b => Math.abs(x - b) < 4 && Math.abs(z - rivierZ(b)) < 40)), w: 1.5, y: (x, z) => grond(x, z) + .1 })), new THREE.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5, side: THREE.DoubleSide }));
+    const po = { polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5, side: THREE.DoubleSide }, vlek = (x, n, k) => { for (let i = 0; i < n; i++) { x.fillStyle = k[i % k.length]; x.fillRect(R() * 128, R() * 128, 1.5, 1.5); } };
+    const T = { 1.5: tex(128, 128, x => { x.fillStyle = '#a07a6c'; x.fillRect(0, 0, 128, 128); vlek(x, 2600, ['rgba(70,40,34,.16)', 'rgba(214,170,152,.16)']); x.fillStyle = '#e8e2d6'; x.fillRect(62, 20, 4, 44); x.fillStyle = 'rgba(90,96,60,.5)'; x.fillRect(0, 0, 4, 128); x.fillRect(124, 0, 4, 128); }),
+      2.9: tex(128, 128, x => { x.fillStyle = '#6f7072'; x.fillRect(0, 0, 128, 128); vlek(x, 3600, ['rgba(40,42,46,.2)', 'rgba(170,170,168,.2)']); x.fillStyle = '#9a6c60'; x.fillRect(0, 0, 20, 128); x.fillRect(108, 0, 20, 128); x.fillStyle = '#e8e6de'; for (const a of [21, 105]) x.fillRect(a, 14, 2, 52); x.fillStyle = 'rgba(80,90,54,.6)'; x.fillRect(0, 0, 2, 128); x.fillRect(126, 0, 2, 128); }),
+      3.4: tex(128, 128, x => { x.fillStyle = '#8b6f64'; x.fillRect(0, 0, 128, 128); for (let j = 0; j < 32; j++) for (let i = 0; i < 9; i++) { x.fillStyle = `hsl(${12 + R() * 10},${8 + R() * 8}%,${42 + R() * 12}%)`; x.fillRect(i * 16 + (j % 2) * 8 - 8, j * 4, 15, 3.4); } x.fillStyle = '#b8b3a8'; x.fillRect(0, 0, 5, 128); x.fillRect(123, 0, 5, 128); }) };
+    for (const w of WEGEN) { let d = [], L = []; for (const p of w) if (!BRUGGEN.some(b => Math.abs(p[0] - b) < 4 && Math.abs(p[1] - rivierZ(b)) < 42)) d.push(p); else if (d.length) { L.push(d); d = []; } if (d.length > 1) L.push(d); const m = this.strook(L.map(pts => ({ pts, w: w.w, y: (x, z) => Math.max(grond(x, z), opBrug(x, z, 6) ? 2.3 : -9) + (w.w < 2 ? .08 : .11) })), this['weg' + w.w] ??= new THREE.MeshLambertMaterial({ map: T[w.w], ...po })); m.receiveShadow = true; }
   }
   doos(g, w, h, d, x, y, z, kl, ry = 0) { const m = new THREE.Mesh(this.unit ??= new THREE.BoxGeometry(1, 1, 1), (this.mm ??= {})[kl] ??= new THREE.MeshLambertMaterial({ color: kl })); m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); if (w * h * d > .3) this.muren.push(m); return m; }
   dak(g, w, h, d, y, kl) { // zadeldak, nok langs z
     const s = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [0, h]].map(p => new THREE.Vector2(...p))), m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), (this.mm)[kl] ??= new THREE.MeshLambertMaterial({ color: kl })); m.position.set(0, y, -d / 2); m.castShadow = true; g.add(m); this.muren.push(m);
   }
   huis(x, z, ry, k = 0, groot = 1) {
-    const g = new THREE.Group(), w = 7 * groot, d = 9.5 * groot, h = (groot > 1.2 ? 2.6 : 3.2); g.position.set(x, grond(x, z), z); g.rotation.y = ry; const muur = [0x9a4e36, 0xa8563c, 0x7e4030, 0xe4ddcc][k % 4], dakk = [0xb0532f, 0x4a4c50, 0xa04a2c][k % 3];
+    const g = new THREE.Group(), w = 7 * groot, d = 9.5 * groot, h = (groot > 1.2 ? 2.6 : 3.2); g.position.set(x, grond(x, z), z); g.rotation.y = ry; const muur = [0x94705c, 0x9c7864, 0x7c6052, 0xe4ddcc][k % 4], dakk = [0xa4745a, 0x5a5c60, 0x946a54][k % 3];
     this.doos(g, w, h + .4, d, 0, h / 2 - .2, 0, muur); this.dak(g, w + .9, w * .72, d + .8, h, dakk); this.doos(g, .7, 1.8, .7, 0, h + w * .72, d * .28, muur);
     for (const s of [-1, 1]) { this.doos(g, 1.3, 1.4, .1, s * w * .25, 1.7, d / 2 + .02, 0xf2f0ea); this.doos(g, 1.05, 1.15, .1, s * w * .25, 1.7, d / 2 + .06, 0x3a4a54); for (const q of [-.25, .25]) { this.doos(g, .1, 1.4, 1.4, s * w / 2, 1.7, d * q, 0xf2f0ea); this.doos(g, .12, 1.15, 1.15, s * w / 2 + s * .02, 1.7, d * q, 0x3a4a54); } } this.doos(g, 1, 2.1, .12, 0, 1.05, d / 2 + .02, 0x1e4a38);
     this.g.add(g); this.obst.push([x, z, Math.max(w, d) * .55]); g.updateMatrixWorld(); for (const q of [-.4, -.15, .1, .45]) this.daken.push(new THREE.Vector3(0, h + w * .72 * ((w) / (w + .9)) + .32 * groot, d * q).applyMatrix4(g.matrixWorld));
@@ -257,33 +308,72 @@ export class World {
     this.mm = {}; const { x: dx, z: dz } = DORP; let i = 0;
     for (const [a, b, r] of [[-60, 28, 0], [-34, 32, .1], [-60, -26, 3.1], [-32, -24, 3.2], [40, 30, -.1], [66, 28, .05], [44, -30, 3.1], [72, -28, 3.2], [92, 24, 0], [-26, 62, 1.6], [22, 66, -1.5], [-24, 96, 1.5], [24, 100, -1.6], [-92, 26, .2], [-26, -66, 1.5], [22, -70, -1.6]]) this.huis(dx + a, dz + b, r, i++);
     // kerk
-    const k = new THREE.Group(), kx = dx + 34, kz = dz - 62; k.position.set(kx, grond(kx, kz), kz); this.doos(k, 9, 7, 18, 0, 3.5, 5, 0x9a5a40); this.dak(k, 10, 6, 18.6, 7, 0x50545a); k.children.at(-1).position.z = -4.3; this.doos(k, 6, 19, 6, 0, 9.5, -7, 0x94543c); const sp = new THREE.Mesh(new THREE.ConeGeometry(4.6, 13, 4), this.mm[0x50545a]); sp.position.set(0, 25.5, -7); sp.rotation.y = Math.PI / 4; sp.castShadow = true; k.add(sp); this.doos(k, 1.8, 1.8, 6.2, 0, 15.5, -7, 0xf0ead8); this.g.add(k); this.obst.push([kx, kz, 10], [kx, kz + 10, 7]); this.daken.push(new THREE.Vector3(kx + 2.9, grond(kx, kz) + 19.05, kz - 9.9), new THREE.Vector3(kx - 2.9, grond(kx, kz) + 19.05, kz - 4.1));
+    const k = new THREE.Group(), kx = dx + 34, kz = dz - 62; k.position.set(kx, grond(kx, kz), kz); this.doos(k, 9, 7, 18, 0, 3.5, 5, 0x947464); this.dak(k, 10, 6, 18.6, 7, 0x50545a); k.children.at(-1).position.z = -4.3; this.doos(k, 6, 19, 6, 0, 9.5, -7, 0x8c6c5c); const sp = new THREE.Mesh(new THREE.ConeGeometry(4.6, 13, 4), this.mm[0x50545a]); sp.position.set(0, 25.5, -7); sp.rotation.y = Math.PI / 4; sp.castShadow = true; k.add(sp); this.doos(k, 1.8, 1.8, 6.2, 0, 15.5, -7, 0xf0ead8); this.g.add(k); this.obst.push([kx, kz, 10], [kx, kz + 10, 7]); this.daken.push(new THREE.Vector3(kx + 2.9, grond(kx, kz) + 19.05, kz - 9.9), new THREE.Vector3(kx - 2.9, grond(kx, kz) + 19.05, kz - 4.1));
     // molen
     const mx = -560, mz = -150, m = new THREE.Group(); m.position.set(mx, grond(mx, mz), mz); const ro = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 4.4, 11, 8), new THREE.MeshLambertMaterial({ color: 0x6a5238 })); ro.position.y = 6.5; ro.castShadow = true; m.add(ro); const vo = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.7, 1.6, 8), new THREE.MeshLambertMaterial({ color: 0x8c4a34 })); vo.position.y = .8; m.add(vo); const ka = new THREE.Mesh(new THREE.SphereGeometry(2.6, 10, 6, 0, 7, 0, 1.6), new THREE.MeshLambertMaterial({ color: 0x4a3c2c })); ka.position.y = 12; m.add(ka);
     this.wieken = new THREE.Group(); this.wieken.position.set(0, 12.6, 3); for (let q = 0; q < 4; q++) { const w = new THREE.Group(); this.doos(w, .25, 10, .2, 0, 5, 0, 0x5a4430); this.doos(w, 1.6, 8, .06, .9, 5.6, 0, 0xe8e0cc); w.rotation.z = q * Math.PI / 2; this.wieken.add(w); } m.add(this.wieken); m.rotation.y = -.7; this.g.add(m); this.obst.push([mx, mz, 5.5]);
     // boerderijen
-    for (const [x, z, r] of [[-620, 40, .3], [-330, -500, 1.2], [330, 300, .2], [-650, 960, 1.4], [150, 1080, .5], [600, 1250, .9]]) { this.huis(x, z, r, x & 3, 1.7); this.huis(x + 22, z + 7, r + 1.57, 1, 1.3); }
+    for (const [x, z, r] of [[880, -1480, .4], [2180, -1650, 1.1], [1080, -2230, .2], [1760, -2260, 1.4], [1250, 1330, .7], [1750, 1500, .3], [950, 1700, 1.2], [-620, 1750, .5], [-660, 2100, 1.3], [400, 2200, .2], [2250, 620, 1], [1650, 420, .5], [-620, 40, .3], [-330, -500, 1.2], [330, 300, .2], [-650, 960, 1.4], [150, 1080, .5], [600, 1250, .9]]) { this.huis(x, z, r, x & 3, 1.7); this.huis(x + 22, z + 7, r + 1.57, 1, 1.3); }
     // vuurtoren
     const vx = -905, vz = 330, v = new THREE.Group(), vy = grond(vx, vz); v.position.set(vx, vy - 1, vz); for (let q = 0; q < 6; q++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(2.9 - q * .28, 3.15 - q * .28, 4.2, 14), new THREE.MeshLambertMaterial({ color: q % 2 ? 0xf2efe6 : 0xc23a2a })); c.position.y = 2.1 + q * 4.2; c.castShadow = true; v.add(c); } this.lamp = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.2, 10), new THREE.MeshBasicMaterial({ color: 0xfff2c0 })); this.lamp.position.y = 26.3; v.add(this.lamp); const kp = new THREE.Mesh(new THREE.ConeGeometry(1.8, 1.8, 12), new THREE.MeshLambertMaterial({ color: 0x333333 })); kp.position.y = 28.3; v.add(kp); this.g.add(v); this.obst.push([vx, vz, 3.6]);
     // vogelkijkhut op palen, met steiger
     const h = new THREE.Group(); h.position.set(HUT.x, 0, HUT.z); const hout = 0xa38a66, don = 0x7c6448; for (const k of [hout, don]) this.mm[k] = new THREE.MeshLambertMaterial({ color: k, emissive: k, emissiveIntensity: .16 }); this.mHut = [this.mm[hout], this.mm[don]]; this.doos(h, 6.4, .16, 4.8, 0, HUT.y - .08, 0, hout); for (const a of [-3, 3]) for (const b of [-2.2, 2.2]) this.doos(h, .2, 4.8, .2, a, 1.3, b, don);
     this.doos(h, 6.4, .95, .1, 0, HUT.y + .47, -2.35, hout); this.doos(h, 6.4, .5, .1, 0, HUT.y + 2.35, -2.35, hout); for (const a of [-3.15, 3.15]) this.doos(h, .1, 2.6, 4.8, a, HUT.y + 1.3, 0, hout); for (const a of [-2.1, 2.1]) this.doos(h, 2.2, 2.6, .1, a, HUT.y + 1.3, 2.35, hout); this.doos(h, 7.2, .14, 5.8, 0, HUT.y + 2.72, 0, 0xa8955a); this.doos(h, 5.8, .08, .4, 0, HUT.y + .98, -2.15, don);
     this.doos(h, 2.2, .12, 32, 0, HUT.y - .07, 18, hout); for (let q = 4; q < 34; q += 5) for (const a of [-1, 1]) { this.doos(h, .12, 2.4, .12, a, .9, q, don); } for (const a of [-1.05, 1.05]) this.doos(h, .07, .1, 31, a, HUT.y + .85, 18, don); this.g.add(h);
+    this.stad(); this.havens();
     // bruggen
-    for (const b of BRUGGEN) { const q = new THREE.Group(), z = rivierZ(b); q.position.set(b, 0, z); this.doos(q, 6, .4, 94, 0, 2.24, 0, 0xa8a094); for (const a of [-2.9, 2.9]) this.doos(q, .12, .1, 94, a, 3.4, 0, 0xf0f0ea); for (let w = -45; w <= 45; w += 6) for (const a of [-2.9, 2.9]) this.doos(q, .12, 1.1, .12, a, 2.9, w, 0xf0f0ea); for (const w of [-14, 14]) this.doos(q, 5, 5, 1.2, 0, 0, w, 0x8a8478); this.g.add(q); }
+    for (const b of BRUGGEN) { const q = new THREE.Group(), z = rivierZ(b); q.position.set(b, 0, z); this.doos(q, 8, .4, 94, 0, 2.24, 0, 0x77787a); for (const a of [-3.9, 3.9]) this.doos(q, .12, .1, 94, a, 3.4, 0, 0xf0f0ea); for (let w = -45; w <= 45; w += 6) for (const a of [-3.9, 3.9]) this.doos(q, .12, 1.1, .12, a, 2.9, w, 0xf0f0ea); for (const w of [-14, 14]) this.doos(q, 6.6, 5, 1.2, 0, 0, w, 0x8a8478); this.g.add(q); }
     // wegwijzers bij de kijkplekken
-    for (const p of PLEKKEN) { if (p.id === 'hut') continue; const x = p.x + Math.sin(p.kijk + 2.3) * 7, z = p.z + Math.cos(p.kijk + 2.3) * 7, g = new THREE.Group(); g.position.set(x, grond(x, z), z); g.rotation.y = Math.atan2(p.x - x, p.z - z); this.doos(g, .1, 1.7, .1, 0, .85, 0, 0xf4f2ec); const t = tex(512, 96, c => { c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, 512, 96); c.fillStyle = '#c4142c'; c.font = '700 46px Overpass, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.naam, 256, 52, 480); }, false); const b = new THREE.Mesh(new THREE.PlaneGeometry(2.1, .4), new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide })); b.position.set(0, 1.6, .07); g.add(b); this.g.add(g); }
+    for (const p of PLEKKEN) { if (p.id === 'hut' || p.id === 'meer') continue; const x = p.x + Math.sin(p.kijk + 2.3) * 7, z = p.z + Math.cos(p.kijk + 2.3) * 7, g = new THREE.Group(); g.position.set(x, grond(x, z), z); g.rotation.y = Math.atan2(p.x - x, p.z - z); this.doos(g, .1, 1.7, .1, 0, .85, 0, 0xf4f2ec); const t = tex(512, 96, c => { c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, 512, 96); c.fillStyle = '#c4142c'; c.font = '700 46px Overpass, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.naam, 256, 52, 480); }, false); const b = new THREE.Mesh(new THREE.PlaneGeometry(2.1, .4), new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide })); b.position.set(0, 1.6, .07); g.add(b); this.g.add(g); }
+  }
+  samen(delen, mat, straal) { // losse vierhoeken in één mesh. delen: {v:[4 punten], u:[4×2], k:kleur}
+    const p = [], u = [], c = [], ix = [], q = new THREE.Color(); for (const d of delen) { const o = p.length / 3; q.set(d.k); d.v.forEach((w, i) => { p.push(...w); u.push(...(d.u?.[i] ?? [0, 0])); c.push(q.r, q.g, q.b); }); ix.push(o, o + 1, o + 2); if (d.v.length > 3) ix.push(o, o + 2, o + 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals(); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; this.ver(m, straal); this.g.add(m); return m;
+  }
+  blokmuur(x0, z0, x1, z1, h) { const m = new THREE.Mesh(this.unit, this.mm[0x4a4c50] ??= new THREE.MeshLambertMaterial({ color: 0x4a4c50 })), y = grond((x0 + x1) / 2, (z0 + z1) / 2); m.scale.set(x1 - x0, h, z1 - z0); m.position.set((x0 + x1) / 2, y + h / 2, (z0 + z1) / 2); m.visible = false; m.userData.r = Math.hypot(x1 - x0, z1 - z0) / 2 + 2; this.g.add(m); this.muren.push(m); (this.blokken ??= []).push([x0, z0, x1, z1]); }
+  stad() {
+    const raam = tex(256, 256, x => { // onder: begane grond, boven: verdieping. Eén raamvak breed
+      x.fillStyle = '#c9c4bd'; x.fillRect(0, 0, 256, 256); for (let j = 0; j < 64; j++) for (let i = 0; i < 17; i++) { const l = 176 + R() * 50 | 0; x.fillStyle = `rgb(${l},${l - 4},${l - 8})`; x.fillRect(i * 16 + (j % 2) * 8 - 8, j * 4, 15, 3.2); }
+      const r = (a, b, w, h) => { x.fillStyle = '#fbf9f2'; x.fillRect(a, b, w, h); x.fillStyle = '#2c3a44'; x.fillRect(a + 7, b + 7, w - 14, h - 14); x.fillStyle = 'rgba(190,215,230,.35)'; x.beginPath(); x.moveTo(a + 7, b + h - 7); x.lineTo(a + 7, b + 7); x.lineTo(a + w * .6, b + 7); x.fill(); x.fillStyle = '#fbf9f2'; x.fillRect(a, b + h * .4, w, 6); x.fillStyle = '#e4e0d6'; x.fillRect(a - 6, b + h, w + 12, 6); }; r(78, 22, 100, 84);
+      r(24, 146, 118, 88); x.fillStyle = '#fbf9f2'; x.fillRect(166, 140, 68, 116); x.fillStyle = '#23483c'; x.fillRect(173, 160, 54, 96); x.fillStyle = '#2c3a44'; x.fillRect(173, 146, 54, 11); });
+    const gloed = tex(640, 128, x => { x.fillStyle = '#000'; x.fillRect(0, 0, 640, 128); for (let i = 0; i < 5; i++) { if (i % 3 !== 1) { x.fillStyle = ['#ffcf80', '#000', '#e8a860', '#ffe0a8'][i % 4]; x.fillRect(i * 128 + 43, 15, 42, 34); } if (i % 2) { x.fillStyle = '#ffd890'; x.fillRect(i * 128 + 16, 77, 51, 36); } } }); gloed.repeat.set(.2, 1);
+    const mG = this.mGevel = new THREE.MeshLambertMaterial({ map: raam, emissiveMap: gloed, emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true, side: THREE.DoubleSide }), mD = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), MK = ['#b08a78', '#a07a6a', '#bc9c8a', '#efe6d2', '#8c6c60', '#d4bfa0', '#c4b8ac', '#f4efe2'], DK = ['#5a5c62', '#94705e', '#6a5c56', '#4c5056'], vakken = new Map();
+    for (const b of STADRIJ) { const [gv, dk] = vakken.get(b.vak) ?? vakken.set(b.vak, [[], []]).get(b.vak), langs = b.kant === 'n' || b.kant === 'z', len = langs ? b.x1 - b.x0 : b.z1 - b.z0; let a = 0, mh = 0; while (a < len - 3) {
+      const q = hash(b.x0 + a * 3, b.z0 + a), w = len - a < 11 ? len - a : 5.4 + Math.floor(q * 3) * 1.6, n = 2 + Math.floor(hash(a * 7 + b.x0, b.z1) * 2.7), h = .35 + n * 3, y = grond((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2) - .3, k = MK[hash(a, b.z0 + b.x1) * 8 | 0], vk = Math.max(1, Math.round(w / 2.9)), P = (l, d) => langs ? [b.x0 + l, b.z0 + d * (b.z1 - b.z0)] : [b.x0 + d * (b.x1 - b.x0), b.z0 + l]; mh = Math.max(mh, h);
+      for (const d of [0, 1]) for (let f = 0; f < n; f++) { const [xa, za] = P(a, d), [xb, zb] = P(a + w, d), y0 = y + (f ? .3 + f * 3 : 0), y1 = y + .3 + (f + 1) * 3, v0 = f ? .5 : 0, v1 = f ? 1 : .5; gv.push({ v: [[xa, y0, za], [xb, y0, zb], [xb, y1, zb], [xa, y1, za]], u: [[0, v0], [vk, v0], [vk, v1], [0, v1]], k }); }
+      const zij = '#' + C(k).multiplyScalar(.72).getHexString(), top = y + .3 + n * 3, nok = top + 3 + hash(a, a) * 1.4, [ma, mc] = P(a, .5), [na, nc] = P(a + w, .5), dkk = DK[hash(a + 5, b.x0) * 4 | 0]; for (const d of [-.04, 1.04]) { const [xa, za] = P(a, d), [xb, zb] = P(a + w, d); dk.push({ v: [[xa, top - .1, za], [xb, top - .1, zb], [na, nok, nc], [ma, nok, mc]], k: dkk }); }
+      for (const l of [a + .02, a + w - .02]) { const e = P(l, 0), g = P(l, 1), t = P(l, .5); dk.push({ v: [[e[0], y, e[1]], [g[0], y, g[1]], [g[0], top, g[1]], [e[0], top, e[1]]], k: zij }); dk.push({ v: [[e[0], top, e[1]], [g[0], top, g[1]], [t[0], nok, t[1]]], k: zij }); }
+      const sx = (ma + na) / 2, sz = (mc + nc) / 2; if (q > .4) { const c = .4, H = nok + .9, B = nok - .8; for (const [i, j] of [[-c, -c], [c, -c], [c, c], [-c, c]]) { const I = -j, J = i; dk.push({ v: [[sx + i, B, sz + j], [sx + I, B, sz + J], [sx + I, H, sz + J], [sx + i, H, sz + j]], k: '#7a4a3a' }); } dk.push({ v: [[sx - c, H, sz - c], [sx + c, H, sz - c], [sx + c, H, sz + c], [sx - c, H, sz + c]], k: '#4a4440' }); this.daken.push(new THREE.Vector3(sx, H, sz)); } this.daken.push(new THREE.Vector3(ma + (na - ma) * .25, nok, mc + (nc - mc) * .25)); a += w; }
+      this.blokmuur(b.x0, b.z0, b.x1, b.z1, mh + 1.5); }
+    for (const [gv, dk] of vakken.values()) { this.samen(gv, mG, 1700); this.samen(dk, mD, 1700); }
+    // stadstoren op de markt, met richels voor een slechtvalk
+    const t = new THREE.Group(), tx = STAD.x - 20, tz = STAD.z - 28, ty = grond(tx, tz); t.position.set(tx, ty, tz); this.doos(t, 11, 34, 11, 0, 17, 0, 0xa08070); this.doos(t, 12, 1, 12, 0, 34.4, 0, 0xe4dcc8); this.doos(t, 8, 11, 8, 0, 40, 0, 0xac9080); this.doos(t, 9, .8, 9, 0, 45.8, 0, 0xe4dcc8); const sp = new THREE.Mesh(new THREE.ConeGeometry(6.2, 16, 4), this.mm[0x50545a] ??= new THREE.MeshLambertMaterial({ color: 0x50545a })); sp.position.y = 54; sp.rotation.y = Math.PI / 4; sp.castShadow = true; t.add(sp); for (const y of [9, 18, 27]) for (const a of [0, 1, 2, 3]) { const e = this.doos(t, 1.6, 4.6, .3, Math.sin(a * Math.PI / 2) * 5.45, y, Math.cos(a * Math.PI / 2) * 5.45, 0x34424c, a * Math.PI / 2); e.castShadow = false; } this.doos(t, 9, 9, 22, 0, 4.5, 16, 0xa08070); this.g.add(t); (this.blokken ??= []).push([tx - 6, tz - 6, tx + 6, tz + 27.5]); for (const [a, b] of [[5.5, 5.5], [-5.5, 5.5], [5.5, -5.5], [-5.5, -5.5]]) this.daken.push(new THREE.Vector3(tx + a, ty + 34.9, tz + b));
+    for (let i = 0; i < 7; i++) { const x = STAD.x + 24 + (i % 4) * 11, z = STAD.z - 20 + (i / 4 | 0) * 34, g = new THREE.Group(); g.position.set(x, grond(x, z), z); this.doos(g, 5, .1, 3, 0, 2.5, 0, [0xc4142c, 0xf4f2ec, 0x2f6e8e, 0xe0a83a][i % 4]); this.doos(g, 4.4, .9, 1.4, 0, .45, 0, 0x8a6a48); for (const a of [-2.3, 2.3]) this.doos(g, .08, 2.5, .08, a, 1.25, 1.3, 0xdddddd); this.g.add(g); this.obst.push([x, z, 2]); }
+    // lantaarns in stad en dorp
+    const L = []; for (const w of WEGEN) if (w.w === 3.4) w.forEach(([x, z], i) => { if (i % 7 === 3) { const v = w[0][0] === w[1][0]; L.push(v ? [x + 4.4, z, 0] : [x, z + 4.4, 1]); } }); WEGEN[0].forEach(([x, z], i) => { if (i % 7 === 0 && Math.abs(x - DORP.x) < 130) L.push([x, z + 4.6, 1]); }); for (let a = 0; a < 4; a++) L.push([-900, 415 + a * 42, 0]);
+    const paal = new THREE.InstancedMesh(new THREE.CylinderGeometry(.05, .08, 5, 6).translate(0, 2.5, 0), new THREE.MeshLambertMaterial({ color: 0x3c4a46 }), L.length), kap = new THREE.InstancedMesh(new THREE.SphereGeometry(.26, 8, 6), this.mLicht = new THREE.MeshBasicMaterial({ color: 0xffe2a0 }), L.length), m = new THREE.Matrix4(); this.lantaarns = L; this.lampen = [0, 1].map(() => { const p = new THREE.PointLight(0xffd090, 0, 30, 1.4); this.g.add(p); return p; }); L.forEach(([x, z], i) => { const y = grond(x, z); paal.setMatrixAt(i, m.makeTranslation(x, y, z)); kap.setMatrixAt(i, m.makeTranslation(x, y + 5.1, z)); }); for (const q of [paal, kap]) { q.computeBoundingSphere(); this.g.add(q); }
+  }
+  havens() {
+    const rots = [], rm = new THREE.MeshLambertMaterial({ color: 0x5c5a58 }); for (const [z, x0] of HAVEN.pieren) for (let x = x0 - 6; x < -960; x += 2.2) for (const k of [-1, 1]) for (let q = 0; q < 2; q++) rots.push([x + R() * 1.6, z + k * (5.6 + q * 2.4 + R()), .8 + R() * .7]);
+    const im = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), rm, rots.length), d = new THREE.Object3D(), c = new THREE.Color(); rots.forEach(([x, z, s], i) => { d.position.set(x, grond(x, z) - .1, z); d.rotation.set(R() * 7, R() * 7, R() * 7); d.scale.set(s, s * .7, s); d.updateMatrix(); im.setMatrixAt(i, d.matrix); const v = .75 + R() * .5; im.setColorAt(i, c.setRGB(v, v, v)); }); im.computeBoundingSphere(); im.castShadow = im.receiveShadow = true; this.ver(im, 1500); this.g.add(im);
+    for (const [i, [z, x]] of HAVEN.pieren.entries()) { const g = new THREE.Group(); g.position.set(x + 3, grond(x + 3, z), z); this.doos(g, 1, 5, 1, 0, 2.5, 0, i ? 0x2e7d46 : 0xc4142c); this.doos(g, 1.4, .8, 1.4, 0, 5.3, 0, 0xf4f2ec); this.g.add(g); this.obst.push([x + 3, z, .8]); }
+    for (const [x, z, r, k] of [[-880, 420, 1.57, 1], [-880, 442, 1.57, 3], [-880, 520, 1.57, 0], [-880, 546, 1.57, 2]]) this.huis(x, z, r, k, 1.25);
+    // viskotters: vaste decorstukken aan de kade
+    const boot = (x, z, r, k) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = r; this.doos(g, 12, 2, 4, 0, .7, 0, k); this.doos(g, 2.6, 1.5, 2.8, 6.4, 1.1, 0, k); this.doos(g, 11.4, .2, 3.6, 0, 1.75, 0, 0x9a8260); this.doos(g, 3.2, 2.6, 2.6, -3, 3, 0, 0xf4f2ec); this.doos(g, 3.3, .7, 2.7, -3, 3.5, 0, 0x2c3a44); this.doos(g, .18, 7, .18, 1.5, 5, 0, 0xc8a050); this.doos(g, 5, .14, .14, 3.4, 6.2, 0, 0xc8a050); this.g.add(g); this.obst.push([x, z, 4.6]); }; boot(-975, 494, 1.57, 0x2a5a80); boot(-1010, 434, 0, 0x9c2a2a); boot(-1052, 531, 3.1, 0x2f6a4a);
+    // eiland: een paar huizen; steigers
+    for (const [x, z, r, k] of [[-330, -1800, .2, 3], [-355, -1822, .4, 0], [-270, -1792, -.2, 1], [-90, -1800, .1, 2], [-450, -1866, .5, 3]]) this.huis(x, z, r, k, 1);
+    for (const e of DEK) { const g = new THREE.Group(), w = e[2] - e[0], l = e[3] - e[1]; g.position.set((e[0] + e[2]) / 2, 0, (e[1] + e[3]) / 2); this.doos(g, w, .14, l, 0, e[4] - .07, 0, 0xa38a66); for (let a = -w / 2 + .15; a <= w / 2; a += Math.max(1.5, w - .3)) for (let b = -l / 2 + .2; b <= l / 2; b += 5) this.doos(g, .2, 4, .2, a, e[4] - 1.6, b, 0x7c6448); this.g.add(g); }
   }
   paaltjes() {
-    const P = []; const pr = (x, z) => { if (!opWeg(x, z) && ['weiland', 'akker', 'duin', 'heuvel', 'rivier'].includes(zone(x, z)) && grond(x, z) > .3) P.push([x, grond(x, z), z]); };
-    for (const s of this.sloot) s.forEach(([x, z], i) => { if (i % 2 === 0) pr(x + 3.2, z); }); for (let x = -700; x < 350; x += 12) for (const z of [800, 955, 1105]) pr(x, z); for (let z = -600; z < 700; z += 11) pr(-790, z);
+    const P = []; const pr = (x, z) => { if (!opWeg(x, z) && ['weiland', 'akker', 'duin', 'heuvel', 'rivier', 'heide'].includes(zone(x, z)) && grond(x, z) > .3) P.push([x, grond(x, z), z]); };
+    for (const s of this.sloot) s.forEach(([x, z], i) => { if (i % 2 === 0) pr(x + 3.2, z); }); for (let x = -700; x < 350; x += 12) for (const z of [800, 955, 1105]) pr(x, z); for (let z = -600; z < 700; z += 11) pr(-790, z); for (const w of [WEGEN[14], WEGEN[2], WEGEN[5]]) w.forEach(([x, z], i) => { if (i % 3 === 0) pr(x + 7, z + 3); });
     const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(.06, .07, 1.35, 5), new THREE.MeshLambertMaterial({ color: 0x7d6e58 }), P.length), d = new THREE.Matrix4(); P.forEach(([x, y, z], i) => { im.setMatrixAt(i, d.makeTranslation(x, y + .6, z)); this.palen.push(new THREE.Vector3(x, y + 1.27, z)); }); im.computeBoundingSphere(); im.castShadow = true; this.g.add(im);
   }
   dieren() { // koeien, schapen
     const mk = (schaap) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = schaap ? '#efe9da' : '#f6f4ee'; x.fillRect(0, 0, 64, 64); if (!schaap) { x.fillStyle = '#1c1a1a'; for (let i = 0; i < 5; i++) { x.beginPath(); x.ellipse(R() * 64, R() * 64, 8 + R() * 12, 7 + R() * 9, R() * 3, 0, 7); x.fill(); } } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshLambertMaterial({ map: t }); };
     const zw = new THREE.MeshLambertMaterial({ color: 0x24201e }), bol = new THREE.SphereGeometry(1, 14, 10), po = new THREE.CylinderGeometry(.07, .06, 1, 6); this.mWarm = [zw]; const mats = [mk(0), mk(0), mk(1)]; this.mWarm.push(...mats); this.koeien = [];
     const beest = (x, z, sc) => { const g = new THREE.Group(), m = sc ? mats[2] : mats[(x | 0) & 1], s = sc ? .55 : 1, a = (r, px, py, pz, sx, sy, sz, ma) => { const q = new THREE.Mesh(r, ma); q.position.set(px, py, pz); q.scale.set(sx, sy, sz); q.castShadow = true; g.add(q); return q; }; a(bol, 0, 1.05, 0, 1.05, sc ? .62 : .5, sc ? .6 : .44, m); a(bol, .75, 1.1, 0, .45, .42, .34, m); const kp = new THREE.Group(); kp.position.set(1.05, 1.15, 0); g.add(kp); const k1 = new THREE.Mesh(bol, sc ? zw : m); k1.scale.set(.36, .2, .19); k1.position.set(.25, .02, 0); k1.rotation.z = -.5; kp.add(k1); for (const q of [-1, 1]) { const o = new THREE.Mesh(bol, zw); o.scale.set(.05, .06, .15); o.position.set(.02, .16, q * .2); kp.add(o); } for (const px of [-.7, .7]) for (const pz of [-.24, .24]) a(po, px, .42, pz, 1, .84, 1, sc ? zw : m); g.scale.setScalar(s); g.position.set(x, grond(x, z), z); g.rotation.y = R() * 7; this.g.add(g); this.koeien.push({ g, kp, f: R() * 9 }); this.obst.push([x, z, 1]); };
-    for (const [cx, cz, n] of [[-430, -260, 7], [-250, -330, 6], [60, 230, 7], [-520, 330, 6], [250, rivierZ(250) - 75, 5]]) for (let i = 0; i < n; i++) { const x = cx + (R() - .5) * 66, z = cz + (R() - .5) * 90; if (!opWeg(x, z) && ['weiland', 'rivier'].includes(zone(x, z)) && Math.abs(((x + 700) % 90 + 90) % 90 - 45) < 38) beest(x, z, 0); } for (let i = 0; i < 16; i++) beest(-420 + i * 44 + R() * 20, -978 + R() * 6, 1);
+    for (const [cx, cz, n] of [[-430, -260, 7], [-250, -330, 6], [60, 230, 7], [-520, 330, 6], [250, rivierZ(250) - 75, 5], [780, -2120, 8], [960, -1360, 7], [2060, -1500, 7], [1240, -2300, 6], [2200, -2050, 7]]) for (let i = 0; i < n; i++) { const x = cx + (R() - .5) * 66, z = cz + (R() - .5) * 90; if (!opWeg(x, z) && ['weiland', 'rivier'].includes(zone(x, z)) && Math.abs(((x + 700) % 90 + 90) % 90 - 45) < 38) beest(x, z, 0); } for (let i = 0; i < 16; i++) beest(-420 + i * 44 + R() * 20, -978 + R() * 6, 1);
   }
   nabij() { // gras vlakbij waar je kijkt; schuift mee
     const n = this.nN = this.laag ? 1500 : 3600; this.nm = {}; for (const [k, w, h] of [['gras', .55, .3], ['heide', 1.25, .55], ['helm', .9, .8], ['graan', .8, .85]]) { const m = new THREE.InstancedMesh(this.kruis(w, h), this.mat[k], n); m.frustumCulled = false; m.count = 0; m.receiveShadow = true; this.g.add(m); this.nm[k] = m; }
@@ -297,14 +387,28 @@ export class World {
     }
     for (const k in cnt) { const m = this.nm[k]; m.count = cnt[k]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
+  lampjes(x, z, k) { // de twee dichtstbijzijnde lantaarns geven echt licht
+    const n = k ? this.lantaarns.map(l => [Math.hypot(l[0] - x, l[1] - z), l]).filter(l => l[0] < 60).sort((a, b) => a[0] - b[0]) : []; this.lampen.forEach((p, i) => { p.intensity = n[i] ? 60 * k : 0; if (n[i]) p.position.set(n[i][1][0], grond(n[i][1][0], n[i][1][1]) + 4.7, n[i][1][1]); }); this.mGevel.emissiveIntensity = k * .9; }
+  zichtbaar(x, z) { for (const [m, a, b, r1, r0] of this.afstand) { const d = Math.hypot(a - x, b - z); m.visible = d < r1 + (r0 ? 0 : 130) && d >= (r0 ? r0 + 130 : 0); } for (const k of this.koeien) k.g.visible = Math.hypot(k.g.position.x - x, k.g.position.z - z) < 520; }
   update(t, dt) {
     wind.value = t; this.tWater.offset.set(t * .035, t * .022); this.wieken.rotation.z = -t * .5; for (const k of this.koeien) { const a = Math.sin(t * .13 + k.f); k.kp.rotation.z = a > 0 ? -1.1 * ss(0, .3, a) + Math.sin(t * 3 + k.f) * .03 : 0; k.kp.position.y = a > 0 ? 1.15 - .1 * ss(0, .3, a) : 1.15; }
     this.schuim.forEach((s, i) => { const f = (t * .09 + i / 4) % 1; s.position.x = -26 + f * 30; s.material.opacity = Math.sin(f * Math.PI) * .85; s.position.y = .1 + Math.max(0, f - .8) * .6; });
   }
 }
+// ───── wegennet: knopen elke 5 m, voor route en verkeer ─────
+export const NET = { p: [], b: [] }; { const G = new Map(), sl = (x, z) => Math.floor(x / 9) * 4096 + Math.floor(z / 9); WEGEN.forEach((w, wi) => w.forEach(([x, z], i) => { const n = NET.p.length; NET.p.push([x, z, w.w, wi]); NET.b.push(i ? [n - 1] : []); if (i) NET.b[n - 1].push(n); }));
+  NET.p.forEach(([x, z], n) => { const k = sl(x, z); (G.get(k) ?? G.set(k, []).get(k)).push(n); }); NET.bij = (x, z, r) => { const o = []; for (let a = Math.floor((x - r) / 9); a <= (x + r) / 9; a++) for (let b = Math.floor((z - r) / 9); b <= (z + r) / 9; b++) for (const n of G.get(a * 4096 + b) ?? []) o.push(n); return o; };
+  NET.p.forEach(([x, z, , wi], n) => { let b = null, bd = 6; for (const m of NET.bij(x, z, 6)) if (NET.p[m][3] !== wi) { const d = Math.hypot(NET.p[m][0] - x, NET.p[m][1] - z); if (d < bd) { bd = d; b = m; } } if (b !== null && !NET.b[n].includes(b)) { NET.b[n].push(b); if (!NET.b[b].includes(n)) NET.b[b].push(n); } }); }
+export function dichtstbij(x, z, min = 0, max = 400) { for (let r = 25; r <= max; r *= 2) { let b = -1, bd = r; for (const n of NET.bij(x, z, r)) if (NET.p[n][2] >= min) { const d = Math.hypot(NET.p[n][0] - x, NET.p[n][1] - z); if (d < bd) { bd = d; b = n; } } if (b >= 0) return b; } return -1; }
+export function route(x0, z0, x1, z1) { // kortste weg over het wegennet
+  const a = dichtstbij(x0, z0), b = dichtstbij(x1, z1); if (a < 0 || b < 0) return null; const D = new Map([[b, 0]]), V = new Map(), Q = [[0, b]], duw = e => { let i = Q.push(e) - 1; while (i) { const p = i - 1 >> 1; if (Q[p][0] <= e[0]) break; Q[i] = Q[p]; i = p; } Q[i] = e; }, pop = () => { const t = Q[0], e = Q.pop(); if (Q.length) { let i = 0; for (; ;) { let c = 2 * i + 1; if (c >= Q.length) break; if (c + 1 < Q.length && Q[c + 1][0] < Q[c][0]) c++; if (Q[c][0] >= e[0]) break; Q[i] = Q[c]; i = c; } Q[i] = e; } return t; };
+  while (Q.length) { const [d, n] = pop(); if (d > D.get(n)) continue; if (n === a) break; for (const m of NET.b[n]) { const e = d + Math.hypot(NET.p[m][0] - NET.p[n][0], NET.p[m][1] - NET.p[n][1]) * (NET.p[m][2] < 2 ? 1.25 : 1); if (e < (D.get(m) ?? 1e9)) { D.set(m, e); V.set(m, n); duw([e, m]); } } }
+  if (!D.has(a)) return null; const o = []; for (let n = a; n !== undefined; n = V.get(n)) o.push([NET.p[n][0], NET.p[n][1]]); return o;
+}
 // kaart als canvas
 export function kaart(px) {
-  const c = document.createElement('canvas'); c.width = c.height = px; const x = c.getContext('2d'), d = x.createImageData(px, px), K = { zee: '#9cc7d8', strand: '#f3e4b4', duin: '#e4d490', wad: '#c4bda0', weiland: '#c3dc8c', plas: '#9cc7d8', riet: '#cdbf78', bos: '#7fb068', naald: '#5f9468', heide: '#cfa0c0', dorp: '#e8b49c', akker: '#ecd892', rivier: '#b4d49a', heuvel: '#a8c878' }, rgb = Object.fromEntries(Object.entries(K).map(([k, v]) => [k, [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16))]));
-  for (let j = 0; j < px; j++) for (let i = 0; i < px; i++) { const X = (i + .5) / px * 3000 - 1500, Z = (j + .5) / px * 3000 - 1500, h = grond(X, Z), g = zone(X, Z); let k = rgb[h < 0 && g !== 'wad' ? 'zee' : h < -.12 ? 'zee' : g]; const s = 1 + cl((grond(X - 9, Z - 9) - grond(X + 9, Z + 9)) * -.035, -.18, .14); const o = (j * px + i) * 4; for (let q = 0; q < 3; q++) d.data[o + q] = Math.min(255, k[q] * s); d.data[o + 3] = 255; }
-  x.putImageData(d, 0, 0); const s = px / 3000, P = ([a, b]) => [(a + 1500) * s, (b + 1500) * s]; for (const [w, k] of [[5, '#fff'], [2, '#b0503c']]) { x.lineWidth = w * px / 1000; x.strokeStyle = k; x.lineJoin = 'round'; for (const g of WEGEN) { x.beginPath(); g.forEach((p, i) => i ? x.lineTo(...P(p)) : x.moveTo(...P(p))); x.stroke(); } } return c;
+  const M = N + 1, k0 = document.createElement('canvas'); k0.width = k0.height = M; const d = k0.getContext('2d').createImageData(M, M), K = { zee: '#9cc7d8', strand: '#f3e4b4', duin: '#e4d490', wad: '#c4bda0', weiland: '#c3dc8c', plas: '#9cc7d8', riet: '#cdbf78', bos: '#7fb068', naald: '#5f9468', heide: '#cfa0c0', dorp: '#e8b49c', stad: '#dccfc4', haven: '#cfc8bc', akker: '#ecd892', rivier: '#b4d49a', heuvel: '#a8c878' }, rgb = Object.fromEntries(Object.entries(K).map(([k, v]) => [k, [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16))]));
+  for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { const n = j * M + i, h = H[n], g = ZV[n], k = rgb[h < 0 && g !== 'wad' ? 'zee' : h < -.12 ? 'zee' : g], s = 1 + cl((H[Math.max(0, n - M - 1)] - H[Math.min(M * M - 1, n + M + 1)]) * -.035, -.18, .14); for (let q = 0; q < 3; q++) d.data[n * 4 + q] = Math.min(255, k[q] * s); d.data[n * 4 + 3] = 255; }
+  k0.getContext('2d').putImageData(d, 0, 0); const c = document.createElement('canvas'); c.width = c.height = px; const x = c.getContext('2d'), s = px / HALF / 2, P = ([a, b]) => [(a + HALF) * s, (b + HALF) * s]; x.imageSmoothingQuality = 'high'; x.drawImage(k0, 0, 0, px, px); x.fillStyle = '#b8988a'; for (const b of STADRIJ) { const [a, e] = P([b.x0, b.z0]); x.fillRect(a, e, (b.x1 - b.x0) * s, (b.z1 - b.z0) * s); }
+  x.lineJoin = x.lineCap = 'round'; for (const laag of [0, 1]) for (const g of WEGEN) { const f = g.w < 2; x.lineWidth = Math.max(f ? 1.2 : 2.4, (f ? 9 : 17) * s) + (laag ? 0 : Math.max(1.2, 6 * s)); x.strokeStyle = laag ? f ? '#b0503c' : '#fff' : f ? '#fff' : '#8a8a84'; x.beginPath(); g.forEach((p, i) => i ? x.lineTo(...P(p)) : x.moveTo(...P(p))); x.stroke(); } return c;
 }
