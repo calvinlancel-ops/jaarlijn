@@ -1,0 +1,62 @@
+// Mensen: vrije MakeHuman-modellen (CC0) met botten. Lopen, rennen, fietsen, stilstaan en door een kijker kijken worden uitgerekend, niet afgespeeld.
+import * as THREE from '../vendor/three.module.min.js';
+const BASIS = new URL('../media/mens/', import.meta.url).href, M = [], AANTAL = 8, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), Y = V(0, 1, 0), X = V(1, 0, 0), Z = V(0, 0, 1);
+export const oog = V(); // waar de camera staat, voor het detailniveau
+export async function laadMensen() {
+  const lader = new THREE.TextureLoader(); await Promise.all(Array.from({ length: AANTAL }, async (_, i) => {
+    const [b, t] = await Promise.all([fetch(BASIS + `m${i}.bin`).then(r => r.arrayBuffer()), lader.loadAsync(BASIS + `m${i}.webp`)]), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 0, 4096))), n = h.n; let o = 4096; const lees = (T, k) => { const a = new T(b, o, k); o += a.byteLength; return a; };
+    const q = lees(Uint16Array, n * 4), nor = lees(Int8Array, n * 4), uv = lees(Uint16Array, n * 2), si = lees(Uint8Array, n * 4), sw = lees(Uint8Array, n * 4), P = new Float32Array(n * 3); for (let v = 0; v < n; v++) for (let k = 0; k < 3; k++) P[v * 3 + k] = h.mn[k] + q[v * 4 + k] / 65535 * (h.mx[k] - h.mn[k]);
+    const at = { position: new THREE.BufferAttribute(P, 3), normal: new THREE.BufferAttribute(nor, 4, true), uv: new THREE.BufferAttribute(uv, 2, true), skinIndex: new THREE.BufferAttribute(si, 4), skinWeight: new THREE.BufferAttribute(sw, 4, true) };
+    const geo = h.i.map(k => { const g = new THREE.BufferGeometry(); for (const a in at) g.setAttribute(a, at[a]); g.setIndex(new THREE.BufferAttribute(lees(Uint16Array, k), 1)); g.boundingSphere = new THREE.Sphere(V(0, .95, 0), 1.3); return g; }); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4;
+    const kop = h.kop.map(k => V(...k)), I = {}; h.namen.forEach((n, i) => I[n] = i); const rust = {}, L = {}; for (const [a, c] of [['ba', 'oa'], ['oa', 'ha'], ['bb', 'ob'], ['ob', 'vo'], ['vo', 'te']]) for (const s of 'lr') { const d = kop[I[c + '_' + s]].clone().sub(kop[I[a + '_' + s]]); L[a + '_' + s] = d.length(); rust[a + '_' + s] = d.normalize(); }
+    M[i] = { geo, kop, par: h.par, I, rust, L, namen: h.namen, zool: kop[I.vo_l].y, tzool: kop[I.te_l].y, mat: new THREE.MeshLambertMaterial({ map: t, alphaTest: .45, side: THREE.DoubleSide }) };
+  }));
+}
+export const klaar = () => M.length === AANTAL;
+const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), qa = Array.from({ length: 21 }, () => new THREE.Quaternion()), a = V(), b = V(), c = V(), d = V(), e = V(), f = V(), E = new THREE.Euler();
+const spul = new Map(), eens = (k, f) => spul.get(k) ?? spul.set(k, f()).get(k), bump = (t, m, s) => { const q = ((t - m + 1.5) % 1 - .5) / s; return Math.exp(-q * q); };
+const lam = k => eens('l' + k, () => new THREE.MeshLambertMaterial({ color: k }));
+export class Mens extends THREE.Group {
+  constructor(o = {}) {
+    super(); const r = Math.random, nr = o.nr ?? (r() * AANTAL | 0), m = this.m = M[nr]; this.nr = nr; this.bot = m.kop.map((k, i) => { const B = new THREE.Bone(); if (m.par[i] >= 0) B.position.copy(k).sub(m.kop[m.par[i]]); else B.position.copy(k); return B; }); this.bot.forEach((B, i) => m.par[i] >= 0 && this.bot[m.par[i]].add(B));
+    const w = this.wrap = new THREE.Group(); w.rotation.y = Math.PI; this.add(w); this.vel = new THREE.SkinnedMesh(m.geo[0], m.mat); this.vel.add(this.bot[0]); const sk = m.sk ??= m.kop.map(k => new THREE.Matrix4().makeTranslation(-k.x, -k.y, -k.z)); this.vel.bind(new THREE.Skeleton(this.bot, sk), new THREE.Matrix4()); this.vel.castShadow = true; this.vel.frustumCulled = true; w.add(this.vel);
+    this.rotation.order = 'YXZ'; this.scale.setScalar(o.maat ?? .96 + r() * .07); this.f = r(); this.t = r() * 99; this.armen = this.vel; this.kijk = 0; this.hx = 0; this.houding = o.kijker ? 1 : r() < .3 ? 2 : 0; this.zw = r() * 9; this.sn = 0; this.wereld = m.kop.map(() => new THREE.Quaternion()); this.plek = m.kop.map(() => V());
+    const aan = (naam, g, mt, x, y, z) => { const q = new THREE.Mesh(g, mt); q.position.set(x, y, z); q.castShadow = true; this.bot[m.I[naam]].add(q); return q; };
+    if (o.kijker) { this.kk = new THREE.Group(); const p = eens('kijkbuis', () => new THREE.CylinderGeometry(.019, .026, .15, 10).rotateX(Math.PI / 2)), s = eens('brug', () => new THREE.BoxGeometry(.05, .02, .05)); for (const x of [-.034, .034]) { const q = new THREE.Mesh(p, lam('#17191b')); q.position.x = x; this.kk.add(q); } this.kk.add(new THREE.Mesh(s, lam('#26292c'))); w.add(this.kk); }
+    if (o.tas) { const g = eens('rugzak', () => { const g = new THREE.CapsuleGeometry(.5, .5, 5, 12); g.scale(.3, .27, .17); return g; }); aan('borst', g, lam(o.tas), 0, -.06, -.17 - (nr === 1 ? .03 : 0)); for (const s of [-1, 1]) { const b = aan('borst', eens('band', () => new THREE.TorusGeometry(.13, .014, 5, 14, Math.PI * 1.15).rotateY(Math.PI / 2)), lam('#2a2a28'), s * .115, .02, -.02); b.rotation.x = -2.2; } }
+    if (o.pet && ![4, 7].includes(nr)) { const g = eens('pet', () => { const g = new THREE.SphereGeometry(.115, 16, 8, 0, 7, 0, 1.45); g.scale(1, .82, 1.14); return g; }), kl = eens('klep', () => new THREE.CylinderGeometry(.085, .09, .012, 14, 1, false, -1.35, 2.7)); aan('hoofd', g, lam(o.pet), 0, .05, .02); const k = aan('hoofd', kl, lam(o.pet), 0, .062, .118); k.rotation.x = .16; }
+    this.pose(0);
+  }
+  zet(n, wq) { this.wereld[this.m.I[n]].copy(wq); this.vast[this.m.I[n]] = 1; }
+  richt(n, dir) { q1.setFromUnitVectors(d.copy(this.m.rust[n]), e.copy(dir).normalize()); this.zet(n, q1); }
+  // werk van heup naar buiten: wereldstand per bot → plaatselijke stand
+  klaarmaken() { const { par, kop } = this.m; for (let i = 0; i < kop.length; i++) { const p = par[i], B = this.bot[i]; if (p < 0) { B.quaternion.copy(this.wereld[i]); this.plek[i].copy(B.position); continue; } if (!this.vast[i]) this.wereld[i].copy(this.wereld[p]); B.quaternion.copy(q2.copy(this.wereld[p]).invert().multiply(this.wereld[i])); } }
+  punt(n) { let i = this.m.I[n]; const p = this.plek[i]; const { par, kop } = this.m, pr = par[i]; if (pr < 0) return p.copy(this.bot[i].position); this.punt(this.m.namen[pr]); return p.copy(kop[i]).sub(kop[pr]).applyQuaternion(this.vast[pr] ? this.wereld[pr] : this.erf(pr)).add(this.plek[pr]); }
+  erf(i) { while (!this.vast[i]) i = this.m.par[i]; return this.wereld[i]; }
+  reik(z, been, doel, pool) { // twee botten naar een punt
+    const [A, B] = been ? ['bb_', 'ob_'] : ['ba_', 'oa_'], l1 = this.m.L[A + z], l2 = this.m.L[B + z], S = this.punt(A + z); a.copy(doel).sub(S); let D = Math.min(a.length(), (l1 + l2) * .998); a.normalize(); const ca = cl((l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), -1, 1); b.copy(pool).addScaledVector(a, -pool.dot(a)).normalize(); c.copy(a).multiplyScalar(ca).addScaledVector(b, Math.sqrt(1 - ca * ca)); f.copy(S).addScaledVector(a, D); this.richt(A + z, c); b.copy(c).multiplyScalar(l1).add(S); c.copy(f).sub(b); this.richt(B + z, c);
+  }
+  stand(n, x, y, z) { this.zet(n, q1.setFromEuler(E.set(x, y, z, 'YXZ'))); }
+  pose(v) { // v: snelheid; 0 is staan
+    const I = this.m.I, S = this.sn, ren = cl((v - 2.2) / 1.5), g = cl(v * 1.6), t = this.t; this.vast = new Uint8Array(21); const w2 = this.f * 6.28318, wieg = Math.sin(t * .34 + this.zw) * (1 - g);
+    const kad = this.kad(v), L = v / Math.max(.4, kad), been = this.m.L.bb_l + this.m.L.ob_l, amp = Math.asin(cl(L / 4 / been * (1 - ren * .25), 0, .62)) * g;
+    this.bot[0].position.copy(this.m.kop[0]); this.stand('heup', .03 * g + ren * .1, Math.sin(w2) * .09 * g, Math.cos(w2) * .035 * g + wieg * .035); this.stand('rug', .02 * g + ren * .14, 0, wieg * -.03); this.stand('borst', .03 + .03 * g + ren * .16 + Math.sin(t * 1.5) * .008, -Math.sin(w2) * .11 * g, wieg * -.02);
+    const K = this.kijk, hy = this.hy = (this.hy ?? 0) + (((1 - g * .6) * (1 - K) * .55 * Math.sin(t * .23 + this.zw * 3) * cl(Math.sin(t * .11 + this.zw) * 3, -1, 1)) - (this.hy ?? 0)) * .06; this.stand('nek', .02, hy * .4, 0); this.stand('hoofd', -.02 + K * -.02 + (1 - K) * .05 * Math.sin(t * .4 + this.zw), hy, 0);
+    let laag = 9; for (const s of 'lr') { const p = (this.f + (s === 'r' ? .5 : 0)) % 1, k = s === 'l' ? 1 : -1; let hip = (.12 + ren * .22) * g + amp * Math.cos(p * 6.28318), knie = (.09 + .22 * bump(p, .13, .08) + (1.02 + ren * .75) * bump(p, .73, .115)) * g + .04, vt = (-.1 * bump(p, .02, .06) + .12 * bump(p, .42, .13) - .42 * bump(p, .62, .06)) * g; const uit = .035 + (1 - g) * .02; if (g < 1 && k * wieg > 0) { hip += (1 - g) * .12 * Math.abs(wieg); knie += (1 - g) * .24 * Math.abs(wieg); }
+      this.richt('bb_' + s, V(k * uit, -Math.cos(hip), Math.sin(hip))); const o = hip - knie; this.richt('ob_' + s, V(k * uit * .3, -Math.cos(o), Math.sin(o))); const plat = cl(1 - knie * 1.6) * (1 - .0); this.stand('vo_' + s, -(o * (1 - plat) + vt * -1) , k * .12, 0); this.stand('te_' + s, .42 * bump(p, .6, .07) * g * 0, k * .12, 0);
+      const vo = this.punt('vo_' + s), te = this.punt('te_' + s); laag = Math.min(laag, vo.y - this.m.zool, te.y - this.m.tzool); }
+    this.bot[0].position.y -= laag - (ren > .5 ? Math.max(0, Math.sin(w2 * 2 + .6)) * .05 * ren : 0);
+    for (const s of 'lr') { const k = s === 'l' ? 1 : -1, z = -Math.cos(w2 + (s === 'r' ? Math.PI : 0)) * (.33 + ren * .4) * g, el = (.22 + ren * 1.15) + Math.max(0, z) * .5 + (1 - g) * .06 * Math.sin(t * .5 + k); let u = V(k * (.13 + ren * .06), -Math.cos(z), Math.sin(z)); const ond = z + el; this.stand('sl_' + s, 0, 0, 0);
+      if (this.houding === 2 && g < .5) { this.reik(s, 0, V(k * .17, 1.0 + this.bot[0].position.y - this.m.kop[0].y, .1), V(k * .6, -.2, -.9)); }
+      else { this.richt('ba_' + s, u); this.richt('oa_' + s, V(k * -.02, -Math.cos(ond), Math.sin(ond))); }
+      if (K > .01) { const h = this.punt('ha_' + s).clone(), H = this.punt('hoofd').clone(); H.add(a.set(k * .1, .0, .12).applyQuaternion(this.wereld[I.hoofd])); h.lerp(H, K); this.reik(s, 0, h, V(k * .75, -1, .1)); } }
+    this.klaarmaken(); if (this.kk) { const H = this.punt('hoofd').clone().add(a.set(0, .075, .155).applyQuaternion(this.wereld[I.hoofd])), B = this.punt('borst').clone().add(a.set(0, -.07, .165 + (this.nr === 1 ? .05 : 0)).applyQuaternion(this.wereld[I.borst])); this.kk.position.lerpVectors(B, H, K); this.kk.quaternion.copy(this.wereld[I.hoofd]); this.kk.rotateX((1 - K) * 1.25); }
+  }
+  kad(v) { return v > 2.4 ? 1.32 + (v - 2.4) * .05 : .52 + .31 * v; } // passenparen per seconde
+  detail(dt) { this.t += dt; const m = this.matrixWorld.elements, d2 = (m[12] - oog.x) ** 2 + (m[14] - oog.z) ** 2, g = this.m.geo[d2 > (this.fijn ?? 380) ? 1 : 0]; if (this.vel.geometry !== g) this.vel.geometry = g; this.beurt = (this.beurt ?? 0) + 1; return d2 < 1600 || this.beurt % (d2 < 8000 ? 2 : 4) === 0; }
+  loop(dt, v) { this.sn += (v - this.sn) * Math.min(1, dt * 6); this.kijk += ((this.kijkt ? 1 : 0) - this.kijk) * Math.min(1, dt * 4.5); const s = this.sn < .05 ? 0 : this.sn; this.f = (this.f + dt * (s ? this.kad(s) : 0)) % 1; if (this.detail(dt)) this.pose(s); }
+  fiets(dt, v) { // in de maat van de fiets: zadel, trappers en stuur liggen vast
+    this.f = (this.f + dt * cl(v / 4.6, 0, 1.6) * (v > .3 ? 1 : 0)) % 1; if (!this.detail(dt)) return; const w = this.f * 6.28318; this.vast = new Uint8Array(21); this.bot[0].position.set(0, 1.0, -.2); this.stand('heup', .2, 0, Math.sin(w) * .02); this.stand('rug', .24, 0, 0); this.stand('borst', .26, 0, 0); this.stand('nek', .05, 0, 0); this.stand('hoofd', -.02, .3 * Math.sin(this.t * .3 + this.zw) * cl(Math.sin(this.t * .13)), 0);
+    for (const s of 'lr') { const k = s === 'l' ? 1 : -1, p = w + (s === 'l' ? 0 : Math.PI); this.reik(s, 1, V(k * .12, .32 + .165 * Math.cos(p) + this.m.zool + .02, -.05 + .165 * Math.sin(p) - .1), V(k * .12, .15, 1)); this.stand('vo_' + s, .12 - .16 * Math.sin(p), 0, 0); this.stand('sl_' + s, 0, 0, 0); this.reik(s, 0, V(k * .25, 1.14, .16), V(k * .7, -1, -.4)); } this.klaarmaken(); }
+  zit() { this.vast = new Uint8Array(21); this.bot[0].position.set(0, .5, 0); this.stand('heup', -.1, 0, 0); this.stand('rug', 0, 0, 0); this.stand('borst', .05, 0, 0); for (const s of 'lr') { const k = s === 'l' ? 1 : -1; this.reik(s, 1, V(k * .14, .1, .5), V(k * .1, 1, .5)); this.stand('vo_' + s, 0, 0, 0); this.stand('sl_' + s, 0, 0, 0); this.reik(s, 0, V(k * .13, .62, .34), V(k * .7, -.6, -.6)); } this.klaarmaken(); }
+}
