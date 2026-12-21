@@ -217,7 +217,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <script src="songs.js"></script>
 <script>
 {
-const VERSION='6.1';
+const VERSION='6.2';
 const BASE=window.JL_SONGS||[];
 let SONGS=BASE.slice();
 const DECADES=[1950,1960,1970,1980,1990,2000,2010,2020];
@@ -977,7 +977,7 @@ function syncPlay(){const b=document.getElementById('play'),l=document.getElemen
 audio.addEventListener('playing',()=>{if(audio.muted)return;amsg('');
   // eenmalige tip op telefoons: geluid uit of stille modus?
   try{if(matchMedia('(pointer:coarse)').matches&&!sessionStorage.getItem('jl-tip')){sessionStorage.setItem('jl-tip','1');amsg('Hoor je niets? Zet het volume hoger en zet je telefoon niet op stil (op een iPhone: de schakelaar aan de zijkant).');setTimeout(()=>amsg(''),9000)}}catch(e){}});
-audio.addEventListener('error',()=>{if(audio.src&&!audio.src.startsWith('data:')&&view!=='mini')refreshFragment()});
+audio.addEventListener('error',()=>{if(audio.src&&!audio.src.startsWith('data:')&&view!=='mini'){lastErr=errCode({name:'laadfout'});refreshFragment()}});
 audio.addEventListener('play',()=>{syncPlay();
   if(!audio.muted&&view==='spel'&&S&&S.phase==='play'&&S.timer&&!S.deadline){S.deadline=Date.now()+S.timer*1000;save();const n=document.querySelector('.deck .note');if(n)n.textContent='De tijd loopt';startTick()}});
 audio.addEventListener('pause',syncPlay);
@@ -988,22 +988,23 @@ audio.addEventListener('timeupdate',()=>{
   const f=clip?(audio.currentTime-clip.start)/clip.len:(audio.duration?audio.currentTime/audio.duration:0);i.style.width=Math.max(0,Math.min(1,f))*100+'%'});
 function togglePlay(){if(audio.paused||audio.muted){playA().catch(playErr);return true}audio.pause();return false}
 // afspelen mislukt: onderbroken is geen fout; geblokkeerd vraagt om nog een tik; anders een vers fragment ophalen
-function playErr(e){syncPlay();const n=e&&e.name;
+const errCode=e=>' (code '+((e&&e.name)||'?')+(audio.error?'/'+audio.error.code:'')+'/'+(audio.readyState)+', v'+VERSION+')';
+function playErr(e){syncPlay();const n=e&&e.name;lastErr=errCode(e);
   if(n==='AbortError')return;
   if(n==='NotAllowedError'){amsg('Tik nog een keer op de plaat om het fragment te starten.');return}
   refreshFragment()}
-let refreshed=null;
+let refreshed=null,lastErr='';
 async function refreshFragment(){
   const holder=view==='oefen'?P.cur:view==='spel'?S:null;if(!holder||!holder.preview)return;
   const s=view==='oefen'?P.cur.s:SONGS[S.song],k=skey(s);
-  if(refreshed===k){amsg('Dit fragment wil niet afspelen. Tik op Overslaan of Weet ik niet om verder te gaan.');return}
+  if(refreshed===k){amsg('Dit fragment wil niet afspelen. Tik op Overslaan of Weet ik niet om verder te gaan.'+lastErr);return}
   refreshed=k;amsg('Fragment laden…');
   const bad=holder.preview.url;if(bad){REJ[k]=[...new Set([...(REJ[k]||[]),bad])];store.set('jl-rej',REJ)}
   delete cache[k];store.set('jl-cache2',cache);
   try{const p=await findPreview(s);if((view==='oefen'?P.cur:S)!==holder)return;
     holder.preview=p;view==='oefen'?saveP():save();setSrc(p.url,view==='oefen'?(P.phase==='play'?P.cur.clip:null):(S.phase==='play'?S.clip:null));
-    playA().then(()=>amsg('')).catch(e=>{syncPlay();amsg(e&&e.name==='NotAllowedError'?'Tik op de plaat om het fragment te starten.':'Dit fragment wil niet afspelen. Tik op Overslaan of Weet ik niet om verder te gaan.')})}
-  catch(e){amsg('Geen fragment gevonden. Controleer je internetverbinding, of tik op Overslaan.')}}
+    playA().then(()=>amsg('')).catch(e=>{syncPlay();amsg(e&&e.name==='NotAllowedError'?'Tik op de plaat om het fragment te starten.':'Dit fragment wil niet afspelen. Tik op Overslaan of Weet ik niet om verder te gaan.'+lastErr)})}
+  catch(e){amsg('Geen ander fragment gevonden. Tik op Overslaan.'+lastErr)}}
 const keepY=f=>{const y=scrollY;f();scrollTo(0,y)};
 const jokerBtn=()=>`<div><button class="joker" id="joker" aria-pressed="${S.joker}">${S.joker?'★ Joker ingezet: deze ronde telt dubbel. Tik om terug te nemen':'Joker inzetten (1× per spel): deze ronde telt dubbel'}</button></div>`;
 // waarschuwing als er nog geen jaartal is gekozen; een tweede tik gaat toch door
@@ -1081,7 +1082,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
 const menu=document.getElementById('menu'),mbody=document.getElementById('mbody');
 function renderMenu(){
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-  mbody.innerHTML=`<h2>Menu</h2>
+  mbody.innerHTML=`<h2>Menu <span class="note">versie ${VERSION}</span></h2>
   <div style="display:grid;gap:8px"><h3>Weergave</h3>${chips('ui',UI.theme,[['dark','Donker'],['light','Licht']])}</div>
   <div style="display:grid;gap:8px"><h3>Automatisch afspelen</h3>${chips('auto',UI.autoplay,[[true,'Aan'],[false,'Uit']])}<p class="note">Start het fragment vanzelf bij een nieuw nummer. Sommige telefoons blokkeren dat; tik dan op de plaat.</p></div>
   <div style="display:grid;gap:8px"><h3>Geluidseffecten</h3>${chips('sfx',UI.sfx,[[true,'Aan'],[false,'Uit']])}<p class="note">Een kort geluidje bij goed en fout.</p></div>
