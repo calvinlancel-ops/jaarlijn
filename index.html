@@ -196,6 +196,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .seg button[aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:600}
 .sess{flex:1 1 200px;font-size:14px;color:var(--mute)}
 .sess b{color:var(--ink)}
+.nw{white-space:nowrap}
 .res-c{display:flex;flex-wrap:wrap;gap:8px}
 .res-c span{padding:6px 12px;border-radius:999px;font-weight:600;font-size:15px;color:#141217}
 .warn{color:var(--bad);font-weight:600;margin:0}
@@ -205,6 +206,37 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .more2 summary{min-height:40px;font-size:14px;color:var(--mute)}
 .steal{display:grid;gap:12px}
 .replist{margin:0;padding-left:18px;font-size:14px;max-height:200px;overflow:auto}
+
+/* opmaak-ronde: overzichtelijker op telefoons */
+details>summary{list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"▾";margin-left:8px;font-size:.85em;color:var(--mute);transition:transform .2s}
+details[open]>summary::after{transform:rotate(180deg)}
+.more>summary{flex-wrap:wrap}
+.more>summary::after{order:1}
+.more>summary .note{order:2;flex-basis:100%;margin-left:0}
+.obar{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+@media(max-width:560px){
+  header{display:grid;grid-template-columns:1fr auto;row-gap:10px}
+  .hdr-l{display:contents}
+  header h1{grid-column:1;grid-row:1;align-self:center}
+  .hdr-r{grid-column:2;grid-row:1}
+  .tabs{grid-column:1/-1;grid-row:2;flex-wrap:nowrap}
+  .tabs button{flex:1 1 0;padding:6px 8px;min-width:0}
+  .vinyl{width:min(58vw,240px)}
+  .vinyl .lbl{font-size:13px}
+  .obar{padding-top:8px;padding-bottom:8px;gap:8px}
+  .obar .seg button{min-height:34px;padding:4px 14px;font-size:14px}
+  .sess{font-size:12.5px;flex-basis:100%;order:3}
+  .obar .icon{margin-left:auto}
+  .reveal{flex-wrap:nowrap;gap:14px;align-items:center}
+  .reveal .vinyl{width:92px}
+  .reveal .info{flex:1 1 auto;min-width:0}
+  .reveal .yearpill{font-size:40px}
+  .reveal .rtitle{font-size:19px}
+  .res .pts{font-size:44px}
+  .guess.steal h2{display:block;font-size:24px}
+}
 </style>
 </head>
 <body>
@@ -217,7 +249,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <script src="songs.js"></script>
 <script>
 {
-const VERSION='6.4';
+const VERSION='6.5';
 const BASE=window.JL_SONGS||[];
 let SONGS=BASE.slice();
 const DECADES=[1950,1960,1970,1980,1990,2000,2010,2020];
@@ -575,8 +607,12 @@ function applyAmb(){const el=document.getElementById('bgart'),a=ambNext;
   if(!a||!a.y)document.documentElement.style.removeProperty('--acc')}
 
 // ---------- weergave ----------
+let lastScreen='';
 function render(){
   ambNext=null;
+  // nieuw scherm (ander onderdeel, andere fase of ander nummer): terug naar boven
+  const scr=view+'|'+(view==='oefen'?P.sub+P.phase+(P.cur?P.cur.s[1]:''):view==='spel'?(S?S.phase+S.song+S.cur+(S.si||0)+(S.sstep||''):'setup'):(G?G.k+G.phase+(G.round||0):'mini'));
+  if(scr!==lastScreen){if(lastScreen&&scrollY>0)requestAnimationFrame(()=>scrollTo(0,0));lastScreen=scr}
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',b.dataset.view===view?'page':'false'));
   const q=document.getElementById('quit');
   q.hidden=!((view==='spel'&&S&&S.phase!=='end')||(view==='mini'&&G));q.textContent=view==='mini'?'Stoppen':'Nieuw spel';
@@ -809,7 +845,7 @@ function pSummary(){const th=THEMES.find(t=>t[0]===P.theme)[1];
 function renderOefen(){
   const ss=P.sess;
   const bar=`<div class="obar"><div class="seg" role="tablist" aria-label="Oefenarena"><button role="tab" data-sub="play" aria-selected="${P.sub!=='stats'}">Oefenen</button><button role="tab" data-sub="stats" aria-selected="${P.sub==='stats'}">Statistieken</button></div>
-    <span class="sess">${ss.n?`Deze sessie: <b>${ss.n}</b> ${ss.n===1?'nummer':'nummers'} · <b>${ss.pts}</b> punten · gem. ${(ss.pts/ss.n).toFixed(1)}`:'Nieuwe sessie'}${P.repeat?` · herhaalstapel <b>${P.retry.length}</b>`:''}${P.retryOnly?' · <b>alleen herhaalstapel</b>':''}</span>
+    <span class="sess">${[ss.n?`Deze sessie: <b>${ss.n}</b> ${ss.n===1?'nummer':'nummers'}`:'Nieuwe sessie',ss.n?`<b>${ss.pts}</b> punten`:'',ss.n?`gem. ${(ss.pts/ss.n).toFixed(1)}`:'',P.repeat?`herhaalstapel <b>${P.retry.length}</b>`:'',P.retryOnly?'<b>alleen herhaalstapel</b>':''].filter(Boolean).map(x=>`<span class="nw">${x}</span>`).join(' · ')}</span>
     <button class="icon" id="pgear" aria-label="Instellingen">⚙</button></div>`;
   const dlg=`<dialog id="psetd" aria-label="Instellingen oefenarena"><div class="mbody" id="psetb">${pSettingsInner()}</div></dialog>`;
   const msg=pMsg?`<p class="hintmsg" role="status">${esc(pMsg)}</p>`:'';
@@ -1089,19 +1125,19 @@ const menu=document.getElementById('menu'),mbody=document.getElementById('mbody'
 function renderMenu(){
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   mbody.innerHTML=`<h2>Menu <span class="note">versie ${VERSION}</span></h2>
-  <div style="display:grid;gap:8px"><h3>Weergave</h3>${chips('ui',UI.theme,[['dark','Donker'],['light','Licht']])}</div>
+  <div style="display:grid;gap:8px"><h3>Weergave</h3>${chips('uith',UI.theme,[['dark','Donker'],['light','Licht']])}</div>
   <div style="display:grid;gap:8px"><h3>Automatisch afspelen</h3>${chips('auto',UI.autoplay,[[true,'Aan'],[false,'Uit']])}<p class="note">Start het fragment vanzelf bij een nieuw nummer. Sommige telefoons blokkeren dat; tik dan op de plaat.</p></div>
   <div style="display:grid;gap:8px"><h3>Geluidseffecten</h3>${chips('sfx',UI.sfx,[[true,'Aan'],[false,'Uit']])}<p class="note">Een kort geluidje bij goed en fout.</p></div>
   <div style="display:grid;gap:8px"><h3>Op je beginscherm</h3>${standalone?'<p class="note">Jaarlijn draait al als app.</p>':`${installEvt?'<div><button class="main" id="install">Installeer als app</button></div>':''}<p class="note">iPhone: tik in Safari op de deelknop en kies "Zet op beginscherm". Android: open het menu van Chrome en kies "App installeren" of "Toevoegen aan startscherm".</p>`}</div>
   <div style="display:grid;gap:8px"><h3>Gemelde nummers (${REP.length})</h3>${REP.length?`<ol class="replist">${REP.map(r=>`<li>${esc(r.a)} – ${esc(r.t)} (${r.y}): ${esc(REASONS[r.why]||r.why)}</li>`).join('')}</ol><p class="note">Bij een verkeerd fragment zoekt Jaarlijn eerst een ander fragment; is er geen, dan komt het nummer niet meer voorbij.</p><div class="row"><button id="repcopy">Kopieer de lijst</button><button id="repclear">Lijst wissen</button></div><p class="note" id="repmsg" aria-live="polite"></p>`:'<p class="note">Nog niets gemeld. Na het onthullen kun je melden dat een fragment, jaartal of naam niet klopt.</p>'}</div>
-  <div><button class="main" id="mclose">Sluiten</button></div>`;
+  <div class="pclose"><button class="main" id="mclose">Sluiten</button></div>`;
 }
 document.getElementById('menubtn').addEventListener('click',()=>{renderMenu();menu.showModal()});
 document.getElementById('uitoggle').addEventListener('click',()=>{UI.theme=UI.theme==='light'?'dark':'light';saveUI();applyUI()});
 menu.addEventListener('click',async e=>{
   if(e.target===menu){menu.close();return}
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ui){UI.theme=b.dataset.ui;saveUI();applyUI()}
+  if(b.dataset.uith){UI.theme=b.dataset.uith;saveUI();applyUI()}
   else if(b.dataset.auto){UI.autoplay=b.dataset.auto==='true';saveUI()}
   else if(b.dataset.sfx){UI.sfx=b.dataset.sfx==='true';saveUI();sfx('good')}
   else if(b.id==='install'&&installEvt){installEvt.prompt();installEvt=null}
