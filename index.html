@@ -217,7 +217,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <script src="songs.js"></script>
 <script>
 {
-const VERSION='6.3';
+const VERSION='6.4';
 const BASE=window.JL_SONGS||[];
 let SONGS=BASE.slice();
 const DECADES=[1950,1960,1970,1980,1990,2000,2010,2020];
@@ -961,7 +961,15 @@ let clip=null,primeTok=0;
 function setSrc(url,c){clip=c||null;audio.src=url;if(clip){const st=clip.start;const f=()=>{try{audio.currentTime=st}catch(e){}};if(audio.readyState>=1)f();else audio.addEventListener('loadedmetadata',f,{once:true})}}
 function playA(){primeTok++;audio.muted=false;if(clip&&(audio.currentTime<clip.start-.5||audio.currentTime>=clip.start+clip.len)){try{audio.currentTime=clip.start}catch(e){}}return audio.play()}
 function amsg(t){const el=document.getElementById('amsg');if(el)el.textContent=t}
-function autoPlay(){if(UI.autoplay)playA().catch(e=>{syncPlay();lastErr=errCode(e);if(e&&e.name==='NotAllowedError')amsg('Tik op de plaat om het fragment te starten.'+lastErr);else if(e&&e.name!=='AbortError')refreshFragment()})}
+function autoPlay(){if(UI.autoplay)playA().catch(e=>afterFail(e,false))}
+// een mislukte poging is vaak maar even: pas na 1,5 seconde iets melden, en alleen als het dan nog steeds niet speelt
+let failT=null;
+function afterFail(e,tapped){syncPlay();lastErr=errCode(e);if(e&&e.name==='AbortError')return;
+  const src=audio.src;clearTimeout(failT);
+  failT=setTimeout(()=>{if(audio.src!==src)return;
+    if(audio.error){refreshFragment();return}
+    if(!audio.paused&&!audio.muted)return;
+    amsg(tapped?'Tik nog een keer op de plaat om het fragment te starten.':'Tik op de plaat om het fragment te starten.')},1500)}
 // geluidseffecten bij goed en fout (kort, zacht, uit te zetten in het menu)
 let actx=null;
 function sfx(kind){if(!UI.sfx)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
@@ -974,10 +982,11 @@ function sfx(kind){if(!UI.sfx)return;try{actx=actx||new (window.AudioContext||wi
 function prime(){if(!audio.src)return;const t=++primeTok;audio.muted=true;const p=audio.play();if(p)p.then(()=>{if(t===primeTok)audio.pause();audio.muted=false}).catch(()=>{audio.muted=false})}
 function syncPlay(){const b=document.getElementById('play'),l=document.getElementById('lbl');const on=!audio.paused&&!audio.muted;
   if(b)b.classList.toggle('spin',on);if(l)l.textContent=on?'❚❚ Pauze':(audio.currentTime>(clip?clip.start+.3:0)?'▶ Verder':'▶ Speel')}
-audio.addEventListener('playing',()=>{if(audio.muted)return;amsg('');
+audio.addEventListener('playing',()=>{if(audio.muted)return;clearTimeout(failT);amsg('');
   // eenmalige tip op telefoons: geluid uit of stille modus?
   try{if(matchMedia('(pointer:coarse)').matches&&!sessionStorage.getItem('jl-tip')){sessionStorage.setItem('jl-tip','1');amsg('Hoor je niets? Zet het volume hoger en zet je telefoon niet op stil (op een iPhone: de schakelaar aan de zijkant).');setTimeout(()=>amsg(''),9000)}}catch(e){}});
-audio.addEventListener('error',()=>{if(audio.src&&!audio.src.startsWith('data:')&&view!=='mini'){lastErr=errCode({name:'laadfout'});refreshFragment()}});
+audio.addEventListener('error',()=>{if(!audio.src||audio.src.startsWith('data:')||view==='mini')return;lastErr=errCode({name:'laadfout'});
+  const src=audio.src;clearTimeout(failT);failT=setTimeout(()=>{if(audio.src===src&&audio.error)refreshFragment()},1500)});
 audio.addEventListener('play',()=>{syncPlay();
   if(!audio.muted&&view==='spel'&&S&&S.phase==='play'&&S.timer&&!S.deadline){S.deadline=Date.now()+S.timer*1000;save();const n=document.querySelector('.deck .note');if(n)n.textContent='De tijd loopt';startTick()}});
 audio.addEventListener('pause',syncPlay);
@@ -989,10 +998,7 @@ audio.addEventListener('timeupdate',()=>{
 function togglePlay(){if(audio.paused||audio.muted){playA().catch(playErr);return true}audio.pause();return false}
 // afspelen mislukt: onderbroken is geen fout; geblokkeerd vraagt om nog een tik; anders een vers fragment ophalen
 const errCode=e=>' (code '+((e&&e.name)||'?')+(audio.error?'/'+audio.error.code:'')+'/'+(audio.readyState)+', v'+VERSION+')';
-function playErr(e){syncPlay();const n=e&&e.name;lastErr=errCode(e);
-  if(n==='AbortError')return;
-  if(n==='NotAllowedError'){amsg('Tik nog een keer op de plaat om het fragment te starten.'+lastErr);return}
-  refreshFragment()}
+function playErr(e){afterFail(e,true)}
 let refreshed=null,lastErr='';
 async function refreshFragment(){
   const holder=view==='oefen'?P.cur:view==='spel'?S:null;if(!holder||!holder.preview)return;
