@@ -14,6 +14,9 @@ const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => {
 export const TOUCH = matchMedia('(pointer: coarse)').matches;
 const BEWAAR = 'soortenjager-1';
 export const SEIZOEN = { L: { naam: 'Lente', op: 6.4, neer: 20.6, max: 50 }, Z: { naam: 'Zomer', op: 5.4, neer: 21.9, max: 61 }, H: { naam: 'Herfst', op: 7.6, neer: 18.7, max: 32 }, W: { naam: 'Winter', op: 8.7, neer: 16.7, max: 17 } };
+// Zonsopkomst, zonsondergang (klokkentijd in Nederland) en hoogste zonnestand, halverwege elke maand
+const ZON = [[8.65, 17], [7.85, 17.95], [6.85, 18.75], [6.7, 20.65], [5.75, 21.45], [5.3, 22.05], [5.6, 21.9], [6.4, 21.1], [7.25, 19.9], [8.1, 18.75], [8, 16.9], [8.7, 16.5]], HOOG = [17, 26, 36, 48, 57, 61, 59, 51, 41, 29, 19, 15];
+const zonTijd = () => { const m = maand() - 1; Object.assign(SEIZOEN[seizoen()], { op: ZON[m][0], neer: ZON[m][1], max: HOOG[m] }); }, vroeg = () => maand() === 3; // in maart zijn de bomen nog kaal
 const DAGEN = 2; // speldagen per maand; dag 1 is 1 maart
 export const MAAND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 // Stad en haven delen soorten met het dorp en de zee
@@ -57,7 +60,7 @@ const hemelMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: fa
   fragmentShader: `precision highp float; varying vec3 d; uniform vec3 top,hor,zonr,zonk,wolk,wsch; uniform float nacht,dek,t;
   float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y);} float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);} float fb(vec2 p){ float s=0.,a=.5; for(int i=0;i<5;i++){ s+=a*n(p); p=p*2.07+3.1; a*=.5;} return s; }
   void main(){ vec3 r=normalize(d); float y=max(r.y,0.); vec3 c=mix(hor,top,pow(y,.48)); float s=max(dot(r,zonr),0.); c+=zonk*(pow(s,6.)*.22+pow(s,60.)*.35+smoothstep(.99955,.9998,s)*6.);
-   if(nacht>.05){ vec2 q=r.xz/(abs(r.y)+.25)*46.; float st=step(.988,h(floor(q)))*smoothstep(.42,.0,length(fract(q)-.5)); c+=st*nacht*smoothstep(.02,.3,r.y)*vec3(.8,.85,1.); vec3 m=normalize(vec3(.45,.55,.4)); float mm=dot(r,m); c+=nacht*(smoothstep(.99935,.9995,mm)*vec3(.9,.9,.8)+pow(max(mm,0.),80.)*.08); }
+   if(nacht>.05){ vec3 q=r*85., qc=floor(q); float sr=h(qc.xy+qc.z*vec2(7.31,3.17)), st=step(.982,sr)*(1.-smoothstep(.1,.4,length(q-qc-.5)))*(.35+.65*h(qc.yz+3.)); c+=st*nacht*smoothstep(.02,.3,r.y)*vec3(.8,.85,1.); vec3 m=normalize(vec3(.45,.55,.4)); float mm=dot(r,m); c+=nacht*(smoothstep(.99935,.9995,mm)*vec3(.9,.9,.8)+pow(max(mm,0.),80.)*.08); }
    if(r.y>.0){ vec2 p=r.xz/(r.y+.13)*1.25+t*.004; float f=fb(p),e=smoothstep(dek,dek+.24,f),g=fb(p+zonr.xz*.12); vec3 w=mix(wolk,wsch,smoothstep(.35,.95,g*.6+f*.55)); c=mix(c,w,e*smoothstep(.0,.16,r.y)*.93); }
    gl_FragColor=vec4(c,1.);
    #include <tonemapping_fragment>
@@ -154,6 +157,7 @@ export const vogels = []; const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const ZWEEF = new Set(['kiek', 'ooievaar', 'kraan', 'ibis', 'meeuw', 'kleinm', 'gent', 'jager', 'storm', 'stormv', 'roof', 'sperwer', 'valk', 'wouw', 'arend', 'gier', 'gierzw', 'bijeneter']);
 // verenkleed van dit moment: winter, zomer, jong of vrouw
 function kleedVan(sp) { const L = sp.look, m = maand(), k = []; if (L.j && (m >= 7 || m <= 2) && Math.random() < .3) return 'j'; if (L.v && Math.random() < .45) return 'v'; if (L.wi && (m >= 9 || m <= 3)) return 'wi'; if (L.zo && m >= 4 && m <= 8) return 'zo'; return ''; }
+export const kleedNu = sp => { const m = maand(), L = sp.look; return L.wi && (m >= 9 || m <= 3) ? 'wi' : L.zo && m >= 4 && m <= 8 ? 'zo' : ''; }; // zoals een volwassen vogel er nu uitziet
 const KNIK = new Set(['duif', 'ral', 'kraai', 'hoen', 'reiger', 'strandl', 'weide', 'spreeuw']), GRONDEL = new Set(['eend', 'zwaan', 'gans']), GOLF = new Set(['vink', 'mees', 'specht', 'kwik', 'pieper', 'zanger', 'gors', 'lijster', 'klein', 'leeuwerik']);
 const a1 = V(0, 0, 0), AANLOOP = new Set(['duikeend', 'zeeeend', 'eider', 'fuut', 'dodaars', 'kuifduik', 'duiker', 'koet', 'zwaan', 'aalscholver', 'alk', 'zaagbek']), KNIKZWEM = new Set(['koet', 'rail']), UITVAL = new Set(['tapuit', 'bijeneter', 'klauw', 'roodb', 'scharrelaar']), THERMIEK = new Set(['roof', 'arend', 'gier', 'wouw', 'ooievaar', 'kraan', 'sperwer', 'valk']);
 const ALARM = { weide: .9, steltl: .85, strandl: .7, lijster: .7, gans: .8, eend: .4, ral: .6, kraai: .6, hoen: .7, mees: .4, meeuw: .5, specht: .6, kwik: .8, pieper: .6, roof: .05, uil: 0, duif: 0, reiger: .5 }, DROOG = { ...stijl(BY_ID.aalscholver), arm: .12, hand: -.5, pijl: .35 };
@@ -375,9 +379,9 @@ export function bewaarFoto(r) { const e = S.soorten[r.sp.id]; if (!e || (e.ster 
 // ───── reizen en tijd ─────
 export function reis(p, uren = .3) { haak.uitstap?.(); P.x = p.x; P.z = p.z; if (p.kijk !== undefined) P.yaw = p.kijk; P.pitch = 0; P.gy = undefined; P.vx = P.vz = 0; P.fiets = false; P.naar = P.volg = null; kx = ky = zx = 0; staan(); if (uit.g !== 'oog') pak('oog'); verstrijk(uren); ruim(true); for (const m of meldingen) m.v = null; W.nabijKey = null; loop(.01); camera(1); for (let i = 0; i < 80 && vogels.length < 30; i++) bevolk(true); bewaar(); }
 export function naarMelding(m) { let b = null, bd = 1e9; for (let i = 0; i < 40; i++) { const h = i / 40 * 6.283, r = 55 + (i % 4) * 14, x = m.x + Math.cos(h) * r, z = m.z + Math.sin(h) * r, y = loopHoogte(x, z); if (y < 0 || Math.abs(x) > HALF - 20 || Math.abs(z) > HALF - 20 || W.bomenBij(x, z, 3).length || W.botst(x, z, 1.5, y) || nat(x, z)) continue; const s = Math.abs(r - 60) + (W.zicht(V(x, y + 1.6, z), m.plek.pos, m.plek.boom) ? 0 : 60) + Math.random() * 5; if (s < bd) { bd = s; b = { x, z }; } } b ??= m.pl; reis({ x: b.x, z: b.z, kijk: Math.atan2(-(m.x - b.x), -(m.z - b.z)) + rnd(-.5, .5) }, 1); meldStap(); }
-let szNu = null; export function verstrijk(u) { const a = szNu ?? seizoen(); S.uur += u; while (S.uur >= 24) { S.uur -= 24; S.dag++; meld('dag'); } szNu = seizoen(); if (szNu !== a) { W.seizoen(szNu); meld('seizoen'); } licht(); }
+let szNu = null; export function verstrijk(u) { const a = szNu ?? seizoen(); S.uur += u; while (S.uur >= 24) { S.uur -= 24; S.dag++; meld('dag'); } szNu = seizoen(); zonTijd(); if (szNu !== a || W.vroeg !== vroeg()) W.seizoen(szNu, vroeg()); if (szNu !== a) meld('seizoen'); licht(); }
 export function wachtTot(wat) { const s = SEIZOEN[seizoen()], doel = { ochtend: s.op + .3, middag: 13, schemer: s.neer - .25, nacht: s.neer + 1.8 }[wat] % 24; let u = (doel - S.uur + 24) % 24; if (u < .2) u += 24; reis({ x: P.x, z: P.z, kijk: P.yaw }, u); }
-export function naarMaand(m0) { const k = (m0 - maand() + 12) % 12 || 12; S.dag = (Math.floor((S.dag - 1) / DAGEN) + k) * DAGEN; const n = SEIZOEN['WWLLLZZZHHHW'[m0 - 1]]; S.uur = 23.99; reis({ x: P.x, z: P.z, kijk: P.yaw }, .02 + n.op + .5); }
+export function naarMaand(m0) { const k = (m0 - maand() + 12) % 12 || 12; S.dag = (Math.floor((S.dag - 1) / DAGEN) + k) * DAGEN; S.uur = 23.99; reis({ x: P.x, z: P.z, kijk: P.yaw }, .02 + ZON[m0 - 1][0] + .5); }
 export const klok = () => { const m = Math.floor(S.uur * 60); return String(m / 60 | 0).padStart(2, '0') + '.' + String(m % 60).padStart(2, '0'); };
 
 // ───── lus ─────
@@ -397,8 +401,8 @@ export function stap(dt) {
 }
 let zbT = 0, gem = .016, prT = 4; // te traag? dan iets minder pixels
 function lus(n) { requestAnimationFrame(lus); const dt = Math.min(.06, (n - vorig) / 1000 || .016); vorig = n; if (n > 6000 && dt > 0) { gem += (dt - gem) * .03; if (gem > .034 && (prT -= dt) < 0) { if (ren.getPixelRatio() > 1) ren.setPixelRatio(Math.max(1, ren.getPixelRatio() * .82)); else if (S.opties.schaduw && TOUCH) schaduw(false); else if (ren.getPixelRatio() > .8) ren.setPixelRatio(.8); prT = 4; gem = .02; } } stap(dt); ren.render(scene, cam); meld('beeld', dt); }
-export const laad = async () => { await Promise.all([laadGroen(seizoen()), laadMensen()]); await new Promise(r => setTimeout(r)); warm(); };
-export function begin() { maat_(); addEventListener('resize', maat_); W = new World(scene, TOUCH, ren); laadMeldingen(); haak.begin?.(); W.seizoen(szNu = seizoen()); licht(); loop(.01); camera(1); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); W.nabijUpdate(P.x, P.z); for (const v of vogels.slice(0, 2)) v.m.donzig(true); ren.compile(scene, cam); for (const v of vogels) v.m.donzig(false); requestAnimationFrame(lus); }
+export const laad = async () => { await Promise.all([laadGroen(vroeg() ? 'W' : seizoen()), laadMensen()]); await new Promise(r => setTimeout(r)); warm(); };
+export function begin() { maat_(); addEventListener('resize', maat_); W = new World(scene, TOUCH, ren); laadMeldingen(); haak.begin?.(); zonTijd(); W.seizoen(szNu = seizoen(), vroeg()); licht(); loop(.01); camera(1); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); W.nabijUpdate(P.x, P.z); for (const v of vogels.slice(0, 2)) v.m.donzig(true); ren.compile(scene, cam); for (const v of vogels) v.m.donzig(false); requestAnimationFrame(lus); }
 export function speel() { spel.titel = false; spel.pauze = false; P.yaw = S.yaw; P.x = S.x; P.z = S.z; P.gy = undefined; P.pitch = 0; kx = ky = zx = 0; staan(); W.nabijKey = null; trekT = 12; ruim(true); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); geluid.start(); geluid.zet(S.opties.geluid); }
 export function schaduw(v) { S.opties.schaduw = v; ren.shadowMap.enabled = v; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
 export { SPECIES, BY_ID, PLEKKEN, geluid, zone, grond, tijdvak, plaats, zoekPlek, nieuweMelding, licht, route, dichtstbij, THREE };

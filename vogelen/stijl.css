@@ -107,3 +107,12 @@ button.plek{width:100%;text-align:left}.plek.kies{background:#fff1c4;box-shadow:
 
 .praat{font-size:18px;max-width:56ch}.praat .hal{color:#4a5a60}.tip{display:flex;gap:14px;align-items:center;background:#eef1ec;border-radius:8px;padding:10px 14px;margin:14px 0}.tip img{width:120px;height:90px;object-fit:contain}.tip b{display:block;font-size:20px}.tip.zeld{background:#fbe9e6}.tip.dwaal{background:#f1e6f6}
 body.optisch:has(#uitleg:not([hidden])) #a-geluid{display:none}
+/* kleine schermen: niets over elkaar */
+#wanneer i{font-style:normal}[data-klank]{display:inline-flex;align-items:center;gap:7px}[data-klank] svg{width:19px;height:19px;margin-top:-3px}.gids button{overflow-wrap:anywhere}
+#ontdekt.aan~#horen{opacity:0}#hud:has(#laatje:not([hidden])) #a-keer{display:none}
+@media(max-width:720px) and (min-height:481px){#hud:has(#a-geluid:not([hidden])) #a-keer{bottom:calc(152px + var(--b))}#ontdekt{top:max(33%,calc(250px + var(--t)))}
+#rechts{display:grid;grid-template-columns:auto auto;gap:0 9px;align-items:baseline;justify-items:end}#geld{grid-column:2;grid-row:1}#geldlog{grid-column:1;grid-row:1}#geldlog i:not(:last-child){display:none}#sterren{grid-column:1/-1}
+body:not(.optisch) #meldbalk{left:calc(132px + var(--l));right:calc(10px + var(--r));width:auto;transform:none;top:calc(122px + var(--t))}body:not(.optisch) #meldbalk button{padding:9px 12px 7px;font-size:15px;line-height:1.35}body:not(.optisch) #meldbalk .goed b{font-size:18px}
+#doelregel{max-width:116px}.optisch #meldbalk{left:calc(10px + var(--l));right:calc(58px + var(--r));width:auto;transform:none;top:calc(98px + var(--t))}}
+@media(max-width:480px){#boog{display:none}#bord{grid-template-columns:auto auto}#wanneer i{display:none}.gids button{font-size:13px;letter-spacing:-.01em}}
+@media(max-height:480px){#links{flex-direction:column}#doelregel{max-width:128px;font-size:14px}.beloning{width:min(84vw,300px);padding:10px 18px 12px}.beloning img{height:min(42vh,150px);aspect-ratio:auto}.beloning>b{font-size:24px}#ontdekt b{font-size:40px}}
