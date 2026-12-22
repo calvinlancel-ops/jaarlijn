@@ -39,7 +39,7 @@ export async function laadMensen() {
     M[i] = { geo, kop, par: h.par, I, rust, L, namen: h.namen, zool: kop[I.vo_l].y, tzool: kop[I.te_l].y, mat: stof(new THREE.MeshLambertMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .12, alphaTest: .45, side: THREE.DoubleSide }), i) };
   }));
 }
-export const vul = dag => M.forEach(m => m.mat.emissiveIntensity = .16 * dag); // weerkaatst licht in gezichten onder een pet
+export const vul = (dag, warm) => M.forEach(m => m.mat.emissiveIntensity = warm ? 3.4 : .16 * dag); // weerkaatst licht in gezichten onder een pet
 export const klaar = () => M.length === AANTAL;
 const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), qa = Array.from({ length: 21 }, () => new THREE.Quaternion()), a = V(), b = V(), c = V(), d = V(), e = V(), f = V(), E = new THREE.Euler();
 const spul = new Map(), eens = (k, f) => spul.get(k) ?? spul.set(k, f()).get(k), bump = (t, m, s) => { const q = ((t - m + 1.5) % 1 - .5) / s; return Math.exp(-q * q); };
