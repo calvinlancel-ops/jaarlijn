@@ -111,6 +111,7 @@ function vogelaarsStap(dt) { for (const [, L] of groepen) for (const p of L) if 
 // ───── boswachter ─────
 export const zoek = { ster: 0, rust: 0, kans: 0 }; let wacht = null;
 const redenT = new Map(); function overtreding(waarom) { if (tijd - (redenT.get(waarom) ?? -99) < 12) return; redenT.set(waarom, tijd); zoek.ster = Math.min(3, zoek.ster + 1); zoek.rust = 0; geluid.tik.fluit(); meld('ster', waarom); }
+G.op('gereedschap', g => vul(G.dag, g === 'warmte'));
 G.op('verstoord', v => { if (v.sp.z >= 4 || v.vast) { if (G.meldingen.some(m => m.v === v)) overtreding(`Je joeg de ${v.sp.naam.toLowerCase()} op`); } });
 function boswachter(dt) {
   if (zoek.ster) { zoek.rust += dt; const d = wacht ? af(wacht.x, wacht.z, P.x, P.z) : 999; if (zoek.rust > 26 && d > 75) { zoek.ster--; zoek.rust = 8; meld('ster', zoek.ster ? '' : 'De boswachter is je kwijt'); } }
