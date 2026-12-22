@@ -79,7 +79,7 @@ class Geo {
   build(P, morf) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setIndex(this.i); g.computeVertexNormals();
     // naden dichtstrijken: punten op dezelfde plek krijgen dezelfde normaal
-    const n = g.attributes.normal, m = new Map(); for (let i = 0; i < n.count; i++) { if (this.s[i] >= 9) continue; const k = this.p.slice(i * 3, i * 3 + 3).map(v => Math.round(v * 2e3)).join(); (m.get(k) ?? m.set(k, []).get(k)).push(i); }
+    const n = g.attributes.normal, m = new Map(); for (let i = 0; i < n.count; i++) { if (this.s[i] >= 9) continue; const k = ((Math.round(this.p[i * 3] * 2e3) + 16384) * 32768 + Math.round(this.p[i * 3 + 1] * 2e3) + 16384) * 32768 + Math.round(this.p[i * 3 + 2] * 2e3) + 16384; (m.get(k) ?? m.set(k, []).get(k)).push(i); }
     for (const l of m.values()) if (l.length > 1) { let x = 0, y = 0, z = 0; for (const i of l) { x += n.getX(i); y += n.getY(i); z += n.getZ(i); } const d = Math.hypot(x, y, z) || 1; for (const i of l) n.setXYZ(i, x / d, y / d, z / d); }
     if (morf) { // kop draaien (links, rechts) en bukken
       const N4 = P[4], W = s => s >= 9 ? 0 : 1 - Math.min(1, Math.max(0, (s - 2.9) / 1.9)) ** 1.5, base = P[5], mk = f => { const o = new Float32Array(this.p.length); for (let i = 0; i < this.s.length; i++) { const w = this.s[i] < 0 ? 1 : W(this.s[i]), x = this.p[i * 3], y = this.p[i * 3 + 1], z = this.p[i * 3 + 2], q = f(x, y, z, w, this.s[i]); o[i * 3] = q[0] - x; o[i * 3 + 1] = q[1] - y; o[i * 3 + 2] = q[2] - z; } return new THREE.Float32BufferAttribute(o, 3); };
@@ -92,7 +92,8 @@ class Geo {
 }
 const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
 function op(P, s) { s = Math.max(0, Math.min(P.length - 1.0001, s)); const i = Math.floor(s), t = s - i, g = k => P[Math.max(0, Math.min(P.length - 1, k))]; return [0, 1, 2, 3, 4].map(k => cr(g(i - 1)[k], g(i)[k], g(i + 1)[k], g(i + 2)[k], t)); }
-function frame(P, s) { const q = op(P, s), a = op(P, s - .15), b = op(P, s + .15); let tx = b[0] - a[0], ty = b[1] - a[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l; return { x: q[0], y: q[1], t: Math.max(q[2], .004), b: Math.max(q[3], .004), w: Math.max(q[4], .004), tx, ty, nx: ty, ny: -tx, r: Math.max((q[2] + q[3]) / 2, .004) }; }
+const FC = new WeakMap(); function frame(P, s) { let c = FC.get(P); if (!c) FC.set(P, c = new Map()); let f = c.get(s); if (!f) c.set(s, f = frame0(P, s)); return f; } // zelfde station komt tientallen keren terug
+function frame0(P, s) { const q = op(P, s), a = op(P, s - .15), b = op(P, s + .15); let tx = b[0] - a[0], ty = b[1] - a[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l; return { x: q[0], y: q[1], t: Math.max(q[2], .004), b: Math.max(q[3], .004), w: Math.max(q[4], .004), tx, ty, nx: ty, ny: -tx, r: Math.max((q[2] + q[3]) / 2, .004) }; }
 // punt op het lijf: station s, hoogte v (0 onder, 1 boven), kant ±1, f = afstand tot de huid
 function huid(P, s, v, side, f = 1) { const F = frame(P, s), h = v * Math.PI, c = -Math.cos(h), k = c * (c > 0 ? F.t : F.b) * f, z = Math.sin(h) ** .92 * F.w * f * side; return [F.x + F.nx * k, F.y + F.ny * k, z]; }
 
@@ -176,8 +177,8 @@ function toppen(x, reg, m) {
   for (const q of (m ?? '').split(';')) if (isBand(reg, q)) { const t = q.trim().split(/\s+/), [a, b, c, d, w] = t.slice(1, 6).map(Number), x0 = X + a * W, y0 = Y + (1 - b) * H, x1 = X + c * W, y1 = Y + (1 - d) * H, l = Math.hypot(x1 - x0, y1 - y0), n = Math.max(4, Math.round(l / 15)), st = reg === 'vleugel', br = w * H * .5; for (let i = 0; i < n; i++) { const f = (i + .5) / n, w1 = hsh(i, n) - .5, w2 = hsh(n, i + 5) - .5, px = x0 + (x1 - x0) * f + (st ? w1 * br * .9 : 0), py = y0 + (y1 - y0) * f + (st ? 0 : w1 * br * .9), e = l / n * (.56 + w2 * .16), b2 = br * (.92 + w2 * .3); x.fillStyle = 'rgba(0,0,0,.2)'; x.beginPath(); st ? x.ellipse(px + 1.6, py, b2, e, 0, 0, 7) : x.ellipse(px, py + 1.6, e, b2, 0, 0, 7); x.fill(); x.strokeStyle = hex(t[6]); x.lineCap = 'round'; for (let k = 0; k < 13; k++) { const q = (k / 12 - .5) * 2, h = Math.sqrt(1 - q * q * .8) * b2 * (.75 + hsh(k, i) * .5); x.globalAlpha = .6 + hsh(i, k) * .35; x.lineWidth = Math.max(1, e / 5); x.beginPath(); if (st) { x.moveTo(px - h * .8, py + q * e); x.lineTo(px + h, py + q * e); } else { x.moveTo(px + q * e, py - h * .8); x.lineTo(px + q * e, py + h); } x.stroke(); } x.globalAlpha = 1; } }
   x.restore();
 }
-function rug(x) { // mantel en schouderveren vallen over de vleugelbocht
-  const [X, Y, W, H] = REG.vleugel, [r, g, b] = [0, 2, 4].map(i => parseInt(kleurBij(x, 5.2, .93).slice(i, i + 2), 16)), im = x.getImageData(X, Y, W, H), d = im.data; for (let py = 0, i = 0; py < H; py++) for (let px = 0; px < W; px++, i += 4) { const u = px / W / .72, v = 1 - py / H, e = .9 - .42 * Math.sin(Math.min(1, u * 1.3 + .14) * Math.PI) ** .8 + (vr(px / 11, py / 5) - .5) * .12, a = Math.min(1, Math.max(0, (v - e) * 9)); if (a && u < 1) { d[i] += (r - d[i]) * a; d[i + 1] += (g - d[i + 1]) * a; d[i + 2] += (b - d[i + 2]) * a; } } x.putImageData(im, X, Y);
+let RG; function rug(x) { // mantel en schouderveren vallen over de vleugelbocht
+  const [X, Y, W, H] = REG.vleugel, [r, g, b] = [0, 2, 4].map(i => parseInt(kleurBij(x, 5.2, .93).slice(i, i + 2), 16)), im = x.getImageData(X, Y, W, H), d = im.data; RG ??= Float32Array.from({ length: W * H }, (_, i) => (vr(i % W / 11, (i / W | 0) / 5) - .5) * .12); for (let py = 0; py < H; py++) for (let px = 0, i = py * W * 4; px < W * .72; px++, i += 4) { const u = px / W / .72, v = 1 - py / H, e = .9 - .42 * Math.sin(Math.min(1, u * 1.3 + .14) * Math.PI) ** .8 + RG[i >> 2], a = Math.min(1, Math.max(0, (v - e) * 9)); if (a && u < 1) { d[i] += (r - d[i]) * a; d[i + 1] += (g - d[i + 1]) * a; d[i + 2] += (b - d[i + 2]) * a; } } x.putImageData(im, X, Y);
 }
 const vlekje = (x, cx, cy, rx, ry, a) => { x.save(); x.translate(cx, cy); x.scale(rx, ry); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(24,16,8,${a})`); g.addColorStop(1, 'rgba(24,16,8,0)'); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); };
 function atlas(sp, L, ar) {
@@ -210,7 +211,7 @@ function skin(P, s, v, side, f = 1) {
   const q = huid(P, s, v, side, f); if (v > .56 || s < .5 || s > 5.4) return q; const g = zw(.56, .3, v) * zw(.5, 1.5, s) * (1 - zw(4.3, 5.4, s)); if (g < .02) return q; let x = 0, y = 0, z = 0, n = 0; for (let i = -2; i <= 2; i++) { const w = 3 - Math.abs(i), a = huid(P, Math.max(0, s + i * .56), v, side, f); x += a[0] * w; y += a[1] * w; z += a[2] * w; n += w; } q[0] += (x / n - q[0]) * g; q[1] += (y / n - q[1]) * g; q[2] += (z / n - q[2]) * g * .5; return q;
 }
 function body(G, P) {
-  const M = 28, N = 48;
+  const M = 36, N = 72;
   G.grid(N, M, (a, b) => { const s = a * 8, v = b <= .5 ? b * 2 : 2 - b * 2, side = b <= .5 ? 1 : -1; return [...skin(P, s, v, side), ...uvR('lijf', a, v), s]; }, true);
   const F = frame(P, 0), E = frame(P, 7.99); // kapjes voor en achter
   G.grid(1, M, (a, b) => { const v = b <= .5 ? b * 2 : 2 - b * 2, q = skin(P, 0, v, b <= .5 ? 1 : -1); return a === 0 ? [F.x - F.tx * F.r * .3, F.y - F.ty * F.r * .3, 0, ...uvR('lijf', 0, v), 0] : [...q, ...uvR('lijf', .015, v), 0]; }, true);
@@ -320,7 +321,7 @@ function hoogte(fijn) {
   hoorn((x, y, h, t) => { const o = ((hh - 1 - y) * w + x) * 4; a[o] = Math.min(255, Math.max(0, h)); a[o + 1] = Math.min(255, Math.max(0, t * 128)); });
   const t = new THREE.DataTexture(a, w, hh); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; HOOGTE.set(fijn, t); return t;
 }
-export const warm = () => [1.25, 1.05, .85, .7].forEach(hoogte); // vooraf klaarzetten, anders hapert het bij de eerste vogel van elke maat
+export const warm = () => [1.25, 1.05, .85, .7].forEach(f => { hoogte(f); for (const r in REG) veren(r, r === 'lijf' || r === 'vleugel' ? f : 1); }); // vooraf klaarzetten, anders hapert het bij de eerste vogel van elke maat
 let STR; function strengen() { // herhaalbaar veld van korte baardjes, helderheid = lengte van het baardje
   if (STR) return STR; const n = 256, a = new Uint8Array(n * n * 4), R = rng('dons'); for (let i = 0; i < 5200; i++) { const x = R() * n, y = R() * n, l = 10 + R() * 26, h = 70 + R() * 185, w = R() < .5 ? 1 : 2, sl = (R() - .5) * .22; for (let k = 0; k < l; k++) for (let q = 0; q < w; q++) { const o = (((y + q + k * sl | 0) + n) % n * n + (x + k | 0) % n) * 4, v = h * Math.sin(Math.min(1, (k + 2) / l) * Math.PI) ** .5; if (v > a[o]) a[o] = a[o + 1] = a[o + 2] = v; a[o + 3] = 255; } }
   for (let i = 3; i < a.length; i += 4) a[i] = 255; STR = new THREE.DataTexture(a, n, n); STR.wrapS = STR.wrapT = THREE.RepeatWrapping; STR.minFilter = THREE.LinearMipmapLinearFilter; STR.magFilter = THREE.LinearFilter; STR.generateMipmaps = true; STR.anisotropy = 4; STR.needsUpdate = true; return STR;
@@ -328,20 +329,26 @@ let STR; function strengen() { // herhaalbaar veld van korte baardjes, helderhei
 export const DONS = 12; export const rand = { value: .55 };
 function veermat(tex, fijn, glans, dons) {
   const m = new THREE.MeshStandardMaterial({ map: tex, roughness: glans ? .5 : .86, metalness: 0, bumpMap: dons ? null : hoogte(fijn), bumpScale: 1.5 }), len = { value: dons || 0 };
-  m.onBeforeCompile = s => { s.uniforms.tStr = { value: strengen() }; s.uniforms.uLen = len; s.uniforms.uRand = rand;
+  m.onBeforeCompile = s => { s.uniforms.tStr = { value: strengen() }; s.uniforms.uLen = len; s.uniforms.uRand = rand; if (dons) s.uniforms.tHg = { value: hoogte(fijn) };
     if (dons) s.vertexShader = 'attribute vec4 aD; uniform float uLen; varying float vH;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       float hh = (float(gl_InstanceID) + 1.) / ${DONS}.; vH = hh; transformed += (objectNormal * hh * (1. - .35 * hh) + vec3(aD.xy, 0.) * hh * hh * .95) * aD.w * uLen;`);
-    s.fragmentShader = 'uniform sampler2D tStr; uniform float uRand; varying float vH;\n'.replace(dons ? '' : ' varying float vH;', '') + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    s.fragmentShader = (dons ? 'uniform sampler2D tHg; ' : '') + 'uniform sampler2D tStr; uniform float uRand; varying float vH;\n'.replace(dons ? '' : ' varying float vH;', '') + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       bool lijf = vMapUv.x < .625 && vMapUv.y > .375, hoorn = vMapUv.x > .25 && vMapUv.x < .625 && vMapUv.y > .25 && vMapUv.y <= .375;
       float str = texture2D(tStr, lijf ? vMapUv * vec2(7., 6.) : vMapUv * vec2(9., 9.)).r;
-      ${dons ? 'if (str < vH * .93 + .04) discard; diffuseColor.rgb *= .74 + .36 * vH;' : 'if (lijf) diffuseColor.rgb *= .84 + .24 * str; else if (!hoorn) diffuseColor.rgb *= .95 + .09 * str; diffuseColor.rgb *= texture2D(bumpMap, vBumpMapUv).g * 1.992;'}`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if (hoorn) roughnessFactor = vMapUv.x > .375 && vMapUv.x < .4375 ? .07 : vMapUv.x < .375 ? .3 : .5;')
-      .replace('#include <opaque_fragment>', `{ float rnd = 1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.); if (!hoorn) outgoingLight += diffuseColor.rgb * (rnd * rnd * uRand * .5 + max(0., uRand - .55) * .34 ${glans ? '+ 0.' : ''});\n#if NUM_HEMI_LIGHTS > 0\n outgoingLight += diffuseColor.rgb * hemisphereLights[0].skyColor * max(0., -inverseTransformDirection(normal, viewMatrix).y) * .16;\n#endif\n }\n#include <opaque_fragment>`); };
+      ${dons ? 'float vh = smoothstep(.22, .66, texture2D(tHg, vMapUv).r); str *= .66 + .46 * vh; float dun = (str - vH * .93 - .04) / max(fwidth(str) * 1.1, .02) + .5; if (dun < .06) discard; diffuseColor.a = min(1., dun); diffuseColor.rgb *= (.74 + .36 * vH) * (.7 + .5 * vh);' : 'if (lijf) diffuseColor.rgb *= .84 + .24 * str; else if (!hoorn) diffuseColor.rgb *= .95 + .09 * str; diffuseColor.rgb *= texture2D(bumpMap, vBumpMapUv).g * 1.992; vec2 oq = (vMapUv - vec2(.40625, .3125)) * vec2(1024., 512.); float oR = length(oq), oH = atan(oq.y, oq.x); bool oog = hoorn && vMapUv.x > .375 && vMapUv.x < .4375; if (oog) { float dr = fract(sin(floor(oH * 11.) * 17.3) * 431.7), dr2 = fract(sin(floor(oH * 23. + oR * .2) * 9.1) * 917.3); if (oR > 11. && oR < 21.5) diffuseColor.rgb *= (.78 + .34 * dr + .22 * dr2) * (1. - .55 * smoothstep(18.5, 21.5, oR)) * (1. + .35 * smoothstep(3., -14., oq.y)); if (oR > 22.) diffuseColor.rgb *= .72 + .5 * smoothstep(-.3, .8, sin(oH * 22. + sin(oR) * .6)) * smoothstep(22., 25., oR); }'}`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if (hoorn) roughnessFactor = vMapUv.x > .375 && vMapUv.x < .4375 ? (length((vMapUv - vec2(.40625, .3125)) * vec2(1024., 512.)) < 22. ? .05 : .55) : vMapUv.x < .375 ? .3 : .5;')
+      .replace('#include <opaque_fragment>', `{ float rnd = 1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.);
+#if NUM_DIR_LIGHTS > 0
+ ${glans ? 'if (lijf) { vec3 hv = normalize(normalize(vViewPosition) + directionalLights[0].direction); float gg = max(dot(normal, hv), 0.); vec3 k2 = mix(diffuseColor.rgb, diffuseColor.rbg * vec3(1.2, .8, 1.5), smoothstep(.25, .75, rnd)); outgoingLight = mix(outgoingLight, outgoingLight * k2 / max(diffuseColor.rgb, vec3(.004)), .7) + k2 * directionalLights[0].color * (pow(gg, 9.) * .2 + pow(gg, 42.) * .16) * (.5 + str); }' : ''}
+#endif
+${dons ? '' : ' if (oog && oR < 21.5) { vec3 rf = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix); outgoingLight += vec3(.55, .66, .78) * smoothstep(.05, .75, rf.y) * (.05 + .5 * pow(rnd, 2.)) * smoothstep(21.5, 19., oR); }'}
+ if (!hoorn) outgoingLight += diffuseColor.rgb * (rnd * rnd * uRand * .5 + max(0., uRand - .55) * .34 ${glans ? '+ 0.' : ''});\n#if NUM_HEMI_LIGHTS > 0\n outgoingLight += diffuseColor.rgb * hemisphereLights[0].skyColor * max(0., -inverseTransformDirection(normal, viewMatrix).y) * .16;\n#endif\n }\n#include <opaque_fragment>`); };
+  if (dons) { m.alphaToCoverage = true; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.ZeroFactor; m.blendSrcAlpha = m.blendDstAlpha = THREE.OneFactor; } // zachte randen, doek zelf blijft dekkend
   m.customProgramCacheKey = () => 'veer' + (dons ? 'd' : '') + (glans ? 'g' : ''); return m;
 }
 function zw(a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
 function donslaag(P, ar, vlucht) { // alleen het lijf; per punt de veerrichting (naar de staart) en de lengte
-  const g = new Geo(), M = 26, N = 44, D = []; g.grid(N, M, (a, b) => { const s = a * 8, v = b <= .5 ? b * 2 : 2 - b * 2, F = frame(P, s); let l = .3 + .35 * zw(.5, 2.4, s) + .45 * zw(2.8, 4.6, s) + .35 * zw(6, 7.6, s); if (!vlucht) l *= 1 - .92 * zw(4.55, 5.1, s) * (1 - zw(7.3, 7.9, s)) * zw(.3, .42, v) * (1 - zw(.93, .99, v)); const es = ar.uil ? 1.92 : 1.42, ev = ar.uil ? .19 : .615; l *= zw(.13, .4, Math.hypot(s - es, (v - ev) * 2.6)); D.push(F.tx, F.ty, 0, l); return [...skin(P, s, v, b <= .5 ? 1 : -1), ...uvR('lijf', a, v), s]; }, true); return [g, D];
+  const g = new Geo(), M = 34, N = 64, D = []; g.grid(N, M, (a, b) => { const s = a * 8, v = b <= .5 ? b * 2 : 2 - b * 2, F = frame(P, s); let l = .3 + .35 * zw(.5, 2.4, s) + .45 * zw(2.8, 4.6, s) + .35 * zw(6, 7.6, s); if (!vlucht) l *= 1 - .92 * zw(4.55, 5.1, s) * (1 - zw(7.3, 7.9, s)) * zw(.3, .42, v) * (1 - zw(.93, .99, v)); const es = ar.uil ? 1.92 : 1.42, ev = ar.uil ? .19 : .615; l *= zw(.13, .4, Math.hypot(s - es, (v - ev) * 2.6)); D.push(F.tx, F.ty, 0, l); return [...skin(P, s, v, b <= .5 ? 1 : -1), ...uvR('lijf', a, v), s]; }, true); return [g, D];
 }
 const cache = new Map();
 export const maat = cm => cm / 100 * (1.02 + .62 * Math.exp(-cm / 24)); // ware grootte, alleen de kleinste iets groter zodat je ze op een telefoon nog ziet
