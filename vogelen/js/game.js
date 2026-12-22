@@ -9,6 +9,7 @@ import { stijl, vleugelstand, deining, V_VORM } from './vlucht.js';
 import { laadGroen, kijkgat, licht as zonLicht } from './groen.js';
 import { waterLicht } from './water.js';
 import { laadMensen, oog } from './mens.js';
+import * as O from './opslag.js';
 
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), kies = l => l[Math.random() * l.length | 0];
 export const TOUCH = matchMedia('(pointer: coarse)').matches;
@@ -31,10 +32,12 @@ export const GEREEDSCHAP = {
 // ───── opslag ─────
 const leeg = () => ({ soorten: {}, punten: 0, dag: 1, uur: 7.2, x: 150, z: -262.6, yaw: 0, uitleg: 0, opties: { hulp: true, geluid: true, schaduw: true, gevoel: 1, buiten: false, draai: true, rijhulp: true }, geld: 50, spul: {}, meld: [], klus: null, ontdekt: {}, klussen: 0, reeks: 0, dl: { dag: 1, l: [] }, rec: 0, meldU: 0 });
 export let S = leeg();
-try { const d = JSON.parse(localStorage.getItem(BEWAAR)); if (d) S = { ...leeg(), ...d, opties: { ...leeg().opties, ...d.opties } }; for (const k of Object.keys(S.soorten)) if (!BY_ID[k]) { if (OUD[k]) S.soorten[OUD[k]] ??= S.soorten[k]; delete S.soorten[k]; } } catch { }
-export let had = !!Object.keys(S.soorten).length || S.dag > 1;
-export function bewaar() { if (spel.titel) return; S.x = P.x; S.z = P.z; S.yaw = P.yaw; S.meld = meldingen.map(m => ({ id: m.sp.id, pl: m.pl.id, p: [m.x, m.plek.pos.y, m.z].map(v => +v.toFixed(2)), so: m.plek.soort, ge: m.plek.gebied, kop: m.plek.kop, min: m.plek.min, max: m.plek.max, tot: m.tot, van: m.van, n: m.n, b: m.bekend ? 1 : 0, w: m.wie })); try { localStorage.setItem(BEWAAR, JSON.stringify(S)); } catch { for (const s of Object.values(S.soorten)) if ((s.ster ?? 0) < 3) delete s.foto; try { localStorage.setItem(BEWAAR, JSON.stringify(S)); } catch { } } }
-export function wis() { const o = S.opties; S = leeg(); S.opties = o; try { localStorage.removeItem(BEWAAR); } catch { } location.reload(); }
+const lokaal = () => { try { return JSON.parse(localStorage.getItem(BEWAAR)); } catch { return null; } };
+try { const d = O.opslag.over ?? O.kies(lokaal(), O.opslag.wolk); if (d) S = { ...leeg(), ...d, opties: { ...leeg().opties, ...d.opties } }; for (const k of Object.keys(S.soorten)) if (!BY_ID[k]) { if (OUD[k]) S.soorten[OUD[k]] ??= S.soorten[k]; delete S.soorten[k]; } } catch { }
+S.spel ??= Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+export let had = O.heeftSpel(S);
+export function bewaar() { if (spel.titel || spel.gestopt) return; S.t = Date.now(); S.x = P.x; S.z = P.z; S.yaw = P.yaw; S.meld = meldingen.map(m => ({ id: m.sp.id, pl: m.pl.id, p: [m.x, m.plek.pos.y, m.z].map(v => +v.toFixed(2)), so: m.plek.soort, ge: m.plek.gebied, kop: m.plek.kop, min: m.plek.min, max: m.plek.max, tot: m.tot, van: m.van, n: m.n, b: m.bekend ? 1 : 0, w: m.wie })); try { localStorage.setItem(BEWAAR, JSON.stringify(S)); } catch { for (const s of Object.values(S.soorten)) if ((s.ster ?? 0) < 3) delete s.foto; try { localStorage.setItem(BEWAAR, JSON.stringify(S)); } catch { } } O.schrijf(S); }
+export async function wis() { spel.gestopt = spel.pauze = true; const o = S.opties, g = [...(S.gewist ?? []), S.spel].slice(-20); S = leeg(); S.opties = o; S.gewist = g; S.t = Date.now(); S.spel = S.t.toString(36) + Math.random().toString(36).slice(2, 8); try { localStorage.setItem(BEWAAR, JSON.stringify(S)); } catch { } await O.wis(S); location.reload(); }
 export const maand = () => (2 + Math.floor((S.dag - 1) / DAGEN)) % 12 + 1; // 1…12
 export const seizoen = () => 'WWLLLZZZHHHW'[maand() - 1];
 export const datum = () => `${(S.dag - 1) % DAGEN * 15 + 1} ${MAAND[maand() - 1]}`;
@@ -416,4 +419,6 @@ export function begin() { maat_(); addEventListener('resize', maat_); W = new Wo
 export function speel() { spel.titel = false; spel.pauze = false; P.yaw = S.yaw; P.x = S.x; P.z = S.z; P.gy = undefined; P.pitch = 0; kx = ky = zx = 0; staan(); W.nabijKey = null; trekT = 12; ruim(true); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); geluid.start(); geluid.zet(S.opties.geluid); }
 export function schaduw(v) { S.opties.schaduw = v; ren.shadowMap.enabled = v; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
 export { SPECIES, BY_ID, PLEKKEN, geluid, zone, grond, tijdvak, plaats, zoekPlek, nieuweMelding, licht, route, dichtstbij, THREE };
-addEventListener('visibilitychange', () => { if (document.hidden && !spel.titel) bewaar(); });
+addEventListener('visibilitychange', () => { if (document.hidden && !spel.titel) { bewaar(); O.nu(); } });
+addEventListener('pagehide', () => { if (!spel.titel) { bewaar(); O.nu(); } });
+export const opslag = O;
