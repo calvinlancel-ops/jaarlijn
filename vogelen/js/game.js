@@ -1,10 +1,10 @@
 // Spelkern: wereld, licht, speler, vogels, uitrusting. De schermen staan in ui.js.
 import * as THREE from '../vendor/three.module.min.js';
 import { SPECIES, BY_ID, OUD, PUNTEN, gewicht, inMaand } from './species.js';
-import { BirdMesh, maat } from './birdmodel.js';
+import { BirdMesh, maat, rand } from './birdmodel.js';
 import { World, zone, grond, loopHoogte, nat, PLEKKEN, HALF, HAVEN, STADRIJ, route, dichtstbij, opWeg, sloten, slootDip } from './world.js';
 import * as geluid from './audio.js';
-import { laadGroen, licht as zonLicht } from './groen.js';
+import { laadGroen, kijkgat, licht as zonLicht } from './groen.js';
 import { waterLicht } from './water.js';
 import { laadMensen, oog } from './mens.js';
 
@@ -19,8 +19,8 @@ for (const s of SPECIES) { const heeft = (a, b) => s.plekken.some(p => p[0] === 
   if (['wilde-eend', 'meerkoet', 'waterhoen', 'krakeend', 'slobeend', 'kuifeend', 'knobbelzwaan', 'smient'].includes(s.id)) bij('weiland', 'water'); if (['blauwe-reiger', 'grote-zilverreiger', 'waterhoen'].includes(s.id)) bij('weiland', 'oever'); if (s.id === 'aalscholver') bij('haven', 'rots'); }
 export const haak = { vogelbeeld: sp => { const m = new BirdMesh(sp); m.houding('grond'); return m; } }; // leven.js hangt hier voertuigen, mensen en klussen aan
 export const GEREEDSCHAP = {
-  oog: { naam: 'Blote oog', fov: [64, 64] }, kijker: { naam: 'Verrekijker 10×42', fov: [7.4, 7.4] }, scope: { naam: 'Telescoop 25–60×', fov: [3.1, 1.25] },
-  camera: { naam: 'Camera 100–600 mm', fov: [20, 3.6] }, warmte: { naam: 'Warmtekijker', fov: [26, 9] },
+  oog: { naam: 'Blote oog', fov: [64, 64] }, kijker: { naam: 'Verrekijker', fov: [13, .4] }, scope: { naam: 'Telescoop 25–60×', fov: [4, .3] },
+  camera: { naam: 'Camera 100–600 mm', fov: [20, .5] }, warmte: { naam: 'Warmtekijker', fov: [26, 9] },
 };
 
 // ───── opslag ─────
@@ -81,22 +81,25 @@ const zonr = new THREE.Vector3(0, 1, 0);
 export const P = { x: S.x, z: S.z, y: 2, yaw: S.yaw, pitch: 0, laag: false, vx: 0, vz: 0, snel: 0, fiets: false, bob: 0 };
 export const uit = { g: 'oog', zoom: .35, lamp: false }; export const invoer = { x: 0, y: 0, ren: false, draai: 0, stick: false };
 export let fov = 64; let kijkhoogte = 1.65;
-export function pak(g) { if (g === uit.g && g !== 'oog') g = 'oog'; const was = uit.g; uit.g = g; uit.zoom = g === 'camera' ? .55 : g === 'warmte' ? .2 : .15; if (g !== 'oog') P.fiets = false; if ((g === 'warmte') !== (was === 'warmte')) { for (const b of vogels) b.m.heet(g === 'warmte'); W.mWarm.forEach(m => m.emissive.set(g === 'warmte' ? '#cfcfcf' : '#000')); } canvas.classList.toggle('warmte', g === 'warmte'); geluid.tik.klik(); licht(); meld('gereedschap', g); }
-export function zoom(d) { if (uit.g !== 'oog' && uit.g !== 'kijker') { uit.zoom = cl(uit.zoom + d); meld('zoom'); } else if (d > 0 && uit.g === 'oog') pak('kijker'); else if (d < 0 && uit.g === 'kijker') pak('oog'); }
+export function pak(g) { if (g === uit.g && g !== 'oog') g = 'oog'; const was = uit.g; uit.g = g; uit.zoom = g === 'camera' ? .45 : g === 'warmte' ? .2 : g === 'kijker' ? .32 : .15; uit.auto = true; if (g !== 'oog') P.fiets = false; if ((g === 'warmte') !== (was === 'warmte')) { for (const b of vogels) b.m.heet(g === 'warmte'); W.mWarm.forEach(m => m.emissive.set(g === 'warmte' ? '#cfcfcf' : '#000')); } canvas.classList.toggle('warmte', g === 'warmte'); geluid.tik.klik(); licht(); meld('gereedschap', g); }
+export function zoom(d) { if (uit.g !== 'oog' && !(uit.g === 'kijker' && d < 0 && uit.zoom <= .01)) { uit.auto = false; uit.zoom = cl(uit.zoom + d); meld('zoom'); } else if (d > 0 && uit.g === 'oog') pak('kijker'); else if (d < 0 && uit.g === 'kijker') pak('oog'); }
 export function schijn() { uit.lamp = !uit.lamp; geluid.tik.klik(); licht(); meld('gereedschap', uit.g); }
 export function sluip() { P.laag = !P.laag; if (P.laag) P.fiets = false; meld('gereedschap', uit.g); }
 export function fiets() { P.fiets = !P.fiets; if (P.fiets) { P.laag = false; if (uit.g !== 'oog') pak('oog'); } meld('gereedschap', uit.g); }
 // Kijken: de vinger of muis zet een doel, het beeld volgt soepel. zwaai geeft een korte uitloop na een snelle veeg
 let kx = 0, ky = 0, zx = 0, stilKijk = 9; const gevoel = () => .0023 * S.opties.gevoel * Math.max(.02, fov / 64) * (fov < 20 ? 1.35 : 1);
 // Richthulp: de kijker blijft op de vogel rusten tot je zelf wegdraait
-let los = 0; export function richt(v, g = 'kijker') { if (uit.g === 'oog') pak(g); P.volg = v; los = 0; P.naar = null; stilKijk = 9; zx = 0; }
+let los = 0; export function richt(v, g = 'kijker') { if (uit.g === 'oog') pak(g); P.volg = v; los = 0; P.naar = null; stilKijk = 9; zx = 0; uit.auto = true; }
 export function beste() { let b = null, bw = 1e9; for (const v of vogels) { if (!v.m.visible) continue; const s = schermpos(v); if (!s.voor || s.d > 130 || Math.abs(s.x) > .96 || Math.abs(s.y) > .92) continue; const w = Math.hypot(s.x * cam.aspect, s.y) * 40 + s.d * .5 + (gezien(v.sp.id) ? 25 : 0) + (v.st === 'zit' ? 0 : 20); if (w < bw && W.zicht(cam.position, v.pos, v.plek?.boom)) { bw = w; b = v; } } return b; }
 export const bijPunt = (nx, ny, straal) => { let b = null, bw = straal; for (const v of vogels) { if (!v.m.visible) continue; const s = schermpos(v); if (!s.voor || s.d > 160) continue; const w = Math.hypot((s.x - nx) * innerWidth / 2, (s.y - ny) * innerHeight / 2); if (w < bw + s.deel * 90 && W.zicht(cam.position, v.pos, v.plek?.boom)) { b = v; bw = w; } } return b; };
 function volgStap(dt) {
   if (uit.g === 'oog') { P.volg = null; return; } if (!P.volg && S.opties.hulp && doelwit && stilKijk > .5 && doelwit.scherm && Math.hypot(doelwit.scherm.x * cam.aspect, doelwit.scherm.y) < .5) { P.volg = doelwit; los = 0; }
   const v = P.volg; if (!v) return; if (v.klaar || !v.m.parent || v.pos.distanceTo(cam.position) > 260) { P.volg = null; return; } if (stilKijk < .25) return;
-  const dx = v.pos.x - cam.position.x, dy = v.pos.y + (v.st === 'zit' && v.plek.soort !== 'stam' ? v.r * .5 : 0) - cam.position.y, dz = v.pos.z - cam.position.z, y = Math.atan2(-dx, -dz), p = Math.atan2(dy, Math.hypot(dx, dz)), k = 1 - Math.exp(-dt * (fov > 30 ? 9 : 5.5)), e = Math.atan2(Math.sin(y - P.yaw), Math.cos(y - P.yaw)); P.yaw += e * k; P.pitch += (p - P.pitch) * k; if (P.laag === undefined) P.laag = false;
+  const dx = v.pos.x - cam.position.x, dy = v.pos.y + (v.st === 'zit' && v.plek.soort !== 'stam' ? v.r * .5 : 0) - cam.position.y, dz = v.pos.z - cam.position.z, y = Math.atan2(-dx, -dz), p = Math.atan2(dy, Math.hypot(dx, dz)), sch = schermpos(v), mis = Math.hypot(sch.x, sch.y), k = 1 - Math.exp(-dt * (fov > 30 ? 9 : v.st === 'zit' ? 6 : 7 + Math.min(1, mis) * 14)), e = Math.atan2(Math.sin(y - P.yaw), Math.cos(y - P.yaw)); P.yaw += e * k; P.pitch += (p - P.pitch) * k; 
+  if (uit.auto && uit.g !== 'warmte') { // vanzelf inzoomen tot de vogel mooi groot in beeld staat
+    const [a, b] = GEREEDSCHAP[uit.g].fov, p = cam.aspect < 1 ? Math.min(2.2, .95 / cam.aspect) : 1, groot = v.st === 'zit' ? .46 : .3, f = Math.atan(v.r * 2 / (sch.d * 2 * groot * Math.min(1, cam.aspect))) * 360 / Math.PI / p, z = cl(Math.log(f / a) / Math.log(b / a)); uit.zoom += (z - uit.zoom) * (1 - Math.exp(-dt * 3.2)); if (Math.abs(z - uit.zoom) > .004 && (zmT -= dt) < 0) { zmT = .15; meld('zoom'); } }
 }
+let zmT = 0;
 // Tik op de grond en je loopt erheen
 export function loopNaar(nx, ny) { const d = V(nx, ny, .5).unproject(cam).sub(cam.position).normalize(); if (d.y > -.015) return null; for (let r = 1; r < 90; r += .25 + r * .01) { const x = cam.position.x + d.x * r, z = cam.position.z + d.z * r; if (cam.position.y + d.y * r <= loopHoogte(x, z)) { if (nat(x, z) || Math.abs(x) > HALF - 14 || Math.abs(z) > HALF - 14) return null; P.naar = { x, z, t: 0, y: loopHoogte(x, z) }; return P.naar; } } return null; }
 export function kijk(dx, dy) { const s = gevoel(); if (P.volg && (los += (Math.abs(dx) + Math.abs(dy)) * s) > fov * .0062) P.volg = null; P.kijkt = 1; kx -= dx * s; ky -= dy * s; zx = 0; stilKijk = 0; }
@@ -128,7 +131,7 @@ const ondergrond = () => { const h = loopHoogte(P.x, P.z), g = grond(P.x, P.z), 
 let tijd = 0;
 function camera(dt) {
   const [a, b] = GEREEDSCHAP[uit.g].fov, doel = a * Math.pow(b / a, uit.zoom); let f = fov + (doel - fov) * (1 - Math.exp(-dt * 11)); if (Math.abs(f - doel) < .01) f = doel; fov = f;
-  const tr = uit.g === 'oog' ? 0 : (uit.g === 'scope' ? .00012 : uit.g === 'kijker' ? .0011 : .0007) * (P.laag ? .5 : 1) * (1 + P.snel * 1.6);
+  const tr = uit.g === 'oog' ? 0 : (uit.g === 'scope' ? .00012 : uit.g === 'kijker' ? .0004 : .0004) * Math.min(1, fov / 6) * (P.laag ? .5 : 1) * (1 + P.snel * 1.6);
   const vt = P.voertuig, der = vt && S.opties.buiten && uit.g === 'oog', slinger = !vt && uit.g === 'oog' ? Math.sin(pas * Math.PI) * .006 * (P.bob ?? 0) : 0; P.cam = der ? (P.cam ?? 0) + (vt.cam * (cam.aspect < 1 ? 1.25 : 1) - (P.cam ?? 0)) * Math.min(1, dt * 7) : 0;
   const px = P.pitch + (Math.sin(tijd * 1.3) + Math.sin(tijd * 2.9 + 1) * .5) * tr, py = P.yaw + (Math.sin(tijd * 1.1 + 2) + Math.sin(tijd * 3.3) * .4) * tr; cam.rotation.set(px + (vt && !der ? vt.kx * .8 : 0), py, slinger + (vt && !der ? vt.m.rotation.z * .7 : 0));
   if (P.cam > .05) { const k = P.cam, sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), cp = Math.cos(P.pitch), ay = P.gy + 1.55; a0.set(P.x + sy * cp * k, ay - Math.sin(P.pitch) * k + k * .16, P.z + cy * cp * k); const f = W.vrij(pv.set(P.x, ay, P.z), a0); a0.sub(pv).multiplyScalar(f).add(pv); a0.y = Math.max(a0.y, grond(a0.x, a0.z) + .45, .4); cam.position.copy(a0); }
@@ -154,7 +157,7 @@ class Vogel {
   roep(k = 1) { const dx = this.pos.x - P.x, dz = this.pos.z - P.z, d = Math.hypot(dx, dz, this.pos.y - P.y), bereik = (this.sp.id === 'roerdomp' ? 480 : this.sp.cm > 30 ? 260 : 150) * (S.spul.recorder ? 1.35 : 1); if (d > bereik || P.voertuig && Math.abs(P.voertuig.v) > 7) return; const h = Math.atan2(dx, -dz) + P.yaw; geluid.vogel(this.sp, k * cl(1.15 / (1 + d / 28) + .06), Math.sin(h) * .85, d / bereik); this.zong = tijd; meld('hoor', this, d, h); }
   update(dt) {
     const d = Math.hypot(this.pos.x - P.x, this.pos.z - P.z); this.afst = d; this.t += dt; this.zingt -= dt; if (this.zingt < 0) { const nz = this.sp.fam === 'uil' || this.sp.ti === 'n' || this.sp.id === 'roerdomp'; this.zingt = rnd(9, 26) * (nz ? 1.2 : 1) + 3; if (!this.leider || Math.random() < .15) this.roep(); }
-    const s = this.sp, m = this.m, stoort = s.flush * (P.laag ? .5 : 1) * (P.voertuig ? P.snel > 8 ? 1.7 : P.snel > .5 ? 1.1 : .6 : P.fiets ? 1.25 : P.snel > 6 ? 1.5 : P.snel < .3 ? .75 : 1) * (S.spul.jas ? .7 : 1) * (uit.lamp && dag < .3 && d < 40 ? 1.2 : 1) * (inHut() ? .25 : 1);
+    const s = this.sp, m = this.m, stoort = s.flush * (P.laag ? .5 : 1) * (uit.g !== 'oog' && P.snel < .3 ? .6 : 1) * (P.voertuig ? P.snel > 8 ? 1.7 : P.snel > .5 ? 1.1 : .6 : P.fiets ? 1.25 : P.snel > 6 ? 1.5 : P.snel < .3 ? .75 : 1) * (S.spul.jas ? .7 : 1) * (uit.lamp && dag < .3 && d < 40 ? 1.2 : 1) * (inHut() ? .25 : 1);
     if (this.st === 'zit' && d < 160) { if ((this.kijkT -= dt) < 0) { this.kijkT = rnd(.6, 3.4); m.draaiDoel = d < stoort * (this.sp.fam === 'uil' ? 5 : 1.7) ? Math.sign(Math.sin(Math.atan2(-(P.z - this.pos.z), P.x - this.pos.x) - this.kop)) * (this.sp.fam === 'uil' ? .9 : .5) : Math.random() < .35 ? 0 : rnd(-.9, .9); } this.gedrag(dt); m.leef(dt); }
     if (this.st === 'zit') {
       if (d < stoort) { if (this.vast && d < stoort * .9) meld('verstoord', this); this.opvliegen(); for (const b of vogels) if (b !== this && b.sp === s && b.st === 'zit' && b.pos.distanceTo(this.pos) < 16) b.wachtop = rnd(.05, .9); return; }
@@ -244,9 +247,11 @@ function meldStap() { const nu = S.dag * 24 + S.uur; for (let i = meldingen.leng
 // ───── zien en herkennen ─────
 export let doelwit = null; const a0 = V(0, 0, 0);
 export function schermpos(v) { a0.copy(v.pos); a0.y += v.st === 'zit' && v.plek.soort !== 'stam' ? v.r * .55 : 0; const d = a0.distanceTo(cam.position); a0.project(cam); return { x: a0.x, y: a0.y, voor: a0.z < 1, d, deel: v.r * 2 / (d * 2 * Math.tan(cam.fov * Math.PI / 360)) / Math.min(1, cam.aspect) }; }
+// donsvacht voor de paar vogels die je echt groot ziet
+function dons() { const l = vogels.filter(v => v.m.visible && v.scherm?.voor && Math.abs(v.scherm.x) < 1.4 && v.scherm.deel > .085).sort((a, b) => b.scherm.deel - a.scherm.deel).slice(0, TOUCH ? 4 : 8); for (const v of vogels) v.m.donzig(l.includes(v)); }
 let ziT = 0; function zoekDoel() {
   let b = null, bw = 0; const kleinst = Math.min(1, cam.aspect); for (const v of vogels) { if (!v.m.visible) continue; const s = schermpos(v); v.scherm = s; if (!s.voor) continue; const r = Math.hypot(s.x * cam.aspect, s.y); if (r > (uit.g === 'oog' ? .5 : .85) * Math.max(.6, kleinst) || s.deel < .035) continue; const w = Math.min(s.deel, .4) / (.12 + r * r * 2.5); if (w > bw && W.zicht(cam.position, v.pos, v.plek?.boom)) { b = v; bw = w; } }
-  if (b) { const lichtOp = cl(dag * 1.5 + (uit.lamp && b.scherm.d < 75 && fov < 70 ? 1 : 0)); b.licht = uit.g === 'warmte' ? 0 : lichtOp; } if (b !== doelwit) { doelwit = b; meld('doel', b); } else if (b) meld('doel', b);
+  dons(); if (b) { const lichtOp = cl(dag * 1.5 + (uit.lamp && b.scherm.d < 75 && fov < 70 ? 1 : 0)); b.licht = uit.g === 'warmte' ? 0 : lichtOp; } if (b !== doelwit) { doelwit = b; meld('doel', b); } else if (b) meld('doel', b);
 }
 // Daglijst: elke soort die je vandaag door de kijker herkent telt mee
 const dl = () => { if (S.dl.dag !== S.dag) S.dl = { dag: S.dag, l: [] }; return S.dl; };
@@ -258,6 +263,12 @@ export function mis(v) { if (v) v.fout = (v.fout ?? 0) + 1; geluid.tik.fout(); b
 const NAAM = Object.fromEntries(SPECIES.map(s => [s.naam.toLowerCase(), s])); export const opNaam = n => NAAM[n.toLowerCase()];
 export function opties(sp, n = 6) { // eerst de soorten waarmee je hem echt verwart
   const mix = l => l.sort(() => Math.random() - .5), op = [sp], bij = (l, k) => { for (const s of l) if (s && op.length < n && k-- > 0 && !op.includes(s)) op.push(s); }, m = maand(), nu = SPECIES.filter(s => inMaand(s, m) && s.z < 5); bij(mix(sp.d.lijkt.map(l => opNaam(l[0]))), 3); bij(mix(nu.filter(s => s.fam === sp.fam && s.cm / sp.cm < 1.9 && s.cm / sp.cm > .5)), 3); bij(mix(nu.filter(s => s.cm / sp.cm < 1.6 && s.cm / sp.cm > .6 && s.plekken.some(p => sp.plekken.some(q => q[0] === p[0] && q[1] === p[1])))), 6); bij(mix(nu.filter(s => s.plekken.some(p => sp.plekken.some(q => q[1] === p[1])))), 6); bij(mix(nu), 6); return mix(op); }
+// De zes soorten die het best passen bij wat je ziet: grootte, bouw, kleur, plek en kans. De juiste zit er altijd bij
+export function zes(v, n = 6) {
+  if (v.zes) return v.zes; const sp = v.sp, z = zone(v.pos.x, v.pos.z), lijkt = new Map(sp.d.lijkt.map((l, i) => [l[0].toLowerCase(), 1 - i * .12])), kl = s => [s.look.b, s.look.u].map(h => { h = /^[0-9a-f]{3}$/.test(h ?? '') ? [...h].map(c => c + c).join('') : h ?? '888888'; return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }), A = kl(sp);
+  const l = SPECIES.filter(s => s !== sp).map(s => { const B2 = kl(s), k = kansHier(s, z), dk = A.reduce((t, a, i) => t + Math.hypot(a[0] - B2[i][0], a[1] - B2[i][1], a[2] - B2[i][2]), 0) / 300, gr = Math.abs(Math.log(s.cm / sp.cm)); return [(lijkt.get(s.naam.toLowerCase()) ?? 0) * (k > 0 ? 3 : 1) + (s.arch === sp.arch ? 1.4 : 0) + (s.fam === sp.fam ? 2.6 : 0) - dk * .9 - gr * 2.6 + (k > 0 ? .8 + Math.min(1.2, Math.max(0, Math.log10(k * 1e4) * .3)) : -.7) - (s.z > 3 ? 1.6 : 0), s]; }).sort((a, b) => b[0] - a[0]).slice(0, n - 1).map(e => e[1]);
+  return v.zes = [sp, ...l].sort((a, b) => a.cm - b.cm || (a.id < b.id ? -1 : 1));
+}
 export function kiekje(b = 480, kw = .72, uitsnede = 1, mx = 0, my = 0) { ren.render(scene, cam); const w = canvas.width, h = canvas.height, r = 4 / 3, sw = Math.min(w, h * r) * uitsnede, sh = sw / r, c = document.createElement('canvas'); c.width = b; c.height = b / r; const x = c.getContext('2d'); if (uit.g === 'warmte') x.filter = 'grayscale(1)'; x.drawImage(canvas, cl((w * (1 + mx) - sw) / 2, 0, w - sw), cl((h * (1 - my) - sh) / 2, 0, h - sh), sw, sh, 0, 0, b, b / r); return c.toDataURL('image/jpeg', kw); }
 export function foto() { // sterren: grootte, uitsnede, licht, rust
   zoekDoel(); geluid.tik.sluiter(); const v = doelwit, url = kiekje(400, .7); if (!v) return { url }; const s = schermpos(v), gr = ss(.04, .34, s.deel), mid = 1 - ss(.15, .75, Math.hypot(s.x * cam.aspect, s.y)), li = .25 + .75 * v.licht, rust = 1 - ss(.3, 4, P.snel) * .5, q = (.62 * gr + .23 * mid + .15) * li * rust, ster = Math.max(1, Math.min(5, Math.ceil(q * 5.4))); const r = { url, v, sp: v.sp, ster, tip: li < .6 ? 'Te donker: gebruik de zaklamp of wacht op licht.' : gr < .5 ? 'Kom dichterbij of zoom verder in.' : mid < .6 ? 'Zet de vogel in het midden.' : rust < .8 ? 'Sta stil bij het afdrukken.' : 'Haarscherp en beeldvullend!' }; if (gezien(v.sp.id)) { r.beter = bewaarFoto(r); meld('foto', r); } return r;
@@ -283,14 +294,15 @@ export function stap(dt) {
   // gras en schaduw volgen het punt waar je naar kijkt
   let fx = P.x, fz = P.z; if (fov < 30) { const d = cam.getWorldDirection(a0).clone(); let r = 6; const t = doelwit; if (t) { fx = t.pos.x; fz = t.pos.z; } else { for (; r < 220; r += 4) if (P.y + d.y * r < grond(P.x + d.x * r, P.z + d.z * r)) break; fx += d.x * r; fz += d.z * r; } } W.nabijUpdate(fx, fz); if ((zbT -= dt) < 0) { zbT = .3; W.zichtbaar(fx, fz); }
   zon.target.position.set(Math.round(fx / 2) * 2, grond(fx, fz), Math.round(fz / 2) * 2); zon.position.copy(zon.target.position).addScaledVector(zonr, 130); zon.target.updateMatrixWorld(); zon.castShadow = S.opties.schaduw && uit.g !== 'warmte';
+  rand.value = fov < 30 ? 1.15 : .6; { const v = fov < 30 && uit.g !== 'warmte' ? P.volg ?? doelwit : null, g = kijkgat.uGat.value; if (v?.m.parent) { const s = schermpos(v), w = canvas.width, h = canvas.height; a0.copy(v.pos).applyMatrix4(cam.matrixWorldInverse); if (s.voor) g.set((s.x * .5 + .5) * w, (s.y * .5 + .5) * h, -a0.z - v.r * .7, (s.deel * .56 + .04) * Math.min(w, h)); else g.w = 0; } else g.w = 0; }
   if ((lt -= dt) < 0) { lt = .5; licht(); } if (!spel.titel && !spel.pauze && (ziT -= dt) < 0) { ziT = .1; zoekDoel(); }
   if ((omT -= dt) < 0) { omT = 1; const g = zone(P.x, P.z), stil = spel.pauze && !spel.titel; geluid.omgeving({ wind: stil ? 0 : g === 'bos' || g === 'naald' ? .015 : .04, zee: stil ? 0 : .22 * cl(1 - (P.x + 1050) / 330) + (P.z < -900 && P.x < 700 ? .06 : 0), blad: g === 'bos' || g === 'naald' ? .012 : g === 'riet' ? .02 : .004, krekel: dag < .4 && 'Z' === seizoen() ? .03 : 0 }); }
 }
 let zbT = 0, gem = .016, prT = 4; // te traag? dan iets minder pixels
 function lus(n) { requestAnimationFrame(lus); const dt = Math.min(.06, (n - vorig) / 1000 || .016); vorig = n; if (n > 6000 && dt > 0) { gem += (dt - gem) * .03; if (gem > .036 && (prT -= dt) < 0) { if (ren.getPixelRatio() > 1) ren.setPixelRatio(Math.max(1, ren.getPixelRatio() * .82)); else if (S.opties.schaduw && TOUCH) schaduw(false); else if (ren.getPixelRatio() > .8) ren.setPixelRatio(.8); prT = 4; gem = .02; } } stap(dt); ren.render(scene, cam); meld('beeld', dt); }
 export const laad = () => Promise.all([laadGroen(seizoen()), laadMensen()]);
-export function begin() { maat_(); addEventListener('resize', maat_); W = new World(scene, TOUCH, ren); laadMeldingen(); haak.begin?.(); W.seizoen(szNu = seizoen()); licht(); loop(.01); camera(1); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); requestAnimationFrame(lus); }
-export function speel() { spel.titel = false; spel.pauze = false; P.yaw = S.yaw; P.x = S.x; P.z = S.z; P.gy = undefined; P.pitch = 0; kx = ky = zx = 0; staan(); trekT = 12; ruim(true); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); geluid.start(); geluid.zet(S.opties.geluid); }
+export function begin() { maat_(); addEventListener('resize', maat_); W = new World(scene, TOUCH, ren); laadMeldingen(); haak.begin?.(); W.seizoen(szNu = seizoen()); licht(); loop(.01); camera(1); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); W.nabijUpdate(P.x, P.z); for (const v of vogels.slice(0, 2)) v.m.donzig(true); ren.compile(scene, cam); for (const v of vogels) v.m.donzig(false); requestAnimationFrame(lus); }
+export function speel() { spel.titel = false; spel.pauze = false; P.yaw = S.yaw; P.x = S.x; P.z = S.z; P.gy = undefined; P.pitch = 0; kx = ky = zx = 0; staan(); W.nabijKey = null; trekT = 12; ruim(true); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); geluid.start(); geluid.zet(S.opties.geluid); }
 export function schaduw(v) { S.opties.schaduw = v; ren.shadowMap.enabled = v; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
 export { SPECIES, BY_ID, PLEKKEN, geluid, zone, grond, tijdvak, plaats, zoekPlek, nieuweMelding, licht, route, dichtstbij, THREE };
 addEventListener('visibilitychange', () => { if (document.hidden && !spel.titel) bewaar(); });

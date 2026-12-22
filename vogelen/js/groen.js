@@ -4,6 +4,8 @@ const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => 
 const BASIS = new URL('../media/w/', import.meta.url).href, lader = new THREE.TextureLoader(), bak = {};
 export const wind = { value: 0 }, licht = { uZon: { value: new THREE.Vector3(0, 1, 0) }, uZonK: { value: new THREE.Color() } };
 const lod = { uMid: { value: new THREE.Vector2(1e6, 0) }, uLod: { value: 80 } };
+// kijkgat: blad en halmen tussen jou en de vogel die je volgt wijken, alsof je erlangs scherpstelt. xy = midden in pixels, z = afstand, w = straal in pixels
+export const kijkgat = { uGat: { value: new THREE.Vector4(0, 0, 0, 0) } };
 export function plaat(naam, o = {}) { // één keer laden, daarna delen
   if (bak[naam]) return bak[naam]; const t = lader.load(BASIS + naam + '.webp', () => { t.klaar = true; ja(); }, undefined, () => { t.fout = true; ja(); }); let ja; t.belofte = new Promise(r => ja = r);
   t.colorSpace = o.ruw ? THREE.NoColorSpace : THREE.SRGBColorSpace; if (!o.los) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = o.los ? 2 : 6; return bak[naam] = t;
@@ -14,7 +16,8 @@ function gemiddeld(t, cx, cy, nx, ny) { // gemiddelde (lineaire) kleur van een v
   const n = 32, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d', { willReadFrequently: true }), b = t.image; if (!b) return new THREE.Color(.2, .25, .12); x.drawImage(b, cx * b.width / nx, cy * b.height / ny, b.width / nx, b.height / ny, 0, 0, n, n); const d = x.getImageData(0, 0, n, n).data; let r = 0, g = 0, l = 0, w = 0; for (let i = 0; i < d.length; i += 4) { const a = d[i + 3]; r += d[i] * a; g += d[i + 1] * a; l += d[i + 2] * a; w += a; } return new THREE.Color().setRGB(r / w / 255, g / w / 255, l / w / 255, THREE.SRGBColorSpace);
 }
 // ───── shaders ─────
-const RUIS = '#ifndef KORREL\n#define KORREL .3\n#endif\nfloat ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }\n';
+const RUIS = '#ifndef KORREL\n#define KORREL .3\n#endif\nuniform vec4 uGat;\nfloat ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }\n';
+const GAT = 'if (uGat.w > 0. && vViewPosition.z < uGat.z && smoothstep(uGat.w * 1.5, uGat.w * .6, distance(gl_FragCoord.xy, uGat.xy)) > ign(gl_FragCoord.xy + 3.)) discard;\n';
 const DEKKING = `#ifdef USE_MAP
   vec4 sampledDiffuseColor = texture2D(map, vMapUv); { vec2 q = vMapUv * vec2(textureSize(map, 0)); float l = max(0., .5 * log2(max(dot(dFdx(q), dFdx(q)), dot(dFdy(q), dFdy(q))))); sampledDiffuseColor.a = min(1., sampledDiffuseColor.a * (1. + l * KORREL)); } diffuseColor *= sampledDiffuseColor;
 #endif`;
@@ -25,16 +28,16 @@ const ENKEL = THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 
 export function groen(map, sway, opt = {}, o = {}) {
   const m = new THREE.MeshLambertMaterial({ map, alphaTest: .4, side: THREE.DoubleSide, ...opt }), blad = !o.hout;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, licht, lod, { uT: wind });
+    Object.assign(s.uniforms, licht, lod, kijkgat, { uT: wind });
     s.vertexShader = 'uniform float uT; uniform vec2 uMid; uniform float uLod; varying float vD;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
       vec2 wp = vec2(instanceMatrix[3][0], instanceMatrix[3][2]); float ws = sin(uT*1.3 + wp.x*.13 + wp.y*.11) + .5*sin(uT*2.7 + wp.x*.5), hy = max(0., position.y);
-      ${o.rand ? `float rd = smoothstep(${o.rand.toFixed(1)}, ${(o.rand * .72).toFixed(1)}, distance(wp, uMid)); transformed.y *= rd;` : ''}
+      ${o.rand ? `float rd = smoothstep(${o.rand.toFixed(1)}, ${(o.rand * .72).toFixed(1)}, distance(wp, uMid))${o.binnen ? ` * smoothstep(${(o.binnen * .6).toFixed(1)}, ${o.binnen.toFixed(1)}, distance(wp, uMid))` : ''}; transformed.y *= rd; if (rd < .01) transformed *= 0.;` : ''}
       transformed.x += ws * ${sway.toFixed(5)} * hy${o.kw ? ' * hy' : ''}; transformed.z += ws * ${(sway * .6).toFixed(5)} * hy${o.kw ? ' * hy' : ''};
       ${o.tril ? 'transformed += vec3(sin(uT*4.1 + position.x*3. + position.y*2. + wp.x), sin(uT*3.3 + position.z*3. + wp.y), cos(uT*3.7 + position.y*3.)) * .022 * uv2w;' : ''}
       vD = distance(wp, uMid) - uLod;
       #endif`).replace('void main() {', (o.tril ? 'attribute float uv2w;\n' : '') + 'void main() { vD = -99.;');
-    s.fragmentShader = RUIS + 'uniform vec3 uZon, uZonK; varying float vD;\n' + s.fragmentShader.replace('#include <map_fragment>', (o.lod ? 'if (smoothstep(1.5, -1.5, vD) < ign(gl_FragCoord.xy)) discard;\n' : '') + (blad ? DEKKING + (o.tril ? '\n { vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); if (abs(dot(fn, normalize(vViewPosition))) < .14 + .26 * ign(gl_FragCoord.xy + 7.)) discard; }' : '') : '#include <map_fragment>')); if (o.tril) s.fragmentShader = '#define KORREL .12\n' + s.fragmentShader;
+    s.fragmentShader = RUIS + 'uniform vec3 uZon, uZonK; varying float vD;\n' + s.fragmentShader.replace('#include <map_fragment>', GAT + (o.lod ? 'if (smoothstep(1.5, -1.5, vD) < ign(gl_FragCoord.xy)) discard;\n' : '') + (blad ? DEKKING + (o.tril ? '\n { vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); if (abs(dot(fn, normalize(vViewPosition))) < .14 + .26 * ign(gl_FragCoord.xy + 7.)) discard; }' : '') : '#include <map_fragment>')); if (o.tril) s.fragmentShader = '#define KORREL .12\n' + s.fragmentShader;
     if (blad) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', ENKEL).replace('#include <lights_fragment_end>', DOORSCHIJN);
     if (o.bloei) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '\n#ifdef USE_COLOR\n diffuseColor.rgb *= mix(vec3(.9), vColor, smoothstep(.3, .5, min(diffuseColor.r, diffuseColor.b)));\n#endif\n#ifdef USE_INSTANCING_COLOR\n#ifndef USE_COLOR\n diffuseColor.rgb *= mix(vec3(.9), vColor, smoothstep(.3, .5, min(diffuseColor.r, diffuseColor.b)));\n#endif\n#endif\n'); // alleen de bloem krijgt de kleur
   }; m.customProgramCacheKey = () => 'g' + sway + JSON.stringify(o); return m;
@@ -42,10 +45,10 @@ export function groen(map, sway, opt = {}, o = {}) {
 function plaatjes(rt) { // verre bomen
   const m = new THREE.MeshLambertMaterial({ map: rt.texture, alphaTest: .42 });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, licht, lod);
+    Object.assign(s.uniforms, licht, lod, kijkgat);
     s.vertexShader = 'attribute vec4 aP, aC; attribute vec3 aK; uniform vec2 uMid; uniform float uLod; varying float vD; varying vec3 vR, vK; varying vec2 vQ;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vQ = uv * 2. - 1.; vMapUv = (aC.xy + vec2(aC.w < 0. ? 1. - uv.x : uv.x, uv.y) * vec2(.992) + .004) / vec2(4., 3.); vK = aK;')
       .replace('#include <begin_vertex>', 'vec2 rv = normalize(cameraPosition.xz - aP.xz + 1e-4); vec3 rr = vec3(rv.y, 0., -rv.x); float e = aC.z * aP.w; vec3 transformed = aP.xyz + rr * (uv.x * 2. - 1.) * e + vec3(0., uv.y * 2. * e - .03 * e, 0.); vR = normalize((viewMatrix * vec4(rr, 0.)).xyz); vD = distance(aP.xz, uMid) - uLod;');
-    s.fragmentShader = RUIS + 'uniform vec3 uZon, uZonK; varying float vD; varying vec3 vR, vK; varying vec2 vQ;\n' + s.fragmentShader.replace('#include <map_fragment>', 'if (smoothstep(-1.5, 1.5, vD) <= ign(gl_FragCoord.xy)) discard;\n' + DEKKING + '\n diffuseColor.rgb *= sampledDiffuseColor.rgb * vK * 1.15;')
+    s.fragmentShader = RUIS + 'uniform vec3 uZon, uZonK; varying float vD; varying vec3 vR, vK; varying vec2 vQ;\n' + s.fragmentShader.replace('#include <map_fragment>', GAT + 'if (smoothstep(-1.5, 1.5, vD) <= ign(gl_FragCoord.xy)) discard;\n' + DEKKING + '\n diffuseColor.rgb *= sampledDiffuseColor.rgb * vK * 1.15;')
       .replace('#include <normal_fragment_begin>', 'vec3 bu = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz), bf = cross(vR, bu); vec3 normal = normalize(vR * vQ.x * .9 + bu * (vQ.y * .8 + .2) + bf * sqrt(max(.05, 1. - dot(vQ, vQ) * .6))); vec3 nonPerturbedNormal = normal;').replace('#include <lights_fragment_end>', DOORSCHIJN);
   }; return m;
 }

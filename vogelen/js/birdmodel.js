@@ -19,7 +19,7 @@ export const ARCH = {
   zanger: A(zang, { L: .46, D: .222, hel: 26, h: [.215, .165], hl: .18, hr: .074, nr: .074, staart: [.36, .052], pp: .09 }), roodb: A(zang, { D: .29, hel: 32, h: [.18, .19], hr: .098, nr: .108, been: .2 }), lijster: A(zang, { L: .46, D: .245, hel: 28, h: [.215, .185], hl: .16, hr: .076, nr: .082, been: .15, staart: [.38, .068] }),
   vink: A(zang, { D: .258, hr: .086 }), pieper: A(zang, { L: .46, D: .215, hel: 14, h: [.235, .125], hl: .165, hr: .07, nr: .066, been: .17, staart: [.37, .05], pp: .05 }), kwik: A(zang, { L: .41, D: .2, hel: 9, h: [.21, .115], hl: .15, hr: .066, nr: .064, been: .17, staart: [.46, .045], pp: .04 }),
   leeuw: A(zang, { L: .48, D: .24, hel: 13, h: [.24, .14], hl: .175, hr: .078, nr: .076, been: .15, staart: [.34, .06] }), winterk: A(zang, { L: .52, D: .33, hel: 16, h: [.23, .15], hl: .22, hr: .105, nr: .115, been: .19, staart: [.27, .06], punt: .55, pp: 0 }), klauw: A(zang, { L: .42, D: .225, hel: 38, h: [.165, .19], hl: .155, hr: .082, nr: .08, staart: [.44, .055], been: .13 }),
-  tapuit: A(zang, { L: .5, D: .27, hel: 34, h: [.2, .215], hl: .18, hr: .085, nr: .086, been: .21, staart: [.28, .065], pp: .14 }), spreeuw: A(zang, { L: .52, D: .255, hel: 28, h: [.235, .2], hl: .175, hr: .077, nr: .08, been: .15, staart: [.26, .06], pp: .12 }), kruiper: A(zang, { L: .46, D: .21, hel: 74, h: [.09, .29], hl: .18, hr: .07, nr: .075, been: .05, staart: [.36, .04] }), klever: A(zang, { L: .56, D: .265, hel: 4, h: [.29, .06], hl: .21, hr: .092, nr: .105, been: .09, staart: [.24, .07] }),
+  tapuit: A(zang, { L: .5, D: .27, hel: 34, h: [.2, .215], hl: .18, hr: .085, nr: .086, been: .21, staart: [.28, .065], pp: .14 }), spreeuw: A(zang, { L: .52, D: .255, hel: 28, h: [.235, .2], hl: .175, hr: .077, nr: .08, been: .15, staart: [.26, .06], pp: .12 }), kruiper: A(zang, { L: .46, D: .21, hel: 82, h: [.01, .3], hl: .18, hr: .07, nr: .075, been: .05, staart: [.36, .04] }), klever: A(zang, { L: .56, D: .265, hel: 4, h: [.29, .06], hl: .21, hr: .092, nr: .105, been: .09, staart: [.24, .07] }),
   kraai: A(zang, { L: .5, D: .24, hel: 20, h: [.245, .16], hl: .165, hr: .072, nr: .078, been: .16, staart: [.33, .08], span: 1.95, koorde: .32, punt: .45, vingers: 1, pp: .16 }), ekster: A(zang, { L: .36, D: .2, hel: 18, h: [.185, .125], hl: .135, hr: .06, nr: .062, been: .15, staart: [.56, .05], span: 1.35, koorde: .3, punt: .55, pp: .02 }),
   zwaluw: A(zang, { L: .46, D: .205, hel: 18, h: [.21, .12], hl: .165, hr: .074, nr: .08, been: .03, staart: [.34, .055], span: 2.05, koorde: .19, punt: .05, pp: .24 }), gierzw: A(zang, { L: .56, D: .2, hel: 12, h: [.26, .08], hl: .17, hr: .076, nr: .086, been: .02, staart: [.26, .055], span: 2.5, koorde: .15, punt: .02, pp: .42 }), nachtz: A(zang, { L: .46, D: .2, B: 1.15, hel: 5, h: [.235, .07], hl: .19, hr: .082, nr: .092, hb: 1.1, been: .015, staart: [.42, .065], span: 2.05, koorde: .22, punt: .15, pp: .2 }),
   ijsvogel: A(zang, { L: .44, D: .3, hel: 46, h: [.16, .235], hl: .25, hr: .112, nr: .115, hb: .85, been: .03, staart: [.17, .055], span: 1.5, pp: .03 }), bijeneter: A(zang, { L: .36, D: .175, hel: 44, h: [.15, .185], hl: .14, hr: .062, nr: .066, been: .03, staart: [.4, .05], span: 1.65, koorde: .22, punt: .08, pp: .14 }), hop: A(zang, { L: .38, D: .19, hel: 16, h: [.2, .145], hl: .125, hr: .053, nr: .053, been: .08, staart: [.36, .06], span: 1.6, koorde: .32, punt: .75 }),
@@ -41,7 +41,7 @@ export const ARCH = {
   roof, valk: A(roof, { L: .5, D: .27, hel: 60, h: [.115, .33], hl: .16, hr: .082, nr: .098, staart: [.36, .066], span: 2.3, koorde: .235, punt: .05, pp: .33, vingers: 0 }), kiek: A(roof, { L: .46, D: .235, hel: 52, h: [.13, .295], hl: .14, hr: .066, nr: .073, been: .17, staart: [.42, .06], span: 2.4, koorde: .26, punt: .35, pp: .3 }), sperwer: A(roof, { L: .46, D: .23, hel: 64, h: [.09, .315], hl: .14, hr: .066, nr: .078, been: .17, staart: [.42, .06], span: 1.95, koorde: .3, punt: .6, pp: .1 }),
   arend: A(roof, { L: .52, D: .29, hel: 52, h: [.165, .32], hl: .175, hr: .065, nr: .084, staart: [.26, .1], span: 2.45, koorde: .44, punt: .55, pp: .2 }), gier: A(roof, { L: .54, D: .31, hel: 50, h: [.2, .33], hl: .13, hr: .048, nr: .052, staart: [.24, .1], span: 2.6, koorde: .46, punt: .6 }), wouw: A(roof, { L: .44, D: .235, hel: 54, h: [.13, .29], hl: .145, hr: .062, nr: .072, staart: [.42, .07], span: 2.65, koorde: .3, punt: .45, pp: .32 }),
   uil, ooruil: A(uil, { D: .345, hel: 78, hr: .15, hl: .19, nr: .155, h: [.035, .345], koorde: .29, span: 2.6 }),
-  specht: A(zang, { L: .5, D: .235, hel: 74, h: [.085, .335], hl: .175, hr: .073, nr: .08, been: .04, staart: [.31, .045], span: 1.6, koorde: .3, punt: .45, pp: .06, stam: 1 }), draaihals: A(zang, { L: .48, D: .215, hel: 22, h: [.235, .14], hl: .165, hr: .066, nr: .07, been: .06, staart: [.36, .06] }),
+  specht: A(zang, { L: .5, D: .235, hel: 82, h: [.0, .345], hl: .175, hr: .073, nr: .08, been: .04, staart: [.31, .045], span: 1.6, koorde: .3, punt: .45, pp: .06, stam: 1 }), draaihals: A(zang, { L: .48, D: .215, hel: 22, h: [.235, .14], hl: .165, hr: .066, nr: .07, been: .06, staart: [.36, .06] }),
 };
 
 const rad = Math.PI / 180;
@@ -51,7 +51,7 @@ function stations(a, st = 0) { // st 0 staand · 1 zwemmend · 2 vliegend
   const c = Math.cos(hel * rad), s = Math.sin(hel * rad), r = D / 2, p = (x, y) => [x * L * c - y * r * s, x * L * s + y * r * c], up = a.uil && st < 2;
   const wt = a.water && !a.broek ? 1 : 0, S5 = p(.27, .06), S6 = p(-.05, -.04), S7 = p(-.35, .1 + wt * .08), S8 = p(-.58, .2 + wt * .1); let N4;
   if (up) N4 = [hx * .8, (hy - hr * .72 + S5[1]) / 2 + .02]; else { const v = st === 2 ? 0 : a.s ?? .35; N4 = [S5[0] + (hx - hl * .34 - S5[0]) * .55 + v * (st === 2 ? 0 : .045), S5[1] + (hy - S5[1]) * .5]; }
-  const af = Math.hypot(hx - S5[0], hy - S5[1]), nk = up || st === 2 && a.sleep ? nr : Math.max(nr, Math.min(1, Math.max(0, (.3 - af) / .13)) * (hr * .42 + r * .5)); // korte nek: kop loopt vloeiend over in de borst
+  const af = Math.hypot(hx - S5[0], hy - S5[1]), nk = up || st === 2 && a.sleep ? nr : Math.max(nr, Math.min(1, Math.max(0, (.3 - af) / .13)) * (hr * .42 + r * .6)); // korte nek: kop loopt vloeiend over in de borst
   const q = (x, y, t, b, w) => [x, y, t, b, w];
   const kopst = up ? [q(hx + hr * .2, hy + hr * 1.0, .03, .03, .03), q(hx + hr * .16, hy + hr * .82, hr * .62, hr * .55, hr * .72 * hb), q(hx + hr * .08, hy + hr * .25, hr * .98, hr * .9, hr * hb), q(hx + hr * .03, hy - hr * .45, hr * .98, hr * .92, hr * .98 * hb)]
     : [q(hx + hl * .5, hy - hr * .16, hr * .34, hr * .34, hr * .34), q(hx + hl * .3, hy, hr * .74, hr * .66, hr * .62 * hb), q(hx, hy + hr * .04, hr, hr * .9, hr * .93 * hb), q(hx - hl * .3, hy - hr * .06, hr * .93, hr * .9, hr * .95 * hb)];
@@ -97,25 +97,25 @@ function skin(P, s, v, side, f = 1) { const F = frame(P, s), h = v * Math.PI, c 
 // ───── textuur ─────
 const TW = 1024, TH = 512, hex = c => '#' + c;
 const REG = { lijf: [0, 0, 640, 320, 8], vleugel: [640, 0, 384, 192, 1], boven: [640, 192, 384, 160, 1], onder: [640, 352, 384, 160, 1], staart: [0, 320, 256, 128, 1] };
-const uvR = (n, u, v) => { const [x, y, w, h] = REG[n]; return [(x + 1 + Math.min(1, Math.max(0, u)) * (w - 2)) / TW, 1 - (y + 1 + (1 - Math.min(1, Math.max(0, v))) * (h - 2)) / TH]; };
+const uvR = (n, u, v) => { const [x, y, w, h] = REG[n]; return [(x + 1 + Math.min(1, Math.max(0, u)) * (w - 2)) / TW, 1 - (y + 5 + (1 - Math.min(1, Math.max(0, v))) * (h - 10)) / TH]; };
 const VAK = { snavel: [256, 320, 128, 64], oog: [384, 320, 64, 64], poot: [448, 320, 64, 32], teen: [576, 320, 32, 32], kuif: [448, 352, 64, 32], knob: [512, 320, 32, 32], kuif2: [512, 352, 32, 32], tak: [544, 320, 32, 32] };
 const uvV = (n, u = .5, v = .5) => { const [x, y, w, h] = VAK[n]; return [(x + 2 + u * (w - 4)) / TW, 1 - (y + 2 + (1 - v) * (h - 4)) / TH]; };
 function rng(seed) { let a = 0; for (const c of seed) a = (a * 31 + c.charCodeAt(0)) | 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 // Tekentaaltje voor kenmerken: r vlak · e ovaal · l lijn · s lengtestrepen · b dwarsbanden · d stippen · v V-vlekken (allemaal in station × hoogte)
 //   f s0 s1 v0 v1 kleur [sterkte]   lichte of donkere veerranden   ·   c s0 s1 v0 v1 kleur [breedte]   donkere veercentra
-function paint(ctx, reg, marks, R) {
+function paint(ctx, reg, marks, R, na = 0) { // na 1: stippen en V's overslaan · na 2: alleen die, bovenop de veren
   if (!marks) return; const [X, Y, W, H, U] = REG[reg]; ctx.save(); ctx.beginPath(); ctx.rect(X, Y, W, H); ctx.clip();
   const x = s => X + s / U * W, y = v => Y + (1 - v) * H, sc = W / 512;
   for (const m of marks.split(';')) {
-    const t = m.trim().split(/\s+/); if (t.length < 3 || t[0] === 'f' || t[0] === 'c') continue; const n = t.slice(1).map(Number);
+    const t = m.trim().split(/\s+/); if (t.length < 3 || t[0] === 'f' || t[0] === 'c') continue; const stip = t[0] === 'd' || t[0] === 'v' || t[0] === 's'; if (na === 1 && stip || na === 2 && !stip) continue; if (na === 2) ctx.globalAlpha = .82; const n = t.slice(1).map(Number);
     if (t[0] === 'e') { ctx.fillStyle = hex(t[5]); ctx.beginPath(); ctx.ellipse(x(n[0]), y(n[1]), n[2] / U * W, n[3] * H, 0, 0, 7); ctx.fill(); continue; }
     if (t[0] === 'l') { ctx.strokeStyle = hex(t[6]); ctx.lineWidth = n[4] * H; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x(n[0]), y(n[1])); ctx.lineTo(x(n[2]), y(n[3])); ctx.stroke(); continue; }
     const c = hex(t[5]), k = n[5] || 10, x0 = x(n[0]), x1 = x(n[1]), y0 = y(n[3]), y1 = y(n[2]), w = x1 - x0, h = y1 - y0; ctx.fillStyle = c; ctx.strokeStyle = c;
     if (t[0] === 'r') { ctx.beginPath(); const e = Math.min(7 * sc, w * .08), st = 18; for (let i = 0; i <= st; i++) ctx.lineTo(x0 + w * i / st, y0 + (y0 <= Y + 1 ? 0 : (R() - .5) * 6 * sc)); for (let i = 0; i <= st; i++) ctx.lineTo(x1 + (n[1] >= U ? 0 : (R() - .5) * e), y0 + h * i / st); for (let i = st; i >= 0; i--) ctx.lineTo(x0 + w * i / st, y1 + (y1 >= Y + H - 1 ? 0 : (R() - .5) * 6 * sc)); for (let i = st; i >= 0; i--) ctx.lineTo(x0 + (n[0] <= 0 ? 0 : (R() - .5) * e), y0 + h * i / st); ctx.fill(); }
     else if (t[0] === 's') { for (let i = 0; i < k * 2.4; i++) { const L = w * (.1 + R() * .13), a = x0 + R() * (w - L), b = y0 + h * ((i % k + .5) / k), d = (1.5 + R() * 1.9) * sc; ctx.beginPath(); ctx.moveTo(a, b); ctx.quadraticCurveTo(a + L * .7, b - d, a + L, b); ctx.quadraticCurveTo(a + L * .7, b + d, a, b); ctx.fill(); } } // druppelstreepjes
     else if (t[0] === 'b') { for (let i = 0; i < k; i++) { const a = x0 + w * (i + .5) / k, d = Math.max(1.3, w / k * .4) * .5, q = 3 * sc; ctx.beginPath(); for (let j = 0; j <= 10; j++) ctx.lineTo(a - d + Math.sin(j * 2.1 + i) * q * .35 + q * Math.sin(j / 10 * Math.PI), y0 + h * j / 10); for (let j = 10; j >= 0; j--) ctx.lineTo(a + d + Math.sin(j * 1.7 + i) * q * .35 + q * Math.sin(j / 10 * Math.PI), y0 + h * j / 10); ctx.fill(); } }
-    else if (t[0] === 'd') { for (let i = 0; i < k; i++) { const s = (1.4 + R() * 1.9) * sc; ctx.beginPath(); ctx.ellipse(x0 + R() * w, y0 + R() * h, s * 1.3, s, 0, 0, 7); ctx.fill(); } }
+    else if (t[0] === 'd') { for (let i = 0; i < k; i++) { const s = (1.6 + R() * 2) * sc, a = x0 + R() * w, b = y0 + R() * h; ctx.beginPath(); ctx.moveTo(a - s * 1.7, b); ctx.quadraticCurveTo(a + s * .3, b - s * 1.25, a + s * 1.2, b - s * .35); ctx.lineTo(a + s * 1.5, b); ctx.lineTo(a + s * 1.2, b + s * .35); ctx.quadraticCurveTo(a + s * .3, b + s * 1.25, a - s * 1.7, b); ctx.fill(); } }
     else if (t[0] === 'v') { ctx.lineWidth = 1.7 * sc; for (let i = 0; i < k; i++) { const a = x0 + R() * w, b = y0 + R() * h, s = (2.5 + R() * 2.5) * sc; ctx.beginPath(); ctx.moveTo(a - s, b - s); ctx.lineTo(a, b); ctx.lineTo(a - s, b + s); ctx.stroke(); } }
   }
   ctx.restore();
@@ -140,19 +140,24 @@ function veren(reg, fijn) {
     } else { const n = 6, V = v * n, j = Math.floor(V), f = V - j; r = [px, py, f < .09 ? 1 : .4 + .25 * (1 - f), f - .5, hsh(j, 7)]; if (f > .93) r[2] = 0; }
     const o = py * W + px, mx = Math.min(W - 1, Math.max(0, r[0] | 0)), my = Math.min(H - 1, Math.max(0, r[1] | 0)); mid[o] = my * W + mx; T[o] = Math.min(255, Math.max(0, r[2] * 230 + 12)); Z[o] = Math.min(255, Math.abs(r[3]) * 510); G[o] = r[4] * 255;
   }
-  const L = { mid, T, Z, G }; LUT.set(key, L); return L;
+  // rafel: elk beeldpunt leest zijn kleur een stukje verschoven, langs de baarden van de veer. Zo lopen kleurvlakken rommelig in elkaar over
+  const bron = new Int32Array(W * H), toon = new Float32Array(W * H), lijf = reg === 'lijf'; for (let py = 0, o = 0; py < H; py++) for (let px = 0; px < W; px++, o++) {
+    const kop = lijf ? .45 + .55 * Math.min(1, Math.max(0, (px / W * 8 - 2.6) / 1.6)) : .35, dx = ((vr(px / 26, py * .8) - .5) * 20 + (vr(px / 9 + 40, py / 2.2) - .5) * 9) * kop, dy = ((vr(px / 8, py / 7 + 90) - .5) * 9 + (vr(px / 3 + 7, py / 9) - .5) * 3) * kop, qx = Math.min(W - 1, Math.max(0, px + dx | 0)), qy = Math.min(H - 1, Math.max(0, py + dy | 0)); bron[o] = qy * W + qx;
+    toon[o] = (vr(px / 70, py / 60) - .5) * .16 + (vr(px / 19 + 9, py / 10) - .5) * .12 + (vr(px / 13, py * .9) - .5) * .16 + (hsh(px >> 1, py) - .5) * .07; }
+  const L = { mid, T, Z, G, bron, toon }; LUT.set(key, L); return L;
 }
+const vr = (x, y) => { const i = Math.floor(x), j = Math.floor(y), s = q => q * q * (3 - 2 * q), a = s(x - i), b = s(y - j), h = (p, q) => hsh(p, q); return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b; };
 const hsh = (a, b) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 function bevederen(ctx, reg, marks, fijn, kracht = 1) {
-  const [X, Y, W, H, U] = REG[reg], im = ctx.getImageData(X, Y, W, H), d = im.data, b = new Uint8ClampedArray(d), { mid, T, Z, G } = veren(reg, fijn), M = [];
+  const [X, Y, W, H, U] = REG[reg], im = ctx.getImageData(X, Y, W, H), d = im.data, b = new Uint8ClampedArray(d), { mid, T, Z, G, bron, toon } = veren(reg, fijn), M = [];
   for (const m of (marks ?? '').split(';')) { const t = m.trim().split(/\s+/); if (t[0] !== 'f' && t[0] !== 'c') continue; const n = t.slice(1).map(Number), c = parseInt(t[5], 16); M.push({ f: t[0] === 'f', x0: n[0] / U * W, x1: n[1] / U * W, y0: (1 - n[3]) * H, y1: (1 - n[2]) * H, r: c >> 16, g: c >> 8 & 255, b: c & 255, k: n[5] || (t[0] === 'f' ? .8 : .5) }); }
   const smal = reg !== 'lijf', vl = reg === 'vleugel' || reg === 'boven';
   for (let o = 0, py = 0; py < H; py++) for (let px = 0; px < W; px++, o++) {
-    const i = o * 4, q = mid[o] * 4, t = T[o] / 255, z = Z[o] / 255; let mix = .62; const df = Math.abs(b[q] - b[i]) + Math.abs(b[q + 1] - b[i + 1]) + Math.abs(b[q + 2] - b[i + 2]); if (df > 90) mix = .22;
-    let r = b[i] + (b[q] - b[i]) * mix, g = b[i + 1] + (b[q + 1] - b[i + 1]) * mix, l = b[i + 2] + (b[q + 2] - b[i + 2]) * mix;
+    const i = o * 4, s0 = bron[o] * 4, q = mid[o] * 4, t = T[o] / 255, z = Z[o] / 255; let mix = smal ? .55 : .3; const df = Math.abs(b[q] - b[s0]) + Math.abs(b[q + 1] - b[s0 + 1]) + Math.abs(b[q + 2] - b[s0 + 2]); if (df > 90) mix *= .4;
+    let r = b[s0] + (b[q] - b[s0]) * mix, g = b[s0 + 1] + (b[q + 1] - b[s0 + 1]) * mix, l = b[s0 + 2] + (b[q + 2] - b[s0 + 2]) * mix;
     for (const m of M) if (px >= m.x0 && px <= m.x1 && py >= m.y0 && py <= m.y1) { if (m.f) { const a = (smal ? t > .93 ? 1 : 0 : Math.min(1, Math.max(0, (t - .84) * 9))) * m.k; r += (m.r - r) * a; g += (m.g - g) * a; l += (m.b - l) * a; } else { const a = z < m.k && t < .9 ? .85 * Math.min(1, (m.k - z) * 6) : 0; r += (m.r - r) * a; g += (m.g - g) * a; l += (m.b - l) * a; } }
-    const s = 1 + ((t - .5) * .2 + (t > .93 ? .05 : 0) - (t < .1 ? .12 : 0) - (z < .06 ? .03 : 0) + (G[o] / 255 - .5) * .11 + (hsh(px >> 1, py) - .5) * .06 + (hsh(px >> 3, py) - .5) * .05) * kracht + (vl ? (t > .9 ? .13 : 0) - (t < .12 ? .3 : 0) - (z < .1 ? .07 : 0) : 0), lum = r + g + l, plus = lum < 190 ? (1 - lum / 190) * (13 + (t - .3) * 26 * kracht) : 0;
-    const y = (r * .3 + g * .55 + l * .15) * .2; r = r * .8 + y; g = g * .8 + y; l = l * .8 + y; d[i] = r * s + plus; d[i + 1] = g * s + plus; d[i + 2] = l * s + plus * 1.15;
+    const lum = (r * .3 + g * .55 + l * .15), wit = lum / 255, s = 1 + toon[o] * (smal ? .7 : 1) + ((t - .5) * .16 - (t < .1 ? .1 : 0) + (G[o] / 255 - .5) * .1) * kracht * (1 - wit * .35) + (vl ? (t > .9 ? .16 : 0) * (px > W * .24 || reg === 'boven' ? 1 : .3) - (t < .12 ? .26 : 0) * (px > W * .24 || reg === 'boven' ? 1 : .25) - (z < .08 ? .08 : 0) : 0), plus = lum < 62 ? (1 - lum / 62) * (16 + (t - .3) * 24 * kracht + toon[o] * 60) : 0, sat = .8; // echte veren zijn doffer dan verf
+    r = lum + (r - lum) * sat; g = lum + (g - lum) * sat; l = lum + (l - lum) * sat; const top = 1 - Math.max(0, wit - .72) * .28; d[i] = (r * s + plus * 1.02) * top; d[i + 1] = (g * s + plus) * top; d[i + 2] = (l * s + plus * 1.02) * top;
   }
   ctx.putImageData(im, X, Y);
 }
@@ -161,8 +166,11 @@ const isBand = (reg, q) => { const t = q.trim().split(/\s+/); if (t[0] !== 'l') 
 const zonder = (reg, m) => (m ?? '').split(';').filter(q => !isBand(reg, q)).join(';');
 function toppen(x, reg, m) {
   const [X, Y, W, H] = REG[reg]; x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip();
-  for (const q of (m ?? '').split(';')) if (isBand(reg, q)) { const t = q.trim().split(/\s+/), [a, b, c, d, w] = t.slice(1, 6).map(Number), x0 = X + a * W, y0 = Y + (1 - b) * H, x1 = X + c * W, y1 = Y + (1 - d) * H, l = Math.hypot(x1 - x0, y1 - y0), n = Math.max(4, Math.round(l / 15)), st = reg === 'vleugel', br = w * H * .5; for (let i = 0; i < n; i++) { const f = (i + .5) / n, px = x0 + (x1 - x0) * f, py = y0 + (y1 - y0) * f, e = l / n * .5; x.fillStyle = 'rgba(0,0,0,.22)'; x.beginPath(); st ? x.ellipse(px + 1.6, py, br * 1.02, e, 0, 0, 7) : x.ellipse(px, py + 1.6, e, br * 1.02, 0, 0, 7); x.fill(); x.fillStyle = hex(t[6]); x.globalAlpha = .92; x.beginPath(); st ? x.ellipse(px, py, br, e * .96, 0, 0, 7) : x.ellipse(px, py, e * .96, br, 0, 0, 7); x.fill(); x.globalAlpha = 1; } }
+  for (const q of (m ?? '').split(';')) if (isBand(reg, q)) { const t = q.trim().split(/\s+/), [a, b, c, d, w] = t.slice(1, 6).map(Number), x0 = X + a * W, y0 = Y + (1 - b) * H, x1 = X + c * W, y1 = Y + (1 - d) * H, l = Math.hypot(x1 - x0, y1 - y0), n = Math.max(4, Math.round(l / 15)), st = reg === 'vleugel', br = w * H * .5; for (let i = 0; i < n; i++) { const f = (i + .5) / n, w1 = hsh(i, n) - .5, w2 = hsh(n, i + 5) - .5, px = x0 + (x1 - x0) * f + (st ? w1 * br * .9 : 0), py = y0 + (y1 - y0) * f + (st ? 0 : w1 * br * .9), e = l / n * (.56 + w2 * .16), b2 = br * (.92 + w2 * .3); x.fillStyle = 'rgba(0,0,0,.2)'; x.beginPath(); st ? x.ellipse(px + 1.6, py, b2, e, 0, 0, 7) : x.ellipse(px, py + 1.6, e, b2, 0, 0, 7); x.fill(); x.strokeStyle = hex(t[6]); x.lineCap = 'round'; for (let k = 0; k < 13; k++) { const q = (k / 12 - .5) * 2, h = Math.sqrt(1 - q * q * .8) * b2 * (.75 + hsh(k, i) * .5); x.globalAlpha = .6 + hsh(i, k) * .35; x.lineWidth = Math.max(1, e / 5); x.beginPath(); if (st) { x.moveTo(px - h * .8, py + q * e); x.lineTo(px + h, py + q * e); } else { x.moveTo(px + q * e, py - h * .8); x.lineTo(px + q * e, py + h); } x.stroke(); } x.globalAlpha = 1; } }
   x.restore();
+}
+function rug(x) { // mantel en schouderveren vallen over de vleugelbocht
+  const [X, Y, W, H] = REG.vleugel, [r, g, b] = [0, 2, 4].map(i => parseInt(kleurBij(x, 5.2, .93).slice(i, i + 2), 16)), im = x.getImageData(X, Y, W, H), d = im.data; for (let py = 0, i = 0; py < H; py++) for (let px = 0; px < W; px++, i += 4) { const u = px / W / .72, v = 1 - py / H, e = .9 - .42 * Math.sin(Math.min(1, u * 1.3 + .14) * Math.PI) ** .8 + (vr(px / 11, py / 5) - .5) * .12, a = Math.min(1, Math.max(0, (v - e) * 9)); if (a && u < 1) { d[i] += (r - d[i]) * a; d[i + 1] += (g - d[i + 1]) * a; d[i + 2] += (b - d[i + 2]) * a; } } x.putImageData(im, X, Y);
 }
 const vlekje = (x, cx, cy, rx, ry, a) => { x.save(); x.translate(cx, cy); x.scale(rx, ry); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(24,16,8,${a})`); g.addColorStop(1, 'rgba(24,16,8,0)'); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); };
 function atlas(sp, L, ar) {
@@ -170,10 +178,10 @@ function atlas(sp, L, ar) {
   const fill = (r, col) => { x.fillStyle = hex(col); x.fillRect(r[0], r[1], r[2], r[3]); }, fijn = sp.cm < 17 ? 1.25 : sp.cm < 30 ? 1.05 : sp.cm < 60 ? .85 : .7, [, , LW, LH] = REG.lijf;
   const vb = L.vb ?? .45, zacht = 22; let m = L.m ?? ''; if (ar.uil) m = m.replace(/r 0 1\.\d+ 0 1 (\w+)/, `e 1.95 0 1.12 .43 ${L.rand ?? '4a3018'};e 1.95 0 1.02 .39 $1;b 1.1 2.85 .02 .33 ${L.rand ?? '7a6a58'} 9`.replace(/;b.*/, L.kring ? `$&` : ''));
   fill(REG.lijf, L.b); paint(x, 'lijf', `r 0 8 0 ${vb} ${L.u}`, R); const g = x.createLinearGradient(0, LH * (1 - vb) - zacht, 0, LH * (1 - vb) + zacht); g.addColorStop(0, hex(L.b)); g.addColorStop(1, hex(L.u)); x.fillStyle = g; x.fillRect(0, LH * (1 - vb) - zacht, LW, zacht * 2);
-  paint(x, 'lijf', m, R); if (!ar.uil && !ar.water) { vlekje(x, LW * .115, LH * .43, LW * .055, LH * .06, .34); vlekje(x, LW * .285, LH * .56, LW * .06, LH * .05, .16); vlekje(x, LW * .29, LH * .43, LW * .085, LH * .16, .07); } vlekje(x, LW * .75, LH * .98, LW * .3, LH * .28, .13); // teugel, oorstreek, schaduw onder de buik
-  bevederen(x, 'lijf', m, fijn, (L.glad ?? 1) * .5);
+  paint(x, 'lijf', m, R, 1); if (!ar.uil && !ar.water) { vlekje(x, LW * .115, LH * .43, LW * .055, LH * .06, .34); vlekje(x, LW * .285, LH * .56, LW * .06, LH * .05, .16); vlekje(x, LW * .29, LH * .43, LW * .085, LH * .16, .07); } vlekje(x, LW * .75, LH * .98, LW * .3, LH * .28, .13); // teugel, oorstreek, schaduw onder de buik
+  bevederen(x, 'lijf', m, fijn, (L.glad ?? 1) * .5); paint(x, 'lijf', m, R, 2);
   if (L.gl) { x.globalCompositeOperation = 'screen'; const q = x.createLinearGradient(0, 0, 0, LH); q.addColorStop(0, hex(L.gl) + '66'); q.addColorStop(.35, hex(L.gl) + '22'); q.addColorStop(1, hex(L.gl) + '00'); x.fillStyle = q; x.fillRect(0, 0, LW * (L.gls ?? 1), LH); x.globalCompositeOperation = 'source-over'; } // metaalglans
-  fill(REG.vleugel, L.w ?? L.b); paint(x, 'vleugel', L.wp === 0 ? '' : `r .62 1 0 .34 ${L.hp ?? donker(L.w ?? L.b)}`, R); paint(x, 'vleugel', zonder('vleugel', L.wm), R); bevederen(x, 'vleugel', L.wm, fijn, 1.5); toppen(x, 'vleugel', L.wm);
+  fill(REG.vleugel, L.w ?? L.b); paint(x, 'vleugel', L.wp === 0 ? '' : `r .62 1 0 .34 ${L.hp ?? donker(L.w ?? L.b)}`, R); paint(x, 'vleugel', zonder('vleugel', L.wm), R); if (!L.geenrug) rug(x); bevederen(x, 'vleugel', L.wm, fijn, 1.5); toppen(x, 'vleugel', L.wm);
   const spg = !L.fm && (L.wm ?? '').match(/r \.42 \.6 \.1 \.3 (\w+)/), band = !L.fm && !spg && (L.wm ?? '').match(/l \.(?:2\d*|3|12|15) [^;]* (\w{3,6})(?:;|$)/); const fm = spg ? `r .08 .5 .05 .4 ${spg[1]};l .08 .43 .5 .43 .045 f4f2ee;l .08 .025 .5 .025 .05 f4f2ee` : band && !ar.vingers ? `l .06 .66 .62 .62 .07 ${band[1]}` : L.fm; const [fb, fo, fp] = (L.fly ?? `${L.w ?? L.b} ${L.u} 3a3632`).split(' ');
   fill(REG.boven, fb); paint(x, 'boven', `r .66 1 0 1 ${fp}`, R); paint(x, 'boven', spg ? fm : zonder('boven', fm), R); bevederen(x, 'boven', fm, 1, 1.5); if (!spg) toppen(x, 'boven', fm); fill(REG.onder, fo); paint(x, 'onder', `r .86 1 0 1 ${fp};r .5 1 0 .16 ${fp}`, R); paint(x, 'onder', L.fu, R); bevederen(x, 'onder', L.fu, 1, 1.2);
   fill(REG.staart, L.t ?? L.b); paint(x, 'staart', L.tm, R); if (L.tt) paint(x, 'staart', `r .7 1 0 1 ${L.tt}`, R); if (L.to) paint(x, 'staart', `r .1 1 0 .2 ${L.to}`, R); if (L.tb) paint(x, 'staart', `r 0 .5 0 .8 ${L.tb}`, R); bevederen(x, 'staart', '', 1, 1.6);
@@ -207,30 +215,30 @@ function gevouwen(G, P, ar, L) { // vleugel: dekveren + armpennen als schild ove
     }, side > 0);
     const p0 = 6.25, st = skin(P, p0, .63, side, 1.1), lang = Math.max(.02, pp); // handpennen
     G.grid(12, 4, (a, b) => {
-      const k = b * 2 - 1, w = ar.D * (.1 + .075 * (1 - a)) * (1 - a ** 2.6 * .93) * (ar.koorde > .25 ? 1.2 : 1), tx = F.x + sx * lang + F.nx * F.t * .55, ty = F.y + sy * lang + F.ny * F.t * .55, z = side * (F.w * .55 * (1 - a) + .008 + (1 - a) * F.w * .25);
+      const k = b * 2 - 1, w = ar.D * (.1 + .075 * (1 - a)) * Math.min(1, .3 + a * 3.2) * (1 - a ** 2.6 * .93) * (ar.koorde > .25 ? 1.2 : 1), tx = F.x + sx * lang + F.nx * F.t * .55, ty = F.y + sy * lang + F.ny * F.t * .55, z = side * (F.w * .55 * (1 - a) + .008 + (1 - a) * F.w * .25);
       const t = a, X = st[0] * (1 - t) + tx * t, Y = st[1] * (1 - t) + ty * t + Math.sin(t * Math.PI) * .012, Zz = st[2] * (1 - t) ** 1.1 + z * (1 - (1 - t) ** 1.1); return [X + F.nx * k * w, Y + F.ny * k * w, Zz + side * .006 * (1 - k * k), ...uvR('vleugel', .6 + a * .4, .03 + b * .34), 9];
     }, side > 0);
-    G.grid(12, 4, (a, b) => { const k = b * 2 - 1, w = ar.D * (.1 + .075 * (1 - a)) * (1 - a ** 2.6 * .93) * (ar.koorde > .25 ? 1.2 : 1), tx = F.x + sx * lang + F.nx * F.t * .55, ty = F.y + sy * lang + F.ny * F.t * .55, z = side * (F.w * .55 * (1 - a) + .008 + (1 - a) * F.w * .25), t = a; return [st[0] * (1 - t) + tx * t + F.nx * k * w, st[1] * (1 - t) + ty * t + Math.sin(t * Math.PI) * .012 + F.ny * k * w, st[2] * (1 - t) ** 1.1 + z * (1 - (1 - t) ** 1.1) - side * .003, ...uvR('vleugel', .6 + a * .4, .03 + b * .34), 9]; }, side < 0);
+    G.grid(12, 4, (a, b) => { const k = b * 2 - 1, w = ar.D * (.1 + .075 * (1 - a)) * Math.min(1, .3 + a * 3.2) * (1 - a ** 2.6 * .93) * (ar.koorde > .25 ? 1.2 : 1), tx = F.x + sx * lang + F.nx * F.t * .55, ty = F.y + sy * lang + F.ny * F.t * .55, z = side * (F.w * .55 * (1 - a) + .008 + (1 - a) * F.w * .25), t = a; return [st[0] * (1 - t) + tx * t + F.nx * k * w, st[1] * (1 - t) + ty * t + Math.sin(t * Math.PI) * .012 + F.ny * k * w, st[2] * (1 - t) ** 1.1 + z * (1 - (1 - t) ** 1.1) - side * .003, ...uvR('vleugel', .6 + a * .4, .03 + b * .34), 9]; }, side < 0);
   }
 }
 function tail(G, P, ar, len, w, L, dx = null, open = 0) {
   const F = frame(P, 7.9), wip = L.wip && !dx; let tx = dx ? dx[0] : F.tx, ty = dx ? dx[1] : F.ty; if (!dx) [tx, ty] = staartas(P, L); if (wip) { const h = L.wip === 1 ? 1.15 : L.wip, c = Math.cos(-h), s = Math.sin(-h); [tx, ty] = [tx * c - ty * s, tx * s + ty * c]; } const nx = ty, ny = -tx, vork = L.vork ?? 0, wig = L.wig ?? ar.wig ?? 0, x0 = F.x - tx * .035, y0 = F.y - ty * .035;
   const f = hoog => (a, b) => {
-    const z = b * 2 - 1, az = Math.abs(z), W = w * (.34 + .66 * Math.min(1, a * (open ? 1.1 : 1.8))) * (open ? .85 + a * .4 : 1); let l = a * (len + .035) * (vork ? 1 - Math.min(1, vork) * .52 * (1 - az ** 1.4) * a : wig ? 1 - wig * az ** 1.5 * a : 1 - .05 * z * z - .05 * (1 - az) * a);
-    const WW = vork > 1 ? W * (1 - .72 * a ** 1.3) * (az < .5 ? .6 : 1) + az * a * .03 * vork : W, y = hoog - az * az * w * (open ? .1 : .42) - a * a * .01; return [x0 + tx * l + nx * y, y0 + ty * l + ny * y, z * WW, ...uvR('staart', a, 1 - az), 9];
+    const z = b * 2 - 1, az = Math.abs(z), W = w * (.34 + .66 * Math.min(1, a * (open ? 1.1 : 1.8))) * (open ? .85 + a * .4 : 1); let l = a * (len + .035) * (vork ? 1 - Math.min(1, vork) * .52 * (1 - az ** 1.4) * a : wig ? 1 - wig * az ** 1.5 * a : 1 - .035 * (1 - az) * a) * (1 - .1 * az ** 5 * a);
+    const WW = vork > 1 ? W * (1 - .72 * a ** 1.3) * (az < .5 ? .6 : 1) + az * a * .03 * vork : W, y = hoog - az * az * w * (open ? .1 : .5) - a * a * .01; return [x0 + tx * l + nx * y, y0 + ty * l + ny * y, z * WW, ...uvR('staart', a, 1 - az), 9];
   };
   G.grid(8, 12, f(.006), false); G.grid(8, 12, f(-.001), true);
 }
 function head(G, P, ar, L, vlieg) {
   let F = frame(P, 0); const up = ar.uil; if (up) { const q = skin(P, vlieg ? .3 : 2.12, vlieg ? .55 : 0, 1, .985); F = { x: q[0], y: vlieg ? q[1] : q[1] + .004, r: .03, t: .03 }; if (vlieg) F.x = frame(P, 0).x; }
-  const roofv = ar.broek && !up; let [bl, bt, , bc = 0, vm] = L.bill ?? [.06, .03, '333']; if (roofv) { bl = Math.max(bl, .062) * .98; bt = Math.max(bt, .042) * 1.12; bc = -.16; } const x0 = F.x - .02, y0 = F.y + (up ? 0 : F.t * .02), haak = vm === 'haak' || up || ar.broek, plat = vm === 'plat', lep = vm === 'lepel', kegel = vm === 'kegel', N = 12, down = up ? -1.15 : ar.broek ? -.18 : ar.s === 1 ? -.1 : plat ? -.14 : -.07;
-  const Lb = (ar.broek && !up ? bl * .78 : bl) + .02, ring = i => { const t = i / N; let r = bt * .56 * (haak ? (1 - t ** (roofv ? 2.2 : 3)) ** .8 : kegel ? 1 - t ** 1.25 : (1 - t) ** .55 * (.55 + .45 * (1 - t))) + .0018, w = haak ? .72 : .78, y = Lb * t * down + bc * Lb * t * t * .75; if (plat) { r = bt * .6 * (1 - t * .68); w = .95 + t * 1.5; if (i === N) { r *= .5; w = 1.2; } } if (lep) { r = bt * (.5 - t * .33); w = 1 + (t > .62 ? Math.sin((t - .62) / .38 * Math.PI * .72) * 5.4 : t * .5); if (i === N) w = 3; } if (haak && t > .55) y -= ((t - .55) / .45) ** 2 * bt * (roofv ? .62 : .5); return [x0 + Lb * t * (up ? .5 : 1) * (haak ? 1 - .1 * t ** 4 : 1), y0 + y, r, w]; };
+  const roofv = ar.broek && !up; let [bl, bt, , bc = 0, vm] = L.bill ?? [.06, .03, '333']; if (roofv) { bl = Math.max(bl, .062) * .98; bt = Math.max(bt, .042) * 1.12; bc = -.16; } const x0 = F.x - .02, y0 = F.y + (up ? 0 : F.t * .02), haak = vm === 'haak' || up || ar.broek, plat = vm === 'plat', lep = vm === 'lepel', kegel = vm === 'kegel' || !vm && !ar.web && !ar.water && bt / bl > .5 && bl < .085, N = 12, down = up ? -1.15 : ar.broek ? -.18 : ar.s === 1 ? -.1 : plat ? -.14 : -.07;
+  const Lb = (ar.broek && !up ? bl * .78 : bl) + .02, dk = haak || plat || lep || ar.web || ar.water ? .56 : kegel ? .84 : bl < .09 ? .74 : .64, ring = i => { const t = i / N; let r = bt * dk * (haak ? (1 - t ** (roofv ? 2.2 : 3)) ** .8 : kegel ? (1 - t) ** .8 * (1 + .25 * t) : (1 - t) ** .55 * (.55 + .45 * (1 - t))) + .0018, w = haak ? .72 : .78, y = Lb * t * down + bc * Lb * t * t * .75; if (plat) { r = bt * .6 * (1 - t * .68); w = .95 + t * 1.5; if (i === N) { r *= .5; w = 1.2; } } if (lep) { r = bt * (.5 - t * .33); w = 1 + (t > .62 ? Math.sin((t - .62) / .38 * Math.PI * .72) * 5.4 : t * .5); if (i === N) w = 3; } if (haak && t > .55) y -= ((t - .55) / .45) ** 2 * bt * (roofv ? .62 : .5); return [x0 + Lb * t * (up ? .5 : 1) * (haak ? 1 - .1 * t ** 4 : 1), y0 + y, r, w]; };
   G.grid(N, 14, (a, b) => { const [X, Y, r, w] = ring(Math.round(a * N)), h = b * Math.PI * 2, c = -Math.cos(h); return [X, Y + c * r * (c < 0 && (haak) ? .72 : 1), Math.sin(h) * r * w, ...uvV('snavel', a, c * .5 + .5), -1]; }, true);
   if (L.knob) { const bol = new Geo(); G.grid(8, 10, (a, b) => { const t = a * Math.PI, h = b * 7, r = bt * .45; return [x0 + bl * .2 + Math.sin(t) * Math.cos(h) * r, y0 + bt * .55 + Math.cos(t) * r, Math.sin(t) * Math.sin(h) * r, ...uvV('knob'), -1]; }, true); }
   const hr = up ? ar.hr : ar.hr, groot = L.kopgroot ? 1.35 : 1; // ogen als bolle schijfjes op de kop
   for (const side of [1, -1]) {
     const s = up ? 1.92 : 1.42, v = up ? .19 : .615, q = skin(P, s, v, side, up ? 1.0 : .985), n1 = skin(P, s, v, side, 1.25), d = new THREE.Vector3(n1[0] - q[0], n1[1] - q[1], n1[2] - q[2]).normalize(); if (up) d.set(.92, .02, side * .36).normalize(); else { d.x += .18; d.y += .06; d.normalize(); }
-    const r = hr * (up ? .235 : .225 + Math.max(0, .075 - hr) * 1.7) * groot * (L.oog ?? 1), e1 = new THREE.Vector3(-d.z * side, 0, d.x * side).normalize().multiplyScalar(side), e2 = new THREE.Vector3().crossVectors(d, e1).normalize(); if (e2.y < 0) e2.negate();
+    const r = hr * (up ? .235 : .178 + Math.max(0, .075 - hr) * 1.6) * groot * (L.oog ?? 1), e1 = new THREE.Vector3(-d.z * side, 0, d.x * side).normalize().multiplyScalar(side), e2 = new THREE.Vector3().crossVectors(d, e1).normalize(); if (e2.y < 0) e2.negate();
     G.grid(5, 14, (a, b) => { const t = a * 1.5, h = b * Math.PI * 2, k = Math.sin(t), c = Math.cos(t) * .62, X = Math.cos(h) * k, Y = Math.sin(h) * k; return [q[0] + (d.x * c + e1.x * X + e2.x * Y) * r - d.x * r * .2, q[1] + (d.y * c + e1.y * X + e2.y * Y) * r - d.y * r * .2, q[2] + (d.z * c + e1.z * X + e2.z * Y) * r - d.z * r * .2, ...uvV('oog', .5 + Math.cos(h) * a * .5 * (e1.x >= 0 ? 1 : -1), .5 + Math.sin(h) * a * .5), -1]; }, side > 0 === (e1.clone().cross(e2).dot(d) < 0));
   }
   if (roofv) for (const side of [1, -1]) { const pt = (s, v, f) => skin(P, s, v, side, f); G.tube([[...pt(.95, .7, .95), .003], [...pt(1.2, .73, 1.02), hr * .13], [...pt(1.5, .75, 1.04), hr * .15], [...pt(1.95, .74, .98), .004]], (a, b) => uvR('lijf', (1.1 + a) / 8, .8), 6, -1); } // wenkbrauw: de strenge blik
@@ -246,7 +254,7 @@ function head(G, P, ar, L, vlieg) {
   }
 }
 function legs(G, P, ar, L, len) {
-  const F = frame(P, ar.hel > 40 ? 6.5 : 6.2), y0 = F.y - F.b * .55, yb = Math.min(...[5, 5.5, 6, 6.5, 7].map(s => { const q = frame(P, s); return q.y - q.b * (ar.hel > 40 ? .75 : 1); })) - len, k = ar.broek ? 1.3 : 1, r = Math.max(.0048, .0084 - len * .006) * k, uv = (a, b) => uvV('poot', a, b), uvt = (a, b) => uvV('teen', a, b), x = F.x + (ar.hel > 40 ? .015 : 0), l0 = ar.broek ? .06 : .05;
+  const F = frame(P, ar.hel > 40 ? 6.5 : 6.2), y0 = F.y - F.b * .55, yb = Math.min(...[5, 5.5, 6, 6.5, 7].map(s => { const q = frame(P, s); return q.y - q.b * (ar.hel > 40 ? .75 : 1); })) - len, k = ar.broek ? 1.3 : 1, r = Math.max(.0044, .0074 - len * .005) * k, uv = (a, b) => uvV('poot', a, b), uvt = (a, b) => uvV('teen', a, b), x = F.x + (ar.hel > 40 ? .015 : 0), l0 = ar.broek ? .06 : .05;
   for (const s of [1, -1]) {
     const S = s > 0 ? 20 : 21;
     const z = s * F.w * .42, kx = x - len * .13, ky = yb + len * .52, bz = s * F.w * .5;
@@ -275,6 +283,33 @@ function loopbaar(g, yb, len, st) { // poot naar voren, poot optillen; links en 
   const p = g.attributes.position, n = p.count, mk = (kant, f) => { const o = new Float32Array(n * 3); for (let i = 0; i < n; i++) if ((st[i] === 20 ? 1 : -1) === kant) { const h = Math.min(1, Math.max(0, 1 - (p.getY(i) - yb) / (len * 1.15 + .03))), q = f(h, p.getX(i), p.getY(i) - yb); o[i * 3] = q[0]; o[i * 3 + 1] = q[1]; } return new THREE.Float32BufferAttribute(o, 3); };
   g.morphTargetsRelative = true; const voor = h => [h * len * .5, 0], op = (h, x, y) => [-Math.sin(Math.min(1, h * 1.3) * Math.PI) * len * .22 - h * len * .12, h * len * .34]; g.morphAttributes.position = [mk(1, voor), mk(-1, voor), mk(1, op), mk(-1, op)]; return g;
 }
+// ───── verenkleed: reliëf per veer, fijne baarden, zachte rand, en een vacht van donslagen voor vogels die je groot in beeld hebt ─────
+const HOOGTE = new Map(); function hoogte(fijn) { // reliëf hoort bij de veren, niet bij de kleur
+  if (HOOGTE.has(fijn)) return HOOGTE.get(fijn); const a = new Uint8Array(TW * TH * 4).fill(128); for (const reg in REG) { const [X, Y, W, H] = REG[reg], { T } = veren(reg, reg === 'lijf' || reg === 'vleugel' ? fijn : 1), k = reg === 'lijf' ? .32 : 1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = ((TH - 1 - Y - y) * TW + X + x) * 4, v = 128 + (T[y * W + x] - 128) * k; a[o] = a[o + 1] = a[o + 2] = v; a[o + 3] = 255; } }
+  const t = new THREE.DataTexture(a, TW, TH); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; HOOGTE.set(fijn, t); return t;
+}
+let STR; function strengen() { // herhaalbaar veld van korte baardjes, helderheid = lengte van het baardje
+  if (STR) return STR; const n = 256, a = new Uint8Array(n * n * 4), R = rng('dons'); for (let i = 0; i < 5200; i++) { const x = R() * n, y = R() * n, l = 10 + R() * 26, h = 70 + R() * 185, w = R() < .5 ? 1 : 2, sl = (R() - .5) * .22; for (let k = 0; k < l; k++) for (let q = 0; q < w; q++) { const o = (((y + q + k * sl | 0) + n) % n * n + (x + k | 0) % n) * 4, v = h * Math.sin(Math.min(1, (k + 2) / l) * Math.PI) ** .5; if (v > a[o]) a[o] = a[o + 1] = a[o + 2] = v; a[o + 3] = 255; } }
+  for (let i = 3; i < a.length; i += 4) a[i] = 255; STR = new THREE.DataTexture(a, n, n); STR.wrapS = STR.wrapT = THREE.RepeatWrapping; STR.minFilter = THREE.LinearMipmapLinearFilter; STR.magFilter = THREE.LinearFilter; STR.generateMipmaps = true; STR.anisotropy = 4; STR.needsUpdate = true; return STR;
+}
+export const DONS = 12; export const rand = { value: .55 };
+function veermat(tex, fijn, glans, dons) {
+  const m = new THREE.MeshStandardMaterial({ map: tex, roughness: glans ? .5 : .86, metalness: 0, bumpMap: dons ? null : hoogte(fijn), bumpScale: 1 }), len = { value: dons || 0 };
+  m.onBeforeCompile = s => { s.uniforms.tStr = { value: strengen() }; s.uniforms.uLen = len; s.uniforms.uRand = rand;
+    if (dons) s.vertexShader = 'attribute vec4 aD; uniform float uLen; varying float vH;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float hh = (float(gl_InstanceID) + 1.) / ${DONS}.; vH = hh; transformed += (objectNormal * hh * (1. - .35 * hh) + vec3(aD.xy, 0.) * hh * hh * .95) * aD.w * uLen;`);
+    s.fragmentShader = 'uniform sampler2D tStr; uniform float uRand; varying float vH;\n'.replace(dons ? '' : ' varying float vH;', '') + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      bool lijf = vMapUv.x < .625 && vMapUv.y > .375, hoorn = vMapUv.x > .25 && vMapUv.x < .625 && vMapUv.y > .25 && vMapUv.y <= .375;
+      float str = texture2D(tStr, lijf ? vMapUv * vec2(7., 6.) : vMapUv * vec2(9., 9.)).r;
+      ${dons ? 'if (str < vH * .93 + .04) discard; diffuseColor.rgb *= .74 + .36 * vH;' : 'if (lijf) diffuseColor.rgb *= .84 + .24 * str; else if (!hoorn) diffuseColor.rgb *= .93 + .12 * str;'}`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if (hoorn) roughnessFactor = vMapUv.x > .375 && vMapUv.x < .4375 ? .07 : .42;')
+      .replace('#include <opaque_fragment>', `{ float rnd = 1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.); if (!hoorn) outgoingLight += diffuseColor.rgb * (rnd * rnd * uRand * .5 + max(0., uRand - .55) * .34 ${glans ? '+ 0.' : ''}); }\n#include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => 'veer' + (dons ? 'd' : '') + (glans ? 'g' : ''); return m;
+}
+const zw = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+function donslaag(P, ar, vlucht) { // alleen het lijf; per punt de veerrichting (naar de staart) en de lengte
+  const g = new Geo(), M = 26, N = 44, D = []; g.grid(N, M, (a, b) => { const s = a * 8, v = b <= .5 ? b * 2 : 2 - b * 2, F = frame(P, s); let l = .3 + .35 * zw(.5, 2.4, s) + .45 * zw(2.8, 4.6, s) + .35 * zw(6, 7.6, s); if (!vlucht) l *= 1 - .92 * zw(4.55, 5.1, s) * (1 - zw(7.3, 7.9, s)) * zw(.3, .42, v) * (1 - zw(.93, .99, v)); const es = ar.uil ? 1.92 : 1.42, ev = ar.uil ? .19 : .615; l *= zw(.13, .4, Math.hypot(s - es, (v - ev) * 2.6)); D.push(F.tx, F.ty, 0, l); return [...skin(P, s, v, b <= .5 ? 1 : -1), ...uvR('lijf', a, v), s]; }, true); return [g, D];
+}
 const cache = new Map();
 export const maat = cm => cm / 100 * (1.02 + .62 * Math.exp(-cm / 24)); // ware grootte, alleen de kleinste iets groter zodat je ze op een telefoon nog ziet
 const lang = (P, bl, tl) => { let l = bl + tl; for (let i = 0; i < 8; i++) l += Math.hypot(P[i][0] - P[i + 1][0], P[i][1] - P[i + 1][1]); return l; };
@@ -289,12 +324,12 @@ export function birdKit(sp, kleed = '') {
   const zit = maak(P), poot = new Geo(), yb = legs(poot, P, ar, L, been), vl = maak(Q, 1);
   { const F = frame(Q, 7), lang = been > .2, l = lang ? been * 1.25 : .07; for (const s of [1, -1]) if (lang || ar.vingers) vl.tube([[F.x, F.y - F.b * .7, s * .028, .012], [F.x - l * .8, F.y - F.b * .75, s * .02, .0085], [F.x - l, F.y - F.b * .8, s * .018, .012], [F.x - l - .05, F.y - F.b * .8, s * .016, .003]], (a, b) => uvV('poot', a, b), 5); }
   const span = (L.span ?? ar.span) / 2, tex = new THREE.CanvasTexture(atlas(sp, L, ar)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-  const mat = new THREE.MeshPhongMaterial({ map: tex, specular: L.gl ? 0x3a4048 : 0x1b1c1e, shininess: L.gl ? 26 : 13, bumpMap: tex, bumpScale: .5 }), F5 = frame(Q, 5.1), nekL = Math.hypot(P[2][0] - P[5][0], P[2][1] - P[5][1]), bereik = Math.min(1.75, .75 + been * 1.2 + nekL * .5);
-  k = { sp, key, kleed, ar, L, schaal: maat(sp.cm) / lang(P, (L.bill?.[0] ?? .06), tl), zit: zit.build(P, bereik), dob: null, poot: loopbaar(poot.build(P), yb, been, poot.s), heup: [frame(P, 6.3), frame(Q, 6.3)].map(f => [f.x, f.y - f.b * .55]), been, vlieg: vl.build(Q), R: vlerk(span, 1, ar, L), Li: vlerk(span, -1, ar, L), half: span, mat, tex, voet: yb, schouder: [F5.x - .02, F5.y + F5.t * .5, F5.w * .55], n: 0, buk: Math.min(.55, been * .9 + (ar.hel > 30 ? .1 : 0)) };
+  const fijn = sp.cm < 17 ? 1.25 : sp.cm < 30 ? 1.05 : sp.cm < 60 ? .85 : .7, mat = veermat(tex, fijn, !!L.gl), dmat = veermat(tex, fijn, !!L.gl, L.dons ?? (ar.uil ? .04 : ar.broek ? .026 : ar.water ? .013 : sp.cm < 20 ? .03 : .022)), dg = (S, morf, vl) => { const [g, D] = donslaag(S, ar, vl), q = g.build(S, morf); q.setAttribute('aD', new THREE.Float32BufferAttribute(D, 4)); return q; }, F5 = frame(Q, 5.1), nekL = Math.hypot(P[2][0] - P[5][0], P[2][1] - P[5][1]), bereik = Math.min(1.75, .75 + been * 1.2 + nekL * .5);
+  k = { sp, key, kleed, ar, L, schaal: maat(sp.cm) / lang(P, (L.bill?.[0] ?? .06), tl), zit: zit.build(P, bereik), dob: null, poot: loopbaar(poot.build(P), yb, been, poot.s), heup: [frame(P, 6.3), frame(Q, 6.3)].map(f => [f.x, f.y - f.b * .55]), been, vlieg: vl.build(Q), R: vlerk(span, 1, ar, L), Li: vlerk(span, -1, ar, L), half: span, mat, dmat, dons: { zit: () => dg(P, bereik), dob: () => dg(W, .5), vl: () => dg(Q, 0, 1) }, dgeo: {}, tex, voet: yb, schouder: [F5.x - .02, F5.y + F5.t * .5, F5.w * .55], n: 0, buk: Math.min(.55, been * .9 + (ar.hel > 30 ? .1 : 0)) };
   if (W) { k.dob = maak(W).build(W, .5); const F = frame(W, 6); k.water = F.y - F.b * (1 - (ar.water ?? .3) * 1.1); }
-  cache.set(key, k); return k;
+  mat.bumpScale = k.schaal * .011; cache.set(key, k); return k;
 }
-export function dropKit(k) { if (!k || k.n > 0) return; for (const g of [k.zit, k.dob, k.poot, k.vlieg, k.R, k.Li]) g?.dispose(); k.tex.dispose(); k.mat.dispose(); cache.delete(k.key); }
+export function dropKit(k) { if (!k || k.n > 0) return; for (const g of [k.zit, k.dob, k.poot, k.vlieg, k.R, k.Li]) g?.dispose(); for (const g in k.dgeo) k.dgeo[g].dispose(); k.dmat.dispose(); k.tex.dispose(); k.mat.dispose(); cache.delete(k.key); }
 export const klaarKit = (sp, kleed = '') => cache.has(sp.id + (sp.look[kleed] ? kleed : ''));
 
 const HEET = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
@@ -308,6 +343,9 @@ export class BirdMesh extends THREE.Group {
     this.vl = new THREE.Group(); this.vl.add(new THREE.Mesh(k.vlieg, k.mat)); this.vPoot = new THREE.Mesh(k.poot, k.mat); this.vPoot.position.set(k.heup[1][0] - k.heup[0][0], k.heup[1][1] - k.heup[0][1], 0); this.vPoot.visible = false; this.vl.add(this.vPoot); this.pas = 0; this.steek = 0; this.vleugels = [];
     for (const [side, W] of [[1, k.R], [-1, k.Li]]) { const s = new THREE.Bone(), e = new THREE.Bone(), q = new THREE.SkinnedMesh(W, k.mat), z = side * k.half * .46; s.position.set(k.schouder[0], k.schouder[1], side * k.schouder[2]); e.position.z = z; s.add(e); this.vl.add(s, q); q.bind(new THREE.Skeleton([s, e], [new THREE.Matrix4(), new THREE.Matrix4().makeTranslation(0, 0, -z)]), new THREE.Matrix4()); q.boundingSphere = W.boundingSphere; this.vleugels.push([s, e, side, q]); }
     this.lijf.add(this.zit, this.vl); this.traverse(o => { if (o.isMesh) o.castShadow = true; }); this.houding('grond');
+  }
+  donzig(aan) { // vacht aan of uit; pas gemaakt als een vogel groot in beeld komt
+    if (!aan && !this.laag) return; const k = this.kit, w = this.vl.visible ? 'vl' : this.mDob?.visible ? 'dob' : 'zit'; this.laag ??= {}; if (aan && !this.laag[w]) { const g = k.dgeo[w] ??= k.dons[w](), m = new THREE.InstancedMesh(g, k.dmat, DONS), E = new THREE.Matrix4(); for (let i = 0; i < DONS; i++) m.setMatrixAt(i, E); m.frustumCulled = false; const b = { vl: this.vl.children[0], dob: this.mDob, zit: this.mZit }[w]; if (b.morphTargetInfluences) m.morphTargetInfluences = b.morphTargetInfluences; b.add(m); m.userData.dons = 1; m.receiveShadow = true; this.laag[w] = m; } for (const q in this.laag) this.laag[q].visible = aan && q === w && !this.isHeet;
   }
   houding(h) { // grond · water · tak · stengel · stam · vlucht
     if (this.h === h) return; this.h = h; const k = this.kit, v = h === 'vlucht', w = h === 'water' && this.mDob; this.vl.visible = v; this.zit.visible = !v; this.mPoot.visible = h !== 'water' && h !== 'stam'; this.kantel.visible = !w; if (this.mDob) this.mDob.visible = !!w;
@@ -329,21 +367,21 @@ export class BirdMesh extends THREE.Group {
   klap(t, kracht = 1, zweef = 0, dicht = 0) { const a = Math.sin(t) * .78 * kracht + .1 + zweef, b = Math.sin(t - .95) * .6 * kracht - .1 + zweef * .3, vouw = Math.max(0, Math.cos(t)) * .28 * kracht; for (const [s, e, side] of this.vleugels) { s.rotation.x = -side * a; e.rotation.x = -side * b; s.rotation.y = side * (vouw * .35 - dicht * 1.12); e.rotation.y = -side * (.06 + vouw + dicht * .3); s.rotation.z = -dicht * .12; if (dicht) { s.rotation.x *= 1 - dicht; e.rotation.x *= 1 - dicht; } } }
   kaal() { this.landing(0); this.klap(0, 0, 0) }
   pik(a) { this.buk = Math.max(0, Math.min(1, a)); this.kantel.rotation.z = this.basis - this.kit.buk * this.buk; }
-  heet(aan) { this.traverse(o => { if (o.isMesh && o !== this.tak) o.material = aan ? HEET : this.kit.mat; }); }
-  weg() { this.removeFromParent(); for (const w of this.vleugels) w[3].skeleton.dispose(); this.kit.n--; if (!this.kit.n) dropKit(this.kit); }
+  heet(aan) { this.isHeet = aan; this.traverse(o => { if (o.userData.dons) o.visible = false; else if (o.isMesh && o !== this.tak) o.material = aan ? HEET : this.kit.mat; }); }
+  weg() { this.removeFromParent(); for (const q in this.laag) this.laag[q].dispose(); for (const w of this.vleugels) w[3].skeleton.dispose(); this.kit.n--; if (!this.kit.n) dropKit(this.kit); }
 }
 
 // ───── plaatjes voor de gids ─────
-let R2, sc2, cam2, plaat = new Map();
+let R2, sc2, cam2, plaat = new Map(), P2D;
 export function plaatje(sp, vlucht = false, kleed = '') {
   const key = sp.id + kleed + (vlucht ? '~' : ''); if (plaat.has(key)) return plaat.get(key);
   if (!R2) {
-    R2 = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); R2.setSize(480, 360, false); R2.toneMapping = THREE.NeutralToneMapping;
-    sc2 = new THREE.Scene(); sc2.add(new THREE.HemisphereLight(0xf4f8ff, 0xa79c80, 2.35)); const d = new THREE.DirectionalLight(0xfff2dc, 2.5); d.position.set(3, 5, 5); sc2.add(d); cam2 = new THREE.PerspectiveCamera(16, 4 / 3, .1, 50);
+    R2 = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); R2.setSize(1280, 960, false); P2D = document.createElement('canvas'); P2D.width = 640; P2D.height = 480; R2.toneMapping = THREE.NeutralToneMapping;
+    sc2 = new THREE.Scene(); sc2.add(new THREE.HemisphereLight(0xf4f8ff, 0x9a8f74, 1.9)); const d = new THREE.DirectionalLight(0xfff0d8, 3.3); d.position.set(3, 5, 5); sc2.add(d); cam2 = new THREE.PerspectiveCamera(16, 4 / 3, .1, 50);
   }
-  const m = new BirdMesh(sp, kleed); m.lijf.scale.setScalar(1); m.houding(vlucht ? 'vlucht' : m.kit.ar.water && m.kit.ar.water !== .15 && (m.kit.been < .13 || ['fuut', 'duiker'].includes(sp.fam)) && !['meeuw', 'kleinm', 'stern', 'gent', 'alk', 'storm', 'jager', 'stormv'].includes(sp.arch) && /\/water/.test(sp.plek) ? 'water' : 'grond'); m.draai = m.draaiDoel = m.kit.ar.uil ? -.38 : -.16; m.leef(1);
+  const m = new BirdMesh(sp, kleed); m.lijf.scale.setScalar(1); const bs = m.kit.mat.bumpScale; m.kit.mat.bumpScale = .011; m.houding(vlucht ? 'vlucht' : m.kit.ar.water && m.kit.ar.water !== .15 && (m.kit.been < .13 || ['fuut', 'duiker'].includes(sp.fam)) && !['meeuw', 'kleinm', 'stern', 'gent', 'alk', 'storm', 'jager', 'stormv'].includes(sp.arch) && /\/water/.test(sp.plek) ? 'water' : 'grond'); m.draai = m.draaiDoel = m.kit.ar.uil ? -.38 : -.16; m.leef(1);
   if (vlucht) { m.klap(.35, .55); m.rotation.set(.95, .5, 0); } else m.rotation.y = -.38;
-  let stam; if (!vlucht && m.kit.ar.hel > 70 && !m.kit.ar.uil && /stam/.test(sp.plek)) { m.houding('stam'); m.rotation.y = -.3; stam = new THREE.Mesh(new THREE.CylinderGeometry(.16, .17, 1.9, 14), new THREE.MeshLambertMaterial({ color: 0x7a6750 })); stam.position.set(m.kit.ar.D * .5 + .15, .1, 0); m.add(stam); }
-  sc2.add(m); m.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(stam ? m.lijf : m, true), c = bx.getCenter(new THREE.Vector3()), s = bx.getSize(new THREE.Vector3()), d = Math.max(s.y * 1.12, s.x * .82, .3) / 2 / Math.tan(8 * Math.PI / 180) + s.z / 2;
-  cam2.position.set(c.x, c.y + d * .07, c.z + d); cam2.lookAt(c); R2.render(sc2, cam2); const u = R2.domElement.toDataURL('image/webp', .86); m.weg(); if (plaat.size > 500) plaat.clear(); plaat.set(key, u); return u;
+  let stam; if (!vlucht && m.kit.ar.hel > 70 && !m.kit.ar.uil && /stam/.test(sp.plek)) { m.houding('stam'); m.rotation.y = -.3; stam = new THREE.Mesh(new THREE.CylinderGeometry(.16, .17, 1.9, 14), new THREE.MeshLambertMaterial({ color: 0x7a6750 })); stam.position.set(m.kit.ar.D * .5 + .19, .1, 0); m.add(stam); }
+  sc2.add(m); m.updateMatrixWorld(true); const bx = new THREE.Box3(); m.traverseVisible(o => { if (o.isMesh && !o.userData.dons && o !== stam) bx.union(new THREE.Box3().setFromObject(o, true)); }); const c = bx.getCenter(new THREE.Vector3()), s = bx.getSize(new THREE.Vector3()), d = Math.max(s.y * 1.12, s.x * .82, .3) / 2 / Math.tan(8 * Math.PI / 180) + s.z / 2;
+  cam2.position.set(c.x, c.y + d * .13, c.z + d); cam2.lookAt(c); m.donzig(true); R2.render(sc2, cam2); const x2 = P2D.getContext('2d'); x2.clearRect(0, 0, 640, 480); x2.imageSmoothingQuality = 'high'; x2.drawImage(R2.domElement, 0, 0, 640, 480); const u = P2D.toDataURL('image/webp', .88); m.kit.mat.bumpScale = bs; m.weg(); if (plaat.size > 500) plaat.clear(); plaat.set(key, u); return u;
 }
