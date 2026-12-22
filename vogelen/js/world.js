@@ -84,7 +84,7 @@ export const WEGEN = [
   [1.5, [[-180, 420], [60, 470], [310, rivierZ(300) - 80], [560, 480], [760, 420]]], [1.5, [[1500, -1275], [1500, -1392]]], [1.5, [[1130, 40], [1250, -250], [1120, -720]]],
   [1.5, [[-240, -1668], [-190, -1760], [-420, -1850], [-600, -1840]]], [1.5, [[-190, -1760], [100, -1840], [340, -1850]]], [1.5, [[-190, -1760], [-150, -1985]]],
   ...straat,
-].map(([w, p]) => { const c = new THREE.CatmullRomCurve3(p.map(p => new THREE.Vector3(p[0], 0, p[1])), false, 'centripetal'), l = c.getSpacedPoints(Math.ceil(c.getLength() / 5)).map(p => [p.x, p.z]); l.w = w; return l; });
+].map(([w, p]) => { const c = new THREE.CatmullRomCurve3(p.map(p => new THREE.Vector3(p[0], 0, p[1])), false, 'centripetal'), l = c.getSpacedPoints(Math.ceil(c.getLength() / 5)).map(({ x, z }) => { for (const b of BRUGGEN) if (Math.abs(x - b) < 14) x += (b - x) * ss(88, 56, Math.abs(z - rivierZ(b))); return [x, z]; }); l.w = w; return l; }); // recht over de brug, midden tussen de leuningen
 const wegSet = new Set(); for (const w of WEGEN) for (const [x, z] of w) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) wegSet.add((Math.round(x / 4) + a) * 4096 + Math.round(z / 4) + b);
 export const opWeg = (x, z) => wegSet.has(Math.round(x / 4) * 4096 + Math.round(z / 4));
 const bijBrug = (x, z) => BRUGGEN.some(b => Math.abs(x - b) < 6 && Math.abs(z - rivierZ(b)) < 64);
