@@ -1,5 +1,5 @@
 // Alles wat de wereld laat leven: voertuigen, verkeer, wandelaars, vogelaars bij meldingen, de boswachter, geld en klussen.
-import { Mens, oog, vul } from './mens.js';
+import { Mens, oog, vul, mode } from './mens.js';
 import * as G from './game.js';
 import { SPECIES, BY_ID, gewicht, inMaand } from './species.js';
 import { zone, grond, loopHoogte, nat as nattig, opWeg, PLEKKEN, NET, dichtstbij, route, GEUL, HALF, STAD, DORP } from './world.js';
@@ -191,6 +191,6 @@ haak.begin = () => {
   haak.verhaalBegin?.();
 };
 let lgT = 0; haak.stap = dt => {
-  tijd += dt; if ((lgT -= dt) < 0) { lgT = .5; meerVerkeer(tijd < 4); meerVolk(); vogelaars(); mo.glans(cl(G.dag * 1.15 + .03)); vul(G.dag, G.uit.g === 'warmte'); mo.licht.color.setScalar(G.dag < .5 ? 1.25 : .62); for (const v of voertuigen) if (v !== P.voertuig) v.m.visible = af(v.x, v.z, P.x, P.z) < 700; }
+  tijd += dt; if ((lgT -= dt) < 0) { lgT = .5; meerVerkeer(tijd < 4); meerVolk(); vogelaars(); mo.glans(cl(G.dag * 1.15 + .03)); vul(G.dag, G.uit.g === 'warmte'); mode.koud = [11, 12, 1, 2].includes(G.maand()); mo.licht.color.setScalar(G.dag < .5 ? 1.25 : .62); for (const v of voertuigen) if (v !== P.voertuig) v.m.visible = af(v.x, v.z, P.x, P.z) < 700; }
   verkeerStap(dt); volkStap(dt); tips.stap(dt); vogelaarsStap(dt); boswachter(dt); klusStap(dt); telMee(dt); ontdek(dt); navStap(dt); G.W.kudde.stap(dt, P); massief(); G.W.kudde.bij(P, G.W.los); haak.verhaal?.(dt); speler(dt);
 };
