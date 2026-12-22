@@ -144,7 +144,7 @@ export const WINKEL = [
   { id: 'ebike', naam: 'E-bike', prijs: 260, wat: 'Je fiets gaat bijna anderhalf keer zo snel.' }, { id: 'kijker', naam: 'Verrekijker 12×50', prijs: 280, wat: 'Meer vergroting en een rustiger beeld.' }, { id: 'jeep', naam: 'Terreinwagen', prijs: 950, wat: 'Van jou. Rijdt ook goed op zand en gras, en je kunt hem overal laten brengen.' },
 ];
 export function koop(id) { const w = WINKEL.find(w => w.id === id); if (!w || S().spul[id] || S().geld < w.prijs) return false; S().geld -= w.prijs; S().spul[id] = 1; spullen(); geluid.tik.kassa(); if (id === 'jeep') roepJeep(); meld('geld', -w.prijs); G.bewaar(); return true; }
-function spullen() { const g = G.GEREEDSCHAP, s = S().spul; if (s.tele) g.camera.fov[1] = 2.6; if (s.kijker) g.kijker.fov = [6.1, 6.1]; }
+function spullen() { const g = G.GEREEDSCHAP, s = S().spul; if (s.tele) g.camera.x[1] = 36; if (s.kijker) g.kijker.x = [10, 26]; }
 
 // ───── ontdekken ─────
 let ontT = 0; function ontdek(dt) { if ((ontT -= dt) > 0) return; ontT = .7; for (const p of PLEKKEN) if (!S().ontdekt[p.id] && af(p.x, p.z, P.x, P.z) < (p.id === 'stad' ? 260 : 95)) { S().ontdekt[p.id] = 1; const n = Object.keys(S().ontdekt).length; meld('ontdekt', p, n); if (n > 1) verdien(15); } }

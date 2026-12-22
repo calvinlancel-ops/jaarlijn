@@ -1,16 +1,25 @@
+import { KLANK } from './klank.js';
 // Vogelzang uit de synthesizer. Notatie per soort:
 //   3300:.1        toon van .1 s         3300>4200:.1   glijdende toon
 //   2400~300:.2@30 triller (±300 Hz, 30×/s)   _.1  stilte     (…)*4  herhalen
 //   voorvoegsel w = rauwer (zaagtand), n = ruis
 let ctx, uit, ruis, omg = {}; export let aan = true;
 export function start() {
-  if (ctx) { ctx.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-  ctx = new A(); const comp = ctx.createDynamicsCompressor(); uit = ctx.createGain(); uit.gain.value = aan ? .9 : 0; uit.connect(comp); comp.connect(ctx.destination);
+  if (ctx) { if (ctx.state !== 'running') ctx.resume().catch(() => { }); hou(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { } // iPhone: ook te horen met het schuifje op stil
+  ctx = new A(); ctx.resume?.().catch?.(() => { }); hou(); const comp = ctx.createDynamicsCompressor(); uit = ctx.createGain(); uit.gain.value = aan ? .9 : 0; uit.connect(comp); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .22; comp.connect(ctx.destination); galm();
   ruis = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate); const d = ruis.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   for (const [k, f, q, t] of [['wind', 380, .4, 'lowpass'], ['zee', 520, .3, 'lowpass'], ['blad', 2600, .4, 'bandpass'], ['krekel', 5200, 14, 'bandpass']]) { const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = ruis; s.loop = true; b.type = t; b.frequency.value = f; b.Q.value = q; g.gain.value = 0; s.connect(b).connect(g).connect(uit); s.start(); omg[k] = g; }
 }
-export function zet(v) { aan = v; if (uit) uit.gain.setTargetAtTime(v ? .9 : 0, ctx.currentTime, .05); }
-export function omgeving(o) { if (ctx) for (const k in omg) omg[k].gain.setTargetAtTime(o[k] ?? 0, ctx.currentTime, .8); }
+// Een stil geluidje dat blijft lopen houdt op oudere iPhones de luidspreker open
+let stilte; function hou() { if (navigator.audioSession || !/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent)) return; if (!stilte) { stilte = new Audio('media/stil.mp3'); stilte.loop = true; stilte.setAttribute('playsinline', ''); } if (stilte.paused && aan) stilte.play().catch(() => { }); }
+for (const n of ['touchend', 'click', 'keydown']) addEventListener(n, () => { if (ctx && (ctx.state !== 'running' || stilte?.paused)) start(); }, { passive: true, capture: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { stilte?.pause(); ctx?.suspend?.().catch?.(() => { }); } else if (ctx) start(); });
+export const staat = () => ctx?.state ?? 'uit';
+// nagalm van bos en verte
+let zaal; function galm() { const n = ctx.sampleRate * 1.1 | 0, b = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { const t = i / n, w = (Math.random() * 2 - 1) * (1 - t) ** 3.2 * (Math.random() < .25 + t ? 1 : .2); l += (w - l) * (.75 - t * .5); d[i] = l * .5; } } const c = ctx.createConvolver(); c.buffer = b; zaal = ctx.createGain(); zaal.connect(c).connect(uit); }
+export function zet(v) { aan = v; if (!v) stilte?.pause(); else hou(); if (uit) uit.gain.setTargetAtTime(v ? .9 : 0, ctx.currentTime, .05); }
+let vlaag = 1; export function omgeving(o) { if (!ctx) return; vlaag += (.35 + Math.random() * 1.3 - vlaag) * .35; for (const k in omg) omg[k].gain.setTargetAtTime((o[k] ?? 0) * (k === 'wind' || k === 'blad' ? vlaag : 1), ctx.currentTime, 1.1); }
 const memo = new Map();
 function ontleed(s) {
   if (memo.has(s)) return memo.get(s); let i = 0; const T = s.match(/\(|\)\*\d+|[^\s()]+/g);
@@ -34,19 +43,26 @@ export function zing(song, vol = 1, pan = 0, ver = 0) {
 const pak = new Map(), klank = new Map(); // pakketten en gedecodeerde fragmenten, elk met een maximum
 const beperk = (m, n) => { while (m.size > n) m.delete(m.keys().next().value); };
 function pakket(n) { let p = pak.get(n); if (p) { pak.delete(n); pak.set(n, p); return p; } p = fetch(`media/g${String(n).padStart(2, '0')}.mp3`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }); p.catch(() => setTimeout(() => pak.delete(n), 20000)); pak.set(n, p); beperk(pak, 7); return p; }
-export const heeft = sp => sp.d?.g?.[2] > 3000;
-export function laad(sp) {
-  if (!ctx || !heeft(sp)) return null; const k = klank.get(sp.id); if (k) { klank.delete(sp.id); klank.set(sp.id, k); return k; } const e = { b: null, fout: false }; klank.set(sp.id, e); beperk(klank, 40);
-  const [n, a, l] = sp.d.g; e.p = pakket(n).then(b => new Promise((ja, nee) => { const p = ctx.decodeAudioData(b.slice(a, a + l), ja, nee); p?.catch?.(() => { }); })).then(b => { e.b = b; }, () => { e.fout = true; setTimeout(() => klank.delete(sp.id), 20000); }); return e;
+export const klanken = sp => KLANK[sp.id] ?? [], heeft = sp => !!KLANK[sp.id];
+const laadEen = (sp, i) => { const id = sp.id + i, k = klank.get(id); if (k) { klank.delete(id); klank.set(id, k); return k; } const [, n, a, l] = KLANK[sp.id][i], e = { b: null, fout: false }; klank.set(id, e); beperk(klank, 48); e.p = pakket(n).then(b => new Promise((ja, nee) => { const p = ctx.decodeAudioData(b.slice(a, a + l), ja, nee); p?.catch?.(() => { }); })).then(b => { e.b = b; }, () => { e.fout = true; setTimeout(() => klank.delete(id), 20000); }); return e; };
+export function laad(sp) { if (ctx && KLANK[sp.id]) KLANK[sp.id].forEach((_, i) => laadEen(sp, i)); }
+const kiesKlank = (sp, soort) => { const L = klanken(sp), g = L.map((k, i) => i).filter(i => L[i][0] === soort), a = g.length ? g : L.map((_, i) => i); return a[Math.random() * a.length | 0]; };
+// Welk stuk van de opname? Zang: hele strofen, tot een zin compleet is. Roep: één of twee korte roepjes
+function stuk(S, soort, D) { const n = S.length / 2; let i = Math.random() * n | 0, a = S[i * 2] / 100, e = a + S[i * 2 + 1] / 100; if (soort === 'z') { while (e - a < 2.2 && i + 1 < n && S[i * 2 + 2] / 100 - e < 1.6) { i++; e = (S[i * 2] + S[i * 2 + 1]) / 100; } while (e - a < 1.6 && i > 0 && i * 2 < S.length) { const p = S.findIndex((v, q) => q % 2 === 0 && v / 100 === a) - 2; if (p < 0) break; a = S[p] / 100; } } else { if (e - a < .5 && i + 1 < n && Math.random() < .6 && S[i * 2 + 2] / 100 - e < 1) { i++; e = (S[i * 2] + S[i * 2 + 1]) / 100; } e = Math.min(e, a + 2.4); } return [Math.max(0, a), Math.min(D, e + .05) - Math.max(0, a)]; }
+const actief = new Set(); export const stemmen = () => actief.size;
+// p: { vol, pan, ver, wet }; v = de vogel, zodat het geluid meedraait als jij draait of loopt. Geeft de duur terug
+export function vogel(sp, soort, p, v = null, lang = 6) {
+  if (!ctx || !aan || ctx.state !== 'running') return 0; if (!KLANK[sp.id]) return zing(sp.song, p.vol * .8, p.pan, p.ver); const i = kiesKlank(sp, soort), e = laadEen(sp, i); if (e.fout) return zing(sp.song, p.vol * .8, p.pan, p.ver); if (!e.b) return 0;
+  const [a, d0] = lang > 8 ? [0, e.b.duration] : stuk(KLANK[sp.id][i][7], soort, e.b.duration), d = Math.min(d0, lang), t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createGain(), g = ctx.createGain(), l = ctx.createBiquadFilter(), w = ctx.createGain(); s.buffer = e.b; s.playbackRate.value = v ? .985 + (v.toon ??= Math.random()) * .03 : 1; l.type = 'lowpass'; let u = null; if (ctx.createStereoPanner) u = ctx.createStereoPanner();
+  f.gain.setValueAtTime(0, t); f.gain.linearRampToValueAtTime(1, t + .025); f.gain.setValueAtTime(1, t + Math.max(.03, d - .16)); f.gain.linearRampToValueAtTime(0, t + d); s.connect(f).connect(l).connect(g); if (u) g.connect(u).connect(uit); else g.connect(uit); g.connect(w).connect(zaal); const h = { v, g, l, u, w }; zetStem(h, p, 0); s.start(t, a, d + .02); actief.add(h); speelt = s; s.onended = () => { actief.delete(h); for (const q of [g, w, u]) q?.disconnect(); }; return d;
 }
-let bezet = 0;
-export function vogel(sp, vol = 1, pan = 0, ver = 0, lang = 4.5) {
-  if (!ctx || !aan || ctx.state !== 'running') return 0; const e = laad(sp); if (!e || e.fout) return zing(sp.song, vol, pan, ver); if (!e.b || (lang < 9 && bezet > 4)) return 0;
-  const s = ctx.createBufferSource(), g = ctx.createGain(), l = ctx.createBiquadFilter(), t = ctx.currentTime, D = Math.min(lang, e.b.duration); s.buffer = e.b; l.type = 'lowpass'; l.frequency.value = 14000 - ver * 9000; g.gain.setValueAtTime(vol * .95, t); g.gain.setValueAtTime(vol * .95, t + Math.max(.05, D - .5)); g.gain.linearRampToValueAtTime(0, t + D); s.connect(g).connect(l); let u = l; if (ctx.createStereoPanner) { u = ctx.createStereoPanner(); u.pan.value = pan; l.connect(u); } u.connect(uit); s.start(t, 0, D); bezet++; s.onended = () => { bezet--; u.disconnect(); }; speelt = s; return D;
-}
+function zetStem(h, p, k) { const t = ctx.currentTime, z = (a, x) => k ? a.setTargetAtTime(x, t, k) : a.setValueAtTime(x, t); z(h.g.gain, p.vol * 2.1); z(h.l.frequency, 15500 - p.ver * 11500); if (h.u) z(h.u.pan, p.pan); z(h.w.gain, p.wet ?? 0); }
+let bijT = 0; export function bij(f) { if (!ctx || ctx.currentTime - bijT < .06) return; bijT = ctx.currentTime; for (const h of actief) if (h.v) zetStem(h, f(h.v), .05); }
 let speelt; export const stil = () => { try { speelt?.stop(); } catch { } };
-// Speel een soort helemaal af in de gids, ook als de opname nog binnen moet komen
-export function speel(sp) { start(); stil(); const e = laad(sp); if (e && !e.b && !e.fout) e.p.then(() => vogel(sp, .9, 0, 0, 9)); else vogel(sp, .9, 0, 0, 9); }
+// Speel een opname helemaal af in de gids, ook als die nog binnen moet komen
+export function speel(sp, soort = 'z') { start(); stil(); const go = () => vogel(sp, soort, { vol: .42, pan: 0, ver: 0, wet: 0 }, null, 9); if (!KLANK[sp.id]) { go(); return; } const L = klanken(sp).map((_, i) => laadEen(sp, i)); Promise.all(L.map(e => e.p)).then(go); }
+// vleugelgeluid: klappende duif, suizende zwaan
+export const klapper = (p, n = 7) => zing(Array(n).fill('n1500:.022 _.075').join(' '), p.vol * 1.6, p.pan, p.ver), suis = p => zing('n620:.16', p.vol * .8, p.pan, p.ver);
 // ───── motor ─────
 let mot; export function motor(v, soort = 'auto') { // v: 0…1, null = uit
   if (!ctx) return; if (v === null) { if (mot) { mot.g.gain.setTargetAtTime(0, ctx.currentTime, .15); const m = mot; mot = null; setTimeout(() => { m.o.stop(); m.p.stop(); m.g.disconnect(); }, 900); } return; }
