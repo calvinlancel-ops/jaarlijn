@@ -17,13 +17,19 @@ function gemiddeld(t, cx, cy, nx, ny) { // gemiddelde (lineaire) kleur van een v
 }
 // ───── shaders ─────
 const RUIS = '#ifndef KORREL\n#define KORREL .3\n#endif\nuniform vec4 uGat;\nfloat ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }\n';
+// reliëf: hoogte in meters per beeldpunt wordt een kanteling van het vlak, zodat licht en schaduw in voegen, schors en zand vallen
+export const RELIEF = `
+#ifndef RELIEF_K
+#define RELIEF_K 40.
+#endif
+float gH = 0.; vec3 relief(vec3 p, vec3 n, float h) { vec3 sx = dFdx(p), sy = dFdy(p), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1); vec2 dh = vec2(dFdx(h), dFdy(h)) * smoothstep(RELIEF_K, RELIEF_K * .15, length(p)); vec3 g = sign(det) * (dh.x * r1 + dh.y * r2); float ad = abs(det); g *= min(1., ad * 1.3 / max(1e-12, length(g))); return normalize(ad * n - g); }
+`, RELIEF_N = '#include <normal_fragment_maps>\n normal = relief(-vViewPosition, normal, gH);';
 const GAT = 'if (uGat.w > 0. && vViewPosition.z < uGat.z && smoothstep(uGat.w * 1.5, uGat.w * .6, distance(gl_FragCoord.xy, uGat.xy)) > ign(gl_FragCoord.xy + 3.)) discard;\n';
 const DEKKING = `#ifdef USE_MAP
   vec4 sampledDiffuseColor = texture2D(map, vMapUv); { vec2 q = vMapUv * vec2(textureSize(map, 0)); float l = max(0., .5 * log2(max(dot(dFdx(q), dFdx(q)), dot(dFdy(q), dFdy(q))))); sampledDiffuseColor.a = min(1., sampledDiffuseColor.a * (1. + l * KORREL)); } diffuseColor *= sampledDiffuseColor;
-#endif`, BLAADJES = `
- { vec2 cg = vec2(3., 2.), cl = fract(vMapUv * cg), c0 = floor(vMapUv * cg); vec3 fi = texture2D(map, (c0 + .12 + .76 * fract(cl * 2.6 + .37)) / cg).rgb; float lg = dot(fi, vec3(.3, .6, .1)), nb = smoothstep(34., 9., vViewPosition.z); diffuseColor.rgb *= mix(1., .62 + 2.1 * lg, nb * .8); }`;
+#endif`;
 const DOORSCHIJN = `#include <lights_fragment_end>
-  { vec3 zv = normalize((viewMatrix * vec4(uZon, 0.)).xyz); reflectedLight.directDiffuse += diffuseColor.rgb * uZonK * pow(max(dot(-normalize(vViewPosition), zv), 0.), 4.) * .3; }`;
+  { vec3 zv = normalize((viewMatrix * vec4(uZon, 0.)).xyz); reflectedLight.directDiffuse += diffuseColor.rgb * uZonK * (pow(max(dot(-normalize(vViewPosition), zv), 0.), 4.) * .3 + max(0., .55 - .45 * dot(normal, zv)) * .075); }`;
 const ENKEL = THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0');
 // wiegen: hele plant buigt mee, blad trilt extra
 export function groen(map, sway, opt = {}, o = {}) {
@@ -38,8 +44,9 @@ export function groen(map, sway, opt = {}, o = {}) {
       ${o.tril ? 'transformed += vec3(sin(uT*4.1 + position.x*3. + position.y*2. + wp.x), sin(uT*3.3 + position.z*3. + wp.y), cos(uT*3.7 + position.y*3.)) * .022 * uv2w;' : ''}
       vD = distance(wp, uMid) - uLod;
       #endif`).replace('void main() {', (o.tril ? 'attribute float uv2w;\n' : '') + 'void main() { vD = -99.;');
-    s.fragmentShader = RUIS + 'uniform vec3 uZon, uZonK; varying float vD;\n' + s.fragmentShader.replace('#include <map_fragment>', GAT + (o.lod ? 'if (smoothstep(1.5, -1.5, vD) < ign(gl_FragCoord.xy)) discard;\n' : '') + (blad ? DEKKING + (o.tril ? BLAADJES + '\n { vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); if (abs(dot(fn, normalize(vViewPosition))) < .14 + .26 * ign(gl_FragCoord.xy + 7.)) discard; }' : '') : '#include <map_fragment>')); if (o.tril) s.fragmentShader = '#define KORREL .12\n' + s.fragmentShader;
+    s.fragmentShader = RUIS + 'uniform vec3 uZon, uZonK; varying float vD;\n' + s.fragmentShader.replace('#include <map_fragment>', GAT + (o.zacht ? '{ float vt = fract(vMapUv.y * 2.); if (vt < .3 && ign(gl_FragCoord.xy + 5.) > vt / .3 + .12) discard; }\n' : '') + (o.lod ? 'if (smoothstep(1.5, -1.5, vD) < ign(gl_FragCoord.xy)) discard;\n' : '') + (blad ? DEKKING + (o.tril ? '\n { vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); if (abs(dot(fn, normalize(vViewPosition))) < .14 + .26 * ign(gl_FragCoord.xy + 7.)) discard; }' : '') : '#include <map_fragment>')); if (o.tril) s.fragmentShader = '#define KORREL .12\n' + s.fragmentShader;
     if (blad) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', ENKEL).replace('#include <lights_fragment_end>', DOORSCHIJN);
+    if (o.hout) s.fragmentShader = RELIEF + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n gH = dot(texture2D(map, vMapUv).rgb, vec3(.33)) * .05;').replace('#include <normal_fragment_maps>', RELIEF_N);
     if (o.bloei) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '\n#ifdef USE_COLOR\n diffuseColor.rgb *= mix(vec3(.9), vColor, smoothstep(.3, .5, min(diffuseColor.r, diffuseColor.b)));\n#endif\n#ifdef USE_INSTANCING_COLOR\n#ifndef USE_COLOR\n diffuseColor.rgb *= mix(vec3(.9), vColor, smoothstep(.3, .5, min(diffuseColor.r, diffuseColor.b)));\n#endif\n#endif\n'); // alleen de bloem krijgt de kleur
   }; m.customProgramCacheKey = () => 'g' + sway + JSON.stringify(o); return m;
 }
@@ -60,12 +67,17 @@ class Vlecht { // verzamelt vierhoeken en buizen
     let o = this.p.length / 3, v = v0; const T = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3(); P.forEach((q, j) => { T.copy(P[Math.min(P.length - 1, j + 1)]).sub(P[Math.max(0, j - 1)]).normalize(); A.set(1, 0, .01).cross(T); if (A.lengthSq() < .05) A.set(0, 0, 1).cross(T); A.normalize(); B.copy(T).cross(A); if (j) v += q.distanceTo(P[j - 1]) * vs;
       for (let a = 0; a <= k; a++) { const h = a / k * 6.2832, c = Math.cos(h), s = Math.sin(h), nx = A.x * c + B.x * s, ny = A.y * c + B.y * s, nz = A.z * c + B.z * s; this.p.push(q.x + nx * r[j], q.y + ny * r[j], q.z + nz * r[j]); this.n.push(nx, ny, nz); this.u.push(a / k * Math.max(1, Math.round(r[0] * 5)), v); const l = cl(.75 + q.y * .05, .6, 1); this.c.push(l, l, l); this.w.push(0); if (j && a) { const e = o + j * (k + 1) + a; this.i.push(e - k - 2, e - 1, e - k - 1, e - k - 1, e - 1, e); } } });
   }
-  kaart(q, op, zij, m, cel, K, ao) { // takkaart: steel op q, groeit langs op
-    const o = this.p.length / 3, [cx, cy] = cel, e = .004; for (const [a, b] of [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1]]) { const x = q.x + zij.x * a * m + op.x * b * m, y = q.y + zij.y * a * m + op.y * b * m, z = q.z + zij.z * a * m + op.z * b * m; this.p.push(x, y, z); let nx = x / K.r, ny = (y - K.cy) / K.ch + .3, nz = z / K.r, l = Math.hypot(nx, ny, nz) || 1; this.n.push(nx / l, ny / l, nz / l); this.u.push((cx + e + (a + .5) * (1 - 2 * e)) / 3, 1 - (cy + 1 - e - b * (1 - 2 * e)) / 2); const d = cl(Math.hypot(x / K.r, (y - K.cy) / K.ch, z / K.r)), g = ao * mix(.42, 1.1, d * d) * mix(.78, 1.08, cl((y - K.cy) / K.ch * .5 + .5)); this.c.push(g, g, g); this.w.push(b); } this.i.push(o, o + 1, o + 2, o, o + 2, o + 3);
+  kaart(q, op, zij, m, cel, K, ao, tint = [1, 1, 1]) { // takkaart: steel op q, groeit langs op
+    const o = this.p.length / 3, [cx, cy] = cel, e = .004; for (const [a, b] of [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1]]) { const x = q.x + zij.x * a * m + op.x * b * m, y = q.y + zij.y * a * m + op.y * b * m, z = q.z + zij.z * a * m + op.z * b * m; this.p.push(x, y, z); let nx = x / K.r, ny = (y - K.cy) / K.ch + .3, nz = z / K.r, l = Math.hypot(nx, ny, nz) || 1; this.n.push(nx / l, ny / l, nz / l); this.u.push((cx + e + (tint[3] ? .5 - a : a + .5) * (1 - 2 * e)) / 3, 1 - (cy + 1 - e - b * (1 - 2 * e)) / 2); const d = cl(Math.hypot(x / K.r, (y - K.cy) / K.ch, z / K.r)), g = ao * mix(.42, 1.1, d * d) * mix(.78, 1.08, cl((y - K.cy) / K.ch * .5 + .5)); this.c.push(g * tint[0], g * tint[1], g * tint[2]); this.w.push(b); } this.i.push(o, o + 1, o + 2, o, o + 2, o + 3);
   }
   klaar() { const g = new THREE.BufferGeometry(), f = (n, a, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); f('position', this.p, 3); f('normal', this.n, 3); f('uv', this.u, 2); f('color', this.c, 3); f('uv2w', this.w, 1); g.setIndex(this.i); return g; }
 }
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
+export function haag(l = 1.25, h = 1.15, b = .6, zaad = 1) { // stuk geschoren heg: korte takjes die naar buiten steken
+  let s = zaad * 7919 + 17; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, L = new Vlecht(), K = { r: .75, cy: h * .45, ch: h * .75 };
+  for (let i = 0; i < 64; i++) { const v = i % 8, zij = v < 3 ? -1 : v < 6 ? 1 : 0, x = (R() - .5) * l, y = zij ? R() * h * .92 : h * .86, z = zij ? zij * b * .3 : (R() - .5) * b * .8, op = V((R() - .5) * .9, zij ? .55 + R() * .5 : 1, zij * (.5 + R() * .3)).normalize(), o = L.p.length / 3; const zijw = V(R() - .5, (R() - .5) * .3, R() - .5).cross(op).normalize(); L.kaart(V(x, y, z).addScaledVector(op, -.14), op, zijw, .42 + R() * .12, [0, 1], K, 1, [1 + (R() - .5) * .15, 1, 1, R() < .5]); for (let q = 0; q < 4; q++) { const lz = zij * .9, ly = zij ? .5 : 1, n = Math.hypot(lz, ly); L.n[(o + q) * 3] = (R() - .5) * .3; L.n[(o + q) * 3 + 1] = ly / n; L.n[(o + q) * 3 + 2] = lz / n; const g = mix(.5, 1.05, cl(L.p[(o + q) * 3 + 1] / h)); for (let c = 0; c < 3; c++) L.c[(o + q) * 3 + c] = g; } }
+  return L.klaar();
+}
 export const KROON = { // straal, midden, halve hoogte, stamstraal; cel in de bladplaat
   loof: { r: 3.3, cy: 7, ch: 3, sr: .27, cel: [0, 0], n: 84, k: 3, m: 1.6, schors: 'oak', van: 3.6, op: .35 }, berk: { r: 1.9, cy: 6.4, ch: 3.2, sr: .12, cel: [1, 0], n: 54, k: 3, m: 1.12, schors: 'birch', van: 3.1, op: -.25 },
   den: { r: 2.4, cy: 9.2, ch: 2, sr: .2, cel: [1, 1], n: 38, k: 3, m: 1.25, schors: 'pine', van: 6.6, op: .5 }, wilg: { r: 1.7, cy: 3.3, ch: 1.5, sr: .42, cel: [2, 0], n: 34, k: 2, m: 1.25, schors: 'willow', van: 2, op: .7 },
@@ -77,9 +89,9 @@ function maakBoom(t, zaad) {
   const tak = (a, b, r0, r1, k = 4, hang = .3) => { const m = a.clone().lerp(b, .5).add(V((R() - .5) * .3, hang * a.distanceTo(b) * .25, (R() - .5) * .3)); H.buis([a, m, b], [r0, (r0 + r1) / 2, r1], k); };
   const G = 5 + (zaad % 2), hoofd = []; if (!laag && t !== 'wilg') for (let g = 0; g < G + 2; g++) { const h = g * 2.4 + zaad, f = g / (G + 1), y0 = mix(K.van, top - .8, f), rr = K.r * mix(.5, .28, f), e = V(Math.cos(h) * rr, y0 + mix(1.5, 1.1, f) * K.ch / 3, Math.sin(h) * rr); tak(kr(y0), e, K.sr * mix(.55, .3, f), K.sr * .2, 5); hoofd.push(e); }
   for (let i = 0; i < K.n; i++) {
-    const v = 1 - 2 * (i + .5) / K.n, h = i * 2.399 + zaad, q = Math.sqrt(1 - v * v), d = mix(.48, .84, R()) * (t === 'loof' || t === 'berk' || t === 'struik' ? 1 + .17 * Math.sin(h * 3 + zaad * 1.7 + v * 2.2) + .11 * Math.sin(v * 7 + zaad) : 1); if (laag && v < -.35) continue; const uit = V(Math.cos(h) * q, v, Math.sin(h) * q), e = V(uit.x * K.r * d, K.cy + v * K.ch * d, uit.z * K.r * d); if (t === 'den') e.y = K.cy + Math.round(v * 2.4) / 2.4 * K.ch * d;
+    const v = 1 - 2 * (i + .5) / K.n, h = i * 2.399 + zaad, q = Math.sqrt(1 - v * v), d = mix(.5, .98, Math.sqrt(R())) * (t === 'loof' || t === 'berk' || t === 'struik' ? 1 + .17 * Math.sin(h * 3 + zaad * 1.7 + v * 2.2) + .11 * Math.sin(v * 7 + zaad) : 1); if (laag && v < -.35) continue; const uit = V(Math.cos(h) * q, v, Math.sin(h) * q), e = V(uit.x * K.r * d, K.cy + v * K.ch * d, uit.z * K.r * d); if (t === 'den') e.y = K.cy + Math.round(v * 2.4) / 2.4 * K.ch * d;
     if (!laag) { const b = hoofd.length ? hoofd.reduce((a, c) => c.distanceTo(e) + (c.y > e.y + .4 ? 1.5 : 0) < a.distanceTo(e) + (a.y > e.y + .4 ? 1.5 : 0) ? c : a) : V(uit.x * .25, 2.4, uit.z * .25); tak(b, e, K.sr * (t === 'wilg' ? .1 : .18), .015, 3); }
-    for (let k = 0; k < K.k; k++) { const op = uit.clone().add(V((R() - .5) * 1.1, K.op + (R() - .5) * .5, (R() - .5) * 1.1)).normalize(); if (t === 'den') { op.y *= .45; op.normalize(); } const x = V(R() - .5, R() - .5, R() - .5).cross(op).normalize(), m = K.m * mix(.8, 1.2, R()); L.kaart(e.clone().addScaledVector(op, -m * .38), op, x, m, K.cel, K, mix(.88, 1.1, R())); }
+    for (let k = 0; k < K.k; k++) { const op = uit.clone().add(V((R() - .5) * 1.1, K.op + (R() - .5) * .5, (R() - .5) * 1.1)).normalize(); if (t === 'den') { op.y *= .45; op.normalize(); } const x = V(R() - .5, R() - .5, R() - .5).cross(op).normalize(), m = K.m * mix(.8, 1.2, R()); L.kaart(e.clone().addScaledVector(op, -m * .38), op, x, m, K.cel, K, mix(.86, 1.12, R()), [1 + (R() - .5) * .22, 1 + (R() - .5) * .08, 1 + (R() - .5) * .2, R() < .5]); }
   }
   // kale uitstekende takjes: hier zitten de vogels
   for (let i = 0; i < 10; i++) { const h = i * 2.399 + 1 + zaad * .7, v = laag ? mix(.72, 1, R()) : mix(-.15, .82, i / 9), q = Math.sqrt(Math.max(.02, 1 - v * v)), f = laag ? 1.12 : 1.1, e = V(Math.cos(h) * q * K.r * f, K.cy + v * K.ch * f + (laag ? .12 : 0), Math.sin(h) * q * K.r * f), a = e.clone().sub(V(0, K.cy, 0)).multiplyScalar(.45).add(V(0, K.cy - (laag ? .3 : 0), 0)); H.buis([a, a.clone().lerp(e, .6).add(V(0, .08, 0)), e, e.clone().add(V(Math.cos(h) * .16, .1, Math.sin(h) * .16))], [.035, .022, .014, .005], 4); zit.push(e.clone().lerp(a, .06).add(V(0, .015, 0))); }
@@ -117,21 +129,22 @@ export function halm(k, w, h, n, buig = 0) { // gekruiste kaarten uit de halmenp
   const p = [], nn = [], u = [], ix = [], [cx, cy] = HALM[k], e = .004; for (let i = 0; i < n; i++) { const a = i / n * Math.PI + .3, c = Math.cos(a), s = Math.sin(a), o = p.length / 3, b = buig * (i % 2 ? 1 : -1); for (const [q, t] of [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1]]) { p.push(c * w * q - s * b * t, h * t, s * w * q + c * b * t); nn.push(0, 1, 0); u.push((cx + e + (q + .5) * (1 - 2 * e)) / 2, 1 - (cy + 1 - e - t * (1 - 2 * e)) / 2); } ix.push(o, o + 1, o + 2, o, o + 2, o + 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); return g;
 }
-export function halmKleur(m, k, doel, f = 1) { const g = gemiddeld(plaat('halmen'), ...HALM[k], 2, 2); m.color.setRGB(Math.min(3, doel.r / g.r) * f, Math.min(3, doel.g / g.g) * f, Math.min(3, doel.b / g.b) * f); }
+export function halmKleur(m, k, doel, f = 1) { const g = gemiddeld(plaat('halmen'), ...HALM[k], 2, 2); const v = (a, b) => Math.min(k === 'gras' || k === 'helm' ? 2.1 : 3, (a / b) ** .8) * f; m.color.setRGB(v(doel.r, g.r), v(doel.g, g.g), v(doel.b, g.b)); }
 // ───── grond ─────
 export function grondMat() {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = s => { GROND.forEach((n, i) => s.uniforms['tG' + i] = { value: plaat(n, { ruw: 1 }) }); s.uniforms.tG4 = { value: plaat('klinkers') };
     s.vertexShader = 'attribute vec4 aG; varying vec4 vG; varying vec3 vP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vG = aG; vP = position;');
-    s.fragmentShader = 'uniform sampler2D tG0, tG1, tG2, tG3, tG4; varying vec4 vG; varying vec3 vP;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    s.fragmentShader = 'uniform sampler2D tG0, tG1, tG2, tG3, tG4; varying vec4 vG; varying vec3 vP;\n' + RELIEF + s.fragmentShader.replace('#include <normal_fragment_maps>', RELIEF_N).replace('#include <color_fragment>', `#include <color_fragment>
       { vec2 p = vP.xz; vec3 gr = texture2D(tG0, p / 2.3).rgb, bl = texture2D(tG1, p / 2.1).rgb, za = texture2D(tG2, p / 3.1).rgb, aa = texture2D(tG3, p / 2.7).rgb;
       gr = mix(gr, texture2D(tG0, p.yx / 7.9 + .37).rgb, .4); aa = mix(aa, texture2D(tG3, p.yx / 9.7).rgb, .4); za = mix(za, texture2D(tG2, p.yx / 11.3).rgb, .35);
       float pv = clamp(vG.w - 1., 0., 1.); vec4 w = clamp(vG, 0., 1.); vec4 hh = vec4(gr.g, bl.g, za.g, aa.g) * .55 + w; float mh = max(max(hh.x, hh.y), max(hh.z, hh.w)) - .22; w = max(hh - mh, 0.) * step(.01, w); w /= max(1e-3, w.x + w.y + w.z + w.w);
-      vec3 d = gr * w.x + bl * w.y + za * w.z + aa * w.w; float gv = texture2D(tG3, p / 83.).g + texture2D(tG0, p.yx / 47.).g; 
-      diffuseColor.rgb *= mix(pow(d * 2., vec3(1.35)), texture2D(tG4, p.yx / 1.7).rgb * 2.4, pv) * (.62 + .38 * gv); }`);
+      vec3 d = gr * w.x + bl * w.y + za * w.z + aa * w.w; vec3 kl = texture2D(tG4, p.yx / 1.7).rgb; gH = mix(gr.g * w.x * .022 + bl.g * w.y * .035 + za.g * w.z * .05 + aa.g * w.w * .045, kl.g * .03, pv); float gv = texture2D(tG3, p / 83.).g + texture2D(tG0, p.yx / 47.).g; 
+      diffuseColor.rgb *= mix(pow(d * 2., vec3(1.35)), kl * 2.4, pv) * (.62 + .38 * gv); }`);
   }; return m;
 }
 // ───── bouwmateriaal: patroon op ware grootte, los van hoe een blok is uitgerekt ─────
+const DIEP = { baksteen: '.035', pannen: '.09', planken: '.02', asfalt: '.02', rots: '.08' };
 export function steenMat(naam, maat, opt = {}) {
   const m = new THREE.MeshLambertMaterial({ map: plaat(naam), ...opt });
   m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
@@ -139,15 +152,15 @@ export function steenMat(naam, maat, opt = {}) {
 #ifdef USE_INSTANCING
  mw = mw * instanceMatrix;
 #endif
- vec3 sc = vec3(length(mw[0].xyz), length(mw[1].xyz), length(mw[2].xyz)), q = position * sc + mw[3].xyz * .37, a = abs(normal); vMapUv = (a.x > .5 ? q.zy : a.y > .72 ? (sc.x > sc.z ? q.xz : q.zx) : a.y > .1 ? vec2(q.z, length(q.xy)) : q.xy) / ${maat.toFixed(3)}; }`); };
-  m.customProgramCacheKey = () => 'st' + maat; return m;
+ vec3 sc = vec3(length(mw[0].xyz), length(mw[1].xyz), length(mw[2].xyz)), q = position * sc + mw[3].xyz * .37, a = abs(normal); vMapUv = (a.x > .5 ? q.zy : a.y > .72 ? (sc.x > sc.z ? q.xz : q.zx) : a.y > .1 ? vec2(q.z, length(q.xy)) : q.xy) / ${maat.toFixed(3)}; }`); s.fragmentShader = RELIEF + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n gH = dot(texture2D(map, vMapUv).rgb, vec3(.33)) * ${DIEP[naam] ?? '.02'};`).replace('#include <normal_fragment_maps>', RELIEF_N); };
+  m.customProgramCacheKey = () => 'st' + maat + naam; return m;
 }
 export function wegMat(w) { // 1.5 fietspad, 2.9 landweg met rode stroken, 3.4 klinkerstraat
   const m = new THREE.MeshLambertMaterial({ map: plaat(w > 3 ? 'klinkers' : 'asfalt'), polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5, side: THREE.DoubleSide, alphaTest: .5 }), fz = w < 2, st = w > 3;
   m.onBeforeCompile = s => { s.uniforms.tRuis = { value: plaat('g_aarde', { ruw: 1 }) };
     s.vertexShader = 'varying vec3 vP; varying vec2 vB;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vP = position; vB = uv;');
-    s.fragmentShader = 'uniform sampler2D tRuis; varying vec3 vP; varying vec2 vB;\n' + s.fragmentShader.replace('#include <map_fragment>', `{ float x = (vB.x - .5) * ${(2 * w).toFixed(2)}, r = texture2D(tRuis, vP.xz / 5.3).g + texture2D(tRuis, vP.zx / 17.).g - 1., rand = ${w.toFixed(2)} - abs(x); if (rand < .1 + r * .55) discard;
-      vec3 a = texture2D(map, ${st ? 'vP.xz / 1.7' : 'vP.xz / 1.1'}).rgb; vec3 as = vec3(.30, .305, .31), rood = vec3(.40, .215, .17); float slijt = clamp(.75 + r * 2.4, 0., 1.), stip = step(fract(vB.y * .5), .3);
+    s.fragmentShader = 'uniform sampler2D tRuis; varying vec3 vP; varying vec2 vB;\n#define RELIEF_K 22.\n' + RELIEF + s.fragmentShader.replace('#include <normal_fragment_maps>', RELIEF_N).replace('#include <map_fragment>', `{ float x = (vB.x - .5) * ${(2 * w).toFixed(2)}, r = texture2D(tRuis, vP.xz / 5.3).g + texture2D(tRuis, vP.zx / 17.).g - 1., rand = ${w.toFixed(2)} - abs(x); if (rand < .1 + r * .55) discard;
+      vec3 a = texture2D(map, ${st ? 'vP.xz / 1.7' : 'vP.xz / 1.1'}).rgb; gH = a.g * ${st ? '.03' : '.014'}; vec3 as = vec3(.30, .305, .31), rood = vec3(.40, .215, .17); float slijt = clamp(.75 + r * 2.4, 0., 1.), stip = step(fract(vB.y * .5), .3);
       ${st ? 'vec3 k = a * vec3(.85, .72, .66); float g = step(rand, .42); k = mix(k, vec3(.44, .43, .41) * (.8 + a.g * .6) * (1. - .5 * step(rand, .46) * step(.40, rand)), g);' : `vec3 k = ${fz ? 'rood' : 'mix(rood, as, step(.95, rand))'} * a * 3.1; ${fz ? 'float l = step(abs(x), .05) * stip;' : 'float l = step(abs(rand - 1.0), .06) * step(fract(vB.y * .5), .5);'} k = mix(k, vec3(.78, .77, .73), l * slijt * .9);`}
       k *= .95 + (texture2D(tRuis, vP.zx / 23.7 + .3).g - .5) * .25 + (texture2D(tRuis, vP.xz / 3.1).g - .5) * .2; k = mix(k, vec3(.17, .15, .09), smoothstep(.34, .05, rand - r * .5) * .55); diffuseColor.rgb = k; }`);
   }; m.customProgramCacheKey = () => 'weg' + w; return m;
