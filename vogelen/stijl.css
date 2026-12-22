@@ -149,3 +149,4 @@ body:not(.optisch) #meldbalk{left:calc(132px + var(--l));right:calc(10px + var(-
 @media(max-width:350px){.tabs{gap:4px}.tabs button{padding:3px 5px 0;font-size:14px}.tabs span{font-size:13px}#hud #opdracht{max-height:calc(7.2em + 10px)}}
 @media(max-width:720px){#rechts{position:absolute}#geldlog{position:absolute;right:0;top:92px;white-space:nowrap}}
 @media(max-width:720px) and (min-height:481px){body:not(.optisch):has(#opdracht:not([hidden])) #meldbalk{top:calc(154px + var(--t))}body:has(#opdracht:not([hidden])) #uitleg:not(.optisch *){top:calc(240px + var(--t))}}
+@media(max-height:480px) and (min-width:721px){#meldbalk{width:min(92vw,352px)}#hud:has(#optiek.aan) #geldlog>:not(:last-child){display:none}}
