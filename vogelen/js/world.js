@@ -2,6 +2,7 @@
 // x: west → oost, z: noord → zuid, in meters. Waterpeil = 0.
 import * as THREE from '../vendor/three.module.min.js';
 import { Kudde, vachtMat } from './dieren.js';
+import { huisGevel, kerkGevel } from './modellen.js';
 import { Bomen, KROON, groen, halm, halmKleur, grondMat, steenMat, wegMat, plaat, wind, licht } from './groen.js';
 import { waterMat } from './water.js';
 
@@ -313,21 +314,21 @@ export class World {
     return M[kl] = st.includes(kl) ? steenMat('baksteen', 1.7, { color: c(1.75) }) : dk.includes(kl) ? steenMat('pannen', 2.1, { color: c(2.1) }) : ho.includes(kl) ? steenMat('planken', 1.3, { color: c(2.2) }) : kl === 0x77787a ? steenMat('asfalt', 3, { color: c(2) }) : new THREE.MeshLambertMaterial({ color: kl });
   }
   doos(g, w, h, d, x, y, z, kl, ry = 0) { const m = new THREE.Mesh(this.unit ??= new THREE.BoxGeometry(1, 1, 1), this.stof(kl)); m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); if (w * h * d > .3) this.muren.push(m); return m; }
-  dak(g, w, h, d, y, kl) { // zadeldak, nok langs z
-    const s = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [0, h]].map(p => new THREE.Vector2(...p))), m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), this.stof(kl)); m.position.set(0, y, -d / 2); m.castShadow = true; g.add(m); this.muren.push(m);
+  dak(g, w, h, d, y, kl, gevel) { // zadeldak, nok langs z
+    const s = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [0, h]].map(p => new THREE.Vector2(...p))), m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), gevel ? [this.stof(gevel), this.stof(kl)] : this.stof(kl)); m.position.set(0, y, -d / 2); m.castShadow = true; g.add(m); this.muren.push(m);
   }
   huis(x, z, ry, k = 0, groot = 1) {
     const g = new THREE.Group(), w = 7 * groot, d = 9.5 * groot, h = (groot > 1.2 ? 2.6 : 3.2); g.position.set(x, grond(x, z), z); g.rotation.y = ry; const muur = [0x94705c, 0x9c7864, 0x7c6052, 0xe4ddcc][k % 4], dakk = [0xa4745a, 0x5a5c60, 0x946a54][k % 3];
-    this.doos(g, w, h + .4, d, 0, h / 2 - .2, 0, muur); this.dak(g, w + .9, w * .72, d + .8, h, dakk); this.doos(g, .7, 1.8, .7, 0, h + w * .72, d * .28, muur);
+    this.doos(g, w, h + .4, d, 0, h / 2 - .2, 0, muur); this.dak(g, w + .9, w * .72, d + .02, h, dakk, muur); this.doos(g, .7, 1.8, .7, 0, h + w * .72, d * .28, muur);
     const fijn = new THREE.Group(); g.add(fijn); (this.fijn ??= []).push(fijn); (this.afstand ??= []).push([g, x, z, 1700, 0]);
-    for (const s of [-1, 1]) { this.doos(fijn, 1.3, 1.4, .1, s * w * .25, 1.7, d / 2 + .02, 0xf2f0ea); this.doos(fijn, 1.05, 1.15, .1, s * w * .25, 1.7, d / 2 + .06, 0x3a4a54); for (const q of [-.25, .25]) { this.doos(fijn, .1, 1.4, 1.4, s * w / 2, 1.7, d * q, 0xf2f0ea); this.doos(fijn, .12, 1.15, 1.15, s * w / 2 + s * .02, 1.7, d * q, 0x3a4a54); } } this.doos(fijn, 1, 2.1, .12, 0, 1.05, d / 2 + .02, 0x1e4a38); fijn.traverse(o => { o.castShadow = false; });
+fijn.add(huisGevel(k, w, d, h, muur)); fijn.traverse(o => { o.castShadow = false; });
     this.g.add(g); g.updateMatrixWorld(); for (const q of [-.4, -.15, .1, .45]) this.daken.push(new THREE.Vector3(0, h + w * .72 * ((w) / (w + .9)) + .32 * groot, d * q).applyMatrix4(g.matrixWorld));
   }
   gebouwen() {
     this.mm = {}; const { x: dx, z: dz } = DORP; let i = 0;
     for (const [a, b, r] of [[-60, 28, 0], [-34, 32, .1], [-60, -26, 3.1], [-32, -24, 3.2], [40, 30, -.1], [66, 28, .05], [44, -30, 3.1], [72, -28, 3.2], [92, 24, 0], [-26, 62, 1.6], [22, 66, -1.5], [-24, 96, 1.5], [24, 100, -1.6], [-92, 26, .2], [-26, -66, 1.5], [22, -70, -1.6]]) this.huis(dx + a, dz + b, r, i++);
     // kerk
-    const k = new THREE.Group(), kx = dx + 34, kz = dz - 62; k.position.set(kx, grond(kx, kz), kz); this.doos(k, 9, 7, 18, 0, 3.5, 5, 0x947464); this.dak(k, 10, 6, 18.6, 7, 0x50545a); k.children.at(-1).position.z = -4.3; this.doos(k, 6, 19, 6, 0, 9.5, -7, 0x8c6c5c); const sp = new THREE.Mesh(new THREE.ConeGeometry(4.6, 13, 4), new THREE.MeshLambertMaterial({ color: 0x50545a })); sp.position.set(0, 25.5, -7); sp.rotation.y = Math.PI / 4; sp.castShadow = true; k.add(sp); this.doos(k, 1.8, 1.8, 6.2, 0, 15.5, -7, 0xf0ead8); this.g.add(k); this.daken.push(new THREE.Vector3(kx + 2.9, grond(kx, kz) + 19.05, kz - 9.9), new THREE.Vector3(kx - 2.9, grond(kx, kz) + 19.05, kz - 4.1));
+    const k = new THREE.Group(), kx = dx + 34, kz = dz - 62; k.position.set(kx, grond(kx, kz), kz); this.doos(k, 9, 7, 18, 0, 3.5, 5, 0x947464); this.dak(k, 10, 6, 18.02, 7, 0x50545a, 0x947464); k.children.at(-1).position.z = -4.01; this.doos(k, 6, 19, 6, 0, 9.5, -7, 0x8c6c5c); const sp = new THREE.Mesh(new THREE.ConeGeometry(4.6, 13, 4), new THREE.MeshLambertMaterial({ color: 0x50545a })); sp.position.set(0, 25.5, -7); sp.rotation.y = Math.PI / 4; sp.castShadow = true; k.add(sp); k.add(kerkGevel()); this.g.add(k); this.daken.push(new THREE.Vector3(kx + 2.9, grond(kx, kz) + 19.05, kz - 9.9), new THREE.Vector3(kx - 2.9, grond(kx, kz) + 19.05, kz - 4.1));
     // molen
     const mx = -560, mz = -150, m = new THREE.Group(); m.position.set(mx, grond(mx, mz), mz); const ro = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 4.4, 11, 8), new THREE.MeshLambertMaterial({ color: 0x6a5238 })); ro.position.y = 6.5; ro.castShadow = true; m.add(ro); const vo = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.7, 1.6, 8), new THREE.MeshLambertMaterial({ color: 0x8c4a34 })); vo.position.y = .8; m.add(vo); const ka = new THREE.Mesh(new THREE.SphereGeometry(2.6, 10, 6, 0, 7, 0, 1.6), new THREE.MeshLambertMaterial({ color: 0x4a3c2c })); ka.position.y = 12; m.add(ka);
     this.wieken = new THREE.Group(); this.wieken.position.set(0, 12.6, 3); for (let q = 0; q < 4; q++) { const w = new THREE.Group(); this.doos(w, .25, 10, .2, 0, 5, 0, 0x5a4430); this.doos(w, 1.6, 8, .06, .9, 5.6, 0, 0xe8e0cc); w.rotation.z = q * Math.PI / 2; this.wieken.add(w); } m.add(this.wieken); m.rotation.y = -.7; this.g.add(m); this.obst.push([mx, mz, 5.5]);
@@ -402,7 +403,7 @@ export class World {
   nabij() { // gras vlakbij waar je kijkt; schuift mee in vakjes van 8 m
     // twee ringen: dichtbij halm voor halm, daarbuiten bredere pollen tot ver in het veld. Zo groeit er niets meer op waar je bij staat
     const L = this.laag, vorm = [['gras', halm('gras', .75, .36, 2, .08)], ['heide', this.kruis(1.25, .55)], ['helm', halm('helm', 1.1, .95, 2, .15)], ['graan', halm('graan', .9, .95, 2, .05)], ['bloem', this.kruis(.7, .42)], ['fluit', this.kruis(.8, 1.1)], ['tulp', this.kruis(.95, .5)]];
-    this.ringen = [{ sz: 8, R: L ? 32 : 46, n: L ? 150 : 210, mat: this.mat }, { sz: 24, R: L ? 115 : 180, n: L ? 200 : 270, ver: 1, mat: this.matVer }]; for (const r of this.ringen) { r.cel = new Map(); r.nm = {}; r.q = Math.ceil(r.R / r.sz); r.tijd = 0; let c = 0; for (let i = -r.q; i <= r.q; i++) for (let j = -r.q; j <= r.q; j++) if (Math.hypot(i, j) <= r.q + .6) c++;
+    this.ringen = [{ sz: 8, R: L ? 32 : 46, n: L ? 200 : 290, mat: this.mat }, { sz: 24, R: L ? 115 : 180, n: L ? 200 : 270, ver: 1, mat: this.matVer }]; for (const r of this.ringen) { r.cel = new Map(); r.nm = {}; r.q = Math.ceil(r.R / r.sz); r.tijd = 0; let c = 0; for (let i = -r.q; i <= r.q; i++) for (let j = -r.q; j <= r.q; j++) if (Math.hypot(i, j) <= r.q + .6) c++;
       for (const [k, g] of vorm) { const m = new THREE.InstancedMesh(g, r.mat[k], c * r.n); m.setColorAt(0, new THREE.Color(1, 1, 1)); m.frustumCulled = false; m.count = 0; m.receiveShadow = !r.ver; this.g.add(m); r.nm[k] = m; } }
   }
   maakVak(ci, cj, sz = 8, n = 150, ver = 0) {

@@ -46,7 +46,7 @@ const luis = {}; export const op = (n, f) => (luis[n] ??= []).push(f); export co
 // ───── opzet ─────
 export const canvas = document.getElementById('beeld');
 export const ren = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-ren.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.6 : 1.75)); ren.toneMapping = THREE.ACESFilmicToneMapping; ren.shadowMap.enabled = S.opties.schaduw; ren.shadowMap.type = THREE.PCFSoftShadowMap;
+ren.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 2 : 2)); ren.toneMapping = THREE.ACESFilmicToneMapping; ren.shadowMap.enabled = S.opties.schaduw; ren.shadowMap.type = THREE.PCFSoftShadowMap;
 export const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(64, 1, .12, 2600); cam.rotation.order = 'YXZ'; scene.add(cam);
 scene.fog = new THREE.Fog(0xc8d4dc, 250, 1400);
 const zon = new THREE.DirectionalLight(0xffffff, 3), lucht = new THREE.HemisphereLight(0xffffff, 0x887755, 1.2); scene.add(zon, zon.target, lucht);
@@ -396,7 +396,7 @@ export function stap(dt) {
   if ((omT -= dt) < 0) { omT = 1; const g = zone(P.x, P.z), stil = spel.pauze && !spel.titel; geluid.omgeving({ wind: stil ? 0 : g === 'bos' || g === 'naald' ? .015 : .04, zee: stil ? 0 : .22 * cl(1 - (P.x + 1050) / 330) + (P.z < -900 && P.x < 700 ? .06 : 0), blad: g === 'bos' || g === 'naald' ? .012 : g === 'riet' ? .02 : .004, krekel: dag < .4 && 'Z' === seizoen() ? .03 : 0 }); }
 }
 let zbT = 0, gem = .016, prT = 4; // te traag? dan iets minder pixels
-function lus(n) { requestAnimationFrame(lus); const dt = Math.min(.06, (n - vorig) / 1000 || .016); vorig = n; if (n > 6000 && dt > 0) { gem += (dt - gem) * .03; if (gem > .036 && (prT -= dt) < 0) { if (ren.getPixelRatio() > 1) ren.setPixelRatio(Math.max(1, ren.getPixelRatio() * .82)); else if (S.opties.schaduw && TOUCH) schaduw(false); else if (ren.getPixelRatio() > .8) ren.setPixelRatio(.8); prT = 4; gem = .02; } } stap(dt); ren.render(scene, cam); meld('beeld', dt); }
+function lus(n) { requestAnimationFrame(lus); const dt = Math.min(.06, (n - vorig) / 1000 || .016); vorig = n; if (n > 6000 && dt > 0) { gem += (dt - gem) * .03; if (gem > .034 && (prT -= dt) < 0) { if (ren.getPixelRatio() > 1) ren.setPixelRatio(Math.max(1, ren.getPixelRatio() * .82)); else if (S.opties.schaduw && TOUCH) schaduw(false); else if (ren.getPixelRatio() > .8) ren.setPixelRatio(.8); prT = 4; gem = .02; } } stap(dt); ren.render(scene, cam); meld('beeld', dt); }
 export const laad = async () => { await Promise.all([laadGroen(seizoen()), laadMensen()]); await new Promise(r => setTimeout(r)); warm(); };
 export function begin() { maat_(); addEventListener('resize', maat_); W = new World(scene, TOUCH, ren); laadMeldingen(); haak.begin?.(); W.seizoen(szNu = seizoen()); licht(); loop(.01); camera(1); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); W.nabijUpdate(P.x, P.z); for (const v of vogels.slice(0, 2)) v.m.donzig(true); ren.compile(scene, cam); for (const v of vogels) v.m.donzig(false); requestAnimationFrame(lus); }
 export function speel() { spel.titel = false; spel.pauze = false; P.yaw = S.yaw; P.x = S.x; P.z = S.z; P.gy = undefined; P.pitch = 0; kx = ky = zx = 0; staan(); W.nabijKey = null; trekT = 12; ruim(true); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); geluid.start(); geluid.zet(S.opties.geluid); }
