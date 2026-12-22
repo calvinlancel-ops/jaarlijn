@@ -1,7 +1,7 @@
 // Spelkern: wereld, licht, speler, vogels, uitrusting. De schermen staan in ui.js.
 import * as THREE from '../vendor/three.module.min.js';
 import { SPECIES, BY_ID, OUD, PUNTEN, gewicht, inMaand } from './species.js';
-import { BirdMesh, maat, rand } from './birdmodel.js';
+import { BirdMesh, maat, rand, warm } from './birdmodel.js';
 import { World, zone, grond, loopHoogte, nat, PLEKKEN, HALF, HAVEN, STADRIJ, route, dichtstbij, opWeg, sloten, slootDip } from './world.js';
 import * as geluid from './audio.js';
 import { koor, roep } from './koor.js';
@@ -306,7 +306,7 @@ function zoekPlek(sp, x, z, r, alleen) {
     if (s === 'grond' && h > .2 && !(g === 'stad' && STADRIJ.some(b => X > b.x0 - 1 && X < b.x1 + 1 && Z > b.z0 - 1 && Z < b.z1 + 1)) && (g !== 'naald' && g !== 'bos' || W.bomenBij(X, Z, 2).length === 0) && !W.botst(X, Z, .4, h)) return uitz(V(X, h, Z));
   } return null;
 }
-const tijdvak = () => dag < .22 ? 'n' : dag < .75 ? 's' : 'd';
+const tijdvak = () => dag < .22 && !(S.uur > SEIZOEN[seizoen()].op - 1 && S.uur < 12) ? 'n' : dag < .75 ? 's' : 'd';
 const actief = sp => inMaand(sp, maand()) && (sp.ti.includes(tijdvak()) || (tijdvak() === 'n' && sp.ti === 'ds' && ['eend', 'gans', 'zwaan', 'ral', 'weide'].includes(sp.fam)));
 function plaats(sp, plek, vast, aantal) {
   const L = new Vogel(sp, plek, { vast }); vogels.push(L); const n = aantal ?? (sp.fl > 1 ? Math.max(vast ? Math.min(2, sp.fl) : 1, Math.round(rnd(.5, 1.25) * sp.fl)) : 1); if (plek.soort === 'lucht' && sp.fl > 1 && sp.fam !== 'zwaluw') { const g = maat(sp.cm), vv = V_VORM.has(sp.arch), a = 1.1 + g * 1.7; for (let i = 1; i < n; i++) { const k = Math.ceil(i / 2), v = new Vogel(sp, { ...plek, pos: plek.pos.clone() }, { leider: L, off: vv ? [-k * a, rnd(-.15, .15), (i % 2 ? 1 : -1) * k * a, .22] : [-rnd(.6, 1.5) * Math.sqrt(i) * a, rnd(-.5, .5) * Math.sqrt(i) * a * .6, rnd(-1, 1) * Math.sqrt(i) * a, .6], vast }); v.pos.x += v.off[0]; v.pos.z += v.off[2]; vogels.push(v); } return L; }
@@ -397,7 +397,7 @@ export function stap(dt) {
 }
 let zbT = 0, gem = .016, prT = 4; // te traag? dan iets minder pixels
 function lus(n) { requestAnimationFrame(lus); const dt = Math.min(.06, (n - vorig) / 1000 || .016); vorig = n; if (n > 6000 && dt > 0) { gem += (dt - gem) * .03; if (gem > .036 && (prT -= dt) < 0) { if (ren.getPixelRatio() > 1) ren.setPixelRatio(Math.max(1, ren.getPixelRatio() * .82)); else if (S.opties.schaduw && TOUCH) schaduw(false); else if (ren.getPixelRatio() > .8) ren.setPixelRatio(.8); prT = 4; gem = .02; } } stap(dt); ren.render(scene, cam); meld('beeld', dt); }
-export const laad = () => Promise.all([laadGroen(seizoen()), laadMensen()]);
+export const laad = async () => { await Promise.all([laadGroen(seizoen()), laadMensen()]); await new Promise(r => setTimeout(r)); warm(); };
 export function begin() { maat_(); addEventListener('resize', maat_); W = new World(scene, TOUCH, ren); laadMeldingen(); haak.begin?.(); W.seizoen(szNu = seizoen()); licht(); loop(.01); camera(1); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); W.nabijUpdate(P.x, P.z); for (const v of vogels.slice(0, 2)) v.m.donzig(true); ren.compile(scene, cam); for (const v of vogels) v.m.donzig(false); requestAnimationFrame(lus); }
 export function speel() { spel.titel = false; spel.pauze = false; P.yaw = S.yaw; P.x = S.x; P.z = S.z; P.gy = undefined; P.pitch = 0; kx = ky = zx = 0; staan(); W.nabijKey = null; trekT = 12; ruim(true); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); geluid.start(); geluid.zet(S.opties.geluid); }
 export function schaduw(v) { S.opties.schaduw = v; ren.shadowMap.enabled = v; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }

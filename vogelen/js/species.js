@@ -318,6 +318,9 @@ const ZELD_GEWICHT = { 1: 0, 2: .5, 3: 1.5, 4: 4, 5: 6 };
 export const kansIn = (s, m) => { const d = s.d; if (d.zk) return 0; let k = d.k; if (d.piek?.length && !d.piek.includes(m)) k = Math.min(3, k + 1); return k; };
 export const moeilijk = (s, m) => kansIn(s, m) + ZELD_GEWICHT[s.z];
 // Gewicht waarmee een soort op zijn plek opduikt: per stap ruim 2,5 keer zo schaars; buiten zijn maanden niet
+// Naloop: poten, washuid en nagels die niet klopten
+for (const [id, been, extra] of [['bruine-kiekendief', 'f0c420'], ['blauwe-kiekendief', 'f0c820'], ['grauwe-kiekendief', 'f0c820'], ['steppekiekendief', 'f0c820'], ['visarend', 'b8c0c0', { was: '8a949a' }], ['slangenarend', 'b8c0c0', { was: '9aa4a8' }], ['wespendief', 'e8c030', { was: '4e4e50' }], ['baardman', '1c1a18'], ['kneu', '7a5a4a'], ['rietgors', '5e4438'], ['vink', '9a7464'], ['keep', 'a07a68'], ['koningseider', 'c8923a'], ['vorkstaartmeeuw', '2c2828'], ['sperweruil', 'ece6d8'], ['sneeuwuil', 'f2f0ea'], ['kleine-zilverreiger', '1c1a1a', { teen: 'e8c820' }]]) { const L = BY_ID[id].look; L.leg = [L.leg?.[0], been]; Object.assign(L, extra); }
+BY_ID['zwarte-zee-eend'].look.bm ??= '.3 .78 .24 .2 f0a828';
 export const gewicht = (s, m) => { const n = +s.d.m[m - 1]; return n ? Math.exp(-.95 * moeilijk(s, m)) * (n === 2 ? 1 : .35) : 0; };
 export const inMaand = (s, m) => s.d.m[m - 1] !== '0';
 for (const s of SPECIES) {
