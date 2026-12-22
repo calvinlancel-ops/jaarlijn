@@ -104,3 +104,5 @@ button.plek{width:100%;text-align:left}.plek.kies{background:#fff1c4;box-shadow:
 @media(max-height:480px){#links{bottom:auto;top:calc(66px + var(--t))}#mini{width:96px;height:96px}#snelheid{left:112px;bottom:auto;top:30px}#riem button{height:44px;width:54px}#riem button span{display:none}#acties{left:auto;right:calc(70px + var(--r));transform:none;bottom:calc(16px + var(--b));align-items:end}#stick{top:calc(100% - 92px - var(--b))}#hud #a-keer{bottom:calc(70px + var(--b))}#uitleg{top:calc(66px + var(--t))}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
 .gids img:not([src]){visibility:hidden}
+
+.praat{font-size:18px;max-width:56ch}.praat .hal{color:#4a5a60}.tip{display:flex;gap:14px;align-items:center;background:#eef1ec;border-radius:8px;padding:10px 14px;margin:14px 0}.tip img{width:120px;height:90px;object-fit:contain}.tip b{display:block;font-size:20px}.tip.zeld{background:#fbe9e6}.tip.dwaal{background:#f1e6f6}
