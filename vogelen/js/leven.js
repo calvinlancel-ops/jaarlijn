@@ -1,5 +1,5 @@
 // Alles wat de wereld laat leven: voertuigen, verkeer, wandelaars, vogelaars bij meldingen, de boswachter, geld en klussen.
-import { Mens, oog } from './mens.js';
+import { Mens, oog, vul } from './mens.js';
 import * as G from './game.js';
 import { SPECIES, BY_ID, gewicht, inMaand } from './species.js';
 import { zone, grond, loopHoogte, nat as nattig, opWeg, PLEKKEN, NET, dichtstbij, route, GEUL, HALF, STAD, DORP } from './world.js';
@@ -185,6 +185,6 @@ haak.begin = () => {
   nieuw('auto', 45, -118, 2.4); for (const [x, z, h] of [[GEUL - 4.5, -1046, 0], [GEUL - 4.5, -1625, Math.PI], [1508, -1521, 0], [-972, 512, Math.PI / 2], [-1020, 520, Math.PI / 2]]) nieuw('boot', x, z, h); const a = S().auto; if (a && a.type !== 'jeep' && SOORT[a.type]) { if (!vast(a.x, a.z, 1)) nieuw(a.type, a.x, a.z, a.h); } if (S().spul.jeep) { const j = a?.type === 'jeep' ? a : null; if (j) nieuw('jeep', j.x, j.z, j.h, 1); else { nieuw('jeep', 40, -128, 2.4, 1); } }
 };
 let lgT = 0; haak.stap = dt => {
-  tijd += dt; if ((lgT -= dt) < 0) { lgT = .5; meerVerkeer(tijd < 4); meerVolk(); vogelaars(); mo.glans(cl(G.dag * 1.15 + .03)); mo.licht.color.setScalar(G.dag < .5 ? 1.25 : .62); for (const v of voertuigen) if (v !== P.voertuig) v.m.visible = af(v.x, v.z, P.x, P.z) < 700; }
+  tijd += dt; if ((lgT -= dt) < 0) { lgT = .5; meerVerkeer(tijd < 4); meerVolk(); vogelaars(); mo.glans(cl(G.dag * 1.15 + .03)); vul(G.dag); mo.licht.color.setScalar(G.dag < .5 ? 1.25 : .62); for (const v of voertuigen) if (v !== P.voertuig) v.m.visible = af(v.x, v.z, P.x, P.z) < 700; }
   verkeerStap(dt); volkStap(dt); tips.stap(dt); vogelaarsStap(dt); boswachter(dt); klusStap(dt); telMee(dt); ontdek(dt); navStap(dt); G.W.kudde.stap(dt, P); massief(); G.W.kudde.bij(P, G.W.los); speler(dt);
 };

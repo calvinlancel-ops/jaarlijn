@@ -106,3 +106,4 @@ button.plek{width:100%;text-align:left}.plek.kies{background:#fff1c4;box-shadow:
 .gids img:not([src]){visibility:hidden}
 
 .praat{font-size:18px;max-width:56ch}.praat .hal{color:#4a5a60}.tip{display:flex;gap:14px;align-items:center;background:#eef1ec;border-radius:8px;padding:10px 14px;margin:14px 0}.tip img{width:120px;height:90px;object-fit:contain}.tip b{display:block;font-size:20px}.tip.zeld{background:#fbe9e6}.tip.dwaal{background:#f1e6f6}
+body.optisch:has(#uitleg:not([hidden])) #a-geluid{display:none}
