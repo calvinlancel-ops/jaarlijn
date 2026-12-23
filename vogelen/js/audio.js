@@ -15,6 +15,7 @@ export function start() {
 let stilte; function hou() { if (navigator.audioSession || !/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent)) return; if (!stilte) { stilte = new Audio('media/stil.mp3'); stilte.loop = true; stilte.setAttribute('playsinline', ''); } if (stilte.paused && aan) stilte.play().catch(() => { }); }
 for (const n of ['touchend', 'click', 'keydown']) addEventListener(n, () => { if (ctx && (ctx.state !== 'running' || stilte?.paused)) start(); }, { passive: true, capture: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { stilte?.pause(); ctx?.suspend?.().catch?.(() => { }); } else if (ctx) start(); });
+export const keten = () => ctx && { ctx, uit, zaal };
 export const staat = () => ctx?.state ?? 'uit';
 // nagalm van bos en verte
 let zaal; function galm() { const n = ctx.sampleRate * 1.1 | 0, b = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { const t = i / n, w = (Math.random() * 2 - 1) * (1 - t) ** 3.2 * (Math.random() < .25 + t ? 1 : .2); l += (w - l) * (.75 - t * .5); d[i] = l * .5; } } const c = ctx.createConvolver(); c.buffer = b; zaal = ctx.createGain(); zaal.connect(c).connect(uit); }

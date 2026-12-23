@@ -101,5 +101,7 @@ export function maakGids(ui) {
   }
   return { determineer, boek };
 }
+// het boek in volgorde: wie staat er op de bladzijde ervoor en erna?
+const REEKS = GROEPEN.flatMap(g => [...LEDEN[g[0]]].sort((a, b) => a.z - b.z)); export function bladzij(s) { const i = REEKS.indexOf(s), g = GROEPEN.find(g => g[0] === groep(s)), l = REEKS.filter(q => groep(q) === g[0]); return { i, groep: g[1], id: g[0], n: l.indexOf(s) + 1, van: l.length, voor: REEKS[i - 1], na: REEKS[i + 1] }; }
 export const KLEED = { v: 'Vrouwtje', wi: 'Winterkleed', zo: 'Zomerkleed', j: 'Jong' };
 export { PUNTEN, ZELDZAAM };
