@@ -2,7 +2,7 @@
 import { Mens } from './mens.js';
 import * as G from './game.js';
 import { SPECIES, gewicht, inMaand } from './species.js';
-import { zone, grond, loopHoogte, nat, opWeg, PLEKKEN, NET, dichtstbij } from './world.js';
+import { zone, grond, vloer as loopHoogte, nat, opWeg, PLEKKEN, NET, dichtstbij } from './world.js';
 import * as mo from './modellen.js';
 const { THREE, P, scene } = G, rnd = (a, b) => a + Math.random() * (b - a), kies = l => l[Math.random() * l.length | 0], af = (a, b, c, d) => Math.hypot(a - c, b - d);
 // om en om, zodat naam en uiterlijk bij elkaar passen (mens.js: 0-3 en 4-7)

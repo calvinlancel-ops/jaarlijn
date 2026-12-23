@@ -5,7 +5,7 @@ import * as L from './leven.js';
 import * as praat from './praat.js';
 import { vrij, teken, richting } from './tips.js';
 import { BY_ID, inMaand } from './species.js';
-import { zone, grond, loopHoogte, opWeg, PLEKKEN, BRUGGEN, rivierZ, GEUL } from './world.js';
+import { zone, grond, vloer as loopHoogte, opWeg, PLEKKEN, BRUGGEN, rivierZ, GEUL } from './world.js';
 import * as mo from './modellen.js';
 import { HOOFDSTUK, GEBIEDEN, MENSEN, STAPPEN, LOS, MEE, BLAD } from './verhaaltekst.js';
 import { plaatje } from './birdmodel.js';

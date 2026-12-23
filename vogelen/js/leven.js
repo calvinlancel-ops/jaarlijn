@@ -2,7 +2,7 @@
 import { Mens, oog, vul, mode } from './mens.js';
 import * as G from './game.js';
 import { SPECIES, BY_ID, gewicht, inMaand } from './species.js';
-import { zone, grond, loopHoogte, nat as nattig, opWeg, PLEKKEN, NET, dichtstbij, route, GEUL, HALF, STAD, DORP } from './world.js';
+import { zone, grond, vloer as loopHoogte, nat as nattig, opWeg, PLEKKEN, NET, dichtstbij, route, GEUL, HALF, STAD, DORP } from './world.js';
 import { Dier } from './dieren.js';
 import * as mo from './modellen.js';
 import * as tips from './tips.js';

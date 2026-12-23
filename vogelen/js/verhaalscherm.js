@@ -9,8 +9,8 @@ export function maakVerhaal(ui) {
   const { paneel, sluit, kop, toast, reisScherm, esc, ver, tabs } = ui;
   const vel = (tekst, extra = '') => `<div class="blad">${extra}<p>${tekst}</p></div>`;
   function banner(b, s) { const e = $('ontdekt'); e.innerHTML = `<b>${esc(b)}</b><span>${esc(s)}</span>`; e.classList.remove('aan'); void e.offsetWidth; e.classList.add('aan'); }
-  let vorig = ''; function hud() { // de opdracht in beeld
-    const e = $('opdracht'), st = W.stapNu(), s = W.v(), weg = !st || s.uit || spel.titel || st.t === 'vanzelf'; e.hidden = weg; if (weg) return; const D = L.nav.nu, q = D?.soort === 'verhaal' ? `${D.naam === (W.MENSEN[st.wie]?.naam) ? plek(st.bij ?? W.MENSEN[st.wie].thuis).naam : D.naam}, ${ver(D.x, D.z)}` : W.maandGoed(st) ? W.HOOFDSTUK[s.h].naam : `Kan vanaf ${G.MAAND[st.naar - 1]}`, t = `<b>${esc(W.kort(st))}</b><small>${esc(q)}</small>`; if (t !== vorig) e.innerHTML = vorig = t;
+  let vorig = '', vorigK = '', opT = 0; function hud() { // de opdracht in beeld
+    const e = $('opdracht'), st = W.stapNu(), s = W.v(), weg = !st || s.uit || spel.titel || st.t === 'vanzelf'; e.hidden = weg; if (weg) return; const D = L.nav.nu, q = D?.soort === 'verhaal' ? `${D.naam === (W.MENSEN[st.wie]?.naam) ? plek(st.bij ?? W.MENSEN[st.wie].thuis).naam : D.naam}, ${ver(D.x, D.z)}` : W.maandGoed(st) ? W.HOOFDSTUK[s.h].naam : `Kan vanaf ${G.MAAND[st.naar - 1]}`, t = `<b>${esc(W.kort(st))}</b><small>${esc(q)}</small>`; if (t !== vorig) e.innerHTML = vorig = t; const nu = performance.now(); if (W.kort(st) !== vorigK) { vorigK = W.kort(st); opT = nu; } e.classList.toggle('rust', nu - opT > 9000); // na een paar tellen krimpt hij tot één regel
   }
   function boekje() { paneel(kop('Het boekje') + vel(BRIEF) + '<div class="rij"><button class="rood" id="v-ok">Steek het bij je</button></div>', 1, () => { W.boekGepakt(); }); $('v-ok').onclick = sluit; }
   const schets = id => `<img class="schets" src="${plaatje(BY_ID[W.BLAD[id][0]])}" alt="Tekening van een ${esc(BY_ID[W.BLAD[id][0]].naam.toLowerCase())}">`;
