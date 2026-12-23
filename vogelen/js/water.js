@@ -22,7 +22,7 @@ void main(){
   #ifdef DIEP
     float d = vW.y - texture2D(tH, ((p + ${HALF.toFixed(1)}) / ${(2 * HALF).toFixed(1)} * ${N.toFixed(1)} + .5) / ${(N + 1).toFixed(1)}).r; float zee = max(smoothstep(-820., -980., p.x), smoothstep(-1150., -1300., p.y) * step(p.x, 700.) * .6);
   #else
-    float d = .55, zee = 0.;
+    float kx = abs(mod(p.x + 697.5 + 45., 90.) - 45.); float d = .62 * smoothstep(2.02, 1.2, kx + (texture2D(tN, p * .11).b - .5) * .5), zee = 0.;
   #endif
   float rust = .55 + .9 * smoothstep(-.35, .35, texture2D(tN, p * .0045 + uT * .0012).b * 2. - 1.);
   vec3 a = texture2D(tN, p * .19 + uT * vec2(.021, .031)).rgb, b = texture2D(tN, p.yx * .53 - uT * vec2(.05, .034)).rgb, c = texture2D(tN, p * .037 + uT * vec2(.014, .004)).rgb;

@@ -213,3 +213,4 @@ body:not(.optisch) #meldbalk{left:calc(132px + var(--l));right:calc(10px + var(-
 #s-opn{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}#hud:has(#wiel:not([hidden])) #acties{visibility:hidden}
 .ballon{position:absolute;left:0;top:0;background:#fffdf6;color:#14282f;border-radius:14px;padding:7px 13px 5px;font-weight:600;font-size:15px;line-height:1.25;max-width:230px;pointer-events:none;box-shadow:0 2px 8px #0005;opacity:0}.ballon::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fffdf6;border-bottom:0}.einde{border-radius:8px;padding:14px 18px 10px;margin:16px 0;background:#eef1ea}.einde.warm{background:#fdeecb}.einde.stil{background:#e4eaf0}.einde h3{margin:2px 0 6px;font-size:22px}.einde small{font-weight:600}
 #donker{position:fixed;inset:0;background:#07090a;opacity:0;pointer-events:none;transition:opacity .4s;z-index:3}#donker.aan{opacity:1}
+.opt[hidden]{display:none}
