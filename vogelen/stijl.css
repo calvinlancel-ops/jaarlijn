@@ -196,3 +196,5 @@ body:not(.optisch) #meldbalk{left:calc(132px + var(--l));right:calc(10px + var(-
 /* de hut en Bram */
 .wand{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#a38a66;border-radius:8px;padding:14px;box-shadow:inset 0 0 40px #5a452a66}.wand button{aspect-ratio:4/3;background:#efe9da;border:6px solid #4a3424;border-radius:2px;display:grid;place-items:center;padding:4px;box-shadow:0 3px 8px #0005;min-width:0}.wand img{width:100%;height:100%;object-fit:cover;display:block}.wand span{font-size:30px;font-weight:600;color:#8a7a5a}.tegels .aan{box-shadow:0 0 0 3px var(--rood)}
 .duel{display:grid;grid-template-columns:auto auto 1fr;gap:18px;align-items:center}.duel div{font-weight:600}.duel b{display:block;font-size:34px;font-weight:800;line-height:1}.duel p{margin:0}@media(max-width:480px){.wand{gap:7px;padding:9px}.wand button{border-width:4px}}
+
+#trektel{font-size:14px;line-height:1.25;max-width:46vw}#trektel b{font-size:20px}#trektel span{display:block;font-weight:500}.ringkl{display:inline-block;width:12px;height:16px;border-radius:3px;margin-right:8px;vertical-align:-2px;border:1px solid #0003}

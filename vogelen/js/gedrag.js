@@ -6,9 +6,10 @@ import { bouw, bol, cil, pijp } from './modellen.js';
 import { grond, vloer, peil, opWeg, PLEKKEN } from './world.js';
 import { vleugelstand } from './vlucht.js';
 import { weer } from './weer.js';
+import * as gewoonte from './gewoonte.js'; export { gewoonte };
 import * as geluid from './audio.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), rnd = (a, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, hoekV = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), a1 = V(0, 0, 0);
-let T; export function start(ctx) { T = ctx; kroosten.length = 0; bouwNesten(); } // ctx: alles wat het spel deelt (scene, W, P, S, vogels, …)
+let T; export function start(ctx) { T = ctx; kroosten.length = 0; bouwNesten(); gewoonte.start(ctx); } // ctx: alles wat het spel deelt (scene, W, P, S, vogels, …)
 const warmte = () => T.uit.g === 'warmte', HEET = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), M = new THREE.MeshLambertMaterial({ vertexColors: true }); M.defines = { GEENWIT: '' };
 
 // ───── kuikens ─────
@@ -89,7 +90,7 @@ export function zit(v, dt, d, stoort) {
   if (v.kroost && d < stoort * 1.25) { v.vlucht_ = 1.6; if (!v.naar || (v.vlT = (v.vlT ?? 0) - dt) < 0) { v.vlT = .8; const P = T.P, h = Math.atan2(v.pos.z - P.z, v.pos.x - P.x); let best = null; for (const q of [0, .5, -.5, 1, -1, 1.5, -1.5]) { const x = v.pos.x + Math.cos(h + q) * 6, z = v.pos.z + Math.sin(h + q) * 6, nat = grond(x, z) < peil(x, z) - .14; if (nat === (v.plek.soort === 'water') || v.plek.soort !== 'water' && !nat) { best = [x, z]; break; } } if (best) { v.naar = best; v.basis.set(best[0], v.basis.y, best[1]); } } } // ouders met jongen vliegen niet op maar leiden ze weg
   if (v.vlucht_ > 0) { v.vlucht_ -= dt; v.haast = 1; } else v.haast = 0;
   if (v.slip > .15) { const e = v.slip * dt; if (grond(v.pos.x + Math.cos(v.kop) * (e + .3), v.pos.z - Math.sin(v.kop) * (e + .3)) < -.1) { v.pos.x += Math.cos(v.kop) * e; v.pos.z -= Math.sin(v.kop) * e; } v.slip *= Math.exp(-dt * 1.7); if (v.slip > 1 && (v.spT = (v.spT ?? 0) - dt) < 0) { v.spT = .07; T.spat(v.pos, 5, .5); } v.basis.x = v.pos.x; v.basis.z = v.pos.z; }
-  return baden(v, dt);
+  return !(v.bad > 0) && gewoonte.zit(v, dt, d, stoort) || baden(v, dt);
 }
 
 // ───── de jacht ─────
@@ -128,5 +129,5 @@ function maakWolk() { const n = T.TOUCH ? 2200 : 3600, g = new THREE.InstancedBu
 export function wolkStap(dt) { const m = T.maand(), nm = T.neer(), u = T.S.uur, tijdk = (m >= 10 || m <= 2) && weer.regen < .35 && weer.mist < .5 ? ss(nm - 1.3, nm - .7, u) * (1 - ss(nm + .55, nm + .75, u)) : 0, P = T.P; if (!tijdk) { if (wolk) wolk.m.visible = false; return; } if (!wolk) maakWolk(); const w = wolk; if (!w.plek || Math.hypot(w.plek[0] - P.x, w.plek[1] - P.z) > 700) { w.plek = null; for (const id of ROOST) { const p = PLEKKEN.find(p => p.id === id); if (Math.hypot(p.x - P.x, p.z - P.z) < 480) { const R = T.W.rietrand.filter(q => { const d = Math.hypot(q[0] - p.x, q[1] - p.z); return d > 95 && d < 190; }), q = R[R.length >> 1] ?? [p.x, p.z - 110]; w.plek = [q[0], q[1]]; } } }
   if (!w.plek) { w.m.visible = false; return; } w.t += dt; const t = w.t, val = ss(nm + .3, nm + .55, u), vx = w.u.uC.value.x, vy = w.u.uC.value.y, vz = w.u.uC.value.z, d = Math.hypot(w.plek[0] - P.x, w.plek[1] - P.z); w.u.uT.value = t; w.u.uC.value.set(w.plek[0] + (Math.sin(t * .11) * 46 + Math.sin(t * .27) * 16) * (1 - val), 2 + (25 + Math.sin(t * .19) * 7) * (1 - val), w.plek[1] + (Math.cos(t * .13) * 36) * (1 - val)); if (dt > 0) w.u.uV.value.set(w.u.uC.value.x - vx, w.u.uC.value.y - vy, w.u.uC.value.z - vz).divideScalar(dt).clampLength(0, 20); const k = .75 + .25 * Math.sin(t * .17); w.u.uR.value.set(23 * k, 9.5 / k, 17).multiplyScalar(1 - val * .75); w.m.geometry.instanceCount = Math.round(w.n * tijdk); w.u.uF.value.copy(T.scene.fog.color); if (warmte()) w.u.uK.value.setRGB(.9, .9, .9); else w.u.uK.value.setRGB(.012, .012, .015); w.m.visible = true; if (!w.gemeld && d < 380 && tijdk > .7) { w.gemeld = 1; T.meld('gedrag', 'spreeuwen', { pos: w.u.uC.value, sp: BY_ID.spreeuw }); } }
 
-let tijd = 0; export function stap(dt, t) { tijd = t; kroostStap(dt); nestStap(dt); zwermStap(dt); jachtStap(dt); alarmStap(dt); zwaluwStap(dt); wolkStap(dt); }
+let tijd = 0; export function stap(dt, t) { tijd = t; kroostStap(dt); nestStap(dt); zwermStap(dt); jachtStap(dt); alarmStap(dt); zwaluwStap(dt); wolkStap(dt); gewoonte.stap(dt, t); }
 export const test = { NEST, zwalNest: () => zwalNest, wolk: () => wolk, jaag, reset: () => { jachtT = 0; } };
