@@ -19,7 +19,7 @@ export class Klein {
     this.b = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ map: blaadje(), alphaTest: .5, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: 1, defines: { GEENWIT: '' } }), this.nb); this.b.frustumCulled = false; this.b.count = 0; this.b.setColorAt(0, C); scene.add(this.b); this.B = []; this.t = 0;
   }
   stap(dt, P, W, { S, dag, maand, uur, grond, zone, warm }) {
-    this.t += dt; const zon = !warm && dag > .55 && maand >= 4 && maand <= 9 && weer.regen < .05 && weer.mist < .3 && uur > 9 && uur < 19 && weer.bew < .75, zoek = () => { for (let i = 0; i < 8; i++) { const h = rnd(6.28), r = rnd(3, 16), x = P.x + Math.cos(h) * r, z = P.z + Math.sin(h) * r; if (['weiland', 'dorp', 'heuvel', 'rivier', 'heide', 'duin', 'bos', 'akker'].includes(zone(x, z)) && grond(x, z) > .3) return [x, z]; } return null; };
+    this.t += dt; const zon = !warm && dag > .55 && maand >= 4 && maand <= 9 && weer.regen < .05 && weer.mist < .3 && uur > 9 && uur < 19 && weer.bew < .75, zoek = () => { for (let i = 0; i < 8; i++) { const h = rnd(6.28), r = rnd(3, 16), x = P.x + Math.cos(h) * r, z = P.z + Math.sin(h) * r; if (['weiland', 'dorp', 'park', 'heuvel', 'rivier', 'heide', 'duin', 'bos', 'akker'].includes(zone(x, z)) && grond(x, z) > .3) return [x, z]; } return null; };
     while (zon && this.V.length < this.n) { const p = zoek(); if (!p) break; const s = zone(...p) === 'heide' ? 3 : Math.random() * 5 | 0; this.V.push({ s, x: p[0], z: p[1], y: grond(...p) + rnd(.5, 1.2), h: rnd(6.28), dx: p[0], dz: p[1], zit: 0, f: rnd(9), w: 0 }); }
     for (let i = this.V.length; i--;) { const v = this.V[i]; if (!zon || Math.hypot(v.x - P.x, v.z - P.z) > 24) this.V.splice(i, 1); }
     this.V.forEach((v, i) => {

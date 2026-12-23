@@ -26,7 +26,7 @@ B. **Bediening en gemak**: lopen en kijken (37), kijker richten (38), spullenwie
 C. **Mensen en vee**: gezichten (10), haar (11), kleren bij het weer (12), kinderen en ouderen (13), loopjes (14), gebaren (15), vee (16) KLAAR
 D. **Wereld en licht**: gras (17), bosvloer (18), wolken (19), oevers (20), licht (24), verte (25), gevels (26), gebruikte spullen (27), sfeer (28) KLAAR
 D2. **Op verzoek, direct na D** KLAAR: vogels en mensen echter: minder bol, minder getekend, meer detail, natuurlijker beweging
-E. **Nieuwe plekken**: haven (21), binnenstad (22), landgoed (23)
+E. **Nieuwe plekken**: haven (21), binnenstad (22), landgoed (23) KLAAR
 F. **Verhaal**: Kees leren kennen (30), spanning (31), gesprekken (32), filmpjes (33)
 G. **Controle**
 
