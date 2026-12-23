@@ -2,7 +2,8 @@
 import * as G from './game.js';
 import { GEBIED } from './world.js';
 const { P, PLEKKEN, BY_ID, SPECIES } = G, S = () => G.S;
-const klein = s => s.startsWith('IJ') ? 'ij' + s.slice(2) : s[0].toLowerCase() + s.slice(1), rij = L => L.length < 2 ? L[0] ?? '' : L.slice(0, -1).join(', ') + ' en ' + L.at(-1), keus = (d, n, L) => L[(d * 7 + n * 13) % L.length];
+const EIGEN = /^(Turks|Canad|Europ|Cetti|Pallas|Temm|Ponti|Noords|Jan|Humes|Siber|Ross'|Azia|Mongo|Kasp|Swin|Radd|Stej|Dauri|Iber|Prov|Amer|Baird|Dougal|Bonap|Forst)/; // "wilde eend", maar "Turkse tortel"
+export const klein = s => s.split(' ').map(w => EIGEN.test(w) ? w : w.toLowerCase()).join(' '); const rij = L => L.length < 2 ? L[0] ?? '' : L.slice(0, -1).join(', ') + ' en ' + L.at(-1), keus = (d, n, L) => L[(d * 7 + n * 13) % L.length];
 const naamVan = id => { const n = BY_ID[id]?.naam ?? ''; return n && klein(n); };
 export const nu = () => { const L = S().dagboek ??= []; let d = L.at(-1); if (d?.d !== S().dag) { d = { d: S().dag, u: +S().uur.toFixed(1), nw: [], pl: [], x: [], km: 0 }; L.push(d); if (L.length > 160) L.shift(); } return d; };
 const zin = (t, max = 6) => { const d = nu(); if (d.x.length < max && !d.x.includes(t)) d.x.push(t); };
