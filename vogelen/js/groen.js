@@ -2,7 +2,8 @@
 import * as THREE from '../vendor/three.module.min.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 const BASIS = new URL('../media/w/', import.meta.url).href, lader = new THREE.TextureLoader(), bak = {};
-export const wind = { value: 0 }, licht = { uZon: { value: new THREE.Vector3(0, 1, 0) }, uZonK: { value: new THREE.Color() }, uLh: { value: new THREE.Color(.7, .8, .9) }, uLt: { value: new THREE.Color(.25, .45, .75) } };
+export const wind = { value: 0 }, licht = { uZon: { value: new THREE.Vector3(0, 1, 0) }, uZonK: { value: new THREE.Color() }, uLh: { value: new THREE.Color(.7, .8, .9) }, uLt: { value: new THREE.Color(.25, .45, .75) }, uNat: { value: 0 }, uWk: { value: new THREE.Vector2(1, 0) } }; // uNat: natheid na regen, uWk: kracht van het wiegen en van de windvlagen
+const NATS = 'uniform float uNat; uniform vec3 uLh, uLt, uZon, uZonK; float gPlas = 0.;\n', NATGLANS = `#ifndef GEENWIT\nif (uNat > .01) { vec3 V = normalize(vViewPosition), nv = normalize(mix(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz, clamp(gPlas, 0., 1.))), R = (vec4(reflect(-V, nv), 0.) * viewMatrix).xyz; float f = (.03 + .8 * pow(1. - max(0., dot(V, nv)), 4.)) * uNat * mix(.45, 1., gPlas); vec3 l = mix(uLh, uLt, smoothstep(0., .8, max(0., R.y))); outgoingLight = mix(outgoingLight, l, f) + uZonK * pow(max(0., dot(R, uZon)), 220.) * uNat * (.1 + gPlas * .7); }\n#endif\n#include <opaque_fragment>`;
 const lod = { uMid: { value: new THREE.Vector2(1e6, 0) }, uLod: { value: 80 } };
 // kijkgat: blad en halmen tussen jou en de vogel die je volgt wijken, alsof je erlangs scherpstelt. xy = midden in pixels, z = afstand, w = straal in pixels
 export const kijkgat = { uGat: { value: new THREE.Vector4(0, 0, 0, 0) }, uLaag: { value: new THREE.Vector4(0, 0, 0, 0) }, uNaar: { value: new THREE.Vector3(0, 0, 0) } }; // uLaag: plek van de vogel (x, z), halve breedte en sterkte. uNaar: richting en lengte van de strook naar jou toe, waar gras en bloemen laag buigen
@@ -36,19 +37,20 @@ export function groen(map, sway, opt = {}, o = {}) {
   const m = new THREE.MeshLambertMaterial({ map, alphaTest: .4, side: THREE.DoubleSide, ...opt }), blad = !o.hout;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, licht, lod, kijkgat, { uT: wind });
-    s.vertexShader = 'uniform float uT; uniform vec2 uMid; uniform float uLod; uniform vec4 uLaag; uniform vec3 uNaar; varying float vD;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.vertexShader = 'uniform float uT; uniform vec2 uMid; uniform float uLod; uniform vec4 uLaag; uniform vec3 uNaar; uniform vec2 uWk; varying float vD, vVl;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
-      vec2 wp = vec2(instanceMatrix[3][0], instanceMatrix[3][2]); float ws = sin(uT*1.3 + wp.x*.13 + wp.y*.11) + .5*sin(uT*2.7 + wp.x*.5), hy = max(0., position.y);
+      vec2 wp = vec2(instanceMatrix[3][0], instanceMatrix[3][2]); float ws = (sin(uT*1.3 + wp.x*.13 + wp.y*.11) + .5*sin(uT*2.7 + wp.x*.5)) * uWk.x, hy = max(0., position.y); vVl = uWk.y * smoothstep(.35, .97, .5 + .5 * sin(dot(wp, vec2(.8, .6)) * .075 - uT * .95 + sin(dot(wp, vec2(-.6, .8)) * .05) * 2.2));
       ${o.rand ? `float rd = smoothstep(${o.rand.toFixed(1)}, ${(o.rand * .72).toFixed(1)}, distance(wp, uMid))${o.binnen ? ` * smoothstep(${(o.binnen * .6).toFixed(1)}, ${o.binnen.toFixed(1)}, distance(wp, uMid))` : ''}; transformed.y *= rd; if (rd < .01) transformed *= 0.;` : ''}
       ${o.rand ? 'if (uLaag.w > 0.) { vec2 lv = wp - uLaag.xy; float la = dot(lv, uNaar.xy), lz = abs(dot(lv, vec2(-uNaar.y, uNaar.x))), lb = uLaag.z * (1. + max(0., la) * .02); transformed.y *= 1. - uLaag.w * smoothstep(lb * 2.4, lb, lz) * smoothstep(-uLaag.z * 1.6, -uLaag.z * .4, la) * smoothstep(uNaar.z * 1.3, uNaar.z * .8, la); }' : ''}
       transformed.x += ws * ${sway.toFixed(5)} * hy${o.kw ? ' * hy' : ''}; transformed.z += ws * ${(sway * .6).toFixed(5)} * hy${o.kw ? ' * hy' : ''};
       ${o.tril ? 'transformed += vec3(sin(uT*4.1 + position.x*3. + position.y*2. + wp.x), sin(uT*3.3 + position.z*3. + wp.y), cos(uT*3.7 + position.y*3.)) * .022 * uv2w;' : ''}
+      { vec3 vr = vec3(.8, 0., .6); vec3 i0 = instanceMatrix[0].xyz, i2 = instanceMatrix[2].xyz; vec2 vl = vec2(dot(i0, vr), dot(i2, vr)) / dot(i0, i0) * vVl * hy * length(i0)${o.rand ? ' * .42' : ` * ${(sway * 5).toFixed(5)}${o.kw ? ' * hy' : ''}`}; transformed.xz += vl; ${o.rand ? 'transformed.y *= 1. - vVl * .12;' : ''} }
       vD = distance(wp, uMid) - uLod;
-      #endif`).replace('void main() {', (o.tril ? 'attribute float uv2w;\n' : '') + 'void main() { vD = -99.;');
-    s.fragmentShader = RUIS + 'uniform vec3 uZon, uZonK; varying float vD;\n' + s.fragmentShader.replace('#include <map_fragment>', (o.laag ? '' : GAT) + (o.zacht ? '{ float vt = fract(vMapUv.y * 2.); if (vt < .3 && ign(gl_FragCoord.xy + 5.) > vt / .3 + .12) discard; }\n' : '') + (o.lod ? 'if (smoothstep(1.5, -1.5, vD) < ign(gl_FragCoord.xy)) discard;\n' : '') + (blad ? DEKKING + (o.tril ? '\n { vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); if (abs(dot(fn, normalize(vViewPosition))) < .14 + .26 * ign(gl_FragCoord.xy + 7.)) discard; }' : '') : '#include <map_fragment>')); if (o.tril) s.fragmentShader = '#define KORREL .12\n' + s.fragmentShader;
+      #endif`).replace('void main() {', (o.tril ? 'attribute float uv2w;\n' : '') + 'void main() { vD = -99.; vVl = 0.;');
+    s.fragmentShader = RUIS + 'uniform vec3 uZon, uZonK; varying float vD, vVl;\n' + s.fragmentShader.replace('#include <map_fragment>', (o.laag ? '' : GAT) + (o.zacht ? '{ float vt = fract(vMapUv.y * 2.); if (vt < .3 && ign(gl_FragCoord.xy + 5.) > vt / .3 + .12) discard; }\n' : '') + (o.lod ? 'if (smoothstep(1.5, -1.5, vD) < ign(gl_FragCoord.xy)) discard;\n' : '') + (blad ? DEKKING + (o.tril ? '\n { vec3 fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); if (abs(dot(fn, normalize(vViewPosition))) < .14 + .26 * ign(gl_FragCoord.xy + 7.)) discard; }' : '') : '#include <map_fragment>')); if (o.tril) s.fragmentShader = '#define KORREL .12\n' + s.fragmentShader;
     if (blad) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', ENKEL).replace('#include <lights_fragment_end>', (o.zacht ? DOORSCHIJN.replace(/uZonK/, 'uZonK * .4') : DOORSCHIJN));
     if (o.hout) s.fragmentShader = RELIEF + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n gH = dot(texture2D(map, vMapUv).rgb, vec3(.33)) * .05;').replace('#include <normal_fragment_maps>', RELIEF_N);
-    if (o.bloei) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '\n#ifdef USE_COLOR\n diffuseColor.rgb *= mix(vec3(.9), vColor, smoothstep(.3, .5, min(diffuseColor.r, diffuseColor.b)));\n#endif\n#ifdef USE_INSTANCING_COLOR\n#ifndef USE_COLOR\n diffuseColor.rgb *= mix(vec3(.9), vColor, smoothstep(.3, .5, min(diffuseColor.r, diffuseColor.b)));\n#endif\n#endif\n'); // alleen de bloem krijgt de kleur
+    if (o.rand) s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n diffuseColor.rgb *= 1. + .32 * vVl;'); if (o.bloei) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '\n#ifdef USE_COLOR\n diffuseColor.rgb *= mix(vec3(.9), vColor, smoothstep(.3, .5, min(diffuseColor.r, diffuseColor.b)));\n#endif\n#ifdef USE_INSTANCING_COLOR\n#ifndef USE_COLOR\n diffuseColor.rgb *= mix(vec3(.9), vColor, smoothstep(.3, .5, min(diffuseColor.r, diffuseColor.b)));\n#endif\n#endif\n'); // alleen de bloem krijgt de kleur
   }; m.customProgramCacheKey = () => 'g' + sway + JSON.stringify(o); return m;
 }
 const kaal = { uKaal: { value: 0 } }; // winter: kale kronen in de verte blijven doorzichtig
@@ -135,14 +137,14 @@ export function halmKleur(m, k, doel, f = 1, macht = .8) { const g = gemiddeld(p
 // ───── grond ─────
 export function grondMat() {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
-  m.onBeforeCompile = s => { GROND.forEach((n, i) => s.uniforms['tG' + i] = { value: plaat(n, { ruw: 1 }) }); s.uniforms.tG4 = { value: plaat('klinkers') };
+  m.defines = { WITM: 'gWM' }; m.onBeforeCompile = s => { Object.assign(s.uniforms, licht); GROND.forEach((n, i) => s.uniforms['tG' + i] = { value: plaat(n, { ruw: 1 }) }); s.uniforms.tG4 = { value: plaat('klinkers') };
     s.vertexShader = 'attribute vec4 aG; varying vec4 vG; varying vec3 vP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vG = aG; vP = position;');
-    s.fragmentShader = 'uniform sampler2D tG0, tG1, tG2, tG3, tG4; varying vec4 vG; varying vec3 vP;\n' + RELIEF + s.fragmentShader.replace('#include <normal_fragment_maps>', RELIEF_N).replace('#include <color_fragment>', `#include <color_fragment>
+    s.fragmentShader = 'uniform sampler2D tG0, tG1, tG2, tG3, tG4; varying vec4 vG; varying vec3 vP; float gWM = 1.;\n' + NATS + RELIEF + s.fragmentShader.replace('#include <opaque_fragment>', NATGLANS).replace('#include <normal_fragment_maps>', RELIEF_N).replace('#include <color_fragment>', `#include <color_fragment>
       { vec2 p = vP.xz; vec3 gr = texture2D(tG0, p / 2.3).rgb, bl = texture2D(tG1, p / 2.1).rgb, za = texture2D(tG2, p / 3.1).rgb, aa = texture2D(tG3, p / 2.7).rgb;
       gr = mix(gr, texture2D(tG0, p.yx / 7.9 + .37).rgb, .4); aa = mix(aa, texture2D(tG3, p.yx / 9.7).rgb, .4); za = mix(za, texture2D(tG2, p.yx / 11.3).rgb, .35);
       float pv = clamp(vG.w - 1., 0., 1.); vec4 w = clamp(vG, 0., 1.); vec4 hh = vec4(gr.g, bl.g, za.g, aa.g) * .55 + w; float mh = max(max(hh.x, hh.y), max(hh.z, hh.w)) - .22; w = max(hh - mh, 0.) * step(.01, w); w /= max(1e-3, w.x + w.y + w.z + w.w);
       vec3 d = gr * w.x + bl * w.y + za * w.z + aa * w.w; vec3 kl = texture2D(tG4, p.yx / 1.7).rgb; gH = mix(gr.g * w.x * .022 + bl.g * w.y * .035 + za.g * w.z * .05 + aa.g * w.w * .045, kl.g * .03, pv); float gv = texture2D(tG3, p / 83.).g + texture2D(tG0, p.yx / 47.).g; 
-      diffuseColor.rgb *= mix(pow(d * 2., vec3(1.35)), kl * 2.4, pv) * (.62 + .38 * gv); }`);
+      diffuseColor.rgb *= mix(pow(d * 2., vec3(1.35)), kl * 2.4, pv) * (.62 + .38 * gv); gWM = clamp(.72 + gv * .4, 0., 1.); gPlas = max(pv, (1. - w.x) * .5) * smoothstep(1.06, .86, gv) * uNat; diffuseColor.rgb *= mix(1., .66 - .16 * gPlas, uNat); gH *= (1. - gPlas) * (1. - .9 * fract(fogFar)); }`);
   }; return m;
 }
 // ───── bouwmateriaal: patroon op ware grootte, los van hoe een blok is uitgerekt ─────
@@ -154,7 +156,7 @@ export function steenMat(naam, maat, opt = {}) {
 #ifdef USE_INSTANCING
  mw = mw * instanceMatrix;
 #endif
- vec3 sc = vec3(length(mw[0].xyz), length(mw[1].xyz), length(mw[2].xyz)), q = position * sc + mw[3].xyz * .37, a = abs(normal); vMapUv = (a.x > .5 ? q.zy : a.y > .72 ? (sc.x > sc.z ? q.xz : q.zx) : a.y > .1 ? vec2(q.z, length(q.xy)) : q.xy) / ${maat.toFixed(3)}; }`); s.fragmentShader = RELIEF + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n gH = dot(texture2D(map, vMapUv).rgb, vec3(.33)) * ${DIEP[naam] ?? '.02'};`).replace('#include <normal_fragment_maps>', RELIEF_N); };
+ vec3 sc = vec3(length(mw[0].xyz), length(mw[1].xyz), length(mw[2].xyz)), q = position * sc + mw[3].xyz * .37, a = abs(normal); vMapUv = (a.x > .5 ? q.zy : a.y > .72 ? (sc.x > sc.z ? q.xz : q.zx) : a.y > .1 ? vec2(q.z, length(q.xy)) : q.xy) / ${maat.toFixed(3)}; }`); Object.assign(s.uniforms, licht); s.fragmentShader = NATS + RELIEF + s.fragmentShader.replace('#include <opaque_fragment>', NATGLANS).replace('#include <map_fragment>', `#include <map_fragment>\n \n#ifndef GEENWIT\n diffuseColor.rgb *= 1. - .3 * uNat;\n#endif\n gH = dot(texture2D(map, vMapUv).rgb, vec3(.33)) * ${DIEP[naam] ?? '.02'};`).replace('#include <normal_fragment_maps>', RELIEF_N); };
   m.customProgramCacheKey = () => 'st' + maat + naam; return m;
 }
 // Stadsgevel: echte bakstenen, ramen en deuren die een stukje terugliggen, en glas waar de lucht in spiegelt. masker: r = opening, g = glas, b = brandt er 's avonds licht
@@ -175,11 +177,11 @@ export function gevelStad(kleur, masker) {
 }
 export function wegMat(w) { // 1.5 fietspad, 2.9 landweg met rode stroken, 3.4 klinkerstraat
   const m = new THREE.MeshLambertMaterial({ map: plaat(w > 3 ? 'klinkers' : 'asfalt'), polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5, side: THREE.DoubleSide, alphaTest: .5 }), fz = w < 2, st = w > 3;
-  m.onBeforeCompile = s => { s.uniforms.tRuis = { value: plaat('g_aarde', { ruw: 1 }) };
+  m.defines = { WITM: 'gWM' }; m.onBeforeCompile = s => { Object.assign(s.uniforms, licht); s.uniforms.tRuis = { value: plaat('g_aarde', { ruw: 1 }) };
     s.vertexShader = 'varying vec3 vP; varying vec2 vB;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vP = position; vB = uv;');
-    s.fragmentShader = 'uniform sampler2D tRuis; varying vec3 vP; varying vec2 vB;\n#define RELIEF_K 22.\n' + RELIEF + s.fragmentShader.replace('#include <normal_fragment_maps>', RELIEF_N).replace('#include <map_fragment>', `{ float x = (vB.x - .5) * ${(2 * w).toFixed(2)}, r = texture2D(tRuis, vP.xz / 5.3).g + texture2D(tRuis, vP.zx / 17.).g - 1., rand = ${w.toFixed(2)} - abs(x); if (rand < .1 + r * .55) discard;
+    s.fragmentShader = 'uniform sampler2D tRuis; varying vec3 vP; varying vec2 vB; float gWM = 1.;\n#define RELIEF_K 22.\n' + NATS + RELIEF + s.fragmentShader.replace('#include <opaque_fragment>', NATGLANS).replace('#include <normal_fragment_maps>', RELIEF_N).replace('#include <map_fragment>', `{ float x = (vB.x - .5) * ${(2 * w).toFixed(2)}, r = texture2D(tRuis, vP.xz / 5.3).g + texture2D(tRuis, vP.zx / 17.).g - 1., rand = ${w.toFixed(2)} - abs(x); if (rand < .1 + r * .55) discard;
       vec3 a = texture2D(map, ${st ? 'vP.xz / 1.7' : 'vP.xz / 1.1'}).rgb; gH = a.g * ${st ? '.03' : '.014'}; vec3 as = vec3(.30, .305, .31), rood = vec3(.40, .215, .17); float slijt = clamp(.75 + r * 2.4, 0., 1.), stip = step(fract(vB.y * .5), .3);
       ${st ? 'vec3 k = a * vec3(.85, .72, .66); float g = step(rand, .42); k = mix(k, vec3(.44, .43, .41) * (.8 + a.g * .6) * (1. - .5 * step(rand, .46) * step(.40, rand)), g);' : `vec3 k = ${fz ? 'rood' : 'mix(rood, as, step(.95, rand))'} * a * 3.1; ${fz ? 'float l = step(abs(x), .05) * stip;' : 'float l = step(abs(rand - 1.0), .06) * step(fract(vB.y * .5), .5);'} k = mix(k, vec3(.78, .77, .73), l * slijt * .9);`}
-      k *= .95 + (texture2D(tRuis, vP.zx / 23.7 + .3).g - .5) * .25 + (texture2D(tRuis, vP.xz / 3.1).g - .5) * .2; k = mix(k, vec3(.17, .15, .09), smoothstep(.34, .05, rand - r * .5) * .55); diffuseColor.rgb = k; }`);
+      k *= .95 + (texture2D(tRuis, vP.zx / 23.7 + .3).g - .5) * .25 + (texture2D(tRuis, vP.xz / 3.1).g - .5) * .2; k = mix(k, vec3(.17, .15, .09), smoothstep(.34, .05, rand - r * .5) * .55); float pl = texture2D(tRuis, vP.xz / 9.1 + .2).g * .6 + texture2D(tRuis, vP.zx / 31.).g * .5; gPlas = smoothstep(.53, .42, pl + .0) * uNat; gPlas = max(gPlas, .25 * uNat); gWM = clamp(mix(.95, .12, smoothstep(.42, .12, abs(abs(x) - ${(w * .42).toFixed(2)}))) + r * .5, 0., 1.); gWM = min(1., gWM + .12); gH *= (1. - gPlas) * (1. - .9 * fract(fogFar)); diffuseColor.rgb = k * mix(1., .55, uNat); }`);
   }; m.customProgramCacheKey = () => 'weg' + w; return m;
 }

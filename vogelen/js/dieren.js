@@ -1,5 +1,6 @@
 // Koeien, schapen, koniks, reeën, hazen, konijnen en honden: één huid met botten per dier. Grazen, lopen, liggen, opkijken en vluchten worden uitgerekend.
 import * as THREE from '../vendor/three.module.min.js';
+THREE.MeshLambertMaterial.prototype.defines ??= null; // zo mag een materiaal GEENWIT meekrijgen: geen sneeuwlaag
 const V = (x, y, z) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), hoek = a => Math.atan2(Math.sin(a), Math.cos(a));
 // ruggengraat van staart naar neus: [z, y, halve breedte, omhoog, omlaag]; nek/kop: station waar dat bot begint; v/a: voor- en achterpoot [y, z, dikte], knie: hoogte van het gewricht
 const BOUW = {
@@ -42,7 +43,7 @@ function maak(soort, zaad) {
   g.boundingSphere = new THREE.Sphere(V(0, B.hoog * .6, -.1), B.hoog * 1.25); const nk = st(B.nek), kp = st(B.kop), piv = [V(0, 0, 0), V(0, nk[1] - nk[4] * .15, nk[0]), V(0, kp[1], kp[0]), ...poten.flatMap(([L, s]) => [V(s * B.px, L[0][0], L[0][1]), V(s * B.px, B.knie, L[2][1])]), S0];
   const r = { B, g, piv, inv: piv.map(v => new THREE.Matrix4().makeTranslation(-v.x, -v.y, -v.z)), ouder: [-1, 0, 1, 0, 3, 0, 5, 0, 7, 0, 9, 0] }; klaar.set(key, r); return r;
 }
-export const vachtMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+export const vachtMat = new THREE.MeshLambertMaterial({ defines: { GEENWIT: '' }, vertexColors: true });
 export class Dier extends THREE.Group {
   constructor(soort, zaad = 0, schaal = 1) {
     super(); const m = this.d = maak(soort, zaad); this.soort = soort; this.bot = m.piv.map(() => new THREE.Bone()); m.ouder.forEach((o, i) => { const p = m.piv[i]; this.bot[i].position.copy(p); if (o >= 0) { this.bot[i].position.sub(m.piv[o]); this.bot[o].add(this.bot[i]); } }); this.vel = new THREE.SkinnedMesh(m.g, vachtMat); this.vel.add(this.bot[0]); this.vel.bind(new THREE.Skeleton(this.bot, m.inv), new THREE.Matrix4()); this.vel.castShadow = true; this.add(this.vel); this.scale.setScalar(schaal); this.rotation.order = 'YXZ'; this.f = rnd(); this.t = rnd(99); this.gr = 0; this.lg = 0; this.kijkH = 0; this.kh = 0; this.sn = 0; this.pose();

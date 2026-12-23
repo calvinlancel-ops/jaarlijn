@@ -165,3 +165,5 @@ body:not(.optisch) #meldbalk{left:calc(132px + var(--l));right:calc(10px + var(-
 .zowerkt{list-style:none;margin:14px 0;padding:0;display:grid;gap:12px}.zowerkt li{display:flex;gap:12px;align-items:center;line-height:1.35}.zowerkt b.t{flex:none;width:36px;height:36px;border-radius:50%;background:var(--geel);color:#14282f;display:grid;place-items:center;font-size:20px}.zowerkt b.t.p::before{content:"";border:6px solid transparent;border-bottom:16px solid #14282f;border-top:0}.zowerkt b.t.l::before{content:"";width:20px;height:6px;border-radius:3px;background:#14282f}.terug p{margin:0 0 8px}
 @media(max-width:720px){#hud #opdracht{max-height:none}#opdracht small{overflow:hidden}}
 .opt select{font:600 16px Overpass,Arial,sans-serif;padding:8px 10px 6px;border-radius:8px;border:2px solid var(--lijn);background:#fff;color:inherit}
+/* rustig rondkijken: knoppen weg, terug bij een tik */
+#knoppen,#riem,#stick{transition:opacity .25s}.kalm #knoppen,.kalm #riem,.kalm #stick:not(.aan){opacity:0;pointer-events:none;transition:opacity .9s}

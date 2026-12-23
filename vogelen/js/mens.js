@@ -1,6 +1,7 @@
 // Mensen: vrije MakeHuman-modellen (CC0) met botten. Lopen, rennen, fietsen, stilstaan en door een kijker kijken worden uitgerekend, niet afgespeeld.
 import * as THREE from '../vendor/three.module.min.js';
 import { RELIEF, RELIEF_N } from './groen.js';
+THREE.MeshLambertMaterial.prototype.defines ??= null; // zo mag een materiaal GEENWIT meekrijgen: geen sneeuwlaag
 // Stof, huid en haar van dichtbij: plooien, weefsel, breisel, rits, zakken, poriën en glans. Alles uit de ruststand van het lichaam, dus het beweegt mee
 // Elk punt weet waar het bij hoort: 0 huid · 1 bovenkleding · 2 broek · 3 schoen · 4 haar · 5 oog · 6 wenkbrauw en wimper · 7 tand
 const SOORT = [0, 1, 0, 2, 3, 4, 2, 1], TOP = ['#5e665c', '#546248', '#5a3038', '#963a32', '#4a7080', '#8e4854', '#7a6886', '#c4b89c'], BR = ['#4a6c96', '#6c6250', '#4a6c96', '#3e4452', '#4c5c76', '#5c564c', '#504c4a', '#3e404a'];
@@ -52,7 +53,7 @@ export async function laadMensen() {
 }
 let gloed = .12; export const vul = (dag, warm) => { gloed = warm ? 3.4 : .14 * dag; for (const m of M) for (const q of m.mt.values()) for (const x of q) x.emissiveIntensity = gloed; };
 // kleding in eigen kleur: per model en kleur één stel (dichtbij, veraf)
-function kleed(i, o, pet) { const m = M[i], k = (o.jas || '') + '|' + (o.broek || '') + '|' + (pet ? 1 : 0); let q = m.mt.get(k); if (q) return q; q = [0, 1].map(ver => { const x = new THREE.MeshLambertMaterial({ map: m.t, emissive: 0xffffff, emissiveIntensity: gloed, alphaTest: .4, side: THREE.DoubleSide }); x.userData.ver = ver; if (!ver) { x.alphaToCoverage = true; x.blending = THREE.CustomBlending; x.blendSrc = THREE.OneFactor; x.blendDst = THREE.ZeroFactor; x.blendSrcAlpha = x.blendDstAlpha = THREE.OneFactor; } stof(x, i, o); if (pet) { x.userData.u.uPet.value.set(pet[0], pet[1], pet[2], 1); x.userData.u.uPm.value.set(pet[3], pet[4], pet[5], .22); } return x; }); m.mt.set(k, q); return q; }
+function kleed(i, o, pet) { const m = M[i], k = (o.jas || '') + '|' + (o.broek || '') + '|' + (pet ? 1 : 0); let q = m.mt.get(k); if (q) return q; q = [0, 1].map(ver => { const x = new THREE.MeshLambertMaterial({ defines: { GEENWIT: '' }, map: m.t, emissive: 0xffffff, emissiveIntensity: gloed, alphaTest: .4, side: THREE.DoubleSide }); x.userData.ver = ver; if (!ver) { x.alphaToCoverage = true; x.blending = THREE.CustomBlending; x.blendSrc = THREE.OneFactor; x.blendDst = THREE.ZeroFactor; x.blendSrcAlpha = x.blendDstAlpha = THREE.OneFactor; } stof(x, i, o); if (pet) { x.userData.u.uPet.value.set(pet[0], pet[1], pet[2], 1); x.userData.u.uPm.value.set(pet[3], pet[4], pet[5], .22); } return x; }); m.mt.set(k, q); return q; }
 export const mode = { koud: false }; // muts in plaats van pet // weerkaatst licht in gezichten onder een pet
 export const klaar = () => M.length === AANTAL;
 const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), qa = Array.from({ length: 23 }, () => new THREE.Quaternion()), a = V(), b = V(), c = V(), d = V(), e = V(), f = V(), E = new THREE.Euler();
@@ -78,11 +79,11 @@ const hoed = (k, muts) => eens('hoed' + k + muts, () => { const c = new THREE.Co
   for (let j = 0; j < M2; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; I.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2); }
   if (!muts) for (const o of [0, -.035]) { const b0 = P.length / 3, A = 9, B = 24; for (let i = 0; i <= A; i++) for (let j = 0; j <= B; j++) { const h = Math.PI / 2 + (j / B * 2 - 1) * 1.02, z = Math.sin(h), x = Math.cos(h) * 1.03, u = j / B * 2 - 1, t = i / A, w = Math.sqrt(Math.max(0, 1 - u * u * u * u)), L = .74 * w; vk(x * (1 + .04 * t), z * .22 + .02 + o * w - (.08 * t + .2 * u * u * t + .14 * t * t) * w, z * 1.02 + t * L, o ? .5 : i % 2 ? .97 : 1.05); } for (let i = 0; i < A; i++) for (let j = 0; j < B; j++) { const a = b0 + i * (B + 1) + j; o ? I.push(a, a + B + 1, a + 1, a + 1, a + B + 1, a + B + 2) : I.push(a, a + 1, a + B + 1, a + 1, a + B + 2, a + B + 1); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g; });
-const kleurig = () => eens('kleurig', () => new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+const kleurig = () => eens('kleurig', () => new THREE.MeshLambertMaterial({ defines: { GEENWIT: '' }, vertexColors: true, side: THREE.DoubleSide }));
 const borstdik = m => { const P = m.geo[0].attributes.position, b = m.kop[m.I.borst]; let z = 0; for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i)) < .07 && Math.abs(P.getY(i) - b.y + .07) < .1) z = Math.max(z, P.getZ(i) - b.z); return z + .034; };
 const rubber = () => eens('rubber', () => new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x4a4e4c, shininess: 26 }));
 const kies = L => L[Math.random() * L.length | 0], JASSEN = ['#59654e', '#45586a', '#7d4a45', '#6a6a50', '#8c7a5a', '#525c60', '#70586a', '#4c665f', '#a07a56', '#8a8c88'], BROEKEN = ['#5e5a4a', '#3a4048', '#4a5a74', '#6a5a44', '#2e3234'];
-const lam = k => eens('l' + k, () => new THREE.MeshLambertMaterial({ color: k }));
+const lam = k => eens('l' + k, () => new THREE.MeshLambertMaterial({ defines: { GEENWIT: '' }, color: k }));
 export class Mens extends THREE.Group {
   constructor(o = {}) {
     super(); const r = Math.random, nr = o.nr ?? (r() * AANTAL | 0), m = this.m = M[nr]; this.nr = nr; this.bot = m.kop.map((k, i) => { const B = new THREE.Bone(); if (m.par[i] >= 0) B.position.copy(k).sub(m.kop[m.par[i]]); else B.position.copy(k); return B; }); this.bot.forEach((B, i) => m.par[i] >= 0 && this.bot[m.par[i]].add(B));
