@@ -5,6 +5,8 @@ import { Kudde, vachtMat } from './dieren.js';
 import { Aankleding } from './aankleding.js';
 import { huisGevel, kerkGevel, torenGevel } from './modellen.js';
 import { Bomen, KROON, groen, halm, halmKleur, grondMat, steenMat, wegMat, plaat, wind, licht, gevelStad, RELIEF, RELIEF_N } from './groen.js';
+import { getij, zeepeil } from './getij.js';
+import { BEEK, VIJVER, beekBij, beekPeil, inDal, dalHoogte, bouwDal } from './limburg.js';
 import { waterMat } from './water.js';
 import { Binnen } from './binnen.js';
 import { kraam, winkels, rails, halte } from './markt.js';
@@ -44,7 +46,7 @@ export function zone(x, z) {
   if (Math.hypot(x - DORP.x, z - DORP.z) < DORP.r) return 'dorp';
   if (x > 600 && z < -1130) return 'weiland';
   const r = Math.abs(z - rivierZ(x)); if (r < 105) return 'rivier';
-  if (z > rivierZ(x)) return X > 380 && X < 1560 ? 'heuvel' : 'akker';
+  if (z > rivierZ(x)) return X > 380 && X < 1560 || inDal(x, z) ? 'heuvel' : 'akker';
   if (X > 560) { if (Z < -270) return X > 1680 ? noise(x / 210 + 5, z / 210) > .52 ? 'heide' : 'bos' : 'heide'; return X > 1720 ? 'bos' : X > 990 || Z < -120 ? 'naald' : 'bos'; }
   return 'weiland';
 }
@@ -53,7 +55,7 @@ function hoogteFn(x, z) {
   let h = .75 + (n - .5) * .25;
   const oost = ss(480, 640, X) * ss(520, 380, z) * ss(-1190, -1080, z); h = mix(h, 2 + n * 5 + noise(x / 170, z / 170) * 4, oost);
   const heuvel = ss(330, 620, X) * ss(rivierZ(x) + 90, rivierZ(x) + 330, z); h += heuvel * (8 + 34 * fbm(x / 260 + 3, z / 260));
-  const g = Math.hypot(x - GROEVE[0], z - GROEVE[1]) + (n - .5) * 30; h = mix(h, Math.min(h, 9 + n * 1.5), ss(GROEVE[2] + 9, GROEVE[2] - 9, g));
+  h = dalHoogte(x, z, h, fbm); const g = Math.hypot(x - GROEVE[0], z - GROEVE[1]) + (n - .5) * 30; h = mix(h, Math.min(h, 9 + n * 1.5), ss(GROEVE[2] + 9, GROEVE[2] - 9, g));
   const duin = ss(-1010, -940, kx) * ss(-690, -800, X); h = mix(h, 2.5 + 15 * Math.pow(fbm(x / 75 + 5, z / 75), 1.6) + 3 * ss(-900, -960, kx), duin);
   const st = ss(-960, -1000, kx); h = mix(h, mix(1.9, .25, cl((-995 - kx) / 62)) + n * .12, st);
   const zee = ss(-1052, -1130, kx); h = mix(h, -3.5, zee);
@@ -85,6 +87,7 @@ export const WEGEN = [
   [1.5, [[-470, -320], [-700, -280], [-880, -250], [-930, 0], [-895, 180], [-895, 480]]], [1.5, [[740, 155], [760, -100], [830, -420], [900, -650], [1120, -720], [1300, -650], [1650, -780], [2060, -900]]],
   [1.5, [[-180, 420], [60, 470], [310, rivierZ(300) - 80], [560, 480], [760, 420]]], [1.5, [[1500, -1275], [1500, -1392]]], [1.5, [[1130, 40], [1250, -250], [1120, -720]]],
   [1.5, [[-240, -1668], [-190, -1760], [-420, -1850], [-600, -1840]]], [1.5, [[-190, -1760], [100, -1840], [340, -1850]]], [1.5, [[-190, -1760], [-150, -1985]]],
+  [2.9, [[1880, 950], [1925, 1110], [1955, 1290], [1905, 1420], [1868, 1540], [1945, 1610], [2060, 1680], [2170, 1790], [2300, 1880]]], [1.5, [[1868, 1540], [1805, 1590], [1700, 1650], [1450, 1650]]], [1.5, [[1868, 1540], [1912, 1640], [1990, 1735], [2045, 1840], [2170, 1790]]],
   ...straat,
 ].map(([w, p]) => { const c = new THREE.CatmullRomCurve3(p.map(p => new THREE.Vector3(p[0], 0, p[1])), false, 'centripetal'), l = c.getSpacedPoints(Math.ceil(c.getLength() / 5)).map(({ x, z }) => { for (const b of BRUGGEN) if (Math.abs(x - b) < 14) x += (b - x) * ss(88, 56, Math.abs(z - rivierZ(b))); return [x, z]; }); l.w = w; return l; }); // recht over de brug, midden tussen de leuningen
 const wegSet = new Set(); for (const w of WEGEN) for (const [x, z] of w) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) wegSet.add((Math.round(x / 4) + a) * 4096 + Math.round(z / 4) + b);
@@ -129,10 +132,10 @@ const WEGVAK = new Map(), vakje = (x, z) => Math.floor(x / 8) * 8192 + Math.floo
 function legWegvlak(p, ix) { for (let i = 0; i < ix.length; i += 3) { const t = [ix[i], ix[i + 1], ix[i + 2]].flatMap(q => [p[q * 3], p[q * 3 + 1], p[q * 3 + 2]]), X = [t[0], t[3], t[6]], Z = [t[2], t[5], t[8]]; for (let a = Math.floor(Math.min(...X) / 8); a <= Math.floor(Math.max(...X) / 8); a++) for (let b = Math.floor(Math.min(...Z) / 8); b <= Math.floor(Math.max(...Z) / 8); b++) { const k = a * 8192 + b; (WEGVAK.get(k) ?? WEGVAK.set(k, []).get(k)).push(t); } } }
 export function wegHoogte(x, z) { let h = -99; for (const t of WEGVAK.get(vakje(x, z)) ?? []) { const d = (t[5] - t[8]) * (t[0] - t[6]) + (t[6] - t[3]) * (t[2] - t[8]); if (!d) continue; const a = ((t[5] - t[8]) * (x - t[6]) + (t[6] - t[3]) * (z - t[8])) / d, b = ((t[8] - t[2]) * (x - t[6]) + (t[0] - t[6]) * (z - t[8])) / d; if (a >= -.001 && b >= -.001 && a + b <= 1.001) h = Math.max(h, a * t[1] + b * t[4] + (1 - a - b) * t[7]); } return h; }
 export const vloer = (x, z) => Math.max(grond(x, z), dekHoogte(x, z), wegHoogte(x, z));
-export const peil = (x, z) => { const i = Math.round((x - SX) / 90); return slootDip(x, z) > 0 ? vlak(SX + i * 90, z) - .52 : 0; }; // waterspiegel: in een sloot hoger dan in de plas
+export const peil = (x, z) => { const i = Math.round((x - SX) / 90); return slootDip(x, z) > 0 ? vlak(SX + i * 90, z) - .52 : beekPeil(x, z) ?? zeepeil(x, z); }; // waterspiegel: in een sloot hoger dan in de plas
 export function loopHoogte(x, z) { return Math.max(grond(x, z), dekHoogte(x, z)); }
 // hier kun je niet staan: open water, dieper dan je enkels
-export function nat(x, z) { if (dekHoogte(x, z) > -9) return false; if (slootDip(x, z) > .36) return true; const h = vlak(x, z); return h < -.1 && (h < -.26 || zone(x, z) !== 'wad'); }
+export function nat(x, z) { if (dekHoogte(x, z) > -9) return false; if (slootDip(x, z) > .36) return true; const d = (beekPeil(x, z) ?? zeepeil(x, z)) - vlak(x, z); return d > .1 && (d > .32 || !['wad', 'strand'].includes(zone(x, z))); }
 
 export const PLEKKEN = [
   { id: 'hut', naam: 'Kijkhut Rietveen', x: 150, z: -262.6, kijk: 0, zones: ['riet', 'plas'] },
@@ -151,6 +154,7 @@ export const PLEKKEN = [
   { id: 'stad', naam: 'Merelstad', x: -76, z: 1712, kijk: .8, zones: ['stad'] },
   { id: 'meer', naam: 'Het Wijde Meer', x: 1500, z: -1505, kijk: 0, zones: ['plas', 'riet', 'weiland'] },
   { id: 'eiland', naam: 'Eiland Vlierplaat', x: -150, z: -1975, kijk: 0, zones: ['strand', 'duin', 'wad'] },
+  { id: 'beekdal', naam: 'Beekdal Eikerade', x: 1958, z: 1694, kijk: 2.05, zones: ['heuvel'] },
 ];
 PLEKKEN[9].z = rivierZ(300) - 62;
 // ───── kleuren per seizoen ─────
@@ -224,7 +228,7 @@ export class World {
       case 'stad': return m(k.steen, k.gras, STADRIJ.some(b => x > b.x0 - 9 && x < b.x1 + 9 && y > b.z0 - 9 && y < b.z1 + 9) || Math.max(Math.abs(x - STAD.x), Math.abs(y - STAD.z)) < 88 ? n2 * .1 : .75);
       case 'haven': return h > .3 ? m(k.steen, k.zand, n2 * .4) : m(k.nat2, k.steen, .4);
       case 'akker': { const v = hash(Math.floor((x + n * 6) / 115), Math.floor(y / 150)); return v < .4 ? m(k.akker, k.modder, .1 + n2 * .15) : v < .75 ? m(k.akker2, k.gras2, n * .4) : S === 'L' && !this.vroeg ? uit.set(TULP[((Math.floor(x / 15) % 6) + 6) % 6]).lerp(k.modder, .45).lerp(k.gras, .66) : m(k.gras, k.gras2, n); }
-      case 'heuvel': if (Math.hypot(x - GROEVE[0], y - GROEVE[1]) < GROEVE[2] + 14 && h < 30) return m(k.mergel, k.zand, n2 * .6); return m(k.gras, k.gras2, n + n2 * .2);
+      case 'heuvel': if (inDal(x, y)) { const b = beekBij(x, y); if (b && b.d < 5) return m(k.modder, k.nat, .5); return m(k.gras, k.gras2, n + n2 * .2 - (b ? .35 : 0)); } if (Math.hypot(x - GROEVE[0], y - GROEVE[1]) < GROEVE[2] + 14 && h < 30) return m(k.mergel, k.zand, n2 * .6); return m(k.gras, k.gras2, n + n2 * .2);
       default: { const v = hash(Math.floor((x + 700) / 90), Math.floor(y / 220)); m(k.gras, k.gras2, v * .8 + n * .4); return uit; }
     }
   }
@@ -232,6 +236,7 @@ export class World {
     const n = fbm(x / 34, y / 34); let g = 1, b = 0, s = 0, a = 0;
     if (z === 'haven' && h > 1.7 && x > -960 && y > 428) { g = 0; a = 2; } else if (z === 'zee' || z === 'strand' || z === 'haven') { g = 0; s = 1; } else if (z === 'duin') { g = ss(.36, .56, n) * ss(2.2, 3.4, h) * .9; s = 1 - g; } else if (z === 'wad' || z === 'plas') { g = 0; s = .35; a = .65; } else if (z === 'riet') { g = .5; a = .5; } else if (z === 'bos') { g = ss(.5, .75, n) * .8; b = 1 - g; } else if (z === 'naald') { g = ss(.6, .8, n) * .5; b = .45; a = .55 - g * .5; } else if (z === 'heide') { g = .45; a = .55; } else if (z === 'stad') { const st = STADRIJ.some(b => x > b.x0 - 9 && x < b.x1 + 9 && y > b.z0 - 9 && y < b.z1 + 9) || Math.max(Math.abs(x - STAD.x), Math.abs(y - STAD.z)) < 88; g = st ? 0 : .8; a = st ? 2 : .2; }
     else if (z === 'akker') { const v = hash(Math.floor((x + n * 6) / 115), Math.floor(y / 150)); if (v < .4) { g = 0; a = 1; } else if (v < .75) { g = .4; a = .6; } } else if (z === 'heuvel' && Math.hypot(x - GROEVE[0], y - GROEVE[1]) < GROEVE[2] + 14 && h < 30) { g = 0; s = .6; a = .4; }
+    if (z === 'heuvel' && inDal(x, y)) { const q = beekBij(x, y); if (q && q.d < 6.5) { const k = ss(6.5, 4, q.d); g *= 1 - k; a += k * .5; s += k * .5; } }
     if (h < .25 && g) { const k = ss(.25, -.05, h) * g; g -= k; a += k; } if (o) { const k = ss(.1, .5, o); g *= 1 - k; b *= 1 - k; a += k; } uit.push(g, b, s, a);
   }
   terrein() {
@@ -250,12 +255,12 @@ export class World {
   seizoen(S, vroeg = false) { this.vroeg = vroeg; const B = vroeg ? 'W' : S; // B: hoe de bomen erbij staan
     const k = this.pal = {}; for (const [a, b] of Object.entries({ ...KL[S], zand: '#dcc99c', nat: '#a8946c', slik: '#8a7c64', nat2: '#6c6452', duin: S === 'W' ? '#9c9660' : '#8f9a58', modder: '#5a4c38', naaldg: '#6e5a3c', mergel: '#e6d9b0', steen: '#a39c92' })) k[a] = C(b);
     const c = new THREE.Color(), oe = C(S === 'W' ? '#6d6a44' : '#5d7034'), mo = C('#43392a'); for (const m of this.chunks) { const p = m.geometry.attributes.position, q = m.geometry.attributes.color, rij = m.userData.i, w = N / 16 + 1; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); this.kleur(rij ? ZV[(rij[1] + (i / w | 0)) * (N + 1) + rij[0] + i % w] : 'weiland', x, z, S, c); if (!rij) { const o = m.userData.o[i]; if (o > .02) c.lerp(oe, .75).lerp(mo, cl(o * 1.6 - .25)); } const v = 1.06 + (noise(x / 5, z / 5) - .5) * .14; q.setXYZ(i, c.r * v, c.g * v, c.b * v); } q.needsUpdate = true; }
-    const M = this.mat, gm = k.gras.clone().lerp(k.gras2, .5); halmKleur(M.gras, 'gras', gm, S === 'W' ? .66 : S === 'H' ? .68 : .74, S === 'W' ? 1.15 : S === 'H' ? 1 : .8); halmKleur(M.riet, 'riet', k.rietk, S === 'Z' ? .6 : S === 'L' ? .68 : .76); halmKleur(M.helm, 'helm', C(S === 'W' ? '#9a8f66' : '#7f8c58'), .72); halmKleur(M.graan, 'graan', k.graan, .95); M.heide.color.copy(k.heidek); this.bomenG.seizoen(B).then(() => this.aankleding && this.aankleding.seizoen(B, this.bomenG.mLoof.map));
+    const M = this.mat, gm = k.gras.clone().lerp(k.gras2, .5); halmKleur(M.gras, 'gras', gm, S === 'W' ? .66 : S === 'H' ? .68 : .74, S === 'W' ? 1.15 : S === 'H' ? 1 : .8); halmKleur(M.riet, 'riet', k.rietk, S === 'Z' ? .6 : S === 'L' ? .68 : .76); halmKleur(M.helm, 'helm', C(S === 'W' ? '#9a8f66' : '#7f8c58'), .72); halmKleur(M.graan, 'graan', k.graan, .95); M.heide.color.copy(k.heidek); this.bomenG.seizoen(B).then(() => this.bomenG.S === B && this.aankleding && this.aankleding.seizoen(B, this.bomenG.mLoof.map));
     this.S = S; this.nabijKey = null; for (const q of this.ringen ?? []) q.cel.clear();
   }
   water() {
     this.mWater = waterMat(H, N, HALF); this.mSloot = waterMat(null, N, HALF);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(10000, 10000), this.mWater); m.rotation.x = -Math.PI / 2; m.position.y = 0; this.g.add(m); this.waterMesh = m;
+    const X = [-5000, -2400, -1000, -960, -920, -880, -840, -800, -760, -720, -680, -640, 0, 640, 670, 700, 730, 760, 2400, 5000], Z = [-5000, -2400, -1005, -995, -985, 0, 2400, 5000], wp = [], wi = []; Z.forEach((z, j) => X.forEach((x, i) => { wp.push(x, 0, z); if (i && j) { const a = j * X.length + i; wi.push(a - X.length - 1, a - 1, a - X.length, a - X.length, a - 1, a); } })); const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); wg.setIndex(wi); const m = new THREE.Mesh(wg, this.mWater); m.frustumCulled = false; this.g.add(m); this.waterMesh = m;
     const s = this.schuim = []; const t = tex(256, 32, (x) => { for (let i = 0; i < 420; i++) { x.fillStyle = `rgba(255,255,255,${R() * .7})`; x.beginPath(); x.arc(R() * 256, 16 + (R() - .5) * 22 * R(), 1 + R() * 3, 0, 7); x.fill(); } }); t.repeat.set(60, 1);
     for (let i = 0; i < 4; i++) { const p = [], u = [], ix = []; for (let k = 0; k <= 238; k++) { const z = -1170 + k * 15; let x = -1100; while (grond(x, z) < 0 && x < -900) x += 2; for (const o of [-2.2, 2.2]) { p.push(x + o, z > 380 && z < 600 ? -9 : 0, z); u.push(k / 200, (o + 2.2) / 4.4); } if (k) { const a = k * 2; ix.push(a - 2, a, a - 1, a - 1, a, a + 1); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals(); const q = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide })); q.position.y = .16; q.frustumCulled = false; this.g.add(q); s.push(q); }
   }
@@ -269,7 +274,7 @@ export class World {
       for (let a = 0; a < heel.length - 1; a += 40) { const d = heel.slice(a, a + 41), p = [], u = [], ix = [], ov = [], aw = []; d.forEach(([x, z], r) => { O.forEach((o, k) => { const q = slootDip(x + o * .9999, z); p.push(x + o, vlak(x + o, z) - q * 1.05, z); ov.push(q); u.push((x + o) / 7, z / 7); this.gewicht('weiland', x + o, z, 1, aw, q); if (r && k) { const e = r * 9 + k; ix.push(e - 10, e - 1, e - 9, e - 9, e - 1, e); } }); });
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aG', new THREE.Float32BufferAttribute(aw, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(p.length), 3)); g.setIndex(ix); g.computeVertexNormals(); g.computeBoundingSphere(); const m = new THREE.Mesh(g, this.mGrond); m.receiveShadow = true; m.userData.o = ov; this.ver(m, 1500); this.g.add(m); this.chunks.push(m); }
       wat.push({ pts: heel, w: 1.9, y: (x, z) => vlak(s.x, z) - .52 }); }
-    this.strook(wat, this.mSloot);
+    this.stilWater = [this.strook(wat, this.mSloot)];
   }
   // ───── planten ─────
   fluit(w, h) { // staande planten met de bloemschermen als platte schijfjes erop, zodat ze ook van boven kloppen
@@ -285,22 +290,24 @@ export class World {
     const vrij = PLEKKEN.map(p => [p.x, p.z]), rij = (x, z, m) => STADRIJ.some(b => x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m);
     for (let z = -HALF; z < HALF; z += 7) for (let x = -HALF; x < HALF; x += 7) {
       const a = hash(x, z), X = x + (hash(z, x) - .5) * 6, Z = z + (hash(x + 5, z) - .5) * 6; if (opWeg(X, Z) || grond(X, Z) < .12) continue; const g = zone(X, Z), n = noise(X / 45, Z / 45), s = .75 + hash(x, z + 9) * .55; if (vrij.some(p => Math.hypot(p[0] - X, p[1] - Z) < 11)) continue;
-      if (g === 'bos') { if (a < .4 && n > .25) zet(a < .09 ? 'berk' : 'loof', X, Z, s * 1.2); else if (a > .87) zet('struik', X, Z, s * 1.3); }
-      else if (g === 'naald') { if (a < .42 && n > .2) zet(a < .03 ? 'berk' : 'den', X, Z, s * 1.15); else if (a > .95) zet('struik', X, Z, s); }
+      if (g === 'bos') { if (a < .4 && n > .25) zet(a < .07 ? 'berk' : a < .19 ? 'beuk' : 'loof', X, Z, s * (a < .19 && a > .07 ? 1.05 : 1.2)); else if (a > .87) zet('struik', X, Z, s * 1.3); }
+      else if (g === 'naald') { if (a < .42 && n > .2) zet(a < .03 ? 'berk' : a < .03 + .3 * ss(.45, .62, noise(X / 90, Z / 90)) ? 'spar' : 'den', X, Z, s * 1.15); else if (a > .95) zet('struik', X, Z, s); }
       else if (g === 'heide') { if (a < .014) zet(a < .007 ? 'den' : 'berk', X, Z, s * .8); else if (a > .965) zet('struik', X, Z, s * .75); }
       else if (g === 'duin') { if (a < .1 && n > .52) zet(a < .015 ? 'berk' : 'struik', X, Z, s * (a < .015 ? .65 : 1.15)); }
       else if (g === 'stad') { if (a < .05 && !rij(X, Z, 4) && Math.max(Math.abs(X - STAD.x), Math.abs(Z - STAD.z)) > 95) zet(a < .036 ? 'loof' : 'struik', X, Z, s * .8); }
       else if (g === 'dorp') { if (a < .06) zet(a < .035 ? 'loof' : 'struik', X, Z, s * (a < .035 ? .8 : 1)); }
       else if (g === 'riet') { if (a < .018) zet(a < .008 ? 'wilg' : 'struik', X, Z, s * 1.1); }
       else if (g === 'rivier') { if (a < .03 && n > .45) zet(a < .02 ? 'wilg' : 'struik', X, Z, s * 1.3); }
-      else if (g === 'heuvel') { if ((n > .66 && a < .4) || a < .006) zet(a < .27 ? 'loof' : 'struik', X, Z, s * 1.05); else if (a > .985) zet('struik', X, Z, s); }
+      else if (g === 'heuvel' && inDal(X, Z)) { const b = beekBij(X, Z), bg = Math.hypot(X - 1955, Z - 1540) < 40 || Math.hypot(X - 1990, Z - 1500) < 40; if (b && b.d < 8 || bg || Math.hypot(X - VIJVER[0], Z - VIJVER[1]) < 38 || Math.hypot(X - 1890, Z - 1480) < 46) continue; const y = grond(X, Z), hel = Math.hypot(grond(X + 6, Z) - grond(X - 6, Z), grond(X, Z + 6) - grond(X, Z - 6)) / 12; if (hel > .55) continue; if (b && b.d < 17) { if (a < .16) zet(a < .1 ? 'wilg' : 'populier', X, Z, s * 1.05); else if (a > .9) zet('struik', X, Z, s); } else if (hel > .17 && n > .3 || n > .7) { if (a < .4) zet(a < .24 ? 'beuk' : a < .3 ? 'berk' : 'loof', X, Z, s); else if (a > .88) zet('struik', X, Z, s * 1.2); } else if (a > .984) zet('struik', X, Z, s * 1.2); }
+      else if (g === 'heuvel') { if ((n > .66 && a < .4) || a < .006) zet(a < .1 ? 'beuk' : a < .27 ? 'loof' : 'struik', X, Z, s * 1.05); else if (a > .985) zet('struik', X, Z, s); }
       else if (g === 'weiland') { if (X > 640 && a > .9975) zet(a > .9985 ? 'wilg' : 'struik', X, Z, s); }
       else if (g === 'akker') { if (Math.abs(((Z % 150) + 150) % 150 - 3) < 4 && a < .5) zet(a < .1 ? 'loof' : 'struik', X, Z, s); }
     }
     this.sloot.forEach((s, i) => { if (i % 2) return; for (let k = 3; k < s.length - 2; k += 3) if (hash(i, k) < .55) zet('wilg', s[k][0] + 4.2, s[k][1], .85 + hash(k, i) * .3); });
     // bomenrijen langs de dorpsweg
     WEGEN[0].forEach(([x, z], i) => { if (i % 4 === 0 && x > -720 && x < 500 && Math.abs(x + 190) > 60) for (const s of [-8, 8]) if (!opWeg(x, z + s)) zet('loof', x, z + s, .85); });
-    WEGEN[6].forEach(([x, z], i) => { if (i % 5 === 2 && x > -120 && x < 700) for (const s of [-8, 8]) if (!opWeg(x, z + s) && Math.hypot(x - 760, z - 960) > 30) zet('loof', x, z + s, .9); });
+    WEGEN[6].forEach(([x, z], i) => { if (i % 5 === 2 && x > -120 && x < 700) for (const s of [-8, 8]) if (!opWeg(x, z + s) && Math.hypot(x - 760, z - 960) > 30) zet('populier', x, z + s, .95); });
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 7; j++) { const x = 1938 + i * 8.5 + j * 1.6, z = 1516 + j * 8.5 - i * 1.6; if (!opWeg(x, z) && !opWeg(x + 4, z) && !opWeg(x - 4, z)) zet('appel', x, z, .92 + hash(i, j) * .2); } // hoogstamboomgaard
     for (const w of WEGEN.slice(-8)) w.forEach(([x, z], i) => { if (i % 5 === 3 && Math.max(Math.abs(x - STAD.x), Math.abs(z - STAD.z)) < 318) { const v = w[0][0] === w[1][0], s = i % 2 ? 5.6 : -5.6, X = v ? x + s : x, Z = v ? z : z + s; if (!opWeg(X + Math.sign(s) * (v ? 0 : 0), Z) || 1) if (![-240, -80, 80, 240].some(o => Math.abs((v ? z - STAD.z : x - STAD.x) - o) < 10)) zet('berk', X, Z, .62); } });
     const d = new THREE.Object3D(), c = new THREE.Color(); this.im = []; this.bomenG.ver(this.bomen, hash, m => this.ver(m, 1900));
     // riet
@@ -316,7 +323,7 @@ export class World {
   bomenBij(x, z, r) { const o = []; for (let a = Math.floor((x - r) / 20); a <= Math.floor((x + r) / 20); a++) for (let b = Math.floor((z - r) / 20); b <= Math.floor((z + r) / 20); b++) for (const t of this.vak.get(a + ',' + b) ?? []) if ((t.x - x) ** 2 + (t.z - z) ** 2 < r * r) o.push(t); return o; }
   zicht(a, b, eigen) { // vrij zicht van a naar b? (kronen als ellipsoïde)
     const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, L = Math.hypot(dx, dz); let blok = 0; const gezien = new Set();
-    for (let s = 8; s < L - 1; s += 12) for (const t of this.bomenBij(a.x + dx * s / L, a.z + dz * s / L, 14)) { if (t === eigen || gezien.has(t)) continue; gezien.add(t); const u = cl(((t.x - a.x) * dx + (t.z - a.z) * dz) / (L * L)), px = a.x + dx * u - t.x, py = a.y + dy * u - t.cy, pz = a.z + dz * u - t.z, q = (px * px + pz * pz) / (t.r * t.r * .55) + py * py / (t.ch * t.ch * .55); if (q < 1) blok += this.S === 'W' && t.t !== 'den' ? .3 : 1; if (px * px + pz * pz < t.sr * t.sr && py < 0) blok += 1; }
+    for (let s = 8; s < L - 1; s += 12) for (const t of this.bomenBij(a.x + dx * s / L, a.z + dz * s / L, 14)) { if (t === eigen || gezien.has(t)) continue; gezien.add(t); const u = cl(((t.x - a.x) * dx + (t.z - a.z) * dz) / (L * L)), px = a.x + dx * u - t.x, py = a.y + dy * u - t.cy, pz = a.z + dz * u - t.z, q = (px * px + pz * pz) / (t.r * t.r * .55) + py * py / (t.ch * t.ch * .55); if (q < 1) blok += this.S === 'W' && t.t !== 'den' && t.t !== 'spar' ? .3 : 1; if (px * px + pz * pz < t.sr * t.sr && py < 0) blok += 1; }
     if (blok >= 1) return false; const T = Math.hypot(L, dy); this.straal.set(a, new THREE.Vector3(dx / T, dy / T, dz / T)); this.straal.far = T - .35; if (this.straal.intersectObjects(this.dichtbij(a, T), false).length) return false; for (let s = 10; s < L; s += 10) { const u = s / L; if (u > .97) break; if (grond(a.x + dx * u, a.z + dz * u) > a.y + dy * u + .1) return false; } return true;
   }
   vrij(a, b) { const d = b.clone().sub(a), T = d.length(); if (T < .01) return 1; this.straal.set(a, d.multiplyScalar(1 / T)); this.straal.far = T + .3; const h = this.straal.intersectObjects(this.dichtbij(a, T), false)[0]; return h ? Math.max(.05, (h.distance - .3) / T) : 1; }
@@ -377,7 +384,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); fijn.traverse(o => { o.castShadow = false
     const mx = -560, mz = -150, m = new THREE.Group(); m.position.set(mx, grond(mx, mz), mz); const ro = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 4.4, 11, 8), new THREE.MeshLambertMaterial({ color: 0x6a5238 })); ro.position.y = 6.5; ro.castShadow = true; m.add(ro); const vo = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.7, 1.6, 8), new THREE.MeshLambertMaterial({ color: 0x8c4a34 })); vo.position.y = .8; m.add(vo); const ka = new THREE.Mesh(new THREE.SphereGeometry(2.6, 10, 6, 0, 7, 0, 1.6), new THREE.MeshLambertMaterial({ color: 0x4a3c2c })); ka.position.y = 12; m.add(ka);
     this.wieken = new THREE.Group(); this.wieken.position.set(0, 12.6, 3); for (let q = 0; q < 4; q++) { const w = new THREE.Group(); this.doos(w, .25, 10, .2, 0, 5, 0, 0x5a4430); this.doos(w, 1.6, 8, .06, .9, 5.6, 0, 0xe8e0cc); w.rotation.z = q * Math.PI / 2; this.wieken.add(w); } m.add(this.wieken); m.rotation.y = -.7; this.g.add(m); this.obst.push([mx, mz, 5.5]);
     // boerderijen
-    for (const [x, z, r] of [[880, -1480, .4], [2180, -1650, 1.1], [1080, -2230, .2], [1760, -2260, 1.4], [1250, 1330, .7], [1750, 1500, .3], [950, 1700, 1.2], [-620, 1750, .5], [-660, 2100, 1.3], [400, 2200, .2], [2250, 620, 1], [1650, 420, .5], [-620, 40, .3], [-330, -500, 1.2], [330, 300, .2], [-650, 960, 1.4], [150, 1080, .5], [600, 1250, .9]]) { this.huis(x, z, r, x & 3, 1.7); this.huis(x + 22, z + 7, r + 1.57, 1, 1.3); }
+    for (const [x, z, r] of [[880, -1480, .4], [2180, -1650, 1.1], [1080, -2230, .2], [1760, -2260, 1.4], [1250, 1330, .7], [950, 1700, 1.2], [-620, 1750, .5], [-660, 2100, 1.3], [400, 2200, .2], [2250, 620, 1], [1650, 420, .5], [-620, 40, .3], [-330, -500, 1.2], [330, 300, .2], [-650, 960, 1.4], [150, 1080, .5], [600, 1250, .9]]) { this.huis(x, z, r, x & 3, 1.7); this.huis(x + 22, z + 7, r + 1.57, 1, 1.3); }
     // vuurtoren
     const vx = -905, vz = 330, v = new THREE.Group(), vy = grond(vx, vz); v.position.set(vx, vy - 1, vz); for (let q = 0; q < 6; q++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(2.9 - q * .28, 3.15 - q * .28, 4.2, 14), new THREE.MeshLambertMaterial({ color: q % 2 ? 0xf2efe6 : 0xc23a2a })); c.position.y = 2.1 + q * 4.2; c.castShadow = true; v.add(c); } this.lamp = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.2, 10), new THREE.MeshBasicMaterial({ color: 0xfff2c0 })); this.lamp.position.y = 26.3; v.add(this.lamp); const kp = new THREE.Mesh(new THREE.ConeGeometry(1.8, 1.8, 12), new THREE.MeshLambertMaterial({ color: 0x333333 })); kp.position.y = 28.3; v.add(kp); this.g.add(v); this.obst.push([vx, vz, 3.6]);
     // vogelkijkhut op palen, met steiger
@@ -406,6 +413,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); fijn.traverse(o => { o.castShadow = false
       const sx = (ma + na) / 2, sz = (mc + nc) / 2; if (q > .4) { const c = .4, H = nok + .9, B = nok - .8; for (const [i, j] of [[-c, -c], [c, -c], [c, c], [-c, c]]) { const I = -j, J = i; dk.push({ v: [[sx + i, B, sz + j], [sx + I, B, sz + J], [sx + I, H, sz + J], [sx + i, H, sz + j]], k: '#7a4a3a' }); } dk.push({ v: [[sx - c, H, sz - c], [sx + c, H, sz - c], [sx + c, H, sz + c], [sx - c, H, sz + c]], k: '#4a4440' }); this.daken.push(new THREE.Vector3(sx, H, sz)); } this.daken.push(new THREE.Vector3(ma + (na - ma) * .25, nok, mc + (nc - mc) * .25)); a += w; }
       this.blokmuur(b.x0, b.z0, b.x1, b.z1, mh + 1.5); }
     for (const [gv, dk, zm] of vakken.values()) { this.samen(gv, mG, 1700); this.samen(dk, mD, 1700); this.samen(zm, mZ, 1700); }
+    bouwDal(this, { grond, hash, noise, GROEVE, opWeg });
     // stadstoren op de markt, met richels voor een slechtvalk
     const t = new THREE.Group(), tx = STAD.x - 20, tz = STAD.z - 28, ty = grond(tx, tz); t.position.set(tx, ty, tz); this.doos(t, 11, 34, 11, 0, 17, 0, 0xa08070); this.doos(t, 12, 1, 12, 0, 34.4, 0, 0xe4dcc8); this.doos(t, 8, 11, 8, 0, 40, 0, 0xac9080); this.doos(t, 9, .8, 9, 0, 45.8, 0, 0xe4dcc8); const sp = new THREE.Mesh(new THREE.ConeGeometry(6.2, 16, 4), new THREE.MeshLambertMaterial({ color: 0x50545a })); sp.position.y = 54; sp.rotation.y = Math.PI / 4; sp.castShadow = true; t.add(sp); t.add(torenGevel()); { const dk = this.dak(t, 9.8, 5, 22.4, 9.2, 0x50545a, 0xa08070); t.children.at(-1).position.z = 5; } this.doos(t, 9, 9, 22, 0, 4.5, 16, 0xa08070); this.g.add(t); for (const [a, b] of [[5.5, 5.5], [-5.5, 5.5], [5.5, -5.5], [-5.5, -5.5]]) this.daken.push(new THREE.Vector3(tx + a, ty + 34.9, tz + b));
     // weekmarkt: twee rijen kramen met de voorkanten naar elkaar toe
@@ -437,12 +445,13 @@ fijn.add(huisGevel(k, w, d, h, muur)); fijn.traverse(o => { o.castShadow = false
     const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(.06, .07, 1.35, 5), new THREE.MeshLambertMaterial({ color: 0x7d6e58 }), P.length), d = new THREE.Matrix4(); P.forEach(([x, y, z], i) => { im.setMatrixAt(i, d.makeTranslation(x, y + .6, z)); this.palen.push(new THREE.Vector3(x, y + 1.27, z)); }); im.computeBoundingSphere(); im.castShadow = true; this.g.add(im);
   }
   dieren() { // vee en wild; zie dieren.js
-    const thuis = { koe: ['weiland', 'rivier'], schaap: ['weiland', 'rivier', 'dijk', 'heide'], paard: ['rivier', 'riet', 'weiland'], ree: ['bos', 'naald', 'heide', 'weiland', 'heuvel'], haas: ['akker', 'weiland'], konijn: ['duin', 'heide'] };
-    this.kudde = new Kudde(this.g, (x, z, s) => { const y = grond(x, z); return Math.abs(x) < HALF - 40 && Math.abs(z) < HALF - 40 && y > .22 && !opWeg(x, z) && slootDip(x, z) < .02 && loopHoogte(x, z) < y + .25 && (s === 'schaap' || thuis[s].includes(zone(x, z))) && !(this.bv && this.botst(x, z, s === 'haas' || s === 'konijn' ? .15 : .55, y, false)); }, grond); const k = this.kudde, rn = () => R();
-    for (const [x, z, n] of [[-430, -260, 7], [-250, -330, 6], [60, 230, 7], [-520, 330, 6], [250, rivierZ(250) - 75, 5], [780, -2120, 8], [960, -1360, 7], [2060, -1500, 7], [1240, -2300, 6], [2200, -2050, 7]]) k.zet('koe', x, z, 38, n, rn);
-    for (let i = 0; i < 4; i++) k.zet('schaap', -390 + i * 180, -968, 26, 5, rn); k.zet('paard', 560, rivierZ(560) - 60, 45, 5, rn); k.zet('paard', -640, rivierZ(-640) - 60, 45, 4, rn);
-    const zoek = (z0, n, s, r) => { for (let i = 0, p = 0; i < n && p < 900; p++) { const x = (R() - .5) * 4300, z = (R() - .5) * 4300; if (z0.includes(zone(x, z)) && k.vrij(x, z, s)) { k.zet(s, x, z, r, s === 'ree' ? 1 + (R() * 3 | 0) : s === 'haas' ? 2 : 4, rn); i++; } } };
-    zoek(['bos', 'naald', 'heide'], 11, 'ree', 14); zoek(['akker', 'weiland'], 12, 'haas', 20); zoek(['duin', 'heide'], 12, 'konijn', 9); this.mWarm = [vachtMat];
+    const thuis = { koe: ['weiland', 'rivier', 'heuvel'], schaap: ['weiland', 'rivier', 'dijk', 'heide'], paard: ['rivier', 'riet', 'weiland'], ree: ['bos', 'naald', 'heide', 'weiland', 'heuvel'], haas: ['akker', 'weiland'], konijn: ['duin', 'heide'], vos: ['bos', 'naald', 'heide', 'duin', 'weiland', 'akker', 'heuvel'], eekhoorn: ['bos', 'naald', 'dorp', 'heuvel', 'stad'], egel: ['dorp', 'stad'] };
+    this.kudde = new Kudde(this.g, (x, z, s) => { const y = grond(x, z); if (s === 'zeehond') return zone(x, z) === 'wad' && y > .02; return Math.abs(x) < HALF - 40 && Math.abs(z) < HALF - 40 && y > .22 && !opWeg(x, z) && slootDip(x, z) < .02 && loopHoogte(x, z) < y + .25 && (s === 'schaap' || thuis[s].includes(zone(x, z))) && !(this.bv && this.botst(x, z, ['haas', 'konijn', 'eekhoorn', 'egel', 'vos'].includes(s) ? .15 : .55, y, false)); }, grond); const k = this.kudde, rn = () => R();
+    for (const [x, z, n] of [[-430, -260, 7], [-250, -330, 6], [60, 230, 7], [-520, 330, 6], [250, rivierZ(250) - 75, 5], [780, -2120, 8], [960, -1360, 7], [2060, -1500, 7], [1240, -2300, 6], [2200, -2050, 7], [1800, 1660, 6], [2090, 1860, 5]]) k.zet('koe', x, z, 38, n, rn);
+    for (let i = 0; i < 4; i++) k.zet('schaap', -390 + i * 180, -968, 26, 5, rn); for (const [x, z] of [[2010, 1590], [1640, 1560]]) k.zet('schaap', x, z, 30, 7, rn); k.zet('paard', 560, rivierZ(560) - 60, 45, 5, rn); k.zet('paard', -640, rivierZ(-640) - 60, 45, 4, rn);
+    const zoek = (z0, n, s, r) => { for (let i = 0, p = 0; i < n && p < 900; p++) { const x = (R() - .5) * 4300, z = (R() - .5) * 4300; if (z0.includes(zone(x, z)) && k.vrij(x, z, s)) { k.zet(s, x, z, r, s === 'vos' || s === 'egel' ? 1 : s === 'eekhoorn' ? 2 : s === 'ree' ? 1 + (R() * 3 | 0) : s === 'haas' ? 2 : 4, rn); i++; } } };
+    zoek(['bos', 'naald', 'heide'], 11, 'ree', 14); zoek(['akker', 'weiland'], 12, 'haas', 20); zoek(['duin', 'heide'], 12, 'konijn', 9); zoek(['bos', 'heide', 'duin', 'weiland', 'heuvel'], 14, 'vos', 45); zoek(['bos', 'naald'], 20, 'eekhoorn', 16); zoek(['dorp'], 6, 'egel', 14); zoek(['stad'], 5, 'egel', 14); k.zet('eekhoorn', 700, 175, 26, 3, rn); k.zet('eekhoorn', STAD.x + 160, STAD.z - 160, 55, 3, rn); k.peil = peil; k.bomen = (x, z, r) => this.bomenBij(x, z, r);
+    { const P = []; for (let z = -1070; z > -1300; z -= 8) for (const s of [-1, 1]) for (let q = 24; q < 100; q += 6) { const x = GEUL + s * q, y = grond(x, z); if (y > .12 && y < .5) P.push([y - q * .004, x, z]); } P.sort((a, b) => b[0] - a[0]); const G2 = []; for (const [, x, z] of P) if (G2.length < 4 && G2.every(e => Math.hypot(e[0] - x, e[1] - z) > 45)) G2.push([x, z]); for (const [x, z] of G2) k.zet('zeehond', x, z, 8, 5, rn); this.platen = G2; } this.mWarm = [vachtMat];
   }
   nabij() { // gras vlakbij waar je kijkt; schuift mee in vakjes van 8 m
     // twee ringen: dichtbij halm voor halm, daarbuiten bredere pollen tot ver in het veld. Zo groeit er niets meer op waar je bij staat
@@ -453,7 +462,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); fijn.traverse(o => { o.castShadow = false
   maakVak(ci, cj, sz = 8, n = 150, ver = 0) {
     const u = { gras: [[], []], heide: [[], []], helm: [[], []], graan: [[], []], bloem: [[], []], fluit: [[], []], tulp: [[], []] }, d = this._d ??= new THREE.Object3D(), c = this._c ??= new THREE.Color();
     for (let i = 0; i < n; i++) {
-      const a = hash(ci * 911 + i, cj * 577), X = (ci + a) * sz, Z = (cj + hash(cj * 733 + i, ci * 389 + 7)) * sz, g = zone(X, Z), y = grond(X, Z); if (y < .1 || opWeg(X, Z) || dekHoogte(X, Z) > y || this.kaal.has(Math.round(X * 2) * 16384 + Math.round(Z * 2))) continue; let t, tint = null; const f = fbm(X / 34, Z / 34), b = hash(i * 7 + ci, cj * 3 + 1), hei = hash(i + 3, ci + cj * 9);
+      const a = hash(ci * 911 + i, cj * 577), X = (ci + a) * sz, Z = (cj + hash(cj * 733 + i, ci * 389 + 7)) * sz, g = zone(X, Z), y = grond(X, Z); if (y < .1 || y < (beekPeil(X, Z) ?? -9) + .04 || opWeg(X, Z) || dekHoogte(X, Z) > y || g === 'wad' && this.platen?.some(p => Math.hypot(p[0] - X, p[1] - Z) < 30 + noise(X / 9, Z / 9) * 14) || this.kaal.has(Math.round(X * 2) * 16384 + Math.round(Z * 2))) continue; let t, tint = null; const f = fbm(X / 34, Z / 34), b = hash(i * 7 + ci, cj * 3 + 1), hei = hash(i + 3, ci + cj * 9);
       if (g === 'heide') t = f > .64 ? null : b < .55 ? 'heide' : b < .8 ? 'gras' : null; else if (g === 'duin') t = b < .4 ? 'helm' : null; else if (g === 'akker') { const q = hash(Math.floor((X + f * 6) / 115), Math.floor(Z / 150)); t = q < .4 ? null : q < .75 ? this.S === 'Z' ? 'graan' : 'gras' : 'gras'; if (q >= .75 && this.S === 'L' && !this.vroeg) { const r = ((X % 1.25) + 1.25) % 1.25; if (r > .8 || ((X % 15) + 15) % 15 < 1.6) continue; t = 'tulp'; tint = TULP[((Math.floor(X / 15) % 6) + 6) % 6]; } } else if (g === 'naald' || g === 'bos') t = b < .1 + ss(.45, .7, f) * .7 ? 'gras' : null; else if (['weiland', 'dorp', 'rivier', 'heuvel', 'riet'].includes(g)) { t = 'gras'; if (g === 'heuvel' && Math.hypot(X - GROEVE[0], Z - GROEVE[1]) < 100) t = f > .5 && b < .6 ? 'gras' : b < .04 ? 'helm' : null; if (slootDip(X, Z) > .5) t = null; if (t && (this.S === 'L' || this.S === 'Z') && !this.vroeg) { if (this.S === 'L' && b > .925 && (g === 'weiland' || g === 'dorp' || g === 'rivier') && [[3, 0], [-3, 0], [0, 3], [0, -3]].some(o => opWeg(X + o[0], Z + o[1]))) t = 'fluit'; else if (b > .9 && noise(X / 21, Z / 21) > .5) t = 'bloem'; } } else if (g === 'strand') t = b < .22 && y > 1.3 && f > .46 ? 'helm' : null; else if (g === 'wad') t = b < .5 && y > .14 ? 'gras' : null; if (!t) continue;
       const maai = g === 'dorp' ? .45 : g === 'riet' || slootDip(X, Z) > .02 ? 1.8 : g === 'weiland' ? .34 + ss(.45, .8, noise(X / 6, Z / 6)) * .4 : .55 + ss(.35, .7, noise(X / 6, Z / 6)) * .85; d.position.set(X, y - .02, Z); d.rotation.set(0, t === 'tulp' ? 1.27 + (a * 40 % .3) : a * 40, 0); { const br = ver && t !== 'tulp' ? 2.3 : 1; d.scale.set(br, (.65 + hei * .7) * (t === 'gras' ? g === 'wad' ? .7 : maai : 1) * (ver ? 1.05 : 1), br); } d.updateMatrix(); for (const e of d.matrix.elements) u[t][0].push(e);
       const v = .82 + hash(i, ci + cj * 7) * .32, w = noise(X / 9, Z / 9) - .5; c.setRGB(v * (1 + w * .35), v, v * (1 - w * .2)); if (g === 'bos' || g === 'naald') c.multiply(this._bk ??= new THREE.Color(.74, .66, .6)); if (tint) c.set(tint); u[t][1].push(c.r, c.g, c.b);
@@ -476,7 +485,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); fijn.traverse(o => { o.castShadow = false
   zichtbaar(x, z) { for (const [m, a, b, r1, r0] of this.afstand) { const d = Math.hypot(a - x, b - z); m.visible = d < r1 + (r0 ? 0 : 130) && d >= (r0 ? r0 + 130 : 0); } }
   update(t, dt) {
     wind.value = t; this.wieken.rotation.z = -t * .5;
-    this.schuim.forEach((s, i) => { const f = (t * .09 + i / 4) % 1; s.position.x = -26 + f * 30; s.material.opacity = Math.sin(f * Math.PI) * .85; s.position.y = .1 + Math.max(0, f - .8) * .6; });
+    this.schuim.forEach((s, i) => { const f = (t * .09 + i / 4) % 1; s.position.x = -26 + f * 30 + getij.stand * (getij.stand > 0 ? 34 : 16); s.material.opacity = Math.sin(f * Math.PI) * .85; s.position.y = getij.stand + .1 + Math.max(0, f - .8) * .6; });
   }
 }
 // ───── wegennet: knopen elke 5 m, voor route en verkeer ─────

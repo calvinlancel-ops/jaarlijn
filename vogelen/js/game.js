@@ -10,6 +10,8 @@ import { laadGroen, kijkgat, licht as zonLicht } from './groen.js';
 import { weer, weerStap, zetGroen, Neerslag, naam as weerNaam } from './weer.js';
 import * as gedrag from './gedrag.js';
 import { waterLicht, waterWeer } from './water.js';
+import { spiegel } from './spiegel.js';
+import { getij, zetGetij, volgende, klokTijd, zeepeil, deel } from './getij.js';
 import { maakNabewerk, TRAP, kan as kanNa } from './nabewerk.js';
 import { laadMensen, oog } from './mens.js';
 import * as O from './opslag.js';
@@ -134,7 +136,7 @@ function kijkStap(dt) { const k = 1 - Math.exp(-dt * 28), a = kx * k, b = ky * k
 export const staan = () => { const [x, z] = W.vrijePlek(P.x, P.z); if (x !== P.x || z !== P.z) { P.x = x; P.z = z; P.gy = undefined; P.vx = P.vz = 0; } };
 let inklap = 0, vastT = 0, pas = 0, landt = 0; const p2 = { x: 0, z: 0 };
 function zet1(dx, dz) { // één klein stapje: uit muren geduwd, nooit het water in of van een rand af
-  p2.x = P.x + dx; p2.z = P.z + dz; const raak = W.duw(p2, .34, P.gy ?? 0); if (Math.abs(p2.x) > HALF - 12 || Math.abs(p2.z) > HALF - 12 || nat(p2.x, p2.z)) return false; const h = loopHoogte(p2.x, p2.z), nu = loopHoogte(P.x, P.z); if (h - nu > .5 || nu - h > .75 || raak && W.botst(p2.x, p2.z, .3, h)) return false; P.x = p2.x; P.z = p2.z; return true;
+  p2.x = P.x + dx; p2.z = P.z + dz; const raak = W.duw(p2, .34, P.gy ?? 0); if (Math.abs(p2.x) > HALF - 12 || Math.abs(p2.z) > HALF - 12 || nat(p2.x, p2.z) && !(nat(P.x, P.z) && grond(p2.x, p2.z) >= grond(P.x, P.z))) return false; const h = loopHoogte(p2.x, p2.z), nu = loopHoogte(P.x, P.z); if (h - nu > .5 || nu - h > .75 || raak && W.botst(p2.x, p2.z, .3, h)) return false; P.x = p2.x; P.z = p2.z; return true;
 }
 function loop(dt) {
   if (P.voertuig) { haak.rijd(dt); P.y = P.gy + P.voertuig.oog; P.snel = Math.abs(P.voertuig.v); return; }
@@ -200,6 +202,7 @@ class Vogel {
     const d = Math.hypot(this.pos.x - P.x, this.pos.z - P.z); this.afst = d; this.t += dt;
     const s = this.sp, m = this.m, stoort = s.flush * (this.mak ?? 1) * (P.laag ? .5 : 1) * (uit.g !== 'oog' && P.snel < .3 ? .6 : 1) * (P.voertuig ? P.snel > 8 ? 1.7 : P.snel > .5 ? 1.1 : .6 : P.fiets ? 1.25 : P.snel > 6 ? 1.5 : P.snel < .3 ? .75 : 1) * (S.spul.jas ? .7 : 1) * (uit.lamp && dag < .3 && d < 40 ? 1.2 : 1) * (inHut() ? .25 : 1); this.onrust = d < stoort * 1.5;
     if (this.st === 'zit') {
+      if ((this.gtT = (this.gtT ?? rnd(5)) - dt) < 0) { this.gtT = rnd(3, 7); const p = this.plek; if (!this.kroost && ['slik', 'vloedlijn', 'oever', 'water'].includes(p.soort) && deel(this.pos.x, this.pos.z) > .3) { const w = peil(this.pos.x, this.pos.z) - grond(this.pos.x, this.pos.z); if (p.soort === 'water' ? w < .1 : w > .06 + m.kit.been * m.kit.schaal * .6) { const n = zoekPlek(s, this.pos.x, this.pos.z, 45, p.gebied); if (n && n.soort !== 'lucht') { this.plek0 = p.soort; this.plek = n; this.vlucht(n.pos, 'zit'); return; } } } } // het tij keert: opschuiven
       if (gedrag.zit(this, dt, d, stoort)) { if (d < 160) m.leef(dt); if (this.st === 'zit') { this.duw(); return; } }
       if (d < stoort && !this.kroost) { if (this.vast && d < stoort * .9) meld('verstoord', this); this.opvliegen(); for (const b of vogels) if (b !== this && b.sp === s && b.st === 'zit' && b.pos.distanceTo(this.pos) < 16) b.wachtop = rnd(.05, .9); return; }
       if (this.wachtop) { this.wachtop -= dt; if (this.wachtop <= 0) { this.wachtop = 0; this.opvliegen(); return; } }
@@ -217,7 +220,7 @@ class Vogel {
     if (p === 'water') {
       if (this.duik) { this.duik -= dt; const k = this.duik; if (k > 5 && !this.sprong) { this.sprong = 1; } if (m.visible && k < 5 && k > .5) spat(this.pos, 8, .5); m.visible = !(k > .5 && k < 5); this.dein = k > 5 ? Math.sin((5.6 - k) / .6 * 3.14) * m.kit.schaal * .22 : 0; this.pitch = k > 5 ? -(5.6 - k) * 1.9 : 0; if (this.duik <= 0) { this.duik = this.sprong = 0; m.visible = true; this.pitch = this.dein = 0; this.wacht = rnd(5, 14); } }
       else if (this.wacht < 0) { if (s.duik && !this.kroost && Math.random() < .4) this.duik = 5.6; else { const h = this.kop + rnd(-1.6, 1.6), x = this.basis.x + Math.cos(h) * rnd(12), z = this.basis.z - Math.sin(h) * rnd(12); if (grond(x, z) < peil(x, z) - .14) this.naar = [x, z]; } this.wacht = rnd(4, 12); }
-      const vaart = this.stap(dt, (.35 + s.cm / 170) * (this.haast ? 1.8 : 1)); this.pos.y = peil(this.pos.x, this.pos.z) + .012 + Math.sin(tijd * 1.4 + this.f) * .008; m.lijf.rotation.z = Math.sin(tijd * 1.1 + this.f) * .02; if (m.kring) { m.kring.visible = !this.duik && !(this.gr0 > 0) && uit.g !== 'warmte'; m.kring.position.y = .012 - (this.pos.y - peil(this.pos.x, this.pos.z)); } if (KNIKZWEM.has(a) && vaart) m.steek = .5 + .5 * Math.sin(this.t * 6.5);
+      const vaart = this.stap(dt, (.35 + s.cm / 170) * (this.haast ? 1.8 : 1)); this.pos.y = Math.max(peil(this.pos.x, this.pos.z), grond(this.pos.x, this.pos.z)) + .012 + Math.sin(tijd * 1.4 + this.f) * .008; m.lijf.rotation.z = Math.sin(tijd * 1.1 + this.f) * .02; if (m.kring) { m.kring.visible = !this.duik && !(this.gr0 > 0) && uit.g !== 'warmte'; m.kring.position.y = .012 - (this.pos.y - peil(this.pos.x, this.pos.z)); } if (KNIKZWEM.has(a) && vaart) m.steek = .5 + .5 * Math.sin(this.t * 6.5);
     } else if (['grond', 'slik', 'vloedlijn', 'oever'].includes(p)) this.scharrelen(dt, p);
     else if (p === 'stam') { // schokkerig omhoog, met de staart als steun; de boomklever ook omlaag
       if (this.wacht < 0) { this.klim = this.m.om ? -rnd(.3, 1.1) : a === 'kruiper' ? rnd(.4, 1.5) : rnd(-.15, .9); this.wacht = a === 'kruiper' ? rnd(1.2, 3) : rnd(2, 6); if (s.fam === 'specht' && Math.random() < .5) this.hak = rnd(.6, 2.4); }
@@ -316,6 +319,7 @@ const SN = 160, sp3 = new Float32Array(SN * 3).fill(-99), sv = [], spG = new THR
 function spat(p, n, k) { if (Math.hypot(p.x - P.x, p.z - P.z) > 140) return; for (let i = 0; i < n; i++) { const j = spI = (spI + 1) % SN, h = rnd(6.28), v = rnd(.3, 1.3) * k; sp3[j * 3] = p.x + Math.cos(h) * .1; sp3[j * 3 + 1] = .06; sp3[j * 3 + 2] = p.z + Math.sin(h) * .1; sv[j] = [Math.cos(h) * v, rnd(.8, 2.6) * k, Math.sin(h) * v]; } }
 function spatStap(dt) { let aan = false; for (let j = 0; j < SN; j++) { const v = sv[j]; if (!v) continue; aan = true; v[1] -= 9.8 * dt; for (let q = 0; q < 3; q++) sp3[j * 3 + q] += v[q] * dt; if (sp3[j * 3 + 1] < 0) { sv[j] = null; sp3[j * 3 + 1] = -99; } } if (aan) spG.attributes.position.needsUpdate = true; }
 const omgeef = () => { const s = SEIZOEN[seizoen()], g = zone(P.x, P.z); return { x: P.x, y: P.y, z: P.z, yaw: P.yaw, maand: maand(), uur: S.uur, op: s.op, neer: s.neer, bos: g === 'bos' || g === 'naald', doof: spel.pauze || spel.titel || P.voertuig && Math.abs(P.voertuig.v) > 7, t: tijd, regen: weer.regen }; }, hoor = (v, d, h) => meld('hoor', v, d, h);
+export const waterstand = () => { const op = getij.op, u = volgende(S.dag, S.uur, op); return { stand: getij.stand, op, zin: `${op ? 'hoog' : 'laag'}water ${klokTijd(S.uur + u)}` }; };
 export const inHut = () => Math.abs(P.x - 150) < 3.2 && Math.abs(P.z + 262) < 2.4 && !P.voertuig;
 // Zoek een geschikte plek voor een soort rond (x,z). Geeft {pos, soort, gebied}
 function zoekPlek(sp, x, z, r, alleen) {
@@ -330,12 +334,14 @@ function zoekPlek(sp, x, z, r, alleen) {
     if (q !== g && !(s === 'oever' && (q === 'plas' || q === 'riet'))) continue;
     if (s === 'lucht') return uitz(V(X, Math.max(h, 0) + (sp.fam === 'zwaluw' ? rnd(3, 12) : sp.fam === 'roof' ? rnd(16, 42) : rnd(9, 22)), Z));
     if (s === 'riet') { const p = W.rietrand.filter(p => Math.hypot(p[0] - X, p[1] - Z) < 26); if (p.length) { const [a, b] = kies(p); return uitz(V(a, Math.max(grond(a, b), -.5) + rnd(1.75, 2.25), b)); } continue; }
-    if (s === 'water') { if (h < (g === 'riet' || g === 'wad' ? -.14 : -.5)) return uitz(V(X, .03, Z)); continue; }
-    if (s === 'slik') { if (h > -.1 && h < .5) return uitz(V(X, h, Z)); continue; }
-    if (s === 'vloedlijn') { if (h > -.05 && h < .65) return uitz(V(X, h, Z)); continue; }
+    const q0 = zeepeil(X, Z); if (s === 'water') { if (h < q0 - (g === 'riet' || g === 'wad' ? .14 : .5)) return uitz(V(X, q0 + .03, Z)); continue; }
+    if (s === 'slik') { // bij hoog water staan ze op het laatste droge randje, vlak onder de dijk
+      if (q0 > .12 && Z > -1300 && Math.random() < .8) { const Z2 = -1006 - rnd(16), h2 = grond(X, Z2); if (h2 > q0 - .06 && h2 < q0 + .4 && Math.abs(Z2 - z) < r + 90) return uitz(V(X, h2, Z2)); } if (h > q0 - .08 && h < q0 + (q0 < 0 ? .55 : .4)) return uitz(V(X, h, Z)); continue; }
+    if (s === 'vloedlijn') { if (h > q0 - .05 && h < q0 + .65) return uitz(V(X, h, Z)); continue; }
     if (s === 'oever' && g === 'riet' && SCHUIL.has(sp.id)) { const p = W.rietrand.filter(p => Math.hypot(p[0] - X, p[1] - Z) < 26); if (p.length) { let [a, b] = kies(p), y = grond(a, b); for (let k = 0; k < 34 && y < .02; k++) { const gx = grond(a + 1, b) - grond(a - 1, b), gz = grond(a, b + 1) - grond(a, b - 1), l = Math.hypot(gx, gz) || 1; a += gx / l * .6; b += gz / l * .6; y = grond(a, b); } if (y > -.03 && y < .4 && !W.botst(a, b, .4, y)) return uitz(V(a, y, b)); } continue; } // schuilers staan tussen het riet, niet op open water
-    if (s === 'oever') { if (h > -.32 && h < .32) return uitz(V(X, Math.max(h, -.1), Z)); continue; }
-    if (s === 'rots') { if (g === 'haven') { if (h > .1 && h < 1.75 && HAVEN.pieren.some(p => Math.abs(Z - p[0]) < 12) && X < -965) return uitz(V(X, h + .35, Z)); continue; } if (Math.hypot(X - 1060, Z - 1120) < 125 && h > 12) return uitz(V(X, h, Z)); continue; }
+    if (s === 'oever' && g === 'heuvel') { const p = W.stenen.filter(p => Math.hypot(p[0] - X, p[1] - Z) < 45); if (p.length) { const [a, b, c] = kies(p), y = Math.max(grond(a, b) + c * .95, peil(a, b) + .03); return uitz(V(a, y, b)); } continue; }
+    if (s === 'oever') { if (h > q0 - .32 && h < q0 + .32) return uitz(V(X, Math.max(h, q0 - .1), Z)); continue; }
+    if (s === 'rots') { if (g === 'haven') { if (h > .1 && h < 1.75 && HAVEN.pieren.some(p => Math.abs(Z - p[0]) < 12) && X < -965) return uitz(V(X, h + .35, Z)); continue; } const p = (W.richels ?? []).filter(p => Math.hypot(p.x - X, p.z - Z) < 60); if (p.length) return uitz(kies(p).clone()); continue; }
     if (s === 'grond' && h > .2 && !(g === 'stad' && STADRIJ.some(b => X > b.x0 - 1 && X < b.x1 + 1 && Z > b.z0 - 1 && Z < b.z1 + 1)) && (g !== 'naald' && g !== 'bos' || W.bomenBij(X, Z, 2).length === 0) && !W.botst(X, Z, .4, h)) return uitz(V(X, vloer(X, Z), Z));
   } return null;
 }
@@ -407,7 +413,7 @@ export function zes(v, n = 6) {
   return v.zes = [sp, ...l].sort((a, b) => a.cm - b.cm || (a.id < b.id ? -1 : 1));
 }
 // Beeld tekenen: schaduwen om de paar beelden, daarna de nabewerking. De warmtekijker blijft kaal grijs
-let beeldNr = 0; export function teken(vers = true) { const w = uit.g === 'warmte'; if (vers || beeldNr++ % (na?.trap.sch ?? 2) === 0) ren.shadowMap.needsUpdate = true; if (!na) { ren.render(scene, cam); return; } na.stijl = w ? 0 : 1; na.warm = 1 - Math.min(1, Math.abs(dag - .5) * 2); na.teken(scene, cam); }
+let beeldNr = 0; export function teken(vers = true) { const w = uit.g === 'warmte'; if (vers || beeldNr++ % (na?.trap.sch ?? 2) === 0) ren.shadowMap.needsUpdate = true; if (!na) { ren.render(scene, cam); return; } spiegel(ren, scene, cam, W, { aan: !w && (na.trapNr ?? trap) < 3 && S.opties.spiegel !== false, schaal: TOUCH ? .3 : .42, weg: [bui?.g ?? bui?.m, spoorM, P.voertuig && !(P.cam > .05) ? P.voertuig.m : null], kijkgat }); na.stijl = w ? 0 : 1; na.warm = 1 - Math.min(1, Math.abs(dag - .5) * 2); na.teken(scene, cam); }
 export function kiekje(b = 480, kw = .72, uitsnede = 1, mx = 0, my = 0) { teken(); const w = canvas.width, h = canvas.height, r = 4 / 3, sw = Math.min(w, h * r) * uitsnede, sh = sw / r, c = document.createElement('canvas'); c.width = b; c.height = b / r; const x = c.getContext('2d'); if (uit.g === 'warmte') x.filter = 'grayscale(1)'; x.drawImage(canvas, cl((w * (1 + mx) - sw) / 2, 0, w - sw), cl((h * (1 - my) - sh) / 2, 0, h - sh), sw, sh, 0, 0, b, b / r); return c.toDataURL('image/jpeg', kw); }
 export function foto() { // sterren: grootte, uitsnede, licht, rust
   zoekDoel(); geluid.tik.sluiter(); const v = doelwit, url = kiekje(400, .7); if (!v) return { url }; const s = schermpos(v), gr = ss(.12, .8, s.deel / vulling(v)), mid = 1 - ss(.15, .75, Math.hypot(s.x * cam.aspect, s.y)), li = .25 + .75 * v.licht, rust = 1 - ss(.3, 4, P.snel) * .5, q = (.62 * gr + .23 * mid + .15) * li * rust, ster = Math.max(1, Math.min(5, Math.ceil(q * 5.4))); const r = { url, v, sp: v.sp, ster, tip: li < .6 ? 'Te donker: gebruik de zaklamp of wacht op licht.' : gr < .5 ? 'Kom dichterbij of zoom verder in.' : mid < .6 ? 'Zet de vogel in het midden.' : rust < .8 ? 'Sta stil bij het afdrukken.' : 'Haarscherp en beeldvullend!' }; if (gezien(v.sp.id)) { r.beter = bewaarFoto(r); meld('foto', r); } return r;
@@ -426,7 +432,7 @@ export const klok = () => { const m = Math.floor(S.uur * 60); return String(m / 
 export const spel = { pauze: true, titel: true }; let vorig = 0, lt = 0, omT = 0, bewT = 0;
 export function maat_() { const w = innerWidth, h = innerHeight; ren.setSize(w, h, false); na?.maat(); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 export function stap(dt) {
-  tijd += dt; hemelMat.uniforms.t.value = tijd + S.uur * 200;
+  tijd += dt; hemelMat.uniforms.t.value = tijd + S.uur * 200; zetGetij(S.dag, S.uur);
   if (spel.titel) { P.x = 150.4; P.z = -234; P.yaw = (cam.aspect > 1 ? .42 : .1) + Math.sin(tijd * .07) * .08; P.pitch = cam.aspect > 1 ? .06 : -.12; loop(.01); if ((trekT -= dt) < 0) { trekT = 9; titelTrek(); } }
   else if (!spel.pauze) { if (spel.praat) { invoer.x = invoer.y = invoer.draai = 0; kx = ky = zx = 0; } kijkStap(dt); loop(dt); S.uur += dt / (dag < .12 ? 45 : 95); if (S.uur >= 24) verstrijk(0); haak.stap?.(dt); if ((spT -= dt) < 0) { spT = .35; if (vogels.length < (TOUCH ? 34 : 44)) bevolk(); ruim(); meldStap(); } if ((trekT -= dt) < 0) { trekT = rnd(35, 80); if (vogels.length < 60 && weer.regen < .4 && weer.mist < .4) trek(); } if ((meldT -= dt) < 0) { meldT = 5; const u = S.dag * 24 + S.uur; if (!S.meldU || S.meldU > u + 40) S.meldU = u + rnd(1.5, 4); if (u >= S.meldU) { S.meldU = u + rnd(6, 14) / ([4, 5, 9, 10].includes(maand()) ? 1.4 : 1); if (meldingen.filter(m => m.sp.z > 3).length < 3) nieuweMelding(); } } if ((bewT += dt) > 20) { bewT = 0; bewaar(); } }
   if (!spel.pauze || spel.titel) for (let i = vogels.length; i--;) vogels[i].update(dt); if (!spel.titel) gedrag.stap(dt, tijd); camera(dt); if (!spel.titel) haak.handen?.(dt); oog.copy(cam.position); oog.v = uit.g === 'oog' ? 1 : 25; spatStap(dt); koor(dt, vogels, omgeef(), hoor); W.update(tijd, dt);

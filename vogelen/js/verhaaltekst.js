@@ -10,7 +10,7 @@ export const HOOFDSTUK = [null,
 export const GEBIEDEN = [null,
   { naam: 'Rond de hut', plekken: ['hut', 'polder', 'dorp'] },
   { naam: 'De kust en het bos', plekken: ['strand', 'duin', 'wad', 'haven', 'bos', 'naald', 'rivier', 'heide', 'meer'], n: 8, zin: 'De kust en het bos gaan open' },
-  { naam: 'Over de rivier', plekken: ['akker', 'groeve', 'stad'], n: 20, zin: 'De bruggen gaan open' },
+  { naam: 'Over de rivier', plekken: ['akker', 'groeve', 'stad', 'beekdal'], n: 20, zin: 'De bruggen gaan open' },
   { naam: 'Vlierplaat', plekken: ['eiland'], n: 45, zin: 'De boot naar Vlierplaat vaart' }];
 
 export const MENSEN = {

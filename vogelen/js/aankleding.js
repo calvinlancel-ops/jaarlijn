@@ -1,6 +1,7 @@
 // Aankleding van het landschap: erven, bermen, boerderijspullen, veedraad, windmolens en hoogspanning. Losse spullen worden per soort in één keer getekend, alleen rond de speler.
 import * as THREE from '../vendor/three.module.min.js';
 import { bouw, buis, doos, gevelMat } from './modellen.js';
+import { wijngaard } from './limburg.js';
 import { groen, haag, plaat } from './groen.js';
 import { grond, opWeg, nat, zone, hash, slootDip, WEGEN, STAD, DORP, PLEKKEN, HALF, loopHoogte } from './world.js';
 const D90 = Math.PI / 2, bol = new THREE.SphereGeometry(1, 10, 7), cil = new THREE.CylinderGeometry(1, 1, 1, 16), pijp = new THREE.CylinderGeometry(1, 1, 1, 7), wiel = new THREE.TorusGeometry(.7, .3, 8, 18);
@@ -51,7 +52,7 @@ export class Aankleding {
   constructor(W) {
     W.g.updateMatrixWorld(true);
     this.W = W; this.L = {}; this.g = W.g; this.mBlad = groen(plaat('loofZ', { los: 1 }), .0004, { vertexColors: true }, { tril: 1 });
-    this.erven(); this.bermen(); this.plekken(); this.stad(); this.draad(); this.turbines(); this.masten();
+    this.erven(); this.bermen(); wijngaard(this); this.plekken(); this.stad(); this.draad(); this.turbines(); this.masten();
     this.s = Object.entries(this.L).map(([k, L]) => { const blad = k === 'haag', q = new THREE.InstancedMesh(blad ? haag() : bouw(VORM[k]()), blad ? this.mBlad : gevelMat, L.length); q.frustumCulled = false; q.count = 0; q.castShadow = !['bermpaal', 'bloemen', 'pot'].includes(k); q.receiveShadow = true; this.g.add(q); const M = new THREE.Object3D(); for (const e of L) { M.position.set(e.x, e.y, e.z); M.rotation.set(0, e.ry, 0); M.scale.setScalar(e.s); if (SCHUIN.has(k)) { const o = .9; M.quaternion.premultiply(Q0.setFromUnitVectors(OP, N0.set(grond(e.x - o, e.z) - grond(e.x + o, e.z), o * 2, grond(e.x, e.z - o) - grond(e.x, e.z + o)).normalize())); } M.updateMatrix(); e.m = M.matrix.clone(); } return { q, L, R: VERRE[k] ?? 160 }; });
   }
   zet(k, x, z, ry = 0, s = 1, y) { const e = { x, z, y: y ?? grond(x, z) - .02, ry, s }; (this.L[k] ??= []).push(e); const d = DICHT[k]; if (d) this.W.rail(x, z, d[0] * s, d[1] * s, e.y - .3, e.y + d[2] * s, ry); return e; }
