@@ -89,7 +89,7 @@ function licht() {
   lucht.color.copy(K('#5a6e9c', '#c8b4b8', '#d4e4f2', g, h)); lucht.groundColor.copy(K('#1c2230', '#6e6050', '#8d8464', g, h)); lucht.color.lerp(nm(0, 1.35), bw * .5); lucht.intensity = (1.0 + .5 * dag) * (1 + .28 * bw); if (w.wit) lucht.groundColor.lerp(new THREE.Color('#aab4c2'), .7 * dag * w.wit); lichtB = th ? .32 : lucht.intensity; ren.toneMappingExposure = 1.02 + .25 * (1 - dag);
   waterLicht({ top: u.top.value, hor: u.hor.value, zon: zonr, zonk: zon.color.clone().multiplyScalar(zon.intensity), diep: K('#0b1018', '#3a3f44', '#2f4a4c', g, h), ondiep: K('#141a20', '#6a6256', '#6f7a5e', g, h) }); zonLicht.uZon.value.copy(zonr); zonLicht.uZonK.value.copy(zon.color).multiplyScalar(zon.intensity * (nacht ? .1 : 1)); zonLicht.uLh.value.copy(u.hor.value).multiplyScalar(.9); zonLicht.uLt.value.copy(u.top.value).multiplyScalar(.9); W.mHut.forEach(m => m.emissiveIntensity = .16 * dag);
   if (th) { waterLicht(null); zon.intensity = 0; zonLicht.uZonK.value.set(0); lucht.color.set('#ffffff'); lucht.groundColor.set('#999'); lucht.intensity = .32; scene.fog.color.set('#1a1a1a'); u.top.value.set('#050505'); u.hor.value.set('#1a1a1a'); u.wolk.value.set('#121212'); u.wsch.value.set('#0a0a0a'); u.zonk.value.set('#000'); u.nacht.value = 0; }
-  lamp.intensity = uit.lamp && !th ? lamp.intensity || lampKracht() : 0; W.lamp.material.color.set(dag < .4 ? '#fff6c8' : '#8a8a80'); W.lampjes(P.x, P.z, th ? 0 : cl((.45 - dag) * 3)); W.mLicht.color.set(dag < .35 ? '#ffe2a0' : '#d8dcd8'); if (P.voertuig && !th && dag < .4) lamp.intensity = 900;
+  lamp.intensity = uit.lamp && !th ? lamp.intensity || lampKracht() : 0; W.lamp.material.color.set(dag < .4 ? '#fff6c8' : '#8a8a80'); W.lampjes(P.x, P.z, th ? 0 : cl((.45 - dag) * 3)); W.mLicht.color.set(dag < .35 ? '#ffe2a0' : '#d8dcd8'); { const rijdt = P.voertuig && P.voertuig.type !== 'boot' && !th && dag < .4; lamp.angle = rijdt ? .52 : .24; lamp.penumbra = rijdt ? 1 : .55; lamp.position.set(rijdt ? 0 : .25, rijdt ? -.5 : -.2, rijdt ? -2.6 : 0); lamp.target.position.set(0, rijdt ? -1.1 : 0, -10); if (P.voertuig && !th && dag < .4) lamp.intensity = rijdt ? 190 : 900; }
 }
 const zonr = new THREE.Vector3(0, 1, 0);
 
@@ -150,20 +150,24 @@ function loop(dt) {
   const echt = Math.hypot(P.x - ox, P.z - oz) / dt; P.snel += (Math.min(echt, Math.hypot(P.vx, P.vz)) - P.snel) * Math.min(1, dt * 14); if (P.snel < .02) P.snel = 0; if (echt < Math.hypot(P.vx, P.vz) * .4) { P.vx *= 1 - Math.min(1, dt * 6); P.vz *= 1 - Math.min(1, dt * 6); }
   const gy = loopHoogte(P.x, P.z); P.gy = P.gy === undefined ? gy : P.gy + (gy - P.gy) * (1 - Math.exp(-dt * 13)); const kh = P.laag ? .95 : P.fiets ? 1.72 : 1.68; kijkhoogte += (kh - kijkhoogte) * (1 - Math.exp(-dt * 8));
   // stappen: het hoofd veert mee met elke pas en je hoort waar je op loopt
-  if (P.fiets) P.bob = 0; else { const was = pas; pas += P.snel * dt / (P.snel > 5 ? 1.25 : .74); if (Math.floor(pas) !== Math.floor(was) && P.snel > .5) geluid.stap(ondergrond(), P.laag ? .3 : P.snel > 5 ? 1 : .6); P.bob = Math.min(1, P.snel / 3.5); }
-  P.y = P.gy + kijkhoogte - Math.abs(Math.sin(pas * Math.PI)) * 0 + (fov > 40 ? (Math.cos(pas * Math.PI * 2) * -.026) * P.bob * (P.snel > 5 ? 1.7 : 1) : 0);
+  if (P.fiets) P.bob = 0; else { const was = pas; pas += P.snel * dt / (P.snel > 5 ? 1.25 : .74); P.pas = pas; if (Math.floor(pas) !== Math.floor(was) && P.snel > .5) { const o = ondergrond(); geluid.stap(o, P.laag ? .3 : P.snel > 5 ? 1 : .6); gang = GANG[o] ?? GANG.gras; haak.voetstap?.(); } P.bob += (Math.min(1, P.snel / 3.5) - P.bob) * Math.min(1, dt * 7); }
+  for (let i = 0; i < 5; i++) gk[i] += (gang[i] - gk[i]) * Math.min(1, dt * 5); const w2 = pas * Math.PI * 2, dein = S.opties.deining === false ? 0 : P.bob * (P.snel > 5 ? 1.55 : 1) * (P.laag ? .6 : 1) * (fov > 40 ? 1 : 0); // zand: diep wegzakken en traag omhoog; planken: kort en verend; gras: iets ongelijk
+  P.op = -(Math.cos(w2) + gk[3] * Math.sin(w2 * 2) * .5) * gk[0] * dein + Math.sin(pas * 1.7) * Math.sin(pas * .83) * gk[4] * dein - (landt = Math.max(0, landt - dt * .5)); P.zij = Math.sin(pas * Math.PI) * gk[1] * dein; P.kant = Math.sin(pas * Math.PI) * gk[2] * dein; { const vx = -(P.vx * s + P.vz * c), ax = (vx - (P.vv ?? 0)) / Math.max(dt, .004); P.vv = vx; P.knik = (P.knik ?? 0) + ((S.opties.deining === false ? 0 : cl(-ax * .0022, -.014, .014) + Math.sin(w2 + .6) * .0018 * dein) - (P.knik ?? 0)) * Math.min(1, dt * 9); }
+  P.y = P.gy + kijkhoogte + P.op;
   if (TOUCH && P.snel > 1.5 && stilKijk > 1.6 && uit.g === 'oog') P.pitch += (-.03 - P.pitch) * Math.min(1, dt * .9); // al lopend komt je blik vanzelf recht
 }
+// [op en neer, opzij, kantelen, wegzakken, oneffen]
+const GANG = { zand: [.034, .032, .0085, .55, .014], gras: [.027, .022, .006, .15, .012], blad: [.028, .023, .0065, .2, .014], hout: [.017, .012, .0035, -.45, .002], steen: [.02, .016, .0045, 0, 0], water: [.03, .028, .008, .6, .012] }, gk = [.02, .016, .005, 0, 0]; let gang = GANG.steen;
 const ondergrond = () => { const h = loopHoogte(P.x, P.z), g = grond(P.x, P.z), q = zone(P.x, P.z); return h > g + .08 ? 'hout' : g < .02 ? 'water' : opWeg(P.x, P.z) || q === 'stad' || q === 'haven' ? 'steen' : q === 'strand' || q === 'duin' ? 'zand' : q === 'bos' || q === 'naald' ? 'blad' : 'gras'; };
 let tijd = 0;
 function camera(dt) {
-  const doel = veld(vergroting() * (spel.praat ? 1.4 : 1)); let f = fov + (doel - fov) * (1 - Math.exp(-dt * 11)); if (Math.abs(f - doel) < .01) f = doel; fov = f;
+  const doel = haak.tilt?.() ? basisF() : veld(vergroting() * (spel.praat ? 1.4 : 1)); let f = fov + (doel - fov) * (1 - Math.exp(-dt * 11)); if (Math.abs(f - doel) < .01) f = doel; fov = f;
   const tr = uit.g === 'oog' ? 0 : (uit.g === 'scope' ? .00001 : uit.g === 'kijker' ? .00075 : .0005) * Math.min(1, fov / 6) * (P.laag ? .5 : 1) * (1 + P.snel * 1.6);
-  const vt = P.voertuig, der = vt && S.opties.buiten && uit.g === 'oog', slinger = !vt && uit.g === 'oog' ? Math.sin(pas * Math.PI) * .006 * (P.bob ?? 0) : 0; P.cam = der ? (P.cam ?? 0) + (vt.cam * (cam.aspect < 1 ? 1.25 : 1) - (P.cam ?? 0)) * Math.min(1, dt * 7) : 0;
-  const px = P.pitch + (Math.sin(tijd * 1.3) + Math.sin(tijd * 2.9 + 1) * .5) * tr, py = P.yaw + (Math.sin(tijd * 1.1 + 2) + Math.sin(tijd * 3.3) * .4) * tr; cam.rotation.set(px + (vt && !der ? vt.kx * .8 : 0), py, slinger + (vt && !der ? vt.m.rotation.z * .7 : 0));
+  const vt = P.voertuig, der = vt && S.opties.buiten && uit.g === 'oog', slinger = !vt && uit.g === 'oog' ? P.kant ?? 0 : 0; P.cam = der ? (P.cam ?? 0) + (vt.cam * (cam.aspect < 1 ? 1.25 : 1) - (P.cam ?? 0)) * Math.min(1, dt * 7) : 0;
+  const px = P.pitch + (!vt && uit.g === 'oog' ? P.knik ?? 0 : 0) + (Math.sin(tijd * 1.3) + Math.sin(tijd * 2.9 + 1) * .5) * tr, py = P.yaw + (Math.sin(tijd * 1.1 + 2) + Math.sin(tijd * 3.3) * .4) * tr; cam.rotation.set(px + (vt && !der ? vt.kx * .8 : 0), py, slinger + (vt && !der ? vt.m.rotation.z * .7 : 0));
   if (P.cam > .05) { const k = P.cam, sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), cp = Math.cos(P.pitch), ay = P.gy + 1.55; a0.set(P.x + sy * cp * k, ay - Math.sin(P.pitch) * k + k * .16, P.z + cy * cp * k); const f = W.vrij(pv.set(P.x, ay, P.z), a0); a0.sub(pv).multiplyScalar(f).add(pv); a0.y = Math.max(a0.y, grond(a0.x, a0.z) + .45, .4); cam.position.copy(a0); }
   else if (vt) { const s = Math.sin(vt.h), c = Math.cos(vt.h), [ox, , oz] = vt.zit; cam.position.set(P.x + c * ox + s * oz, P.y, P.z - s * ox + c * oz); }
-  else { const c = Math.cos(P.yaw), s = Math.sin(P.yaw), o = uit.g === 'oog' ? Math.sin(pas * Math.PI) * .02 * (P.bob ?? 0) : 0; cam.position.set(P.x + c * o, P.y, P.z - s * o); }
+  else { const c = Math.cos(P.yaw), s = Math.sin(P.yaw), o = uit.g === 'oog' ? P.zij ?? 0 : 0; cam.position.set(P.x + c * o, P.y, P.z - s * o); }
   cam.fov = fov; cam.near = fov < 15 ? .8 : .12; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 }
 
@@ -425,7 +429,7 @@ export function stap(dt) {
   tijd += dt; hemelMat.uniforms.t.value = tijd + S.uur * 200;
   if (spel.titel) { P.x = 150.4; P.z = -234; P.yaw = (cam.aspect > 1 ? .42 : .1) + Math.sin(tijd * .07) * .08; P.pitch = cam.aspect > 1 ? .06 : -.12; loop(.01); if ((trekT -= dt) < 0) { trekT = 9; titelTrek(); } }
   else if (!spel.pauze) { if (spel.praat) { invoer.x = invoer.y = invoer.draai = 0; kx = ky = zx = 0; } kijkStap(dt); loop(dt); S.uur += dt / (dag < .12 ? 45 : 95); if (S.uur >= 24) verstrijk(0); haak.stap?.(dt); if ((spT -= dt) < 0) { spT = .35; if (vogels.length < (TOUCH ? 34 : 44)) bevolk(); ruim(); meldStap(); } if ((trekT -= dt) < 0) { trekT = rnd(35, 80); if (vogels.length < 60 && weer.regen < .4 && weer.mist < .4) trek(); } if ((meldT -= dt) < 0) { meldT = 5; const u = S.dag * 24 + S.uur; if (!S.meldU || S.meldU > u + 40) S.meldU = u + rnd(1.5, 4); if (u >= S.meldU) { S.meldU = u + rnd(6, 14) / ([4, 5, 9, 10].includes(maand()) ? 1.4 : 1); if (meldingen.filter(m => m.sp.z > 3).length < 3) nieuweMelding(); } } if ((bewT += dt) > 20) { bewT = 0; bewaar(); } }
-  if (!spel.pauze || spel.titel) for (let i = vogels.length; i--;) vogels[i].update(dt); if (!spel.titel) gedrag.stap(dt, tijd); camera(dt); oog.copy(cam.position); oog.v = uit.g === 'oog' ? 1 : 25; spatStap(dt); koor(dt, vogels, omgeef(), hoor); W.update(tijd, dt);
+  if (!spel.pauze || spel.titel) for (let i = vogels.length; i--;) vogels[i].update(dt); if (!spel.titel) gedrag.stap(dt, tijd); camera(dt); if (!spel.titel) haak.handen?.(dt); oog.copy(cam.position); oog.v = uit.g === 'oog' ? 1 : 25; spatStap(dt); koor(dt, vogels, omgeef(), hoor); W.update(tijd, dt);
   // gras en schaduw volgen het punt waar je naar kijkt
   let fx = P.x, fz = P.z; if (fov < 30) { const d = cam.getWorldDirection(a0).clone(); let r = 6; const t = doelwit; if (t) { fx = t.pos.x; fz = t.pos.z; } else { for (; r < 220; r += 4) if (P.y + d.y * r < grond(P.x + d.x * r, P.z + d.z * r)) break; fx += d.x * r; fz += d.z * r; } } W.nabijUpdate(fx, fz); if ((zbT -= dt) < 0) { zbT = .3; W.zichtbaar(fx, fz); }
   zon.target.position.set(Math.round(fx / 2) * 2, grond(fx, fz), Math.round(fz / 2) * 2); zon.position.copy(zon.target.position).addScaledVector(zonr, 130); zon.target.updateMatrixWorld(); zon.castShadow = S.opties.schaduw && uit.g !== 'warmte';
@@ -443,7 +447,7 @@ function spoor(x, z, kop, g, kant, vogel) {
 }
 function spoorStap() { if (spoorM) { spoorM.visible = weer.wit > .3 && uit.g !== 'warmte'; if (weer.wit < .1) spoorI = spoorM.count = 0; } if (weer.wit < .4 || P.voertuig || P.fiets || inHut()) return; const l = Math.hypot(P.x - vsx, P.z - vsz); if (l > .68) { if (l < 3) spoor(P.x, P.z, Math.atan2(-(P.z - vsz), P.x - vsx), .17, vsk = -vsk, 0); vsx = P.x; vsz = P.z; } }
 // neerslag, bliksem en scherptediepte
-const droogHut = () => Math.abs(P.x - 150) < 3.2 && Math.abs(P.z + 262) < 2.4; let bui = null, scherpF = 30; export { weer, weerNaam, gedrag };
+const droogHut = () => Math.abs(P.x - 150) < 3.2 && Math.abs(P.z + 262) < 2.4 || !!W?.binnen.nu; let bui = null, scherpF = 30; export { weer, weerNaam, gedrag };
 function weerBeeld(dt) {
   natheid.value = weer.regen; spoorStap(); bui ??= new Neerslag(scene, TOUCH ? 2200 : 3400); bui.stap(tijd, cam.position, hemelMat.uniforms.hor.value, [150, -262, 3.4, 2.7], P.voertuig && P.voertuig.type !== 'boot' && !(P.cam > .05), uit.g === 'warmte');
   if (weer.onweer > .3 && !spel.pauze && (flitsT -= dt) < 0) { flitsT = rnd(9, 26); flits = rnd(.5, 1); const ver = Math.random(); setTimeout(() => geluid.donder(ver), 400 + ver * 3600); }
@@ -471,3 +475,5 @@ export { SPECIES, BY_ID, PLEKKEN, geluid, zone, grond, tijdvak, plaats, zoekPlek
 addEventListener('visibilitychange', () => { if (document.hidden && !spel.titel) { bewaar(); O.nu(); } });
 addEventListener('pagehide', () => { if (!spel.titel) { bewaar(); O.nu(); } });
 export const opslag = O;
+
+export function zetVogel(sp, x, z) { const p = zoekPlek(sp, x, z, 14, zone(x, z)); if (!p || vogels.length > 62) return null; const v = new Vogel(sp, p); vogels.push(v); return v; }

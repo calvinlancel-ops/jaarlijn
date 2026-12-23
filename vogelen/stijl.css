@@ -167,3 +167,6 @@ body:not(.optisch) #meldbalk{left:calc(132px + var(--l));right:calc(10px + var(-
 .opt select{font:600 16px Overpass,Arial,sans-serif;padding:8px 10px 6px;border-radius:8px;border:2px solid var(--lijn);background:#fff;color:inherit}
 /* rustig rondkijken: knoppen weg, terug bij een tik */
 #knoppen,#riem,#stick{transition:opacity .25s}.kalm #knoppen,.kalm #riem,.kalm #stick:not(.aan){opacity:0;pointer-events:none;transition:opacity .9s}
+.til #masker{opacity:0!important;transition:none}#masker{transition:opacity .12s}
+#paneel.traag{animation:opslaan .5s both}@keyframes opslaan{0%,55%{background:#0d1d2400}100%{background:#0d1d24b8}}#paneel.traag>#inhoud{animation:oprijzen .5s both}@keyframes oprijzen{0%,60%{opacity:0;transform:translateY(24px) scale(.97)}100%{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#paneel.traag,#paneel.traag>#inhoud{animation:none}}
+.mk.huis>b{background:#24405c;color:#fff;font:700 11px/12px Overpass,Arial,sans-serif;text-align:center;border-radius:4px}
