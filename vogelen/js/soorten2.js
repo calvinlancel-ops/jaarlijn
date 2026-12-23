@@ -108,7 +108,7 @@ export default function (N, V) {
   V('zwarte-mees', { m: 'r 0 4 0 1 121418;e 2.4 .4 1.05 .22 fff;r 2.7 4 .93 1 fff', gl: null });
   N('buidelmees', 'mees', { b: 'a0623c', u: 'ecdcc4', vb: .45, m: 'r 0 3.8 0 1 b8bcc0;r .2 3 0 .3 e8e6e0;l .3 .6 2.8 .56 .22 141414;r 5.4 7 .7 1 8a4a2c', w: '8a5a3c', wm: 'l .25 .12 .28 .9 .1 8a3c20;r .5 1 0 .5 3a2e28;f .5 .72 0 1 d8c0a0', t: '3a2e28', bill: [.055, .025, '3a3a40'], leg: [.13, '4a5058'] }, { fam: 'mees', plek: 'riet/riet', fl: 2, flush: 9 });
   N('vuurgoudhaan', '=goudhaan', { b: '7e9a38', m: `r .5 3.2 .94 1 f07a18;l .3 .87 3.3 .87 .07 141414;${wenk('fff', .1, 3.2, .75)};${oogs('2a2a24', .06, 2.6)};r 3.6 4.8 .5 .9 b0a030`, wm: 'l .27 .12 .31 .9 .09 fff;r .36 .5 .1 .7 1c1c18' }, { plek: 'naald/boom,bos/boom,heuvel/boom' });
-  V('goudhaan', { m: 'r .5 3.2 .94 1 f6c820;l .4 .86 3.3 .86 .06 141414;e 1.5 .6 .75 .26 e8e6d4;l .3 .3 1.6 .34 .03 6a6a50', wm: 'l .27 .12 .31 .9 .09 fff;r .36 .5 .1 .7 1c1c18' });
+  V('goudhaan', { m: 'r .5 3.2 .94 1 f6c820;l .4 .86 3.3 .86 .06 141414;e 1.42 .6 .42 .13 d6d8bc;l .3 .3 1.6 .34 .03 6a6a50', wm: 'l .27 .12 .31 .9 .09 fff;r .36 .5 .1 .7 1c1c18' });
   N('taigaboomkruiper', '=boomkruiper', { u: 'fff', b: '80684a', mm: `${wenk('fff', .1, 3.2)}`, bill: [.08, .02, '3a2c22', -.3] }, { plek: 'naald/stam,bos/stam' });
   // ═════ Vinken ═════
   const vk = { fam: 'vink', plek: 'bos/boom,dorp/boom,duin/struik', fl: 5, flush: 10 };
