@@ -344,4 +344,7 @@ export default function (N, V) {
   V('ijsgors', { zo: { m: 'r 0 3.4 .1 1 141210;l .8 .6 3 .74 .08 f4ece0;r 2.8 4 .55 1 a85028;r .2 4 0 .4 141210;c 4.5 8 .5 1 2a1f14 .5;f 4.5 8 .5 1 c8a880 .6;s 4 6 .03 .4 141210 10', bill: [.05, .037, 'f0c040', 0, 'kegel'] } });
   V('rosse-franjepoot', { v: { m: 'r 0 1.2 0 1 4a3828;c 0 3.4 .8 1 2a1c14 .6;e 2.1 .5 .8 .2 f0e4d4;r 2.8 8 0 .5 c87454;c 4.5 8 .5 1 1c1614 .5;f 4.5 8 .5 1 e0b878 .8' }, bill: [.06, .028, 'e8b830/1c1a18'] });
   V('strandleeuwerik', { v: { k: null } }); V('buidelmees', { v: { m: 'r 0 3.8 0 1 b4aca0;r .2 3 0 .3 e8e6e0;l .4 .6 2.4 .57 .15 3a2c22;r 5.4 7 .7 1 8a5a3c' } });
+  // Eerste winter: jonge ganzen en zwanen lopen nog bij hun ouders en zijn te herkennen
+  V('kolgans', { j: { gz: null, nagel: '4a4038', m: 'c 4.5 8 .5 1 4a4034 .4;f 4.5 8 .5 1 b8a890 .6;r 6.9 8 0 .5 fff', bill: [.065, .04, 'd0a078'] } }); V('knobbelzwaan', { j: { b: '9a8c80', u: 'b0a498', w: '9c8e82', m: 'f 0 8 0 1 c8bcb0 .5', knob: 0, bill: [.066, .03, '6a6468'], fly: 'a89c90 c0b4a8 8a7c70' } }); for (const q of ['wilde-zwaan', 'kleine-zwaan']) V(q, { j: { b: 'a8a29c', u: 'b8b2ac', w: 'a8a29c', m: 'f 0 8 0 1 c8c4be .5', bill: [.065, .026, 'c8a0a0/3a3436'], fly: 'b0aaa4 c0bab4 989088' } });
+  V('brandgans', { j: { w: '8a8e92' } }); V('nijlgans', { j: { gz: null, m: 'r 0 4.1 0 1 c8b8a0;r 0 3.2 .7 1 8a7056;b 3.2 4.6 .5 1 a8885f 9', bill: [.06, .036, 'b89a94'], eye: '6a5030' } });
 }
