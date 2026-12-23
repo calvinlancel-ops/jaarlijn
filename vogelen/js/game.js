@@ -8,6 +8,7 @@ import { koor, roep } from './koor.js';
 import { stijl, vleugelstand, deining, V_VORM } from './vlucht.js';
 import { laadGroen, kijkgat, licht as zonLicht } from './groen.js';
 import { waterLicht } from './water.js';
+import { maakNabewerk, TRAP, kan as kanNa } from './nabewerk.js';
 import { laadMensen, oog } from './mens.js';
 import * as O from './opslag.js';
 
@@ -30,7 +31,7 @@ export const GEREEDSCHAP = {
 };
 
 // ───── opslag ─────
-const leeg = () => ({ soorten: {}, punten: 0, dag: 1, uur: 7.2, x: 150, z: -262.6, yaw: 0, uitleg: 0, opties: { hulp: true, geluid: true, schaduw: true, gevoel: 1, buiten: false, draai: true, rijhulp: true }, geld: 50, spul: {}, meld: [], klus: null, ontdekt: {}, klussen: 0, reeks: 0, dl: { dag: 1, l: [] }, rec: 0, meldU: 0 });
+const leeg = () => ({ soorten: {}, punten: 0, dag: 1, uur: 7.2, x: 150, z: -262.6, yaw: 0, uitleg: 0, opties: { hulp: true, geluid: true, schaduw: true, gevoel: 1, buiten: false, draai: true, rijhulp: true, beeld: 'auto' }, geld: 50, spul: {}, meld: [], klus: null, ontdekt: {}, klussen: 0, reeks: 0, dl: { dag: 1, l: [] }, rec: 0, meldU: 0 });
 export let S = leeg();
 const lokaal = () => { try { return JSON.parse(localStorage.getItem(BEWAAR)); } catch { return null; } };
 try { const d = O.opslag.over ?? O.kies(lokaal(), O.opslag.wolk); if (d) S = { ...leeg(), ...d, opties: { ...leeg().opties, ...d.opties } }; for (const k of Object.keys(S.soorten)) if (!BY_ID[k]) { if (OUD[k]) S.soorten[OUD[k]] ??= S.soorten[k]; delete S.soorten[k]; } } catch { }
@@ -51,12 +52,13 @@ const luis = {}; export const op = (n, f) => (luis[n] ??= []).push(f); export co
 
 // ───── opzet ─────
 export const canvas = document.getElementById('beeld');
-export const ren = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-ren.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 2 : 2)); ren.toneMapping = THREE.ACESFilmicToneMapping; ren.shadowMap.enabled = S.opties.schaduw; ren.shadowMap.type = THREE.PCFSoftShadowMap;
+export const ren = new THREE.WebGLRenderer({ canvas, antialias: !kanNa, powerPreference: 'high-performance' });
+ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); ren.toneMapping = THREE.ACESFilmicToneMapping; ren.shadowMap.enabled = S.opties.schaduw; ren.shadowMap.type = THREE.PCFSoftShadowMap;
+const na = kanNa ? maakNabewerk(ren) : null; ren.shadowMap.autoUpdate = false;
 export const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(64, 1, .12, 2600); cam.rotation.order = 'YXZ'; scene.add(cam);
 scene.fog = new THREE.Fog(0xc8d4dc, 250, 1400);
 const zon = new THREE.DirectionalLight(0xffffff, 3), lucht = new THREE.HemisphereLight(0xffffff, 0x887755, 1.2); scene.add(zon, zon.target, lucht);
-zon.castShadow = true; zon.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048); zon.shadow.bias = -.0006; zon.shadow.normalBias = .05; const sc = zon.shadow.camera; sc.near = 1; sc.far = 260; sc.left = sc.bottom = -55; sc.right = sc.top = 55;
+zon.castShadow = true; zon.shadow.mapSize.set(2048, 2048); zon.shadow.bias = -.0006; zon.shadow.normalBias = .05; const sc = zon.shadow.camera; sc.near = 1; sc.far = 260; sc.left = sc.bottom = -55; sc.right = sc.top = 55;
 const lamp = new THREE.SpotLight(0xfff0d0, 0, 90, .24, .55, 1.1); cam.add(lamp, lamp.target); lamp.position.set(.25, -.2, 0); lamp.target.position.set(0, 0, -10);
 const hemelMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, zonr: { value: new THREE.Vector3() }, zonk: { value: new THREE.Color() }, wolk: { value: new THREE.Color() }, wsch: { value: new THREE.Color() }, nacht: { value: 0 }, dek: { value: .5 }, t: { value: 0 } },
   vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position=p.xyww; }',
@@ -75,11 +77,11 @@ const K = (a, b, c, t1, t2) => (t2 > 0 ? new THREE.Color(b).lerp(new THREE.Color
 function licht() {
   const s = SEIZOEN[seizoen()], f = (S.uur - s.op) / (s.neer - s.op), nl = 24 - s.neer + s.op, el = f >= 0 && f <= 1 ? Math.sin(f * Math.PI) * s.max : -Math.sin((((S.uur - s.neer + 24) % 24) / nl) * Math.PI) * 32, e = el * Math.PI / 180, az = f * Math.PI, th = uit.g === 'warmte';
   const r = new THREE.Vector3(Math.cos(az) * Math.cos(e), Math.sin(e), Math.sin(az) * Math.cos(e) + .25).normalize(); dag = ss(-7, 7, el); const g = ss(-9, -1, el), h = ss(0, 18, el), u = hemelMat.uniforms;
-  u.top.value = K('#070b18', '#4a6590', '#3f7cc0', g, h); u.hor.value = K('#141b2c', '#e0a078', '#c3d8e6', g, h); u.zonr.value.copy(r); u.zonk.value.set('#ffd9a0').multiplyScalar(ss(-6, 3, el)); u.wolk.value = K('#1a2030', '#e8b89c', '#ffffff', g, h); u.wsch.value = K('#0e1320', '#8a7284', '#a3b0bd', g, h); u.nacht.value = 1 - g; u.dek.value = .46 + .1 * Math.sin(S.dag * 2.3);
+  u.top.value = K('#070b18', '#4a6590', '#2f70bd', g, h); u.hor.value = K('#141b2c', '#e0a078', '#c3d8e6', g, h); u.zonr.value.copy(r); u.zonk.value.set('#ffd9a0').multiplyScalar(ss(-6, 3, el)); u.wolk.value = K('#1a2030', '#e8b89c', '#ffffff', g, h); u.wsch.value = K('#0e1320', '#8a7284', '#a3b0bd', g, h); u.nacht.value = 1 - g; u.dek.value = .49 + .1 * Math.sin(S.dag * 2.3);
   const vol = K('#141b2c', '#c49a84', '#c3d3de', g, h); scene.fog.color.copy(vol); scene.fog.near = 200 + 100 * dag; scene.fog.far = 1100 + 500 * dag;
   const nacht = el < -3; zon.color.set(nacht ? '#8fa8e0' : '#ff9a50').lerp(new THREE.Color('#fff1da'), nacht ? 0 : ss(-1, 22, el)); zon.intensity = nacht ? .75 : 3.9 * ss(-3, 9, el); zonr.copy(nacht ? new THREE.Vector3(.45, .55, .4).normalize() : r); if (zonr.y < .09) zonr.y = .09;
   lucht.color.copy(K('#5a6e9c', '#c8b4b8', '#d4e4f2', g, h)); lucht.groundColor.copy(K('#1c2230', '#6e6050', '#8d8464', g, h)); lucht.intensity = 1.0 + .5 * dag; ren.toneMappingExposure = 1.02 + .25 * (1 - dag);
-  waterLicht({ top: u.top.value, hor: u.hor.value, zon: zonr, zonk: zon.color.clone().multiplyScalar(zon.intensity), diep: K('#0b1018', '#3a3f44', '#2f4a4c', g, h), ondiep: K('#141a20', '#6a6256', '#6f7a5e', g, h) }); zonLicht.uZon.value.copy(zonr); zonLicht.uZonK.value.copy(zon.color).multiplyScalar(zon.intensity * (nacht ? .1 : 1)); W.mHut.forEach(m => m.emissiveIntensity = .16 * dag);
+  waterLicht({ top: u.top.value, hor: u.hor.value, zon: zonr, zonk: zon.color.clone().multiplyScalar(zon.intensity), diep: K('#0b1018', '#3a3f44', '#2f4a4c', g, h), ondiep: K('#141a20', '#6a6256', '#6f7a5e', g, h) }); zonLicht.uZon.value.copy(zonr); zonLicht.uZonK.value.copy(zon.color).multiplyScalar(zon.intensity * (nacht ? .1 : 1)); zonLicht.uLh.value.copy(u.hor.value).multiplyScalar(.9); zonLicht.uLt.value.copy(u.top.value).multiplyScalar(.9); W.mHut.forEach(m => m.emissiveIntensity = .16 * dag);
   if (th) { waterLicht(null); zon.intensity = 0; zonLicht.uZonK.value.set(0); lucht.color.set('#ffffff'); lucht.groundColor.set('#999'); lucht.intensity = .32; scene.fog.color.set('#1a1a1a'); u.top.value.set('#050505'); u.hor.value.set('#1a1a1a'); u.wolk.value.set('#121212'); u.wsch.value.set('#0a0a0a'); u.zonk.value.set('#000'); u.nacht.value = 0; }
   lamp.intensity = uit.lamp && !th ? lamp.intensity || lampKracht() : 0; W.lamp.material.color.set(dag < .4 ? '#fff6c8' : '#8a8a80'); W.lampjes(P.x, P.z, th ? 0 : cl((.45 - dag) * 3)); W.mLicht.color.set(dag < .35 ? '#ffe2a0' : '#d8dcd8'); if (P.voertuig && !th && dag < .4) lamp.intensity = 900;
 }
@@ -103,12 +105,14 @@ export function fiets() { P.fiets = !P.fiets; if (P.fiets) { P.laag = false; if 
 // Kijken: de vinger of muis zet een doel, het beeld volgt soepel. zwaai geeft een korte uitloop na een snelle veeg
 let kx = 0, ky = 0, zx = 0, stilKijk = 9; const gevoel = () => .0023 * S.opties.gevoel * Math.max(.02, fov / 64) * (fov < 20 ? 1.2 : 1);
 // Richthulp: de kijker blijft op de vogel rusten tot je zelf wegdraait
-let los = 0; export function richt(v, g = 'kijker') { if (uit.g === 'oog') pak(g); P.volg = v; los = 0; P.naar = null; stilKijk = 9; zx = 0; uit.auto = true; }
+let los = 0, vrij = null, rustT = 0; export function richt(v, g = 'kijker') { vrij = null; if (uit.g === 'oog') pak(g); P.volg = v; los = 0; P.naar = null; stilKijk = 9; zx = 0; uit.auto = true; }
 export function richtMet(v, g) { if (uit.g !== g) pak(g); richt(v, g); }
 export function beste() { let b = null, bw = 1e9; for (const v of vogels) { if (!v.m.visible) continue; const s = schermpos(v); if (!s.voor || s.d > 130 || Math.abs(s.x) > .96 || Math.abs(s.y) > .92 || verborgen(v)) continue; const w = Math.hypot(s.x * cam.aspect, s.y) * 40 + s.d * .5 + (gezien(v.sp.id) ? 25 : 0) + (v.st === 'zit' ? 0 : 20); if (w < bw && W.zicht(cam.position, v.pos, v.plek?.boom)) { bw = w; b = v; } } return b; }
 export const bijPunt = (nx, ny, straal) => { let b = null, bw = straal; for (const v of vogels) { if (!v.m.visible) continue; const s = schermpos(v); if (!s.voor || s.d > 160 || verborgen(v)) continue; const w = Math.hypot((s.x - nx) * innerWidth / 2, (s.y - ny) * innerHeight / 2); if (w < bw + s.deel * 90 && W.zicht(cam.position, v.pos, v.plek?.boom)) { b = v; bw = w; } } return b; };
 function volgStap(dt) {
-  if (uit.g === 'oog') { P.volg = null; return; } if (!P.volg && S.opties.hulp && doelwit && stilKijk > .5 && doelwit.scherm && Math.hypot(doelwit.scherm.x * cam.aspect, doelwit.scherm.y) < .5) { P.volg = doelwit; los = 0; }
+  if (uit.g === 'oog') { P.volg = null; return; } // zelf weggekeken? dan laat de kijker die vogel met rust tot hij uit beeld is geweest. Een andere vogel pakt hij pas als je hem in het midden houdt
+  if (vrij && (vrij.klaar || !vrij.m.parent || !vrij.scherm?.voor || Math.max(Math.abs(vrij.scherm.x), Math.abs(vrij.scherm.y)) > 1.15)) vrij = null;
+  if (!P.volg && S.opties.hulp && doelwit && doelwit !== vrij && doelwit.scherm && stilKijk > .5 && Math.hypot(doelwit.scherm.x * Math.min(1, cam.aspect), doelwit.scherm.y) < .2) { if ((rustT += dt) > .35) { P.volg = doelwit; los = 0; rustT = 0; } } else rustT = 0;
   const v = P.volg; if (!v) return; if (v.klaar || !v.m.parent || v.pos.distanceTo(cam.position) > 260) { P.volg = null; return; } if (stilKijk < .25) return;
   const dx = v.pos.x - cam.position.x, dy = v.pos.y + (v.st === 'zit' && v.plek.soort !== 'stam' ? v.r * .5 : 0) - cam.position.y, dz = v.pos.z - cam.position.z, y = Math.atan2(-dx, -dz), p = Math.atan2(dy, Math.hypot(dx, dz)), sch = schermpos(v), mis = Math.hypot(sch.x, sch.y), k = 1 - Math.exp(-dt * (fov > 30 ? 9 : v.st === 'zit' ? 6 : 7 + Math.min(1, mis) * 14)), e = Math.atan2(Math.sin(y - P.yaw), Math.cos(y - P.yaw)); P.yaw += e * k; P.pitch += (p - P.pitch) * k; 
   if (uit.auto && uit.g !== 'warmte') { // vanzelf scherp en op een passende vergroting, binnen wat het instrument kan
@@ -117,7 +121,7 @@ function volgStap(dt) {
 let zmT = 0;
 // Tik op de grond en je loopt erheen
 export function loopNaar(nx, ny) { const d = V(nx, ny, .5).unproject(cam).sub(cam.position).normalize(); if (d.y > -.015) return null; for (let r = 1; r < 90; r += .25 + r * .01) { const x = cam.position.x + d.x * r, z = cam.position.z + d.z * r; if (cam.position.y + d.y * r <= loopHoogte(x, z)) { if (nat(x, z) || Math.abs(x) > HALF - 14 || Math.abs(z) > HALF - 14) return null; P.naar = { x, z, t: 0, y: loopHoogte(x, z) }; return P.naar; } } return null; }
-export function kijk(dx, dy) { const s = gevoel(); if (P.volg && (los += (Math.abs(dx) + Math.abs(dy)) * s) > fov * .0062) P.volg = null; P.kijkt = 1; kx -= dx * s; ky -= dy * s; zx = 0; stilKijk = 0; }
+export function kijk(dx, dy) { const s = gevoel(); if (P.volg && (los += Math.hypot(dx, dy) * s) > fov * .0026) { vrij = P.volg; P.volg = null; uit.auto = false; } P.kijkt = 1; kx -= dx * s; ky -= dy * s; zx = 0; stilKijk = 0; }
 export function zwaai(v) { zx = cl(v * gevoel(), -4, 4); }
 export function omkeren() { if (!P.voertuig) { kx += Math.PI; zx = 0; stilKijk = 0; } }
 function kijkStap(dt) { const k = 1 - Math.exp(-dt * 28), a = kx * k, b = ky * k; kx -= a; ky -= b; if (zx) { P.yaw -= zx * dt; zx *= Math.exp(-dt * 5.5); if (Math.abs(zx) < .02) zx = 0; } P.yaw += a; P.pitch = cl(P.pitch + b, -1.45, 1.45); stilKijk += dt; volgStap(dt); }
@@ -384,7 +388,9 @@ export function zes(v, n = 6) {
   const l = SPECIES.filter(s => s !== sp).map(s => { const B2 = kl(s), k = kansHier(s, z), dk = A.reduce((t, a, i) => t + Math.hypot(a[0] - B2[i][0], a[1] - B2[i][1], a[2] - B2[i][2]), 0) / 300, gr = Math.abs(Math.log(s.cm / sp.cm)); return [(lijkt.get(s.naam.toLowerCase()) ?? 0) * (k > 0 ? 3 : 1) + (s.arch === sp.arch ? 1.4 : 0) + (s.fam === sp.fam ? 2.6 : 0) - dk * .9 - gr * 2.6 + (k > 0 ? .8 + Math.min(1.2, Math.max(0, Math.log10(k * 1e4) * .3)) : -.7) - (s.z > 3 ? 1.6 : 0), s]; }).sort((a, b) => b[0] - a[0]).slice(0, n - 1).map(e => e[1]);
   return v.zes = [sp, ...l].sort((a, b) => a.cm - b.cm || (a.id < b.id ? -1 : 1));
 }
-export function kiekje(b = 480, kw = .72, uitsnede = 1, mx = 0, my = 0) { ren.render(scene, cam); const w = canvas.width, h = canvas.height, r = 4 / 3, sw = Math.min(w, h * r) * uitsnede, sh = sw / r, c = document.createElement('canvas'); c.width = b; c.height = b / r; const x = c.getContext('2d'); if (uit.g === 'warmte') x.filter = 'grayscale(1)'; x.drawImage(canvas, cl((w * (1 + mx) - sw) / 2, 0, w - sw), cl((h * (1 - my) - sh) / 2, 0, h - sh), sw, sh, 0, 0, b, b / r); return c.toDataURL('image/jpeg', kw); }
+// Beeld tekenen: schaduwen om de paar beelden, daarna de nabewerking. De warmtekijker blijft kaal grijs
+let beeldNr = 0; export function teken(vers = true) { const w = uit.g === 'warmte'; if (vers || beeldNr++ % (na?.trap.sch ?? 2) === 0) ren.shadowMap.needsUpdate = true; if (!na) { ren.render(scene, cam); return; } na.stijl = w ? 0 : 1; na.warm = 1 - Math.min(1, Math.abs(dag - .5) * 2); na.teken(scene, cam); }
+export function kiekje(b = 480, kw = .72, uitsnede = 1, mx = 0, my = 0) { teken(); const w = canvas.width, h = canvas.height, r = 4 / 3, sw = Math.min(w, h * r) * uitsnede, sh = sw / r, c = document.createElement('canvas'); c.width = b; c.height = b / r; const x = c.getContext('2d'); if (uit.g === 'warmte') x.filter = 'grayscale(1)'; x.drawImage(canvas, cl((w * (1 + mx) - sw) / 2, 0, w - sw), cl((h * (1 - my) - sh) / 2, 0, h - sh), sw, sh, 0, 0, b, b / r); return c.toDataURL('image/jpeg', kw); }
 export function foto() { // sterren: grootte, uitsnede, licht, rust
   zoekDoel(); geluid.tik.sluiter(); const v = doelwit, url = kiekje(400, .7); if (!v) return { url }; const s = schermpos(v), gr = ss(.12, .8, s.deel / vulling(v)), mid = 1 - ss(.15, .75, Math.hypot(s.x * cam.aspect, s.y)), li = .25 + .75 * v.licht, rust = 1 - ss(.3, 4, P.snel) * .5, q = (.62 * gr + .23 * mid + .15) * li * rust, ster = Math.max(1, Math.min(5, Math.ceil(q * 5.4))); const r = { url, v, sp: v.sp, ster, tip: li < .6 ? 'Te donker: gebruik de zaklamp of wacht op licht.' : gr < .5 ? 'Kom dichterbij of zoom verder in.' : mid < .6 ? 'Zet de vogel in het midden.' : rust < .8 ? 'Sta stil bij het afdrukken.' : 'Haarscherp en beeldvullend!' }; if (gezien(v.sp.id)) { r.beter = bewaarFoto(r); meld('foto', r); } return r;
 }
@@ -400,7 +406,7 @@ export const klok = () => { const m = Math.floor(S.uur * 60); return String(m / 
 
 // ───── lus ─────
 export const spel = { pauze: true, titel: true }; let vorig = 0, lt = 0, omT = 0, bewT = 0;
-export function maat_() { const w = innerWidth, h = innerHeight; ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+export function maat_() { const w = innerWidth, h = innerHeight; ren.setSize(w, h, false); na?.maat(); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 export function stap(dt) {
   tijd += dt; hemelMat.uniforms.t.value = tijd + S.uur * 200;
   if (spel.titel) { P.x = 150.4; P.z = -234; P.yaw = (cam.aspect > 1 ? .42 : .1) + Math.sin(tijd * .07) * .08; P.pitch = cam.aspect > 1 ? .06 : -.12; loop(.01); if ((trekT -= dt) < 0) { trekT = 9; titelTrek(); } }
@@ -409,14 +415,22 @@ export function stap(dt) {
   // gras en schaduw volgen het punt waar je naar kijkt
   let fx = P.x, fz = P.z; if (fov < 30) { const d = cam.getWorldDirection(a0).clone(); let r = 6; const t = doelwit; if (t) { fx = t.pos.x; fz = t.pos.z; } else { for (; r < 220; r += 4) if (P.y + d.y * r < grond(P.x + d.x * r, P.z + d.z * r)) break; fx += d.x * r; fz += d.z * r; } } W.nabijUpdate(fx, fz); if ((zbT -= dt) < 0) { zbT = .3; W.zichtbaar(fx, fz); }
   zon.target.position.set(Math.round(fx / 2) * 2, grond(fx, fz), Math.round(fz / 2) * 2); zon.position.copy(zon.target.position).addScaledVector(zonr, 130); zon.target.updateMatrixWorld(); zon.castShadow = S.opties.schaduw && uit.g !== 'warmte';
-  rand.value = fov < 30 ? 1.15 : .6; { const v = (fov < 30 ? P.volg : null) ?? doelwit, g = kijkgat.uGat.value; if (v?.m.parent) { const s = schermpos(v), w = canvas.width, h = canvas.height; a0.copy(v.pos).applyMatrix4(cam.matrixWorldInverse); if (s.voor) g.set((s.x * .5 + .5) * w, (s.y * .5 + .5) * h, -a0.z + v.r * (v.st !== 'zit' ? -.7 : v.plek?.boom ? 1.3 : SCHUIL.has(v.sp.id) ? 1 : -.7), (s.deel * .56 + (fov < 30 ? .04 : .006)) * Math.min(w, h)); else g.w = 0; } else g.w = 0; }
+  rand.value = fov < 30 ? 1.15 : .6; { const v = (fov < 30 ? P.volg : null) ?? doelwit, g = kijkgat.uGat.value; if (v?.m.parent) { const s = schermpos(v), w = na?.w ?? canvas.width, h = na?.h ?? canvas.height; a0.copy(v.pos).applyMatrix4(cam.matrixWorldInverse); if (s.voor) g.set((s.x * .5 + .5) * w, (s.y * .5 + .5) * h, -a0.z + v.r * (v.st !== 'zit' ? -.7 : v.plek?.boom ? 1.3 : SCHUIL.has(v.sp.id) ? 1 : -.7), (s.deel * .56 + (fov < 30 ? .04 : .006)) * Math.min(w, h)); else g.w = 0; } else g.w = 0; const L = kijkgat.uLaag.value; if (g.w && !v.plek?.boom && v.st === 'zit') { const dx = P.x - v.pos.x, dz = P.z - v.pos.z, l = Math.hypot(dx, dz) || 1; L.set(v.pos.x, v.pos.z, v.r * 1.15 + .12, .7); kijkgat.uNaar.value.set(dx / l, dz / l, Math.min(l * .5, 14)); } else L.w = 0; }
   if ((lt -= dt) < 0) { lt = .5; licht(); } if (uit.lamp && uit.g !== 'warmte' && !P.voertuig) lamp.intensity += (lampKracht() - lamp.intensity) * Math.min(1, dt * 5); if (!spel.titel && !spel.pauze && (ziT -= dt) < 0) { ziT = .1; zoekDoel(); }
   if ((omT -= dt) < 0) { omT = 1; const g = zone(P.x, P.z), stil = spel.pauze && !spel.titel; geluid.omgeving({ wind: stil ? 0 : g === 'bos' || g === 'naald' ? .015 : .04, zee: stil ? 0 : .22 * cl(1 - (P.x + 1050) / 330) + (P.z < -900 && P.x < 700 ? .06 : 0), blad: g === 'bos' || g === 'naald' ? .012 : g === 'riet' ? .02 : .004, krekel: dag < .4 && 'Z' === seizoen() ? .03 : 0 }); }
 }
-let zbT = 0, gem = .016, prT = 4; // te traag? dan iets minder pixels
-function lus(n) { requestAnimationFrame(lus); const dt = Math.min(.06, (n - vorig) / 1000 || .016); vorig = n; if (n > 6000 && dt > 0) { gem += (dt - gem) * .03; if (gem > .034 && (prT -= dt) < 0) { if (ren.getPixelRatio() > 1) ren.setPixelRatio(Math.max(1, ren.getPixelRatio() * .82)); else if (S.opties.schaduw && TOUCH) schaduw(false); else if (ren.getPixelRatio() > .8) ren.setPixelRatio(.8); prT = 4; gem = .02; } } stap(dt); ren.render(scene, cam); meld('beeld', dt); }
+let zbT = 0;
+// Scherpte past zich aan: te traag? een trap lichter. Loopt het weer vlot, dan een trap mooier. Helpt lichter tekenen niet, dan ligt het niet aan het beeld en gaat het terug
+const TR = TRAP.length - 1; let trap = 0, gem = .016, prT = 3, vlotT = 0, wacht = 6, gemVoor = 0, opT = -99; export const beeldStand = () => na ? { trap, gem, w: na.w, h: na.h } : { trap: 0, gem, w: canvas.width, h: canvas.height };
+export function beeldKeus(k) { S.opties.beeld = k; if (!na) return; trap = k === 'scherp' ? 0 : k === 'soepel' ? 3 : 0; na.zet(trap); gem = .02; prT = 3; vlotT = 0; wacht = 6; }
+function meet(dt) {
+  if (dt > .15 || dt <= 0) return; gem += (dt - gem) * .035; prT -= dt; if (!na || (S.opties.beeld ?? 'auto') !== 'auto' || spel.pauze) return;
+  if (gem > .029 && prT < 0 && trap < TR) { if (gemVoor && gem > gemVoor * .93 && trap > 1) { trap = Math.max(0, trap - 2); prT = 90; gemVoor = 0; } else { if (tijd - opT < 12) wacht = Math.min(240, wacht * 2.5); gemVoor = gem; trap++; prT = 2.5; } na.zet(trap); vlotT = 0; }
+  else if (gem < .0205 && trap > 0) { if ((vlotT += dt) > wacht) { trap--; na.zet(trap); opT = tijd; vlotT = 0; prT = 2.5; gemVoor = 0; } } else vlotT = 0;
+}
+function lus(n) { requestAnimationFrame(lus); const e = (n - vorig) / 1000, dt = Math.min(.06, e || .016); vorig = n; if (n > 6000) meet(e); stap(dt); teken(false); meld('beeld', dt); }
 export const laad = async () => { await Promise.all([laadGroen(vroeg() ? 'W' : seizoen()), laadMensen()]); await new Promise(r => setTimeout(r)); warm(); };
-export function begin() { maat_(); addEventListener('resize', maat_); W = new World(scene, TOUCH, ren); laadMeldingen(); haak.begin?.(); zonTijd(); W.seizoen(szNu = seizoen(), vroeg()); licht(); loop(.01); camera(1); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); W.nabijUpdate(P.x, P.z); for (const v of vogels.slice(0, 2)) v.m.donzig(true); ren.compile(scene, cam); for (const v of vogels) v.m.donzig(false); requestAnimationFrame(lus); }
+export function begin() { maat_(); addEventListener('resize', maat_); W = new World(scene, TOUCH, ren); laadMeldingen(); haak.begin?.(); zonTijd(); W.seizoen(szNu = seizoen(), vroeg()); licht(); loop(.01); camera(1); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); W.nabijUpdate(P.x, P.z); for (const v of vogels.slice(0, 2)) v.m.donzig(true); if (S.opties.beeld === 'soepel') beeldKeus('soepel'); if (na) ren.setRenderTarget(na.hoofd); ren.compile(scene, cam); ren.setRenderTarget(null); for (const v of vogels) v.m.donzig(false); requestAnimationFrame(lus); }
 export function speel() { spel.titel = false; spel.pauze = false; P.yaw = S.yaw; P.x = S.x; P.z = S.z; P.gy = undefined; P.pitch = 0; kx = ky = zx = 0; staan(); W.nabijKey = null; trekT = 12; ruim(true); for (let i = 0; i < 90 && vogels.length < 30; i++) bevolk(true); geluid.start(); geluid.zet(S.opties.geluid); }
 export function schaduw(v) { S.opties.schaduw = v; ren.shadowMap.enabled = v; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
 export { SPECIES, BY_ID, PLEKKEN, geluid, zone, grond, tijdvak, plaats, zoekPlek, nieuweMelding, licht, route, dichtstbij, THREE };
