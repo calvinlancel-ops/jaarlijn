@@ -13,8 +13,7 @@ Niet doen: 32, 34, 35, 36, 38, 39, 40, 41, 44, 45, 46, 47, 48.
 A. (klaar) **Echtere vogels**: het model zelf (veren, licht, vorm, beweging), koppen die kijken (9), vleugels strekken (10), slapen (4), takken (14)
 B. (klaar) **Vogelgedrag**: balts (1), eten (2), rui (3), ruzie (5), ringen (6), mezengroepen (7), trekdagen (8)
 C. **Bewegen en wereld** KLAAR: hurken en liggen (11), klimmen (12), deuren (13), regenboog en halo (17), sterren en maan (18), uitkijkpunten (22), bloemen (23), paden (24), nachten (26) KLAAR
-D. **Nieuwe gebieden** KLAAR: tweede eiland (15), hoogveen (16), boeren (19), huizen (25) KLAAR
-D2. **Op verzoek, direct na D**: vogels en mensen echter: minder bol, minder getekend, meer detail, natuurlijker beweging
+D. **Nieuwe gebieden** KLAAR: tweede eiland (15), hoogveen (16), boeren (19), huizen (25)
 E. **Verhaal, opmaak, geluid** KLAAR: foto's (28), stroper (31), dagboek (32), dorpsbewoners (33), eindes (34), beginscherm (42), kaart (43), snel reizen (44), berichten (46), ochtendkoor (47), geluid per plek (48), opnemen (49)
 F. **Controle**: alles nog eens op fouten, opmaak en dingen die opvallen
 
@@ -26,7 +25,7 @@ A. **Vogels**: snavels per groep (1), poten en zwemvliezen (2), man en vrouw (3)
 B. **Bediening en gemak**: lopen en kijken (37), kijker richten (38), spullenwiel (40), rijden (41), trillen (42), sneller starten (45), uitleg op het juiste moment (47) KLAAR
 C. **Mensen en vee**: gezichten (10), haar (11), kleren bij het weer (12), kinderen en ouderen (13), loopjes (14), gebaren (15), vee (16) KLAAR
 D. **Wereld en licht**: gras (17), bosvloer (18), wolken (19), oevers (20), licht (24), verte (25), gevels (26), gebruikte spullen (27), sfeer (28) KLAAR
-D2. **Op verzoek, direct na D**: vogels en mensen echter: minder bol, minder getekend, meer detail, natuurlijker beweging
+D2. **Op verzoek, direct na D** KLAAR: vogels en mensen echter: minder bol, minder getekend, meer detail, natuurlijker beweging
 E. **Nieuwe plekken**: haven (21), binnenstad (22), landgoed (23)
 F. **Verhaal**: Kees leren kennen (30), spanning (31), gesprekken (32), filmpjes (33)
 G. **Controle**
