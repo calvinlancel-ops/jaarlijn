@@ -20,6 +20,7 @@ export const MENSEN = {
   bram: { naam: 'Bram', wie: 'Vogelaar met 40.000 volgers', nr: 2, thuis: 'strand', kijker: 1 },
   ilse: { naam: 'Ilse van Loon', wie: 'Wethouder in Merelstad', nr: 4, thuis: 'stad' },
   winston: { naam: 'Winston', wie: 'Schipper', nr: 3, thuis: 'wad' },
+  gerrit: { naam: 'Gerrit', wie: 'Ving vogels in het Hollebos', nr: 0, thuis: 'bos', apart: 1 },
   kees: { naam: 'Kees', wie: 'Telde hier veertig jaar vogels', nr: 1, thuis: 'hut', kijker: 1 },
 };
 
@@ -250,9 +251,7 @@ const winston1 = async (z, v) => {
 };
 const uilna = async (z, v) => {
   await z.vertel('Hij is het. Wit, groot, stil. Hij draait zijn kop en kijkt je recht aan, met gele ogen. Dan knippert hij, alsof het niets is.');
-  if (v.k.mee === 'samira') await z.vertel('Naast je houdt Samira haar adem in. “Hij had gelijk,” fluistert ze. “Al die tijd.”');
-  if (v.k.mee === 'bram') await z.vertel('Naast je heeft Bram zijn camera laten zakken. “Ik wil gewoon even kijken,” zegt hij.');
-  if (v.k.mee === 'alleen') await z.vertel('Er is niemand om het tegen te zeggen. Precies zoals toen. Alleen heb jij een foto.');
+  await z.bijDeUil();
   await z.vertel('Je telefoon heeft bereik. Eén berichtje en morgen staat het hele land hier.');
   const a = await z.kies(['Alleen Kees hoeft het te weten.', 'Ik meld het, maar pas als hij weer weg is.', 'Iedereen mag dit zien. Ik zet het online.']);
   z.zet(() => { v.k.uil = ['kees', 'later', 'allen'][a]; }); if (a === 2) z.geld(200, 'foto in de krant');
@@ -276,6 +275,7 @@ const kees1 = async (z, v) => {
   await z.zeg(v.k.polder === 'heel' ? 'Ik ben langs de polder gereden. Er stond water op het land. Dat had ik nooit voor elkaar gekregen.' : 'Ik ben langs de polder gereden. De helft staat er nog. Dat is de helft meer dan ik had verwacht.');
   if (v.k.nest === 'vertel') await z.zeg(v.k.bekend ? 'En de plevier, tja. Je hebt het toegegeven. Ik heb ook ooit een nest verraden. Ik was tweeëntwintig. Je vergeet het nooit meer.' : 'Van de plevier heb ik ook gehoord. Schrijf dat ook op. Een boekje waar alleen de mooie dingen in staan, klopt niet.');
   if (v.k.bram === 'apart') await z.zeg('En Bram kwam langs. Hij had mijn brieven gelezen. Alle dertig jaar. Hij wil helpen tellen.');
+  await z.bijKees();
   await z.zeg('Geef me dat boekje eens. En die pen.');
   await z.vertel('Op de laatste bladzijde, onder “Niemand gelooft me”, zet hij een streep. Daaronder schrijft hij jouw naam.');
   await z.zeg('Zo. Nu is het van jou. Er zijn nog heel wat soorten die ik nooit gezien heb. Ga maar.');

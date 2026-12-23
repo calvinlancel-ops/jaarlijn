@@ -36,6 +36,7 @@ async function echt() {
     for (const [id, f, ster] of plaat) { if (dicht) return; await db.doc(map + 'foto-' + id).set({ f, ster }); vast[id] = f; }
   } catch (e) { opslag.stand = 'fout'; vuil ??= S; laatstT = Date.now() + 9000; }
 }
+export async function foto1(id) { if (!zeker) return null; try { const d = await lees(db.doc(map + 'foto-' + id)); return /^data:image\/jpeg;base64,[\w+/=]+$/.test(d?.f ?? '') ? d.f : null; } catch { return null; } }
 export async function fotos(S) { // foto's rustig nahalen, na de start
   if (!zeker) return; for (const [id, e] of Object.entries(S.soorten)) { if (e.foto) continue; if (!e.fo) continue; try { const d = await lees(db.doc(map + 'foto-' + id)); if (d?.f && !e.foto && /^data:image\/jpeg;base64,[\w+/=]+$/.test(d.f)) { e.foto = d.f; vast[id] = d.f; } } catch { } }
 }
