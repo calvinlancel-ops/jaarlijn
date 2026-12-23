@@ -43,7 +43,8 @@ function stof(mat, i, o) {
 }
 const BASIS = new URL('../media/mens/', import.meta.url).href, M = [], AANTAL = 8, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), Y = V(0, 1, 0), X = V(1, 0, 0), Z = V(0, 0, 1);
 const TW = .5; export const oog = V(); // waar de camera staat, voor het detailniveau
-export async function laadMensen() {
+let geladen = null; export const laadMensen = () => geladen ??= laad().catch(e => { geladen = null; throw e; });
+async function laad() {
   const lader = new THREE.TextureLoader(); await Promise.all(Array.from({ length: AANTAL }, async (_, i) => {
     const [h, t] = await Promise.all([fetch(BASIS + `m${i}.json`).then(r => r.json()), lader.loadAsync(BASIS + `m${i}.webp`)]), b = Uint8Array.from(atob(h.b), c => c.charCodeAt(0)).buffer, n = h.n; h.b = 0; let o = 0; const lees = (T, k) => { const a = new T(b, o, k); o += a.byteLength; return a; };
     const q = lees(Uint16Array, n * 3), uv = lees(Uint16Array, n * 2), IX = h.i.map(k => lees(Uint16Array, k)), mi = h.vorm.map(v => lees(Uint16Array, v[1])), si = lees(Uint8Array, n * 4), sw = lees(Uint8Array, n * 4), nr = lees(Int8Array, n * 3), dl = lees(Uint8Array, n * 2), md = h.vorm.map(v => lees(Int8Array, v[1] * 3)), P = new Float32Array(n * 3), nor = new Int8Array(n * 4), ax = new Uint8Array(n * 4); for (let v = 0; v < n; v++) { for (let k = 0; k < 3; k++) { P[v * 3 + k] = h.mn[k] + q[v * 3 + k] / 65535 * (h.mx[k] - h.mn[k]); nor[v * 4 + k] = nr[v * 3 + k]; } ax[v * 4] = dl[v * 2]; ax[v * 4 + 1] = dl[v * 2 + 1]; }

@@ -22,7 +22,7 @@ Niet doen: 20, 21, 27, 29, 30, 35, 36, 37, 38, 39, 40, 41, 45, 50.
 # Plan 3: derde lijst (ja: 1-4, 7-28, 30-33, 37, 38, 40-42, 45, 47)
 0. Ganzensnavels nog eens, naar het echte profiel
 A. **Vogels**: snavels per groep (1), poten en zwemvliezen (2), man en vrouw (3), vlucht (4), zingen (7), ogen (8), paren en families (9)
-B. **Bediening en gemak**: lopen en kijken (37), kijker richten (38), spullenwiel (40), rijden (41), trillen (42), sneller starten (45), uitleg op het juiste moment (47)
+B. **Bediening en gemak**: lopen en kijken (37), kijker richten (38), spullenwiel (40), rijden (41), trillen (42), sneller starten (45), uitleg op het juiste moment (47) KLAAR
 C. **Mensen en vee**: gezichten (10), haar (11), kleren bij het weer (12), kinderen en ouderen (13), loopjes (14), gebaren (15), vee (16)
 D. **Wereld en licht**: gras (17), bosvloer (18), wolken (19), oevers (20), licht (24), verte (25), gevels (26), gebruikte spullen (27), sfeer (28)
 E. **Nieuwe plekken**: haven (21), binnenstad (22), landgoed (23)
