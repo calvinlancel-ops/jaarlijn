@@ -1,4 +1,5 @@
 // Spetters, stof, hekgolf en koplamplicht: alles wat opstuift of schijnt door jou en het verkeer.
+import { koplamp } from './nacht.js';
 import * as THREE from '../vendor/three.module.min.js';
 import * as G from './game.js';
 import { zone, grond, vloer, opWeg, nat as nattig } from './world.js';
@@ -35,7 +36,7 @@ function hekgolf(dt) { const v = P.voertuig, boot = v?.type === 'boot'; for (con
 // ───── koplampen op de weg ─────
 const poelTex = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 128, 256); x.globalCompositeOperation = 'lighter'; for (const m of [42, 86]) for (const [r, a] of [[46, .5], [24, .6]]) { x.save(); x.translate(m, 178); x.scale(1, 3.1); const g = x.createRadialGradient(0, 8, 0, 0, 0, r); g.addColorStop(0, `rgba(255,238,205,${a})`); g.addColorStop(.5, `rgba(255,232,190,${a * .35})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-64, -80, 128, 160); x.restore(); } const t = x.createLinearGradient(0, 0, 0, 90); x.globalCompositeOperation = 'multiply'; t.addColorStop(0, '#000'); t.addColorStop(1, '#fff'); x.fillStyle = t; x.fillRect(0, 0, 128, 90); const u = x.createLinearGradient(0, 226, 0, 256); u.addColorStop(0, '#fff'); u.addColorStop(1, '#000'); x.fillStyle = u; x.fillRect(0, 226, 128, 30); const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; return T; })();
 export const poelMat = new THREE.MeshBasicMaterial({ map: poelTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -9, fog: false }); const poelGeo = new THREE.PlaneGeometry(6.4, 15, 1, 6).rotateX(-Math.PI / 2).translate(0, .09, -8.6);
-export function koplicht(m, x, z, h) { if (!m.poel) { m.poel = new THREE.Mesh(poelGeo, poelMat); m.poel.castShadow = false; m.poel.renderOrder = 2; m.add(m.poel); } m.poel.visible = donker > .02; }
+export function koplicht(m, x, z, h) { if (!m.poel) { m.poel = new THREE.Mesh(poelGeo, poelMat); m.poel.castShadow = false; m.poel.renderOrder = 2; m.add(m.poel); } m.poel.visible = donker > .02; koplamp(m); }
 let donker = 0, tijd = 0;
 export function stap(dt, verkeer) {
   tijd += dt; donker = cl((.42 - G.dag) * 3.2) * (G.uit.g === 'warmte' ? 0 : 1); poelMat.color.setScalar(donker * .5); mat.uniforms.uL.value = .1 + .95 * G.dag; mat.uniforms.uH.value = innerHeight * Math.min(2, devicePixelRatio || 1); wm.uniforms.tR.value ??= plaat('g_aarde', { ruw: 1 });
