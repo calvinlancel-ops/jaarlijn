@@ -12,8 +12,8 @@ Niet doen: 32, 34, 35, 36, 38, 39, 40, 41, 44, 45, 46, 47, 48.
 # Plan 2: tweede lijst van 50
 A. (klaar) **Echtere vogels**: het model zelf (veren, licht, vorm, beweging), koppen die kijken (9), vleugels strekken (10), slapen (4), takken (14)
 B. (klaar) **Vogelgedrag**: balts (1), eten (2), rui (3), ruzie (5), ringen (6), mezengroepen (7), trekdagen (8)
-C. **Bewegen en wereld**: hurken en liggen (11), klimmen (12), deuren (13), regenboog en halo (17), sterren en maan (18), uitkijkpunten (22), bloemen (23), paden (24), nachten (26)
-D. **Nieuwe gebieden**: tweede eiland (15), hoogveen (16), boeren (19), huizen (25)
+C. **Bewegen en wereld** KLAAR: hurken en liggen (11), klimmen (12), deuren (13), regenboog en halo (17), sterren en maan (18), uitkijkpunten (22), bloemen (23), paden (24), nachten (26)
+D. **Nieuwe gebieden** KLAAR: tweede eiland (15), hoogveen (16), boeren (19), huizen (25)
 E. **Verhaal, opmaak, geluid**: foto's (28), stroper (31), dagboek (32), dorpsbewoners (33), eindes (34), beginscherm (42), kaart (43), snel reizen (44), berichten (46), ochtendkoor (47), geluid per plek (48), opnemen (49)
 F. **Controle**: alles nog eens op fouten, opmaak en dingen die opvallen
 

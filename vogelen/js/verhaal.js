@@ -22,7 +22,7 @@ export const stapNu = () => STAPPEN[v().h]?.[v().s] ?? zijNu()?.stappen[v().zij.
 const gebiedVan = id => GEBIEDEN.findIndex(g => g?.plekken.includes(id));
 export const gebied = i => i < 2 || v().vrij || klaar() || G.aantal() >= GEBIEDEN[i].n || GEBIEDEN[i].plekken.some(p => i > 2 && G.S.ontdekt[p]);
 export const open = id => { const i = gebiedVan(id); return i < 2 || gebied(i) || !!G.S.ontdekt[id]; };
-export const slot = id => { const i = gebiedVan(id), n = GEBIEDEN[i].n; return `Nog dicht. ${i === 2 ? 'Reizen kan' : i === 3 ? 'De bruggen gaan open' : 'De boot vaart'} vanaf ${n} soorten, jij hebt er ${G.aantal()}.${i === 2 ? ' Te voet of op de fiets kom je er nu al.' : ''}`; };
+export const slot = id => { const i = gebiedVan(id), n = GEBIEDEN[i].n; return `Nog dicht. ${i === 2 ? 'Reizen kan' : i === 3 ? id === 'oog' ? 'De vaarroute gaat open' : 'De bruggen gaan open' : 'De boot vaart'} vanaf ${n} soorten, jij hebt er ${G.aantal()}.${i === 2 ? ' Te voet of op de fiets kom je er nu al.' : ''}`; };
 haak.open = open; haak.uilvrij = () => klaar() || v().vrij && v().h < 5;
 
 // ───── verder in het verhaal ─────
@@ -37,7 +37,7 @@ export function uitlegStap(st = stapNu()) { if (!st) return ''; let t = st.lang 
 // ───── plekken zoeken (vast, zodat alles na herladen op dezelfde plek staat) ─────
 const onthoud = new Map(), eens = (k, f) => { if (!onthoud.has(k)) onthoud.set(k, f()); return onthoud.get(k); };
 function plekBij(x, z, r, hoek = 0, extra = () => true) { for (let i = 0; i < 160; i++) { const h = hoek + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .37, q = r + (i / 9 | 0) * 1.6, X = x - Math.sin(h) * q, Z = z - Math.cos(h) * q; if (vrij(X, Z) && !opWeg(X, Z) && extra(X, Z)) return { x: X, z: Z }; } const [X, Z] = G.W.vrijePlek(x + 3, z + 3); return { x: X, z: Z }; }
-const HOEK = { hut: 2.6, strand: -.9, duin: 1.2, wad: 2.2, polder: .9, dorp: 2.4, bos: -.8, naald: 1.5, heide: -1.6, rivier: 1.9, akker: 2.8, groeve: -2.2, haven: -2.6, stad: 1.1, meer: 2.9, eiland: 2.3 };
+const HOEK = { hut: 2.6, strand: -.9, duin: 1.2, wad: 2.2, polder: .9, dorp: 2.4, bos: -.8, naald: 1.5, heide: -1.6, rivier: 1.9, akker: 2.8, groeve: -2.2, haven: -2.6, stad: 1.1, meer: 2.9, oog: 1, veen: 1, eiland: 2.3 };
 const kistPlek = id => eens('k' + id, () => { const p = plekVan(id), i = PLEKKEN.indexOf(p); if (id === 'meer') return plekBij(1500, -1372, 8, 2.2); return plekBij(p.x, p.z, id === 'stad' ? 26 : 30 + i * 7 % 16, HOEK[id] ?? 0, (x, z) => id === 'stad' || p.zones.includes(zone(x, z)) || id === 'hut' || id === 'meer' || id === 'rivier'); });
 export const aanwijzing = id => { const p = plekVan(id), q = kistPlek(id); return `Vanaf het midden van ${p.naam} zo’n ${Math.round(af(p.x, p.z, q.x, q.z) / .75 / 10) * 10} passen naar het ${richting(p.x, p.z, q.x, q.z)}.`; };
 export { kistPlek, mensPlek, uilPlek, spoorPlek };
@@ -95,7 +95,8 @@ export const brugDicht = () => brug;
 haak.versperd = (x, z, r = 1) => brug && hekken.some(h => Math.abs(x - h.x) < 4.6 + r && Math.abs(z - h.z) < .5 + r);
 let hekT = 0, stroomT = 0; function hekStap(dt) {
   const was = brug, r = P.z - rivierZ(P.x); /* open zodra je aan de zuidkant bent, en pas weer dicht als je terug bent in het noorden: nooit opgesloten */ brug = !gebied(3) && (r < -52 ? true : r > 15 ? false : brug ?? false); if (was !== brug) for (const h of hekken) h.g.visible = brug; if (brug) for (const h of hekken) if (Math.abs(h.x - P.x) < 14 && Math.abs(h.z - P.z) < 14) { G.W.los.push({ x: h.x, z: h.z, c: 1, s: 0, hx: 4.6, hz: .35, y0: h.y - 2, y1: h.y + 2 }); if ((hekT -= dt) < 0 && af(h.x, h.z, P.x, P.z) < 9) { hekT = 25; G.meld('toast', `<b>De brug is nog dicht</b>Hij gaat open als je ${GEBIEDEN[3].n} soorten hebt. Nu heb je er ${G.aantal()}.`); } }
-  const b = P.voertuig; if (b?.type === 'boot' && !gebied(4) && b.x < 700 && b.z < -1280) { b.dz += (9 + (-1280 - b.z) * .4) * dt * 2; b.z += Math.min(6, 2 + (-1280 - b.z) * .2) * dt; if ((stroomT -= dt) < 0) { stroomT = 14; G.meld('toast', `<b>De stroming is te sterk</b>Vlierplaat ligt achter een geul die je nog niet kent. Vanaf ${GEBIEDEN[4].n} soorten wijst Winston je de weg.`); } }
+  const b = P.voertuig; if (b?.type === 'boot' && !gebied(4) && b.x < 700 && b.x > -840 && b.z < -1280) { b.dz += (9 + (-1280 - b.z) * .4) * dt * 2; b.z += Math.min(6, 2 + (-1280 - b.z) * .2) * dt; if ((stroomT -= dt) < 0) { stroomT = 14; G.meld('toast', `<b>De stroming is te sterk</b>Vlierplaat ligt achter een geul die je nog niet kent. Vanaf ${GEBIEDEN[4].n} soorten wijst Winston je de weg.`); } }
+  if (b?.type === 'boot' && !gebied(3) && b.x < -840 && b.z < -640) { b.dz += (9 + (-640 - b.z) * .4) * dt * 2; b.z += Math.min(6, 2 + (-640 - b.z) * .2) * dt; if ((stroomT -= dt) < 0) { stroomT = 14; G.meld('toast', `<b>De stroming is te sterk</b>Verderop ligt Lepeloog. Vanaf ${GEBIEDEN[3].n} soorten ken je de vaarroute.`); } }
 }
 
 // ───── gevolgen in de polder ─────

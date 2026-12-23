@@ -37,7 +37,7 @@ const AUTO = {
 const D90 = Math.PI / 2;
 // ───── gevels: kozijnen met glas en gordijn, deuren, goten, windveren, dakkapel, schoorsteen ─────
 export const gevelMat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x222222 });
-function kozijn(L, x, y, z, b, h, ry, o = {}) { // midden van het raam; ry: kant waar het naar kijkt
+export function kozijn(L, x, y, z, b, h, ry, o = {}) { // midden van het raam; ry: kant waar het naar kijkt
   const c = Math.cos(ry), s = Math.sin(ry), P = (dx, dy, dz) => [x + dx * c + dz * s, y + dy, z - dx * s + dz * c], D = (k, dx, dy, dz, w, hh, d) => L.push([doos, k, P(dx, dy, dz), [0, ry, 0], [w, hh, d]]), wit = o.wit ?? '#f3f0e8', t = .085;
   D('#26343c', 0, 0, -.01, b - t, h - t, .03); D('#5d7480', 0, h * .2, .006, b - t * 2, h * .5, .012); for (const q of [-1, 1]) D(o.gordijn ?? '#e6dfd0', q * (b * .5 - t - b * .07), 0, .012, b * .14, h - t * 2, .012);
   for (const q of [-1, 1]) { D(wit, q * (b - t) / 2, 0, .045, t, h, .11); D(wit, 0, q * (h - t) / 2, .045, b, t, .11); } if (o.kruis !== 0) { D(wit, 0, h * .18, .035, b - t, .05, .07); if (b > 1) D(wit, 0, 0, .035, .05, h - t, .07); }

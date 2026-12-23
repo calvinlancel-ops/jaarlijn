@@ -10,6 +10,7 @@
 //
 // plek: 'gebied/plaats'. seizoen: L lente, Z zomer, H herfst, W winter. tijd: d dag, n nacht, s schemering.
 
+import { ERBIJ } from './oog.js';
 import D from './data.js';
 import nieuw from './soorten2.js';
 
@@ -325,7 +326,7 @@ export const gewicht = (s, m) => { const n = +s.d.m[m - 1]; return n ? Math.exp(
 export const inMaand = (s, m) => s.d.m[m - 1] !== '0';
 for (const s of SPECIES) {
   const d = s.d = D[s.id]; if (!d) throw Error('geen gegevens: ' + s.id); s.naam = d.n; s.latijn = d.la; s.cm = d.cm; s.z = d.z; s.tekst ??= d.kort; s.song ??= ROEP[s.fam] ?? '3800>4200:.1 _.12 3800>4200:.1';
-  s.ti ??= 'ds'; s.fl ??= 1; s.flush ??= 9; s.plekken = s.plek.split(',').map(p => p.split('/')); { const h = { waterspreeuw: 'heuvel/oever', 'grote-gele-kwikstaart': 'heuvel/oever', ijsvogel: 'heuvel/oever', raaf: 'heuvel/lucht', 'zwarte-wouw': 'heuvel/lucht', wespendief: 'heuvel/lucht' }[s.id]; if (h) s.plekken.push(h.split('/')); } // het beekdal
+  s.ti ??= 'ds'; s.fl ??= 1; s.flush ??= 9; s.plekken = s.plek.split(',').map(p => p.split('/')); { const h = { waterspreeuw: 'heuvel/oever', 'grote-gele-kwikstaart': 'heuvel/oever', ijsvogel: 'heuvel/oever', raaf: 'heuvel/lucht', 'zwarte-wouw': 'heuvel/lucht', wespendief: 'heuvel/lucht' }[s.id]; if (h) s.plekken.push(h.split('/')); } { const e = ERBIJ[s.id]; if (e) s.plekken.push(e.split('/')); } // het beekdal en het veen
 }
 export const PUNTEN = [0, 10, 20, 40, 100, 250];
 export const ZELDZAAM = ['', 'Algemeen', 'Vrij algemeen', 'Schaars', 'Zeldzaam', 'Dwaalgast'];

@@ -112,6 +112,7 @@ export function zoom(d) { if (uit.g !== 'oog' && !(uit.g === 'kijker' && d < 0 &
 /* de lamp dimt naar de vogel in beeld, anders bleekt hij uit */
 const lampKracht = () => { const v = P.volg ?? doelwit, d = v?.m.parent ? v.pos.distanceTo(cam.position) : 60; return fov < 30 ? cl(d * 2.4, 14, 420) : 420; };
 export function schijn() { uit.lamp = !uit.lamp; geluid.tik.klik(); licht(); meld('gereedschap', uit.g); }
+export const nieuweVogel = (sp, p) => { const v = new Vogel(sp, p); vogels.push(v); return v; }, roepVan = v => roep(v, omgeef(), hoor);
 export const verlicht = () => licht();
 export function sluip() { if (P.zit || P.toren) return; P.laag = ((+P.laag || 0) + 1) % 3; if (P.laag) P.fiets = false; meld('gereedschap', uit.g); }
 export function fiets() { P.fiets = !P.fiets; if (P.fiets) { P.laag = false; if (uit.g !== 'oog') pak('oog'); } meld('gereedschap', uit.g); }
