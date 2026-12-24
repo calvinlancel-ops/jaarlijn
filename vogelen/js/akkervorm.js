@@ -1,5 +1,5 @@
 // De vorm van je eigen natuurgebied: een vlakke akker tussen twee houtwallen, met de resten van een oude kreek die weer volloopt als het water omhoog gaat
-export const VELD = { x0: -525, x1: -285, z0: 1062, z1: 1194, poort: [-404, 1060] }, PEIL = [-9, .36, .55, .69];
+export const VELD = { x0: -525, x1: -285, z0: 1062, z1: 1194, poort: [-404, 1060] }, PEIL = [-9, .36, .62, .78];
 export const E = { peil: -9, groen: 0, riet: 0 }; // waterpeil, begroeid of nog kale grond, en of er riet mag groeien
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 const h2 = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); }, ruis = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = ss(0, 1, x - i), v = ss(0, 1, y - j); return mix(mix(h2(i, j), h2(i + 1, j), u), mix(h2(i, j + 1), h2(i + 1, j + 1), u), v); };
@@ -12,6 +12,6 @@ export function veldHoogte(x, z, h) {
   y = mix(y, .74, ss(20, 11, r)); return mix(h, Math.max(y, 1.12 * ss(1.5, 5, r) * ss(13, 8, r)), ss(-3, 3, r)); // een lage kade houdt het water binnen
 }
 export const veldPeil = (x, z) => E.peil > 0 && binnenVeld(x, z, -5) ? E.peil : null;
-export const veldRiet = (x, z, h) => E.riet && binnenVeld(x, z, -9) && h > E.peil - .34 && h < Math.min(E.peil + .1, .68) && ruis(x / 24 + 3, z / 24) > .74 - E.riet * .06 - .3 * ss(1158, 1176, z) - .25 * ss(-486, -500, x) && Math.hypot((x + 392) / 34, (z - 1138) / 20) > 1; // aan de overkant dicht, voor het kijkscherm open
+export const veldRiet = (x, z, h) => E.riet && binnenVeld(x, z, -9) && h > E.peil - .34 && h < Math.min(E.peil + .1, .72) && ruis(x / 24 + 3, z / 24) > .74 - E.riet * .06 - .3 * ss(1158, 1176, z) - .25 * ss(-486, -500, x) && Math.hypot((x + 392) / 34, (z - 1138) / 20) > 1 && EILAND.every(([a, b, r]) => Math.hypot(x - a, z - b) > r + 4); // aan de overkant dicht, voor het kijkscherm open
 export const veldZone = (x, z) => binnenVeld(x, z) ? E.groen ? 'weiland' : 'akker' : null;
 export const kaalVeld = (x, z) => binnenVeld(x, z, 1); // hier staat nooit een gewas: de akker is uitgeput
