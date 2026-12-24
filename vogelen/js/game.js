@@ -16,6 +16,7 @@ import { waterLicht, waterWeer, golfH, golfStap } from './water.js';
 import { spiegel } from './spiegel.js';
 import * as paren from './paren.js';
 import { getij, zetGetij, volgende, klokTijd, zeepeil, deel } from './getij.js';
+import { fijnU } from './fijn.js';
 import { maakNabewerk, SFEER, TRAP, kan as kanNa } from './nabewerk.js';
 import { laadMensen, oog, weerZet } from './mens.js';
 import { KEUZE, BEGIN, fijnheid, uFr } from './stand.js';
@@ -66,9 +67,10 @@ const luis = {}; export const op = (n, f) => (luis[n] ??= []).push(f); export co
 export const canvas = document.getElementById('beeld');
 export const ren = new THREE.WebGLRenderer({ canvas, antialias: !kanNa, powerPreference: 'high-performance' });
 ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); ren.toneMapping = THREE.ACESFilmicToneMapping; ren.shadowMap.enabled = S.opties.schaduw; ren.shadowMap.type = THREE.PCFSoftShadowMap;
-const na = kanNa ? maakNabewerk(ren) : null; ren.shadowMap.autoUpdate = false;
+const na = kanNa ? maakNabewerk(ren) : null; export { na as nabeeld }; ren.shadowMap.autoUpdate = false;
 export const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(64, 1, .12, 2600); cam.rotation.order = 'YXZ'; scene.add(cam);
 scene.fog = new THREE.Fog(0xc8d4dc, 250, 1400);
+const L0 = { zon: null, mist: null, richting: new THREE.Vector3() }; export const licht0 = () => { L0.zon = zon; L0.mist = scene.fog.color; L0.richting.copy(zonr ?? zon.position).normalize(); return L0; };
 const zon = new THREE.DirectionalLight(0xffffff, 3), lucht = new THREE.HemisphereLight(0xffffff, 0x887755, 1.2); scene.add(zon, zon.target, lucht);
 zon.castShadow = true; zon.shadow.mapSize.setScalar(TOUCH ? 2048 : 4096); zon.shadow.bias = TOUCH ? -.0006 : -.0004; zon.shadow.normalBias = TOUCH ? .05 : .03; const sc = zon.shadow.camera; sc.near = 1; sc.far = 260; sc.left = sc.bottom = -55; sc.right = sc.top = 55;
 // tweede, grof schaduwveld voor alles verderop. Het tekent zelf geen licht en wordt maar af en toe ververst
@@ -195,7 +197,7 @@ const GANG = { zand: [.034, .032, .0085, .55, .014], gras: [.027, .022, .006, .1
 const ondergrond = () => { const h = loopHoogte(P.x, P.z), g = grond(P.x, P.z), q = zone(P.x, P.z); return opIjs(P.x, P.z) ? 'steen' : h > g + .08 ? 'hout' : g < .02 ? 'water' : opWeg(P.x, P.z) || q === 'stad' || q === 'haven' ? 'steen' : q === 'strand' || q === 'duin' ? 'zand' : q === 'bos' || q === 'naald' ? 'blad' : 'gras'; };
 let tijd = 0;
 function camera(dt) {
-  const doel = haak.tilt?.() ? basisF() : veld(vergroting() * (spel.praat ? 1.4 : 1)); let f = fov + (doel - fov) * (1 - Math.exp(-dt * 11)); if (Math.abs(f - doel) < .01) f = doel; fov = f;
+  const doel = haak.tilt?.() ? basisF() : veld(vergroting() * (spel.praat ? TOUCH ? 1.4 : 2.1 : 1)); let f = fov + (doel - fov) * (1 - Math.exp(-dt * 11)); if (Math.abs(f - doel) < .01) f = doel; fov = f;
   const tr = uit.g === 'oog' ? 0 : (uit.g === 'scope' ? .00001 : uit.g === 'kijker' ? .00075 : .0005) * Math.min(1, fov / 6) * (P.laag ? .5 : 1) * (P.fijn ? .2 : 1) * (1 + P.snel * 1.6);
   const vt = P.voertuig, der = vt && S.opties.buiten && uit.g === 'oog', slinger = vt ? 0 : (uit.g === 'oog' ? P.kant ?? 0 : 0) - (P.leun ?? 0) * (uit.g === 'oog' ? .13 : .05); P.cam = der ? (P.cam ?? 0) + (vt.cam * (cam.aspect < 1 ? 1.25 : 1) - (P.cam ?? 0)) * Math.min(1, dt * 7) : 0;
   const px = P.pitch + (!vt && uit.g === 'oog' ? P.knik ?? 0 : 0) + (Math.sin(tijd * 1.3) + Math.sin(tijd * 2.9 + 1) * .5) * tr, py = P.yaw + (Math.sin(tijd * 1.1 + 2) + Math.sin(tijd * 3.3) * .4) * tr; cam.rotation.set(px + (vt && !der ? vt.kx * .8 : 0), py, slinger + (vt && !der ? vt.m.rotation.z * .7 : 0));
@@ -460,7 +462,7 @@ export function zes(v, n = 6) {
   return v.zes = [sp, ...l].sort((a, b) => a.cm - b.cm || (a.id < b.id ? -1 : 1));
 }
 // Beeld tekenen: schaduwen om de paar beelden, daarna de nabewerking. De warmtekijker blijft kaal grijs
-let beeldNr = 0; export function teken(vers = true) { const w = uit.g === 'warmte'; if (vers || beeldNr++ % (na?.trap.sch ?? 2) === 0) ren.shadowMap.needsUpdate = true; if (!na) { ren.render(scene, cam); return; } spiegel(ren, scene, cam, W, { aan: !w && na.trap.sp > 0 && S.opties.spiegel !== false, schaal: Math.min(1, na.trap.sp * na.sf), vol: na.trap.sch < 2, weg: [bui?.g ?? bui?.m, spoorM, P.voertuig && !(P.cam > .05) ? P.voertuig.m : null], kijkgat }); na.stijl = w ? 0 : 1; na.warm = 1 - Math.min(1, Math.abs(dag - .5) * 2); na.teken(scene, cam); }
+let beeldNr = 0; export function teken(vers = true) { const w = uit.g === 'warmte'; if (vers || beeldNr++ % (na?.trap.sch ?? 2) === 0) ren.shadowMap.needsUpdate = true; if (!na) { ren.render(scene, cam); return; } spiegel(ren, scene, cam, W, { aan: !w && na.trap.sp > 0 && S.opties.spiegel !== false, schaal: Math.min(1, na.trap.sp * na.sf), vol: na.trap.sch < 2, weg: [bui?.g ?? bui?.m, P.voertuig && !(P.cam > .05) ? P.voertuig.m : null], kijkgat }); na.stijl = w ? 0 : 1; na.warm = 1 - Math.min(1, Math.abs(dag - .5) * 2); na.teken(scene, cam); }
 // voor een foto één beeld extra scherp tekenen, ook als het scherm klein is
 function scherp(b, u, f) { const r0 = ren.getPixelRatio(), br = Math.min(innerWidth, innerHeight * 4 / 3) * u, r = Math.min(TOUCH ? 3.2 : 3, Math.max(r0, b / br)); if (r < r0 * 1.15) { teken(); return f(); } try { ren.setPixelRatio(r); if (na) { na.foto = true; na.maat(); } teken(); return f(); } finally { ren.setPixelRatio(r0); if (na) { na.foto = false; na.maat(); } teken(); } }
 export function kiekje(b = 480, kw = .72, uitsnede = 1, mx = 0, my = 0) { return scherp(b, uitsnede, () => { const w = canvas.width, h = canvas.height, r = 4 / 3, sw = Math.min(w, h * r) * uitsnede, sh = sw / r, c = document.createElement('canvas'); c.width = b; c.height = b / r; const x = c.getContext('2d'); if (uit.g === 'warmte') x.filter = 'grayscale(1)'; x.drawImage(canvas, cl((w * (1 + mx) - sw) / 2, 0, w - sw), cl((h * (1 - my) - sh) / 2, 0, h - sh), sw, sh, 0, 0, b, b / r); return c.toDataURL('image/jpeg', kw); }); }
@@ -499,18 +501,11 @@ export function stap(dt) {
 let zbT = 0, vulT = 60;
 // de lampen die nu het dichtst bij je branden: lantaarns, ramen en koplampen
 let laT = 0; function lampStap(dt) { if (!na || TOUCH) return; const k = uit.g === 'warmte' ? 0 : cl((.42 - dag) * 3.2); na.lampK = k; if (k <= .01) return; na.nat = Math.max(weer.nat ?? 0, weer.regen); na.mist = .006 + weer.mist * .09 + weer.regen * .018; na.amb = Math.max(.02, (lucht.color.g * .6 + lucht.groundColor.g * .4) * lucht.intensity / Math.PI * 1.05 + zon.intensity * zon.color.g * .06); if ((laT -= dt) < 0) { laT = .4; na.lampen = [...(haak.koplampen?.() ?? []), ...bronnen(cam.position, S.uur)].sort((a, b) => a.a - b.a).slice(0, 24); } }
-// sporen in de sneeuw: van je schoenen en van vogelpoten
-const SPN = 700; let spoorM = null, spoorI = 0, vsx = 0, vsz = 0, vsk = 1; const sq = new THREE.Object3D();
-function spoorPlaat() { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d'); x.fillStyle = x.strokeStyle = '#4c6180'; x.beginPath(); x.ellipse(38, 32, 21, 12, 0, 0, 7); x.ellipse(11, 32, 9, 9, 0, 0, 7); x.fill(); x.lineWidth = 5; x.lineCap = 'round'; for (const a of [-.55, 0, .55, 3.14]) { x.beginPath(); x.moveTo(90, 32); x.lineTo(90 + Math.cos(a) * (a > 3 ? 14 : 30), 32 + Math.sin(a) * 30); x.stroke(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
-function spoor(x, z, kop, g, kant, vogel) {
-  if (!spoorM) { const q = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), v = new Float32Array(SPN); q.setAttribute('aV', new THREE.InstancedBufferAttribute(v, 1)); const m = new THREE.MeshBasicMaterial({ map: spoorPlaat(), transparent: true, opacity: .7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); m.onBeforeCompile = s => { s.vertexShader = 'attribute float aV;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vMapUv.x = (vMapUv.x + aV) * .5;'); }; spoorM = new THREE.InstancedMesh(q, m, SPN); spoorM.count = 0; spoorM.frustumCulled = false; scene.add(spoorM); }
-  if (loopHoogte(x, z) > grond(x, z) + .02 || grond(x, z) < peil(x, z) + .03) return; const e = .25, i = spoorI++ % SPN; sq.position.set(x + Math.sin(kop) * kant * g * .8, vloer(x, z) + .012, z + Math.cos(kop) * kant * g * .8); sq.rotation.set(Math.atan2(grond(x, z - e) - grond(x, z + e), 2 * e) * -1, 0, Math.atan2(grond(x + e, z) - grond(x - e, z), 2 * e)); sq.rotateY(kop); sq.scale.set(g, 1, vogel ? g * .9 : g * .5); sq.updateMatrix(); spoorM.setMatrixAt(i, sq.matrix); spoorM.geometry.attributes.aV.setX(i, vogel ? 1 : 0); spoorM.count = Math.min(SPN, spoorI); spoorM.instanceMatrix.needsUpdate = spoorM.geometry.attributes.aV.needsUpdate = true;
-}
-function spoorStap() { if (spoorM) { spoorM.visible = weer.wit > .3 && uit.g !== 'warmte'; if (weer.wit < .1) spoorI = spoorM.count = 0; } if (weer.wit < .4 || P.voertuig || P.fiets || inHut()) return; const l = Math.hypot(P.x - vsx, P.z - vsz); if (l > .68) { if (l < 3) spoor(P.x, P.z, Math.atan2(-(P.z - vsz), P.x - vsx), .17, vsk = -vsk, 0); vsx = P.x; vsz = P.z; } }
+const spoor = (x, z, kop, g, kant) => haak.prent?.(x, z, kop, g, kant); // vogelpoten in de sneeuw, zie prenten.js
 // neerslag, bliksem en scherptediepte
 let natB = 0; const droogHut = () => Math.abs(P.x - 150) < 3.2 && Math.abs(P.z + 262) < 2.4 || !!W?.binnen.nu; let bui = null, scherpF = 30; export { weer, weerNaam, gedrag };
 function weerBeeld(dt) {
-  natB += (weer.regen - natB) * Math.min(1, dt * (weer.regen > natB ? .12 : .012)); natheid.value = Math.max(weer.regen * .8, natB); veerWind.uWv.value.set(.8, 0, .6, cl(weer.wind * 1.15 - .12)); veerWind.uWt.value = tijd; weerZet(W.binnen.nu ? 0 : cl(weer.wind * 1.15 - .1), W.binnen.nu ? 0 : natheid.value); zwerm.stap(spel.pauze && !spel.titel ? 0 : dt, zonr, zonLicht.uZonK.value, .25 + .75 * dag); spoorStap(); bui ??= new Neerslag(scene, TOUCH ? 2200 : 3400); bui.stap(tijd, cam.position, hemelMat.uniforms.hor.value, [150, -262, 3.4, 2.7], P.voertuig && !P.voertuig.vaart && !(P.cam > .05), uit.g === 'warmte');
+  natB += (weer.regen - natB) * Math.min(1, dt * (weer.regen > natB ? .12 : .012)); natheid.value = Math.max(weer.regen * .8, natB); veerWind.uWv.value.set(.8, 0, .6, cl(weer.wind * 1.15 - .12)); veerWind.uWt.value = tijd; weerZet(W.binnen.nu ? 0 : cl(weer.wind * 1.15 - .1), W.binnen.nu ? 0 : natheid.value); zwerm.stap(spel.pauze && !spel.titel ? 0 : dt, zonr, zonLicht.uZonK.value, .25 + .75 * dag); bui ??= new Neerslag(scene, TOUCH ? 2200 : 3400); bui.stap(tijd, cam.position, hemelMat.uniforms.hor.value, [150, -262, 3.4, 2.7], P.voertuig && !P.voertuig.vaart && !(P.cam > .05), uit.g === 'warmte');
   if (weer.onweer > .3 && !spel.pauze && (flitsT -= dt) < 0) { flitsT = rnd(9, 26); flits = rnd(.5, 1); const ver = Math.random(); setTimeout(() => geluid.donder(ver), 400 + ver * 3600); }
   if (flits > .002) { flits *= Math.exp(-dt * 6); const f = uit.g === 'warmte' ? 0 : flits; hemelMat.uniforms.flits.value = f; lucht.intensity = lichtB + f * 1.8; }
   // scherpstellen: op de vogel die je volgt, anders op de grond in het midden van beeld
@@ -521,7 +516,7 @@ function weerBeeld(dt) {
 const qz = new THREE.Quaternion();
 export function naarDroog() { let u = .5; const s = SEIZOEN[seizoen()]; for (; u < 30; u += .5) { const t = S.uur + u, d = S.dag + Math.floor(t / 24), w = { ...weerStap(d, t % 24, maand(), s.op) }; if (w.regen + w.sneeuw < .05 && w.mist < .2 && t % 24 > s.op && t % 24 < s.neer - 1.5) break; } reis({ x: P.x, z: P.z, kijk: P.yaw }, u); }
 // Scherpte past zich aan: te traag? een trap lichter. Loopt het weer vlot, dan een trap mooier. Helpt lichter tekenen niet, dan ligt het niet aan het beeld en gaat het terug
-const TR = TRAP.length - 1; function zetTrap() { na.zet(trap); const t = na.trap; if (TOUCH || !W) return; if (fijnheid.gras !== t.gr) { fijnheid.gras = t.gr; W.nabijUit?.(); } fijnheid.boom = t.bo; W.bomenG.ruim(t.bo); W.bomenG.gras(t.gr); }
+const TR = TRAP.length - 1; function zetTrap() { na.zet(trap); const t = na.trap; if (TOUCH || !W) return; if (fijnheid.gras !== t.gr) { fijnheid.gras = t.gr; W.nabijUit?.(); } fijnheid.boom = t.bo; W.bomenG.ruim(t.bo); W.bomenG.gras(t.gr); fijnU.uFn.value = trap > 3 ? 0 : 1; }
 let trap = 0, gem = .016, prT = 3, vlotT = 0, wacht = 6, gemVoor = 0, opT = -99; export const beeldStand = () => na ? { trap, naam: na.trap.naam, gem, w: na.w, h: na.h } : { trap: 0, gem, w: canvas.width, h: canvas.height };
 export function beeldKeus(k) { S.opties.beeld = k; if (!na) return; trap = KEUZE[k] ?? BEGIN; zetTrap(); gem = .02; prT = 3; vlotT = 0; wacht = 6; }
 function meet(dt) {
