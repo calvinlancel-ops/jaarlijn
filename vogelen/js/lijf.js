@@ -3,6 +3,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import * as G from './game.js';
 import { grond, loopHoogte, nat, slootDip, PLEKKEN, DORP, STAD, HALF, zone, opWeg } from './world.js';
 import * as geluid from './audio.js';
+import { MOLEN } from './oord.js';
 import { bouw, doos, lak, mat, cil, buis } from './modellen.js';
 const { P, uit, invoer, scene, cam, haak, meld, vogels } = G, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = x => { x = cl(x); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t, af = (a, b, c, d) => Math.hypot(a - c, b - d), hoek = a => Math.atan2(Math.sin(a), Math.cos(a)), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const S = () => G.S; let film = null, duwT = 0, stilT = 0, naderT = 8, wegT = 0;
@@ -36,11 +37,12 @@ export const TORENS = [
   { id: 'vuur', naam: 'Vuurtoren van Zilt', x: VT[0], z: VT[1], h: 24.12, rond: [2.1, 2.62], van: 5.4, trap: 1 },
   { id: 'oog', naam: 'Vuurtoren van Lepeloog', x: -1905, z: -1585, h: 31.1, rond: [2.05, 2.55], van: 5.6, trap: 1 },
   { id: 'stad', naam: 'Stadstoren van Merelstad', x: TT[0], z: TT[1], h: 34.92, vier: [4.5, 5.45], van: 8.2, trap: 1 },
+  { id: 'molen', naam: 'Molen De Vlinder', x: MOLEN[0], z: MOLEN[1], h: 6.26, rond: [5.1, 6.6], van: 2.4, trap: 1 },
   { id: 'bos', naam: 'Uitkijktoren Hollebos', x: UITKIJK.x, z: UITKIJK.z, h: 22.05, vier: [0, 1.6], van: 4, trap: 0 },
 ];
 let namen = null; const donker = document.createElement('div'); donker.id = 'donker'; document.getElementById('hud')?.after(donker);
 export function bouwTorens(W) {
-  for (const t of TORENS) t.y = grond(t.x, t.z) + t.h; const [k, v, o, , b] = TORENS, g = new THREE.Group();
+  for (const t of TORENS) t.y = grond(t.x, t.z) + t.h; const [k, v, o, , , b] = TORENS, g = new THREE.Group();
   { const y = k.y - .08, X = k.x, Z = k.z; for (const s of [-1, 1]) { W.doos(g, 8.7, .22, 1.25, X, y, Z + s * 3.72, 0xe4dcc8); W.doos(g, 1.25, .22, 6.4, X + s * 3.72, y, Z, 0xe4dcc8); for (const hh of [.5, 1.02]) { W.doos(g, 8.7, .05, .05, X, y + .1 + hh, Z + s * 4.28, 0x33373a); W.doos(g, .05, .05, 8.6, X + s * 4.28, y + .1 + hh, Z, 0x33373a); } for (let i = -4; i <= 4; i++) { W.doos(g, .05, 1.05, .05, X + i * 1.07, y + .6, Z + s * 4.28, 0x33373a); W.doos(g, .05, 1.05, .05, X + s * 4.28, y + .6, Z + i * 1.07, 0x33373a); } } W.doos(g, 1.1, 2.2, .12, X, grond(X, Z) + 1.1, Z - 3.06, 0x4a3222); }
   { const s = TORENS[3]; for (const q of [-1, 1]) for (const h of [.5, 1]) { W.doos(g, 11.9, .09, .09, s.x, s.y + h, s.z + q * 5.88, 0x33373a); W.doos(g, .09, .09, 11.9, s.x + q * 5.88, s.y + h, s.z, 0x33373a); } for (let i = -5; i <= 5; i++) for (const q of [-1, 1]) { W.doos(g, .07, 1, .07, s.x + i * 1.17, s.y + .5, s.z + q * 5.88, 0x33373a); W.doos(g, .07, 1, .07, s.x + q * 5.88, s.y + .5, s.z + i * 1.17, 0x33373a); } W.doos(g, 1.3, 2.5, .12, s.x, grond(s.x, s.z) + 1.25, s.z - 5.56, 0x4a3222); }
   for (const T of [v, o]) { const v = T; const y = v.y - .08, m = new THREE.MeshLambertMaterial({ color: 0xf2efe6 }), d = new THREE.Mesh(new THREE.CylinderGeometry(2.95, 2.5, .24, 24), m); d.position.set(v.x, y, v.z); d.castShadow = true; g.add(d); const r = new THREE.MeshLambertMaterial({ color: 0x33373a }); for (const h of [.55, 1.05]) { const q = new THREE.Mesh(new THREE.TorusGeometry(2.85, .03, 5, 36).rotateX(Math.PI / 2), r); q.position.set(v.x, y + .1 + h, v.z); g.add(q); } for (let i = 0; i < 20; i++) { const a = i / 20 * 6.2832; W.doos(g, .045, 1.05, .045, v.x + Math.cos(a) * 2.85, y + .62, v.z + Math.sin(a) * 2.85, 0x33373a); } W.doos(g, .1, 2.1, 1, v.x + 3.12, grond(v.x, v.z) + .95, v.z, 0x2a5a80); }

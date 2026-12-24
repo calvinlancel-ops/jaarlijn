@@ -26,7 +26,7 @@ void main(){
   #endif
   float bruin = 0., helder = 0., ven = 0.;
   #ifdef DIEP
-    ven = max(smoothstep(74., 60., length(p - vec2(860., -760.))), smoothstep(60., 47., length(p - vec2(1130., -560.)))); bruin = max(ven, smoothstep(1.2, .95, length((p - vec2(1860., -485.)) / vec2(200., 262.)))); helder = smoothstep(56., 40., length(p - vec2(1690., 1405.)));
+    ven = max(smoothstep(74., 60., length(p - vec2(860., -760.))), smoothstep(60., 47., length(p - vec2(1130., -560.)))); bruin = max(ven, smoothstep(1.2, .95, length((p - vec2(1860., -485.)) / vec2(200., 262.)))); bruin = max(bruin, 1.5 * max(smoothstep(82., 66., length((p - vec2(-218., -470.)) * vec2(1., .92))), smoothstep(34., 24., length(p - vec2(1480., 330.))))); helder = smoothstep(56., 40., length(p - vec2(1690., 1405.)));
     d -= ven * uDroog * .42; if (ven > .5 && d < .004) discard;
   #else
     helder = step(1500., p.x) * step(1300., p.y); if (helder > .5) d *= .6;
