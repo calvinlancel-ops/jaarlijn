@@ -51,7 +51,7 @@ B. KLAAR **Vogels**: volle scherpte (1), steltloperwolk (2), weerschijn (3), win
 C. KLAAR **Mensen en dieren**: kleren (8), handen (9), menigte (10), vakmensen (11), edelherten (12), bevers en vissen (13)
 D. KLAAR **Plekken en weer**: grotere wereld (28), fort (16), eendenkooi (17), hunebedden (18), zandverstuiving (19), watermolen (20), wrak (21), windmolens (22), camping (23), winkelstraat (24), dauw (25), rijp (26), noorderlicht (27)
 E. KLAAR **Verhaal en bediening**: nieuws (40), hut groeit (41), muis (42), toetsen (43), leunen (44), volledig scherm (45), brede schermen (46), eigen programma (47), vergelijken (48)
-F. **Geluid**: rondom (49), nacht (50)
+F. KLAAR **Geluid**: rondom (49), nacht (50)
 G. **Extra beeldslag op verzoek**: richting GTA, nu het op een computer is
 H. **Controle**
 
