@@ -251,7 +251,7 @@ class Vogel {
     if (this.schudT > 0) { this.schudT -= dt; m.lijf.rotation.x = Math.sin(this.t * 62) * .16 * Math.min(1, this.schudT * 5); if (this.schudT <= 0) m.lijf.rotation.x = 0; }
     if (p === 'water') {
       if (this.duik) { this.duik -= dt; const k = this.duik; if (k > 5 && !this.sprong) { this.sprong = 1; } if (m.visible && k < 5 && k > .5) spat(this.pos, 8, .5); m.visible = !(k > .5 && k < 5); this.dein = k > 5 ? Math.sin((5.6 - k) / .6 * 3.14) * m.kit.schaal * .22 : 0; this.pitch = k > 5 ? -(5.6 - k) * 1.9 : 0; if (this.duik <= 0) { this.duik = this.sprong = 0; m.visible = true; this.pitch = this.dein = 0; this.wacht = rnd(5, 14); gedrag.gewoonte.boven(this); } }
-      else if (this.wacht < 0) { if (s.duik && !this.kroost && Math.random() < .4) this.duik = 5.6; else { const h = this.kop + rnd(-1.6, 1.6), x = this.basis.x + Math.cos(h) * rnd(12), z = this.basis.z - Math.sin(h) * rnd(12); if (grond(x, z) < peil(x, z) - .14) this.naar = [x, z]; } this.wacht = rnd(4, 12); }
+      else if (this.wacht < 0) { if (s.duik && !this.kroost && Math.random() < .4) this.duik = 5.6; else { const h = this.kop + rnd(-1.6, 1.6), x = this.basis.x + Math.cos(h) * rnd(12), z = this.basis.z - Math.sin(h) * rnd(12); if (grond(x, z) < peil(x, z) - .14 && !bevroren(x, z)) this.naar = [x, z]; } this.wacht = rnd(4, 12); }
       const vaart = this.stap(dt, (.35 + s.cm / 170) * (this.haast ? 1.8 : 1)); this.pos.y = Math.max(peil(this.pos.x, this.pos.z), grond(this.pos.x, this.pos.z)) + .012 + Math.sin(tijd * 1.4 + this.f) * .008; m.lijf.rotation.z = Math.sin(tijd * 1.1 + this.f) * .02; if (m.kring) { m.kring.visible = !this.duik && !(this.gr0 > 0) && uit.g !== 'warmte'; m.kring.position.y = .012 - (this.pos.y - peil(this.pos.x, this.pos.z)); } if (KNIKZWEM.has(a) && vaart) m.steek = .5 + .5 * Math.sin(this.t * 6.5);
     } else if (['grond', 'slik', 'vloedlijn', 'oever'].includes(p)) this.scharrelen(dt, p);
     else if (p === 'stam') { // schokkerig omhoog, met de staart als steun; de boomklever ook omlaag
@@ -359,6 +359,8 @@ function spatStap(dt) { let aan = false; for (let j = 0; j < SN; j++) { const v 
 const omgeef = () => { const s = SEIZOEN[seizoen()], g = zone(P.x, P.z); return { x: P.x, y: P.y, z: P.z, yaw: P.yaw, kijk: P.pitch, maand: maand(), uur: S.uur, dag: S.dag, op: s.op, neer: s.neer, bos: g === 'bos' || g === 'naald', doof: spel.pauze || spel.titel || P.voertuig && Math.abs(P.voertuig.v) > 7, t: tijd, regen: weer.regen, demp: p => W.demping(dempA.set(P.x, P.y, P.z), p) }; }, dempA = new THREE.Vector3(), hoor = (v, d, h) => meld('hoor', v, d, h); koorMeld(L => meld('ochtendkoor', L));
 export const waterstand = () => { const op = getij.op, u = volgende(S.dag, S.uur, op); return { stand: getij.stand, op, zin: `${op ? 'hoog' : 'laag'}water ${klokTijd(S.uur + u)}` }; };
 export const inHut = () => Math.abs(P.x - 150) < 3.2 && Math.abs(P.z + 262) < 2.4 && !P.voertuig;
+// in de sneeuw ligt er ijs langs de kant: wie zwemt, zit verderop in open water
+const bevroren = (x, z) => opIjs(x, z) || weer.wit > .3 && peil(x, z) - grond(x, z) < 1.2 && ['plas', 'riet', 'rivier', 'veen', 'park', 'stad'].includes(zone(x, z));
 // Zoek een geschikte plek voor een soort rond (x,z). Geeft {pos, soort, gebied}
 function zoekPlek(sp, x, z, r, alleen) {
   const opt = sp.plekken.filter(p => !alleen || p[0] === alleen); if (!opt.length) return null;
@@ -372,7 +374,7 @@ function zoekPlek(sp, x, z, r, alleen) {
     if (q !== g && !(s === 'oever' && (q === 'plas' || q === 'riet'))) continue;
     if (s === 'lucht') return uitz(V(X, Math.max(h, 0) + (sp.fam === 'zwaluw' ? rnd(3, 12) : sp.fam === 'roof' ? rnd(16, 42) : rnd(9, 22)), Z));
     if (s === 'riet') { const p = W.rietrand.filter(p => Math.hypot(p[0] - X, p[1] - Z) < 26); if (p.length) { const [a, b] = kies(p); return uitz(V(a, Math.max(grond(a, b), -.5) + rnd(1.75, 2.25), b)); } continue; }
-    const q0 = zeepeil(X, Z); if (s === 'water') { if (h < q0 - (g === 'riet' || g === 'wad' ? .14 : .5)) return uitz(V(X, q0 + .03, Z)); continue; }
+    const q0 = zeepeil(X, Z); if (s === 'water') { if (h < q0 - (g === 'riet' || g === 'wad' ? .14 : .5) && !bevroren(X, Z)) return uitz(V(X, q0 + .03, Z)); continue; }
     if (s === 'slik') { // bij hoog water staan ze op het laatste droge randje, vlak onder de dijk
       if (q0 > .12 && Z > -1300 && Math.random() < .8) { const Z2 = -1006 - rnd(16), h2 = grond(X, Z2); if (h2 > q0 - .06 && h2 < q0 + .4 && Math.abs(Z2 - z) < r + 90) return uitz(V(X, h2, Z2)); } if (h > q0 - .08 && h < q0 + (q0 < 0 ? .55 : .4)) return uitz(V(X, h, Z)); continue; }
     if (s === 'vloedlijn') { if (h > q0 - .05 && h < q0 + .65) return uitz(V(X, h, Z)); continue; }
