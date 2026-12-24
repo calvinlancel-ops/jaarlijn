@@ -35,8 +35,8 @@ Niet doen: 5, 6, 29, 34, 35, 36, 39, 43, 44, 46, 48, 49, 50 (postuur, bolle voge
 # Plan 4: de wereld (ja: 1-9, 11-17, 20, 21, 23-26, 28-39, 41, 45-47, 49, 50)
 A. **Grond en groen**: eigen gezicht per gebied (12), bloemen (13), rotswanden (14), bomen per plek (15), voller landschap (24), zachte overgangen (32), wegen (33), kleine dingen (39)
 B. **Water en weer**: droge zomers (28), herfst (29), plassen (30), schaatsen (31), natte straten (35), water per plek (38)
-C. **Nieuwe plekken**: bollenvelden (16), molen (17), steenfabriek (20), moerasbos (21), vakwerkdorp (23), meer hoogte (26), geheime plekken (41)
-D. **Dorp en stad**: dag in het dorp (6), verkeer (7), erf (8), tuinen (25), borden (34), kamers (36), avondstad (37)
+C. **Nieuwe plekken**: bollenvelden (16), molen (17), steenfabriek (20), moerasbos (21), vakwerkdorp (23), meer hoogte (26), geheime plekken (41) KLAAR
+D. **Dorp en stad**: dag in het dorp (6), verkeer (7), erf (8), tuinen (25), borden (34), kamers (36), avondstad (37) KLAAR
 E. **Leven**: vaste plekjes (1), kolonie (2), sporen (3), ganzenslaapplaats (4), broedplekken (5), boten (9), klein leven (11), verrassingen (50), klanken (49)
 F. **Bewegen**: kanoën (45), overal komen (46), wandelroutes (47)
 G. **Detailslag op verzoek**: vogels, mensen, gebouwen en landschap: scherpere texturen, kloppende kleuren, meer kleine details
