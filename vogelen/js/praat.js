@@ -20,7 +20,7 @@ export function stap(dt) {
   const n = nu; if (!n) return;
   if (n.fase === 'typt') { const vorig = n.vol[n.n | 0]; n.n += dt * (/[.!?…]/.test(vorig ?? '') ? 9 : 52); const k = Math.min(n.vol.length, n.n | 0); if (n.mens && n.soort === 'ander') n.mens.mond = MOND[n.vol[k]?.toLowerCase()] ?? (/[a-z]/i.test(n.vol[k] ?? '') ? [.16, .05] : [0, 0]); const t = $('p-tekst'); if (t.children.length === 2) { t.children[0].textContent = n.vol.slice(0, k); t.children[1].textContent = n.vol.slice(k); } if (k >= n.vol.length) { n.fase = 'wacht'; if (n.mens) n.mens.mond = null; if (n.mens && !n.spreekt) n.mens.praat = 0; $('p-verder').hidden = false; n.getypt(); } }
   if (n.kop) { // kijk de ander aan; het gezicht staat iets boven het midden omdat de balk onderin staat
-    const dx = n.kop.x - P.x, dz = n.kop.z - P.z, d = Math.max(.8, Math.hypot(dx, dz)), k = 1 - Math.exp(-dt * 5), e = Math.atan2(-dx, -dz) - P.yaw; P.yaw += Math.atan2(Math.sin(e), Math.cos(e)) * k; P.pitch += (Math.atan2(n.kop.y - P.y, d) - (innerHeight > innerWidth ? .2 : .13) - P.pitch) * k;
+    const dx = n.kop.x - P.x, dz = n.kop.z - P.z, d = Math.max(.8, Math.hypot(dx, dz)), k = 1 - Math.exp(-dt * 5), e = Math.atan2(-dx, -dz) - P.yaw; P.yaw += Math.atan2(Math.sin(e), Math.cos(e)) * k; P.pitch += (Math.atan2(n.kop.y - P.y, d) - (innerHeight > innerWidth ? .2 : G.TOUCH ? .13 : .087) - P.pitch) * k;
   }
 }
 export function tik() { const n = nu; if (!n || performance.now() < n.dicht) return; if (n.fase === 'typt') n.n = 1e4; else if (n.fase === 'wacht' && n.door) { const f = n.door; n.door = null; f(); } }
