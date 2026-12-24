@@ -5,6 +5,7 @@ import { grond, STAD } from './world.js';
 import { kotter, KADEPLEK, STAD_T, LAND, vlag } from './plekken.js';
 import { getij } from './getij.js';
 import * as geluid from './audio.js';
+import { zeepeil } from './getij.js';
 const { P, BY_ID, scene } = G, V = (x, y, z) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), af = (a, b, c, d) => Math.hypot(a - c, b - d);
 const maak = (id, pos, soort, gebied) => { const v = G.nieuweVogel(BY_ID[id], { pos, soort, gebied }); v.eigen = 1; v.vast = 2; return v; };
 // ───── de kotter ─────
@@ -25,9 +26,11 @@ function kotterStap(dt) {
 }
 let zog = null; function kielzog(b, p, c, s, dt) { if (!zog) { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 128; const x = cv.getContext('2d'); for (let i = 0; i < 700; i++) { const y = Math.random() * 128, w = 5 + y * .2, a = (Math.random() + Math.random() - 1) * w; x.fillStyle = `rgba(255,255,255,${(.5 * (1 - y / 128)).toFixed(2)})`; x.beginPath(); x.arc(32 + a, y, 1 + Math.random() * 1.6, 0, 7); x.fill(); } const t = new THREE.CanvasTexture(cv); zog = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); scene.add(zog); } const l = 4 + b.v * 5.5; zog.visible = b.v > .3; zog.scale.set(l, 1, 5.5); zog.position.set(p.x - c * (6.5 + l / 2), getij.stand + .07, p.z + s * (6.5 + l / 2)); zog.rotation.y = b.h; zog.material.opacity = Math.min(1, b.v / 3) * .8; }
 // ───── wachtende meeuwen ─────
-let wacht = [], wT = 0; const bezet = p => wacht.some(v => !v.klaar && Math.hypot(v.plek.pos.x - p[0], v.plek.pos.z - p[2]) < .9), plekVrij = () => { const L = KADEPLEK.meeuw.filter(p => !bezet(p) && af(p[0], p[2], P.x, P.z) > 7); if (!L.length) return null; const p = L[Math.random() * L.length | 0]; return V(...p); };
+let wacht = [], wT = 0; const bezet = p => wacht.some(v => !v.klaar && Math.hypot(v.plek.pos.x - p[0], v.plek.pos.z - p[2]) < .9), plekVrij = () => { const L = KADEPLEK.meeuw.filter(p => !bezet(p) && af(p[0], p[2], P.x, P.z) > 7); if (!L.length) return null; const p = L[Math.random() * L.length | 0]; return V(p[0], p[1] + (p[3] ? zeepeil(p[0], p[2]) : 0), p[2]); };
 function meeuwen(dt) {
-  const d = af(P.x, P.z, KADEPLEK.x, 480); wacht = wacht.filter(v => !v.klaar); if (d > 230) { for (const v of wacht) v.klaar = true; return; } if ((wT -= dt) > 0) return; const n = G.TOUCH ? 8 : 12, eerst = !wacht.length; wT = eerst ? .05 : wacht.length < n / 2 ? 1 : rnd(4, 9); if (G.dag < .2) return;
+  const d = af(P.x, P.z, KADEPLEK.x, 480); wacht = wacht.filter(v => !v.klaar); if (d > 230) { for (const v of wacht) v.klaar = true; return; }
+  for (const v of wacht) if (v.st === 'zit') { const p = KADEPLEK.meeuw.find(q => q[3] && Math.abs(q[0] - v.pos.x) < .3 && Math.abs(q[2] - v.pos.z) < .3); if (p) v.pos.y = v.plek.pos.y = p[1] + zeepeil(p[0], p[2]); } // wie op een kotter zit, gaat met het tij mee
+  if ((wT -= dt) > 0) return; const n = G.TOUCH ? 8 : 12, eerst = !wacht.length; wT = eerst ? .05 : wacht.length < n / 2 ? 1 : rnd(4, 9); if (G.dag < .2) return;
   for (let q = eerst ? 7 : 1; q-- && wacht.length < n;) { const p = plekVrij(); if (!p) return; const m = G.maand(), z = m > 3 && m < 10, i = Math.random(), id = i < .42 ? 'zilvermeeuw' : i < .6 ? z ? 'kleine-mantelmeeuw' : 'stormmeeuw' : i < .84 ? 'kokmeeuw' : i < .92 ? 'grote-mantelmeeuw' : 'spreeuw', v = maak(id, p.clone(), 'dak', 'haven'); v.mak = .45; wacht.push(v); if (!eerst) { const h = rnd(0, 6.28); v.pos.set(p.x + Math.cos(h) * 60, p.y + 14, p.z + Math.sin(h) * 60); v.vlucht(p, 'zit'); } else v.kop = rnd(0, 6.28); }
   const v = wacht[Math.random() * wacht.length | 0]; if (v?.st === 'zit' && Math.random() < .35) { const p = plekVrij(); if (p) { v.plek = { ...v.plek, pos: p }; v.vlucht(p.clone(), 'zit'); } } else if (v?.st === 'zit' && Math.random() < .5) G.roepVan(v);
 }
