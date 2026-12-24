@@ -40,7 +40,7 @@ function naarKaart(j0, j1, f) { for (let j = j0; j < j1; j++) for (let i = 0; i 
 export function stap(dt) {
   if (!LAPTOP) return; const aan = G.beeldStand().trap < 4 && G.uit.g !== 'warmte' && !G.W.binnen?.nu ? 1 : 0; uKo.w += (aan - uKo.w) * Math.min(1, dt * 3); if (!aan && uKo.w < .01) { uKo.w = 0; return; } if (!vlak) { if (!G.W.unit) return; vlak = vlakken(); }
   const nx = Math.round((P.x - M / 2) / C) * C, nz = Math.round((P.z - M / 2) / C) * C; if (Math.max(Math.abs(nx - ox), Math.abs(nz - oz)) > 15) { schuif(nx, nz); naarKaart(0, N, 0); T.needsUpdate = true; uKo.x = ox; uKo.y = oz; taak = null; klaar = false; rust = 0; rij = -1; }
-  const m = G.maand(), h = LOOF[m] && m > 8 ? cl((m - 8.5) / 2) : 0; uKb.x = .6 + .36 * h; uKb.y = .96 - .1 * h; uKb.z = .48 + .02 * h;
+  const m = G.maand(), h = LOOF[m] && m > 8 ? cl((m - 8.5) / 2) : 0; uKb.x = .65 + .31 * h; uKb.y = .95 - .09 * h; uKb.z = .54 - .02 * h;
   if (klaar) { rij = rij < 0 ? 0 : rij; const j1 = Math.min(N, rij + (eerst ? N : 22)); naarKaart(rij, j1, eerst ? 1 : .3); rij = j1; if (rij >= N) { rij = -1; T.needsUpdate = true; if (eerst || ++rust > 9) { klaar = eerst = false; rust = 0; taak = null; wT = 2.5; } } return; }
   if (!taak) { if ((wT -= dt) > 0) return; taak = reken(); } if (taak.next().done) taak = null;
 }
