@@ -156,7 +156,7 @@ export function kijk(dx, dy, m) { if (!m) metMuis = false; const s = gevoel(m); 
 export function zwaai(v) { zx = cl(v * gevoel(), -4, 4); }
 export function omkeren() { if (!P.voertuig) { kx += Math.PI; zx = 0; stilKijk = 0; } }
 function kijkStap(dt) { const k = 1 - Math.exp(-dt * (metMuis ? fov < 30 ? 34 : 60 : fov < 30 ? 22 : 28)), a = kx * k, b = ky * k; kx -= a; ky -= b; if (zx) { P.yaw -= zx * dt; zx *= Math.exp(-dt * 5.5); if (Math.abs(zx) < .02) zx = 0; } P.yaw += a; P.pitch = cl(P.pitch + b, -1.45, 1.45); stilKijk += dt; volgStap(dt); }
-export const staan = () => { if (nat(P.x, P.z) && ondiep(P.x, P.z)) return; const [x, z] = W.vrijePlek(P.x, P.z); if (x !== P.x || z !== P.z) { P.x = x; P.z = z; P.gy = undefined; P.vx = P.vz = 0; } };
+export const staan = () => { if (nat(P.x, P.z) && ondiep(P.x, P.z)) return; let [x, z] = W.vrijePlek(P.x, P.z); if (nat(x, z)) ({ x, z } = PLEKKEN.reduce((a, b) => Math.hypot(a.x - x, a.z - z) < Math.hypot(b.x - x, b.z - z) ? a : b)); /* bewaard op volle zee: aan land bij de dichtstbijzijnde plek */ if (x !== P.x || z !== P.z) { P.x = x; P.z = z; P.gy = undefined; P.vx = P.vz = 0; } };
 let inklap = 0, vastT = 0, pas = 0, landt = 0; const p2 = { x: 0, z: 0 };
 function zet1(dx, dz) { // één klein stapje: uit muren geduwd, nooit het water in of van een rand af
   p2.x = P.x + dx; p2.z = P.z + dz; const raak = W.duw(p2, .34, P.gy ?? 0); if (Math.abs(p2.x) > HALF - 12 || Math.abs(p2.z) > HALF - 12 || nat(p2.x, p2.z) && !ondiep(p2.x, p2.z) && !(nat(P.x, P.z) && grond(p2.x, p2.z) >= grond(P.x, P.z))) return false; const h = loopHoogte(p2.x, p2.z), nu = loopHoogte(P.x, P.z); if (h - nu > .5 || nu - h > .75 || raak && W.botst(p2.x, p2.z, .3, h)) return false; P.x = p2.x; P.z = p2.z; return true;
