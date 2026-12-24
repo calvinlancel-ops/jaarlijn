@@ -2,6 +2,7 @@
 // Een gesprek is een gewone functie: z.zeg() is een zin van de ander, z.kies() geeft het nummer van jouw antwoord,
 // z.vertel() is wat je zelf ziet of denkt, z.zet() bewaart iets pas als het gesprek helemaal klaar is.
 
+import { leeg, licht, evert1, keesEvert } from './keestekst.js';
 export const HOOFDSTUK = [null,
   { naam: 'De sleutel', wanneer: 'Lente' }, { naam: 'Toen en nu', wanneer: 'Lente' }, { naam: 'De Gruttopolder', wanneer: 'Zomer' },
   { naam: 'De trek', wanneer: 'Herfst' }, { naam: 'Vlierplaat', wanneer: 'Winter' }, { naam: 'Vrij als een vogel', wanneer: 'Altijd' }];
@@ -21,6 +22,7 @@ export const MENSEN = {
   ilse: { naam: 'Ilse van Loon', wie: 'Wethouder in Merelstad', nr: 4, thuis: 'stad' },
   winston: { naam: 'Winston', wie: 'Schipper', nr: 3, thuis: 'wad' },
   gerrit: { naam: 'Gerrit', wie: 'Ving vogels in het Hollebos', nr: 0, thuis: 'bos', apart: 1 },
+  evert: { naam: 'Evert Kramer', wie: 'Was in 1987 voorzitter van de vogelclub', nr: 1, thuis: 'haven', apart: 1 },
   kees: { naam: 'Kees', wie: 'Telde hier veertig jaar vogels', nr: 1, thuis: 'hut', kijker: 1 },
 };
 
@@ -142,6 +144,7 @@ const ilse1 = async (z, v) => {
   await z.zeg('Van Loon. Ik heb vijf minuten. U bent de… vogelteller?');
   const a = await z.kies(['Ik kom voor de Gruttopolder.', 'Zeg maar gewoon jij.']);
   await z.zeg(a === 0 ? 'Ah. Acht hectare, tweehonderd banen. U begrijpt dat ik daar iets tegenover moet kunnen zetten.' : 'Goed. Jij, dan. Tweehonderd banen liggen er op tafel. Wat ligt er tegenover?');
+  if (v.k.grijs) await z.zeg('U bent trouwens de tweede die hier over de heer Verhoef begint. Er was een meneer met een grijze jas. Hij wilde zijn oude brieven inzien.');
   await z.vertel('Je legt je tellingen, je foto en je uil op haar bureau. Twaalf paar grutto’s. Het is veel minder dan in Kees’ tijd.');
   const b = await z.kies(['Dit is wat er zit. Niet meer, niet minder.', 'Er zitten hier wel vijftig paar grutto’s!', 'Bram zet dit vanavond online als u ja zegt.']);
   if (b === 0) {
@@ -192,6 +195,7 @@ const riet3 = async (z, v) => {
   z.beeld(null);
   if (a === 1) { await z.zeg('Dat dacht ik dus ook! Die witte staart, hè. En die snavel.'); z.zet(() => { v.k.foto = 'goed'; }); }
   else { await z.zeg(a === 0 ? 'Hm. Een steppearend is donker van onderen, met een donkere staart. Deze is wit.' : 'Een buizerd? Dit beest is twee keer zo groot. En kijk eens naar die witte staart.'); await z.zeg('Het is een zeearend. Prachtig, maar die broeden hier tegenwoordig.'); z.zet(() => { v.k.foto = 'fout'; }); }
+  if (v.k.grijs) await z.zeg('En er was iemand aan de deur. Grijze jas, pepermunt. Hij vroeg naar het boekje van Kees. Ik heb gezegd dat ik van niks weet.');
   await z.zeg('Hij heeft het al aan de krant verteld. Morgen staan er tweehonderd auto’s op de hei.');
   const b = await z.kies(['Ik ga met hem praten.', 'Zou hij het zelf weten?']);
   await z.zeg(b === 0 ? 'Doe dat. En denk even na over hoe je het zegt. Dat heeft bij Kees ooit niemand gedaan.' : 'Dat is de vraag. En ook hoe je hem dat vraagt. Bij Kees deed ooit niemand die moeite.');
@@ -275,6 +279,7 @@ const kees1 = async (z, v) => {
   await z.zeg(v.k.polder === 'heel' ? 'Ik ben langs de polder gereden. Er stond water op het land. Dat had ik nooit voor elkaar gekregen.' : 'Ik ben langs de polder gereden. De helft staat er nog. Dat is de helft meer dan ik had verwacht.');
   if (v.k.nest === 'vertel') await z.zeg(v.k.bekend ? 'En de plevier, tja. Je hebt het toegegeven. Ik heb ook ooit een nest verraden. Ik was tweeëntwintig. Je vergeet het nooit meer.' : 'Van de plevier heb ik ook gehoord. Schrijf dat ook op. Een boekje waar alleen de mooie dingen in staan, klopt niet.');
   if (v.k.bram === 'apart') await z.zeg('En Bram kwam langs. Hij had mijn brieven gelezen. Alle dertig jaar. Hij wil helpen tellen.');
+  await keesEvert(z, v);
   await z.bijKees();
   await z.zeg('Geef me dat boekje eens. En die pen.');
   await z.vertel('Op de laatste bladzijde, onder “Niemand gelooft me”, zet hij een streep. Daaronder schrijft hij jouw naam.');
@@ -296,6 +301,7 @@ export const STAPPEN = [null, [
   { id: 'samira1', t: 'praat', wie: 'samira', maanden: [4, 5, 6, 7], naar: 5, lang: 'Zoek boswachter Samira op in de Blonde Duinen.', scene: samira1 },
   { id: 'kust', t: 'tel', n: 4, ids: KUST, wat: 'kustvogels', lang: 'Bekijk vier soorten die bij strand of wad horen door je kijker. Soorten die je al kent tellen ook. Het strand, de haven en de Wierdijk zijn goede plekken.' },
   { id: 'bram1', t: 'praat', wie: 'bram', bij: 'strand', maanden: [4, 5, 6, 7], naar: 5, lang: 'Op Strand Zilt staat iemand druk te filmen. Hij wil jou spreken.', scene: bram1 },
+  { id: 'leeg', t: 'zoek', bij: 'landgoed', kort: 'Zoek het kistje bij het kasteel', lang: 'Riet belde. In het park van Landgoed Valkenhorst staat een kistje dat niemand kent. Ga kijken.', scene: leeg },
   { id: 'blad4', t: 'blad', n: 4, lang: 'Zoek verder naar Kees’ kistjes. Bij elke bladzijde die je mist staat een aanwijzing.' },
   { id: 'twintig', t: 'soorten', n: 20, lang: 'Kees telde overal. Ga op pad langs de kust en door het bos, tot er twintig soorten op je lijst staan.' },
   { id: 'samira2', t: 'praat', wie: 'samira', maanden: [4, 5, 6, 7], naar: 5, lang: 'Samira heeft nieuws over het nest.', scene: samira2 },
@@ -304,6 +310,7 @@ export const STAPPEN = [null, [
   { id: 'weide', t: 'tel', n: 5, ids: WEIDE, wat: 'weidevogels', bij: 'polder', maanden: [3, 4, 5, 6, 7], naar: 6, lang: 'Bekijk vijf soorten weidevogels door je kijker. In de Gruttopolder en langs andere weilanden.' },
   { id: 'wfoto', t: 'foto', ids: WEIDE, ster: 3, maanden: [3, 4, 5, 6, 7], naar: 6, kort: 'Foto van een weidevogel, 3 sterren', lang: 'Maak een foto van minstens drie sterren van een weidevogel. Een grutto, een kievit, een tureluur: alles telt.' },
   { id: 'uil', t: 'uil', kort: 'Vind of hoor een uil, ’s nachts', lang: 'Ga ’s nachts op pad en vind of herken een uil. In het dorp, bij boerderijen en in het bos roepen ze. De warmtekijker en de lamp helpen.' },
+  { id: 'licht', t: 'licht', bij: 'hut', kort: 'Ga terug naar de hut', lang: 'Harm reed langs de kijkhut en zag er licht branden. Jij bent hier, dus jij bent het niet. Ga kijken.', scene: licht },
   { id: 'ilse1', t: 'praat', wie: 'ilse', lang: 'Breng je bewijs naar wethouder Ilse van Loon in Merelstad, over de brug.', scene: ilse1 },
   { id: 'tweeendertig', t: 'soorten', n: 32, lang: 'De gemeente denkt na. Verken intussen de overkant van de rivier tot je tweeëndertig soorten hebt.' },
   { id: 'harm3', t: 'praat', wie: 'harm', maanden: [7, 8, 9, 10], naar: 8, lang: 'De brief van de gemeente is er. Harm wacht op je.', scene: harm3 },
@@ -314,6 +321,7 @@ export const STAPPEN = [null, [
   { id: 'blad8', t: 'blad', n: 8, lang: 'Kees’ boekje is bijna half vol. Vind acht bladzijden.' },
   { id: 'vijfenveertig', t: 'soorten', n: 45, lang: 'Winston neemt alleen mensen mee die weten waar ze naar kijken. Zorg dat je vijfenveertig soorten hebt.' },
   { id: 'riet4', t: 'praat', wie: 'riet', lang: 'Riet wil je iets over Kees vertellen.', scene: riet4 },
+  { id: 'evert1', t: 'praat', wie: 'evert', bij: 'haven', lang: 'Winston belde ook nog. De man met de grijze jas staat al een week op de kade van de haven.', scene: evert1 },
 ], [
   { id: 'winston1', t: 'praat', wie: 'winston', maanden: [11, 12, 1, 2, 3], naar: 1, lang: 'Schipper Winston ligt bij de Wierdijk. Hij heeft iets wits gezien.', scene: winston1 },
   { id: 'eiland', t: 'ga', plek: 'eiland', kort: 'Vaar naar Vlierplaat', lang: 'Stap in de boot aan de steiger bij de Wierdijk en vaar recht naar het noorden, naar Vlierplaat.' },

@@ -69,7 +69,7 @@ function gesprek(k) { leer.weet('gevraagd'); let m = null, weg = null; const kop
     for (;;) { const t = L.tips.vraag(k); m = t.m; if (m) z.beeld(plaatje(m.sp, false, G.kleedNu(m.sp))); for (const q of t.zinnen) await z.zeg(q); if (!m) return; const nog = k.tips < 2, a = await z.kies(['Wijs me de weg.', ...(nog ? ['Nog iets anders gezien?'] : []), 'Bedankt, ik onthoud het.']); z.beeld(null); if (!a) { weg = m; await z.zeg('Rustig aan doen, hè. Anders is hij weg voor je er bent.'); return; } if (!nog || a === 2) { await z.zeg('Graag gedaan. Hij staat op je kaart.'); return; } }
   } }); }
 G.op('praat', aan => { if (!aan) { hud(); return; } if (document.pointerLockElement) document.exitPointerLock(); door(false); rust(); vinger.clear(); toets.clear(); tikje = null; knijp = sleep = 0; laatje(false); G.invoer.ren = false; });
-G.op('seizoen', () => toast(`<b>Het is ${SEIZOEN[G.seizoen()].naam.toLowerCase()}</b>Andere vogels zijn aangekomen of vertrokken.`));
+G.op('seizoen', () => spel.film || toast(`<b>Het is ${SEIZOEN[G.seizoen()].naam.toLowerCase()}</b>Andere vogels zijn aangekomen of vertrokken.`));
 G.op('toast', h => toast(h, '', 4500));
 G.op('gevonden', (v, warm) => { G.geluid.tik.klik(); toast(warm ? '<b>Daar zit iets</b>Een warme vlek tussen de begroeiing. Kijk nu met de kijker wat het is.' : '<b>Daar zit iets</b>Bijna overheen gekeken. Goed gespeurd.', 'goed', 4200); });
 G.op('gereedschap', g => { if (g === 'warmte' && !G.S.wuitleg) { G.S.wuitleg = 1; toast('<b>Warmtekijker</b>Alles wat warm is licht wit op, ook overdag. Zoek langzaam de grond en het riet af: zo vind je verstopte soorten als bokje, houtsnip en roerdomp.', '', 9000); } });

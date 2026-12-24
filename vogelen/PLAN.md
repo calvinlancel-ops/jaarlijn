@@ -27,7 +27,7 @@ C. **Mensen en vee**: gezichten (10), haar (11), kleren bij het weer (12), kinde
 D. **Wereld en licht**: gras (17), bosvloer (18), wolken (19), oevers (20), licht (24), verte (25), gevels (26), gebruikte spullen (27), sfeer (28) KLAAR
 D2. **Op verzoek, direct na D** KLAAR: vogels en mensen echter: minder bol, minder getekend, meer detail, natuurlijker beweging
 E. **Nieuwe plekken**: haven (21), binnenstad (22), landgoed (23) KLAAR
-F. **Verhaal**: Kees leren kennen (30), spanning (31), gesprekken (32), filmpjes (33)
+F. **Verhaal**: Kees leren kennen (30), spanning (31), gesprekken (32), filmpjes (33) KLAAR
 G. **Controle**
 
 Niet doen: 5, 6, 29, 34, 35, 36, 39, 43, 44, 46, 48, 49, 50 (postuur, bolle vogels, fotostand, ruzie bijleggen, seizoensverhaal, samenvatting, eigen knoppen, controller, altijd-regel, zoeken, antwoordzang, weer aankomen, expedities)
