@@ -1,4 +1,5 @@
 // Gebouwen waar je echt naar binnen kunt: het café en de kijkerwinkel op de markt van Merelstad, en het bezoekerscentrum bij Rietveen.
+import { raamGlas } from './glas.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { bouw, doos, cil, bol, pijp, caps, buis, statief } from './modellen.js';
 import { Mens, kijkerGeo, rubber, rugzak, kleurig } from './mens.js';
@@ -11,7 +12,7 @@ const hout = '#8a6038', donker = '#4a3222', wit = '#ece6d8';
 // binnenlicht: warme lampen, los van de zon buiten
 export const uBin = { value: .5 };
 const binnenMat = new THREE.MeshLambertMaterial({ defines: { GEENWIT: '' }, vertexColors: true }); binnenMat.onBeforeCompile = s => { s.uniforms.uBin = uBin; s.vertexShader = 'varying vec3 vL;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vL = position;'); s.fragmentShader = 'uniform float uBin; varying vec3 vL;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', `{ vec3 W = normalize((vec4(normalize(vNormal), 0.) * viewMatrix).xyz); vec2 q = mod(vL.xz + 1.5, 3.) - 1.5; float d = length(vec3(q, 2.55 - vL.y)), l = .34 + .5 * exp(-d * .55) * (1.15 + .5 * W.y) + .12 * W.x + .07 * W.z; l *= .62 + .38 * smoothstep(0., .5, vL.y); totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .86, .66) * l * uBin * 1.5; }`); }; binnenMat.customProgramCacheKey = () => 'binnen';
-const steenMat = () => { const m = new THREE.MeshLambertMaterial({ map: plaat('baksteen'), vertexColors: true, color: new THREE.Color(1.5, 1.5, 1.5) }); return m; }, ruit = new THREE.MeshPhongMaterial({ defines: { GEENWIT: '' }, color: 0xbfd4da, transparent: true, opacity: .16, shininess: 160, specular: 0xffffff, depthWrite: false, side: THREE.DoubleSide });
+const steenMat = () => { const m = new THREE.MeshLambertMaterial({ map: plaat('baksteen'), vertexColors: true, color: new THREE.Color(1.5, 1.5, 1.5) }); return m; }, ruit = new THREE.MeshPhongMaterial({ defines: { GEENWIT: '' }, color: 0xbfd4da, transparent: true, opacity: .16, shininess: 160, specular: 0xffffff, depthWrite: false, side: THREE.DoubleSide }); raamGlas(ruit);
 const bord = (w, h, f, em = .55) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); f(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.MeshLambertMaterial({ defines: { GEENWIT: '' }, map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: em }); return m; };
 const T = (x, t, X, Y, f, k, mx, al = 'left') => { x.font = f + ' Overpass, Arial, sans-serif'; x.fillStyle = k; x.textAlign = al; x.textBaseline = 'middle'; x.fillText(t, X, Y, mx); };
 const SOORT = {
