@@ -70,13 +70,14 @@ export function stijl(sp) { let s = buffer.get(sp.id); if (!s) { s = { ...B, ...
 
 // Vleugels van een BirdMesh in de stand van dit moment. ph 0 = hoogste punt; de neerslag duurt iets langer dan de opslag.
 //   kr = kracht van de slag (0 = zweven) · dicht = vleugels tegen het lijf · pijl = extra naar achteren
+// de hand spreidt onder druk (neerslag) en schuift bij de opslag als een waaier dicht
 export function vleugelstand(m, S, ph, kr = 1, dicht = 0, pijl = 0, rem = 0) {
   const u = ((ph / 6.28319) % 1 + 1) % 1, q = u < .56 ? u / .56 * .5 : .5 + (u - .56) / .44 * .5, c = Math.cos(q * 6.28319), n = Math.sin(q * 6.28319), op = Math.max(0, -n), neer = Math.max(0, n), g = 1 - kr;
   const mid = (S.op - S.neer) / 2, amp = (S.op + S.neer) / 2, na = Math.cos(q * 6.28319 - .75), los = 1 - dicht;
   const a = (kr * (mid + amp * c) + g * S.arm + rem * .25) * los - dicht * .12, b = (kr * (amp * .42 * (na - c * .35) - op * S.vouw * .55) + g * S.hand) * los, p = (kr * (.24 * neer - op * S.vouw * .3) + g * .06 + rem * .1) * los;
   const vouw = kr * op * S.vouw, y1 = vouw * .3 + pijl * .28 - dicht * 1.18, y2 = .04 + vouw * .75 + g * S.pijl + kr * S.pijl * .5 + pijl * .95 + dicht * .22, y3 = vouw * .3 + pijl * .1, kort = (1 - vouw * .16) * (1 - dicht * .42);
   const dr = -S.draai * n * kr * los + rem * .45;
-  for (const [s, e, side, , t] of m.vleugels) { s.rotation.set(-side * a, side * y1, dr); e.rotation.set(-side * b, -side * y2, dr * .5); t.rotation.set(-side * p, -side * y3, dr * .35); s.scale.z = kort; }
+  for (const [s, e, side, , t] of m.vleugels) { s.rotation.set(-side * a, side * y1, dr); e.rotation.set(-side * b, -side * y2, dr * .5); t.rotation.set(-side * p, -side * y3, dr * .35); s.scale.z = kort; t.scale.x = 1 + .07 * neer * kr - vouw * .26 - dicht * .25; }
 }
 // Hoe hoog wipt het lijf mee met de slag? Grote, langzame vogels zie je op en neer gaan.
 export const deining = (S, ph, kr) => -Math.cos(ph + .5) * kr * Math.min(.07, 9 / (S.hz * 6.283) ** 2 * .9);
