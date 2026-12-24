@@ -1,0 +1,57 @@
+// Het wijde land: alles buiten de oude kern van 4800 meter. Polders, essen, bossen, heuvels en veel lege ruimte.
+// Alleen vorm en plek; los van de rest, zodat de wereld dit als eerste kan lezen.
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
+const rz = x => 640 + 70 * Math.sin(x / 260) + 25 * Math.sin(x / 97);
+export const KERN = 2400; export const buiten = (x, z) => x > KERN || x < -KERN || z > KERN || z < -KERN;
+export const FORT = { x: 760, z: 3560, r: 62, w: 98 }, KOOI = { x: 1960, z: -2900, r: 88, p: 21 }, HUNEBED = [[3292, -812, .3, 7], [3352, -770, 1.1, 5], [3246, -742, -.4, 4]], ZANDV = { x: 3990, z: -330, a: 330, b: 230 }, CAMPING = { x: -190, z: 3270, r: 74 }, WRAK = { x: -1052, z: 1574, r: .5 }, WIEL = [{ x: 3260, z: -2760, a: 370, b: 230 }, { x: 4150, z: 1880, a: 95, b: 70 }];
+export const GEHUCHT = [{ x: 2960, z: -40, r: 120, naam: 'Hunzeloo' }, { x: 250, z: 3080, r: 105, naam: 'Zuiderbroek' }];
+export const BRUG = 3600; // de derde brug over de rivier, ver in het oosten
+export const HOEVEN2 = [[2560, -1690, .4], [3180, -2020, 1.2], [3620, -2520, .3], [2900, -3230, 1], [2250, -3560, .5], [1290, -3010, .2], [930, -2540, 1.3], [2960, 430, .6], [4120, 330, 1.1], [3300, 1180, .3], [3720, 1780, 1.2], [3420, 2600, .5], [2360, 3180, .2], [1420, 3330, 1.1], [560, 2760, .4], [-420, 2470, .9], [-640, 2860, .3]];
+export const WEGEN4 = [
+  [2.9, [[2100, -150], [2300, -190], [2520, -170], [2740, -80], [2960, -40], [3200, -120], [3420, -60], [3560, 120], [BRUG, 300], [BRUG, 480], [BRUG, 820], [BRUG, 960], [3540, 1220], [3420, 1500], [3140, 1760], [2820, 1900], [2540, 1930], [2300, 1880]]],
+  [2.9, [[3420, -60], [3700, 40], [3980, 40], [4260, 190], [4420, 420]]],
+  [2.9, [[3420, 1500], [3640, 1960], [3620, 2380], [3300, 2800], [2700, 3080], [2100, 3060], [1500, 3200], [980, 3240], [560, 3160], [250, 3080], [80, 2860], [-60, 2600], [-70, 2360], [-70, 2130]]],
+  [2.9, [[-60, 2600], [-300, 2560], [-560, 2640], [-760, 2720], [-890, 2740]]],
+  [2.9, [[1900, -1330], [2240, -1420], [2640, -1560], [3040, -1840], [3420, -2240], [3740, -2720], [3500, -3180], [2920, -3420], [2300, -3440], [1700, -3330], [1240, -3160], [1060, -2800], [860, -2420], [760, -1980], [780, -1560], [900, -1250], [1000, -1190]]],
+  [2.9, [[2640, -1560], [2860, -1240], [3080, -1000], [3120, -760], [3060, -420], [2960, -40]]],
+  [1.5, [[3080, -1000], [3220, -900], [3280, -790]]], [1.5, [[3280, -790], [3420, -640], [3640, -480], [3820, -300], [3860, -80], [3980, 40]]],
+  [1.9, [[980, 3240], [900, 3330], [790, 3410], [772, 3446]]], [1.9, [[250, 3080], [80, 3160], [-90, 3215]]], [1.5, [[1700, -3330], [1840, -3150], [1905, -3010]]], [1.5, [[-890, 2740], [-985, 2760]]],
+  [1.5, [[4420, 420], [4200, 500], [3900, 470], [BRUG, 440]]], [1.5, [[3620, 2380], [3950, 2140], [4120, 2000]]],
+];
+const wielE = (P, x, z) => { const h = Math.atan2(z - P.z, x - P.x); return Math.hypot((x - P.x) / P.a, (z - P.z) / P.b) * (1 + .11 * Math.sin(h * 3 + 2) + .08 * Math.sin(h * 5)); };
+export const wielD = (x, z) => Math.min(wielE(WIEL[0], x, z), wielE(WIEL[1], x, z));
+export const fortHoek = (x, z) => { const a = Math.atan2(z - FORT.z, x - FORT.x) * 5 / 6.28318, f = Math.abs(((a % 1) + 1) % 1 - .5) * 2; return 1 / (1 - .24 * f); }; // vijfpuntige vesting: verder naar buiten bij de bastions
+export const fortD = (x, z) => Math.hypot(x - FORT.x, z - FORT.z) / fortHoek(x, z);
+export const zandD = (x, z, ruis) => x < 3400 || z < -800 || z > 160 ? 9 : Math.hypot((x - ZANDV.x) / ZANDV.a, (z - ZANDV.z) / ZANDV.b) * (1 + (ruis(x / 70, z / 70) - .5) * .5);
+export const kaalZand = (x, z, ruis) => { const d = zandD(x, z, ruis); return d > 1.05 ? 0 : ss(1.02, .86, d) * (1 - .9 * ss(.6, .72, ruis(x / 31 + 4, z / 31))); };
+const kust = z => 640 - ss(-2400, -2700, z) * (150 + 90 * Math.sin(z / 260 + 1) + 45 * Math.sin(z / 97)); // de noordkust van de grote polder
+export function wijdZone(x, z, ruis) { // naam van het gebied, of niets: dan geldt de gewone regel
+  if (x < -770) return null; const f = Math.hypot(x - FORT.x, z - FORT.z); if (f < 190) { const d = fortD(x, z); return d < FORT.r ? 'park' : d < FORT.w ? 'plas' : 'weiland'; }
+  const p = wielD(x, z); if (p < 1) return 'plas'; if (p < 1.36) return 'riet';
+  for (const g of GEHUCHT) if (Math.hypot(x - g.x, z - g.z) < g.r) return 'dorp';
+  if (z < 0 && Math.hypot(x - KOOI.x, z - KOOI.z) < KOOI.r + (ruis(x / 24, z / 24) - .5) * 22) return 'bos';
+  const X = x + (ruis(x / 130, z / 130) - .5) * 110, Z = z + (ruis(x / 130 + 40, z / 130 + 11) - .5) * 110;
+  if (Math.abs(z - rz(x)) < 105) return null;
+  if (z < -1130 || x > KERN + 60 && Z < -1130) { if (x < 660 && x < kust(z)) return null; const n = ruis(X / 420 + 3, Z / 420); return n > .67 ? 'akker' : n < .15 ? 'riet' : 'weiland'; }
+  if (z < rz(x)) { if (zandD(x, z, ruis) < 1.25 || Math.hypot((X - 3290) / 380, (Z + 760) / 270) < 1) return 'heide'; const n = ruis(X / 300 + 8, Z / 300); return z > 260 && n > .42 ? 'weiland' : n < .26 ? 'akker' : n < .5 ? 'naald' : n < .74 ? 'bos' : 'heide'; }
+  if (z > 2620 + (ruis(x / 200, 4) - .5) * 160) { if (Math.hypot(x - CAMPING.x, z - CAMPING.z) < CAMPING.r) return 'weiland'; if (Math.hypot((X + 330) / 400, (Z - 3400) / 330) < 1) return X < -330 ? 'naald' : 'bos'; const n = ruis(X / 360 + 9, Z / 360); return n < .27 ? 'bos' : n < .54 ? 'akker' : 'weiland'; }
+  if (x > KERN) { const n = ruis(X / 340 + 5, Z / 340); return n < .3 ? 'bos' : n > .66 ? 'akker' : 'heuvel'; } return null;
+}
+// vangpijpen van de eendenkooi: vier kromme sloten die smal eindigen. s = plek langs de pijp (0…1), a = afstand opzij
+export const pijpen = [.5, 2.07, 3.64, 5.21], pijpPunt = (k, t) => { const r = 17 + t * 31, a = pijpen[k] + .85 * t * t; return [KOOI.x + Math.cos(a) * r, KOOI.z + Math.sin(a) * r]; }, pijpBreed = t => 2.5 - 1.75 * t;
+const pijpAf = (x, z) => { const r = Math.hypot(x - KOOI.x, z - KOOI.z), t = (r - 17) / 31; if (t < -.1 || t > 1.04) return 9; let m = 9; for (const a0 of pijpen) { let d = Math.atan2(z - KOOI.z, x - KOOI.x) - a0 - .85 * t * t; d = Math.atan2(Math.sin(d), Math.cos(d)); m = Math.min(m, Math.abs(d) * r - pijpBreed(cl(t))); } return m; };
+export const FORTHUIS = [FORT.x, FORT.z + 39, 15.5, 9.5]; // kazerne onder het gras: midden en halve maten
+export function wijdHoogte(x, z, h, n, ruis) {
+  if (x < -770) return h; const r = rz(x), zuid = z > r;
+  if (zuid) { h = mix(h, .8 + (n - .5) * .3, ss(2420, 2900, z)); if (x > KERN) h = mix(h, 3 + h * .42, ss(2500, 3300, x) * ss(2900, 2500, z)); }
+  if (z < -2400 && x < 800) { const k = x - kust(z); h = mix(h, .72 + (n - .5) * .26, ss(-6, 14, k)); h = Math.max(h, 4.6 * ss(0, .75, 1 - Math.abs(k - 22) / 22) * ss(-2420, -2520, z)); }
+  if (z < -1080 && x > 660) h = mix(h, .72 + (n - .5) * .26, ss(-1080, -1200, z));
+  { const p = wielD(x, z); if (p < 1.6) { h = mix(h, .3 - ss(1.3, 1, p) * .55, ss(1.55, 1.34, p)); h = mix(h, -2.4, ss(1.02, .78, p)); } }
+  for (const g of GEHUCHT) { const d = Math.hypot(x - g.x, z - g.z); if (d < g.r + 80) h = mix(h, zuid ? 1.15 : 4.4, ss(g.r + 80, g.r, d)); }
+  { const f = Math.hypot(x - FORT.x, z - FORT.z); if (f < 190) { const d = fortD(x, z), W = ss(180, 125, f); h = mix(h, 1, W); h = mix(h, 2.2, ss(FORT.w + 26, FORT.w + 14, d) * ss(FORT.w + 1, FORT.w + 8, d) * .8); h = mix(h, -2.4, ss(FORT.w + 2, FORT.w - 7, d)); if (d < FORT.r + 6) { h = mix(h, 2, ss(FORT.r + 5, FORT.r - 3, d)); h += 5.2 * ss(FORT.r - 3, FORT.r - 14, d) * ss(FORT.r - 34, FORT.r - 25, d) * (1 - ss(16, 9, Math.abs(x - FORT.x - 12)) * (z < FORT.z ? 1 : 0)); h = mix(h, 2, ss(16, 8, Math.max(Math.abs(x - FORTHUIS[0]) - FORTHUIS[2], Math.abs(z - FORTHUIS[1]) - FORTHUIS[3]))); } } }
+  { const k = Math.hypot(x - KOOI.x, z - KOOI.z); if (k < 130) { h = mix(h, .95, ss(125, 80, k)); h = mix(h, -1.2, ss(KOOI.p + 3, KOOI.p - 4, k)); h = mix(h, -.75, ss(3.4, .2, pijpAf(x, z))); } }
+  { const q = Math.hypot(x - 3292, z + 775); if (q < 130) h = mix(h, 5.6 + (n - .5) * 1.4, ss(125, 60, q)); }
+  { const d = zandD(x, z, ruis); if (d < 1.3) { const du = 3.6 + 9 * Math.pow(ruis(x / 58 + 2, z / 41), 2) + 2.6 * ruis(x / 23, z / 19); h = mix(h, du, ss(1.25, .85, d)); } }
+  { const c = Math.hypot(x - CAMPING.x, z - CAMPING.z); if (c < 120) h = mix(h, 1.1, ss(115, 70, c)); }
+  return h;
+}
