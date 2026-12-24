@@ -1,5 +1,5 @@
 // Wie je op straat tegenkomt: haastige mensen, ouderen met een rollator, ouders met een kinderwagen, kinderen die vooruit rennen, honden die trekken.
-import { Mens } from './mens.js';
+import { Mens, mode } from './mens.js';
 import { Dier } from './dieren.js';
 import * as tooi from './tooi.js';
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), kies = L => L[Math.random() * L.length | 0], cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), hoek = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -9,7 +9,7 @@ export function wandelaar(stad) {
   if (q < (stad ? .23 : .08)) { const m = new Mens({ ding: 1, nr: kies([0, 2, 3, 5, 7]), tas: 0, schouder: 0, gang: 'gewoon' }), ding = tooi.kinderwagen(kies(['#2c3f63', '#3f4a42', '#7a3a3a', '#5a5a5e'])); m.grijp = { l: [.2, 1.0, .42, 1], r: [-.2, 1.0, .42, 1] }; return { m, ding, dz: .92, wil: rnd(1, 1.25), kids: Math.random() < .4 ? [kind()] : null }; }
   if (q < (stad ? .36 : .2)) return { m: new Mens({ nr: kies([0, 2, 3, 4, 5, 7]), tas, gang: 'slenter' }), wil: rnd(.95, 1.15), kids: Array.from({ length: 1 + (Math.random() * 2 | 0) }, kind) };
   if (q < (stad ? .36 : .2) + .24) { const m = new Mens({ tas, ding: 1, gang: kies(['gewoon', 'veer', 'slenter']) }), hond = new Dier('hond', Math.random() * 4 | 0, rnd(.6, .95)); return { m, hond, riem: tooi.riem(), wil: rnd(1.1, 1.45), trek: Math.random() < .5 ? 1 : .2 }; }
-  const oud = Math.random() < .12, g = kies(['haast', 'slenter', 'veer', 'sjok', 'gewoon', 'gewoon']), m = new Mens({ tas, ...(oud ? { oud: 1 } : { gang: g }) }); return { m, wil: oud ? rnd(.65, .85) : rnd(...TEMPO[g]) };
+  const oud = Math.random() < .12, g = kies(['haast', 'slenter', 'veer', 'sjok', 'gewoon', 'gewoon']), m = new Mens({ tas, ...(oud ? { oud: 1 } : { gang: g }) }); if (!m.plu && Math.random() < (stad ? .5 : .15)) m.houd(kies(mode.warm ? ['ijs', 'ijs', 'beker', 'bel', 'scherm'] : ['beker', 'beker', 'bel', 'scherm', 'appel']), Math.random() < .8 ? 'r' : 'l'); return { m, wil: oud ? rnd(.65, .85) : rnd(...TEMPO[g]) };
 }
 function kind() { return { m: new Mens({ kind: 1, tas: 0 }), u: rnd(-.6, .6), v: -rnd(.4, 1.2), t: rnd(3), du: 0, dv: 0, h: null }; }
 const K = {};
