@@ -65,7 +65,7 @@ let laatst = null; G.op('hoor', (v, d, h) => { if (spel.pauze) return; const ken
 function geluidKnop() { const l = laatst && performance.now() - laatst.t < 14000 && !G.bekend(laatst.sp.id) && !laatst.op, b = $('a-geluid'); b.hidden = !l; if (l && !b.innerHTML) b.innerHTML = I.noot + 'Wat hoor ik?' + toetsje('KeyQ'); }
 
 // Een bericht komt kort en klein in beeld. Alles is na te lezen in de lijst onder Menu.
-function toast(html, kl = '', ms = 4500, klik) { html = muisTaal(html); dagboek.bericht(html, ms); knop(); const b = document.createElement('button'), s = document.createElement('span'); b.className = kl; s.innerHTML = html; b.append(s); b.onclick = () => { b.remove(); klik ? klik() : spel.pauze || spel.praat || toonBerichten(); }; $('meldbalk').append(b); while ($('meldbalk').children.length > (innerWidth < 720 ? 1 : 2)) $('meldbalk').firstChild.remove(); setTimeout(() => b.remove(), Math.min(ms, 5500)); }
+function toast(html, kl = '', ms = 4500, klik) { html = muisTaal(html); dagboek.bericht(html, ms); knop(); const b = document.createElement('button'), s = document.createElement('span'); b.className = kl; s.innerHTML = html; b.append(s); b.onclick = () => { b.remove(); klik ? klik() : spel.pauze || spel.praat || toonBerichten(); }; $('meldbalk').append(b); while ($('meldbalk').children.length > (innerWidth < 720 ? 1 : 2)) $('meldbalk').firstChild.remove(); setTimeout(() => b.remove(), Math.min(ms, TOUCH || s.textContent.length < 90 ? 5500 : 8000)); }
 function toonBerichten() { const h = dagboek.lijst(esc); dagboek.gelezen(); knop(); $('inhoud').onclick = null; paneel(kop('Berichten') + h, 1); }
 const KLEUR5 = z => z === 5 ? 'dwaal' : z === 4 ? 'zeld' : '';
 G.op('gesprek', gesprek); G.op('getipt', () => { ongezien++; knop(); });
