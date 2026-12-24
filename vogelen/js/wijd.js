@@ -44,7 +44,7 @@ export const FORTHUIS = [FORT.x, FORT.z + 39, 15.5, 9.5]; // kazerne onder het g
 export function wijdHoogte(x, z, h, n, ruis) {
   if (x < -770) return h; const r = rz(x), zuid = z > r;
   if (zuid) { h = mix(h, .8 + (n - .5) * .3, ss(2420, 2900, z)); if (x > KERN) h = mix(h, 3 + h * .42, ss(2500, 3300, x) * ss(2900, 2500, z)); }
-  if (z < -2400 && x < 800) { const k = x - kust(z); h = mix(h, .72 + (n - .5) * .26, ss(-6, 14, k)); h = Math.max(h, 4.6 * ss(0, .75, 1 - Math.abs(k - 22) / 22) * ss(-2420, -2520, z)); }
+  if (z < -2400 && x < 800) { const k = x - kust(z); h = mix(h, .72 + (n - .5) * .26, ss(-6, 14, k)); if (k > 0 && k < 44) h = Math.max(h, 4.6 * ss(0, .75, 1 - Math.abs(k - 22) / 22) * ss(-2420, -2520, z)); }
   if (z < -1080 && x > 660) h = mix(h, .72 + (n - .5) * .26, ss(-1080, -1200, z));
   { const p = wielD(x, z); if (p < 1.6) { h = mix(h, .3 - ss(1.3, 1, p) * .55, ss(1.55, 1.34, p)); h = mix(h, -2.4, ss(1.02, .78, p)); } }
   for (const g of GEHUCHT) { const d = Math.hypot(x - g.x, z - g.z); if (d < g.r + 80) h = mix(h, zuid ? 1.15 : 4.4, ss(g.r + 80, g.r, d)); }
