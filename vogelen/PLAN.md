@@ -53,6 +53,8 @@ D. KLAAR **Plekken en weer**: grotere wereld (28), fort (16), eendenkooi (17), h
 E. KLAAR **Verhaal en bediening**: nieuws (40), hut groeit (41), muis (42), toetsen (43), leunen (44), volledig scherm (45), brede schermen (46), eigen programma (47), vergelijken (48)
 F. KLAAR **Geluid**: rondom (49), nacht (50)
 G. **Extra beeldslag op verzoek**: richting GTA, nu het op een computer is
+   - gedaan: stapelwolken in echte ruimte, kleur van gras, licht bij zonsopkomst, glans op nat hout en metaal, marktplein met platanen en fontein, nieuwe kramen, hittetrillen subtieler
+   - loopt (24-12, drie subagents in eigen worktrees): vogels als cgi; wereld (wegen, gebouwen, mensen, dieren); fouten zoeken in verhaal, opmaak en wereld. Daarna samenvoegen, `af.sh` per nieuwe module en alles opnieuw testen
 H. **Controle**
 
 Niet doen: 6, 38, 39 (vogels met een eigen dag, schetsen van Kees, bewoner per plek)
