@@ -43,3 +43,6 @@ G. **Detailslag op verzoek**: vogels, mensen, gebouwen en landschap: scherpere t
 H. **Controle** KLAAR
 
 Niet doen: 10, 18, 19, 22, 27, 40, 42, 43, 44, 48 (sport, sluis, bunkers, strand in de zomer, hoogwater, keuzes in de wereld, geschiedenis per plek, feestdagen, sagen, kaart invullen)
+
+# Plan 5: de laptop (formulier 5 staat klaar, nog geen keuzes gemaakt)
+Doel vanaf nu: spelen op een laptop, met muis, toetsenbord en groot scherm. Beeldkwaliteit en indeling daarop afstemmen; op de telefoon moet het blijven werken met lichtere instellingen.
