@@ -72,7 +72,7 @@ vec4 stapel(vec3 r, vec3 zr, float dek, vec3 licht, vec3 schaduw, vec2 cp, float
   return vec4(al > 0. ? kl / al : kl, min(1., al * 1.03) * smoothstep(.0, .05, r.y));
 }
 // buien in de verte: grijze sluiers die onder de donkerste wolken hangen
-float buien(vec3 r, vec2 cp, float dek) { if (uBui < .01 || r.y > .2) return 0.; vec2 w = normalize(r.xz + 1e-5), q = cp + w * 5200. + vec2(uSch, 0.); float a = atan(w.y, w.x), s = smoothstep(.5, .72, veld(q)), st = textureLod(tW, vec2(a * 1.1 + r.y * .35, r.y * .12 + .2), 1.5).r; return smoothstep(0., 1., s) * uBui * smoothstep(.16, .0, r.y - (st - .5) * .05) * (.8 + .2 * st) * .62; }
+float buien(vec3 r, vec2 cp, float dek) { if (uBui < .01 || r.y > .2) return 0.; vec2 w = normalize(r.xz + 1e-5), q = cp + w * 5200. + vec2(uSch, 0.); float a = atan(w.y, w.x), s = smoothstep(.36, .8, (veld(q) + veld(q + w * 1900.) + veld(q + vec2(-w.y, w.x) * 700.)) / 3.), st = textureLod(tW, vec2(a * 1.1 + r.y * .35, r.y * .12 + .2), 1.5).r; return smoothstep(0., 1., s) * uBui * smoothstep(.16, .0, r.y - (st - .5) * .05) * (.8 + .2 * st) * .62; }
 // de bosrand aan de einder: dorpen en singels in blauw, zonder ooit een boom te tekenen
 float einder(vec3 r, vec2 cp) { vec2 w = normalize(r.xz + 1e-5), q = cp + w * 3400.; float a = atan(w.y, w.x) + dot(cp, vec2(-w.y, w.x)) / 3400., land = smoothstep(-900., -300., q.x) * max(smoothstep(-2100., -1500., q.y), step(900., q.x)); float h = texture2D(tW, vec2(a * .5, .13)).b * .011 * smoothstep(.35, .6, texture2D(tW, vec2(a * .16, .4)).b) + texture2D(tW, vec2(a * 9., .7)).g * .0035 + .001; return land * uBos * smoothstep(h + .0012, h - .0006, r.y) * step(-.03, r.y); }
 `;
