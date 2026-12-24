@@ -1,7 +1,7 @@
 // Het gezicht van elk gebied: kleur van het gras per perceel, heggen, houtwallen, bosranden en bomenrijen, en kleine dingen die ergens zijn blijven liggen.
 import * as THREE from '../vendor/three.module.min.js';
 import { VORM } from './aankleding.js';
-import { buis } from './modellen.js';
+import { buis, bouw } from './modellen.js';
 import { wegMat } from './groen.js';
 import { grond, opWeg, nat, zone, hash, noise, slootDip, loopHoogte, wegAf, WEGEN, PLEKKEN, HOEVEN, HALF, STAD, DORP } from './world.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), T1 = [1, 1, 1], D90 = Math.PI / 2;
@@ -10,7 +10,7 @@ const PER = [[.82, .98, .74], [.9, 1.02, .8], [1.14, 1.08, .84], [1, 1, .94], [1
 export function grasTint(g, x, z) {
   switch (g) {
     case 'weiland': { const v = hash(Math.floor((x + 700) / 90), Math.floor(z / 220)) * 5 | 0, t = PER[v]; if (v === 2) { const s = 1 + (Math.sin(x * .7) > 0 ? .045 : -.045); return [t[0] * s, t[1] * s, t[2] * s]; } return t; }
-    case 'rivier': return [1.1, 1.04, .78]; case 'riet': return [1.12, 1.02, .72]; case 'park': return [.86, .98, .78]; case 'dorp': return [.9, 1.03, .8];
+    case 'rivier': return [1.1, 1.04, .78]; case 'riet': return [1.12, 1.02, .72]; case 'park': return [.96, .95, .8]; case 'dorp': return [1.02, .97, .82];
     case 'heuvel': { const [u, v] = draai(x, z), q = hash(Math.floor(u / 92) + 50, Math.floor(v / 130) + 9); return q < .3 ? [.9, 1.05, .8] : q < .5 ? [1.18, 1.1, .8] : q < .75 ? [1.02, 1.06, .86] : [1.08, 1, .84]; }
     case 'duin': return [1.02, 1, .88]; case 'veen': return [1.12, .96, .7]; default: return T1;
   }
@@ -66,6 +66,9 @@ export const ERFSPUL = ['brandhout', 'kruiwagen', 'melkbus', 'pallets', 'emmer',
 export function spullen(A) {
   maakKei(); Object.assign(VORM, NIEUW);
   const W = A.W, V = (x, z, r = .5) => A.vrij(x, z, r) && !W.bomenBij(x, z, r + .4).length, zet = (k, x, z, s = 1, r) => A.zet(k, x, z, r ?? hash(x, z) * 6.28, s);
+  // bladhopen onder de bomen in dorp, stad en park
+  A.eigen.bladhoop = { R: 95, maand: m => m > 9 && m < 13, m: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), g: () => bouw([[kei, '#6a4520', [0, .02, 0], , [.78, .3, .72]], ...rij(150, i => { const a = i * 2.4, r = Math.sqrt(i / 150) * 1.15, y = Math.max(.02, .33 * (1 - r * r * 1.25)); return [D(['#b0702c', '#8a5222', '#c89038', '#6e4420', '#a85a24'][i % 5], Math.cos(a) * r, y + hash(i, 4) * .03, Math.sin(a) * r, .13, .004, .09, [(hash(i, 1) - .5) * 1.1, a, (hash(i, 2) - .5) * 1.1])]; })]) };
+  let bn = 0; for (let x = -HALF; x < HALF; x += 60) for (let z = -HALF; z < HALF; z += 60) for (const b of W.bomenBij(x, z, 42)) if (hash(b.x, b.z) < .3 && bn < 260 && ['dorp', 'stad', 'park'].includes(zone(b.x, b.z)) && b.t !== 'struik') { const X = b.x + 1.7, Z = b.z + 1.1; if (A.vrij(X, Z, .8)) { zet('bladhoop', X, Z, .7 + hash(b.z, b.x) * .6); bn++; } }
   // op het erf
   W.erven.forEach((e, i) => { const c = Math.cos(e.ry), s = Math.sin(e.ry), n = e.groot > 1.5 ? 5 : e.groot > 1.2 ? 2 : 1; for (let q = 0, m = 0; q < 16 && m < n; q++) { const kant = q % 2 ? 1 : -1, a = kant * (e.w / 2 + 1.5 + hash(i, q) * (n > 2 ? 4 : .8)), b = (hash(q, i) - .5) * e.d, x = e.x + a * c + b * s, z = e.z - a * s + b * c; if (V(x, z, 1.1)) { A.zet(ERFSPUL[(i + q * 5) % 6], x, z, e.ry + D90 * kant + (hash(q, 3) - .5) * .3, 1); m++; } } });
   // langs draad en paaltjes

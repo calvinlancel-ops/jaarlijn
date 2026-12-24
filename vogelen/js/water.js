@@ -1,8 +1,8 @@
 // Water: golfjes in lagen, spiegeling van de lucht, zonneglans, diepte uit de hoogtekaart en schuim langs de kant.
 import * as THREE from '../vendor/three.module.min.js';
-import { wind } from './groen.js';
+import { wind, licht } from './groen.js';
 import { GLSL as ZEE, uGetij } from './getij.js';
-const U = { uT: wind, tN: { value: null }, uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uZon: { value: new THREE.Vector3(0, 1, 0) }, uZonK: { value: new THREE.Color() }, uDiep: { value: new THREE.Color() }, uOndiep: { value: new THREE.Color() }, uRg: { value: 0 }, uIjs: { value: 0 }, uGetij, tSp: { value: null }, uSpM: { value: new THREE.Matrix4() }, uSp: { value: 0 }, uSpY: { value: 0 } }; export { U as waterU }; export const waterWeer = (r, ijs) => { U.uRg.value = r; U.uIjs.value = ijs; };
+const U = { uT: wind, tN: { value: null }, uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uZon: { value: new THREE.Vector3(0, 1, 0) }, uZonK: { value: new THREE.Color() }, uDiep: { value: new THREE.Color() }, uOndiep: { value: new THREE.Color() }, uRg: { value: 0 }, uIjs: { value: 0 }, uGetij, tSp: licht.tSp, uSpM: licht.uSpM, uDroog: licht.uDroog, uSp: { value: 0 }, uSpY: { value: 0 } }; export { U as waterU }; export const waterWeer = (r, ijs) => { U.uRg.value = r; U.uIjs.value = ijs; };
 export function waterLicht(l) { if (!l) { U.uTop.value.set('#050505'); U.uHor.value.set('#151515'); U.uZonK.value.set(0); U.uDiep.value.set('#0c0c0c'); U.uOndiep.value.set('#141414'); return; } U.uTop.value.copy(l.top); U.uHor.value.copy(l.hor); U.uZon.value.copy(l.zon); U.uZonK.value.copy(l.zonk); U.uDiep.value.copy(l.diep); U.uOndiep.value.copy(l.ondiep); }
 function golf() { // naadloze golfhellingen, uit veel kleine sinussen
   const n = 256, d = new Uint8Array(n * n * 4), G = []; let s = 11; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 46; i++) { const k = 2 + r() * r() * 26, h = r() * 6.283, a = Math.round(Math.cos(h) * k), b = Math.round(Math.sin(h) * k); if (a || b) G.push([a, b, r() * 6.283, 1 / (1 + Math.hypot(a, b) * .55)]); }
@@ -13,7 +13,7 @@ export function waterMat(H, N, HALF) { // zonder hoogtekaart: een sloot van vast
   U.tN.value ??= golf(); let th = null; if (H) { const h = new Uint16Array(H.length); for (let i = 0; i < H.length; i++) h[i] = THREE.DataUtils.toHalfFloat(H[i]); th = new THREE.DataTexture(h, N + 1, N + 1, THREE.RedFormat, THREE.HalfFloatType); th.magFilter = th.minFilter = THREE.LinearFilter; th.needsUpdate = true; }
   const m = new THREE.ShaderMaterial({ transparent: true, fog: true, side: H ? THREE.FrontSide : THREE.DoubleSide, defines: H ? { DIEP: '' } : {}, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...U, tH: { value: th } },
     vertexShader: 'varying vec3 vW; varying vec4 vSp; uniform mat4 uSpM;\n' + ZEE + '#include <fog_pars_vertex>\nvoid main(){ vec4 w = modelMatrix * vec4(position, 1.);\n#ifdef DIEP\n w.y = uGetij * zeeDeel(w.xz);\n#endif\n vSp = uSpM * w; vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
-    fragmentShader: `precision highp float; varying vec3 vW; varying vec4 vSp; uniform sampler2D tSp; uniform float uSp, uSpY; uniform float uT; uniform sampler2D tN, tH; uniform vec3 uTop, uHor, uZon, uZonK, uDiep, uOndiep; uniform float uRg, uIjs;
+    fragmentShader: `precision highp float; varying vec3 vW; varying vec4 vSp; uniform sampler2D tSp; uniform float uSp, uSpY; uniform float uT; uniform sampler2D tN, tH; uniform vec3 uTop, uHor, uZon, uZonK, uDiep, uOndiep; uniform float uRg, uIjs, uDroog;
 float hw(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec2 kring(vec2 p, float t){ vec2 c = floor(p), f = fract(p) - .5, s = vec2(0.); float h1 = hw(c), ph = fract(t + h1); f -= (vec2(hw(c + 3.1), hw(c + 7.7)) - .5) * .5; float l = length(f), r = ph * .42; return normalize(f + 1e-4) * sin((l - r) * 60.) * smoothstep(.07, .0, abs(l - r)) * (1. - ph) * step(h1, uRg); }
 #include <fog_pars_fragment>
@@ -24,18 +24,30 @@ void main(){
   #else
     float kx = abs(mod(p.x + 697.5 + 45., 90.) - 45.); float d = .62 * smoothstep(2.02, 1.2, kx + (texture2D(tN, p * .11).b - .5) * .5), zee = 0.;
   #endif
+  float bruin = 0., helder = 0., ven = 0.;
+  #ifdef DIEP
+    ven = max(smoothstep(74., 60., length(p - vec2(860., -760.))), smoothstep(60., 47., length(p - vec2(1130., -560.)))); bruin = max(ven, smoothstep(1.2, .95, length((p - vec2(1860., -485.)) / vec2(200., 262.)))); helder = smoothstep(56., 40., length(p - vec2(1690., 1405.)));
+    d -= ven * uDroog * .42; if (ven > .5 && d < .004) discard;
+  #else
+    helder = step(1500., p.x) * step(1300., p.y); if (helder > .5) d *= .6;
+  #endif
   float rust = .55 + .9 * smoothstep(-.35, .35, texture2D(tN, p * .0045 + uT * .0012).b * 2. - 1.);
   vec3 a = texture2D(tN, p * .19 + uT * vec2(.021, .031)).rgb, b = texture2D(tN, p.yx * .53 - uT * vec2(.05, .034)).rgb, c = texture2D(tN, p * .037 + uT * vec2(.014, .004)).rgb;
   vec2 n = ((a.xy - .5) * .9 + (b.xy - .5) * .55 + (c.xy - .5) * (.7 + zee * 2.2)) * rust * (.17 + zee * .34); n *= .22 + .78 * exp(-L / 70.); if (uRg > .02) n += (kring(p * 2.3, uT * 1.4) + kring(p * 3.7 + 9., uT * 1.7)) * .35 * exp(-L / 22.);
-  float ijs = uIjs * (1. - zee) * smoothstep(.62, .5, d * .55 + (texture2D(tN, p * .021).b - .5) * .7); n *= 1. - ijs * .95;
+  float wak = smoothstep(.40, .43, length((p - vec2(1500., -1800.)) / vec2(400., 300.)) + (texture2D(tN, p * .021).b - .5) * .08), hard = step(1.5, uIjs) * step(length((p - vec2(1500., -1800.)) / vec2(400., 300.)), 1.4); float ijs = min(1., uIjs) * (1. - zee) * mix(1., wak, hard) * max(hard, smoothstep(.62, .5, d * .55 + (texture2D(tN, p * .021).b - .5) * .7)); n *= 1. - ijs * .95;
   vec3 N = normalize(vec3(-n.x, 1., -n.y)); float f = .02 + .98 * pow(1. - max(dot(N, V), 0.), 5.); f = min(f, .9 - zee * .18);
   vec3 R = reflect(-V, N); R.y = abs(R.y); vec3 lucht = mix(uHor, uTop, pow(R.y, .48)) * .92; vec2 wq = R.xz / (R.y + .13) * .06 + uT * .0002; lucht = mix(lucht, uHor * 1.05, smoothstep(.45, .75, texture2D(tN, wq).b) * .35 * smoothstep(.02, .2, R.y));
   float stil = uSp * (1. - zee) * (1. - ijs * .5) * (1. - uRg * .4) * smoothstep(.34, .06, abs(vW.y - uSpY)); if (stil > .01 && vSp.w > 0.) { vec2 q = vSp.xy / vSp.w * .5 + .5 + n * vec2(.32, .55) * clamp(6. / max(4., L * .35), .12, 1.); vec2 e = smoothstep(vec2(0.), vec2(.04), q) * smoothstep(vec2(1.), vec2(.96), q); vec4 sp = texture2D(tSp, clamp(q, .002, .998)); lucht = mix(lucht, sp.rgb, stil * e.x * e.y); }
-  vec3 lijf = mix(uOndiep, uDiep, 1. - exp(-max(d, 0.) * 1.5)); lijf *= .85 + .5 * zee * (c.b - .3); float dek = 1. - exp(-max(d, 0.) * mix(2.3, 4.5, zee)); 
+  vec3 lijf = mix(uOndiep, uDiep, 1. - exp(-max(d, 0.) * 1.5)); lijf = mix(lijf, lijf * vec3(.62, .40, .20), bruin * .85); lijf = mix(lijf, dot(lijf, vec3(.3, .5, .2)) * vec3(.93, 1.0, 1.0), zee * .55); { float rv = step(560., p.y) * step(p.y, 760.) * (1. - helder); lijf = mix(lijf, lijf * vec3(1.12, 1.04, .82), rv); }
+  if (helder > .01) { vec2 kc = p * 6.5 + (texture2D(tN, p * .6).rg - .5) * 1.6, ki = floor(kc); vec2 kf = fract(kc) - .5 + (vec2(hw(ki), hw(ki + 5.)) - .5) * .4; float ks = smoothstep(.5, .32, length(kf * (.9 + hw(ki + 2.) * .6))); vec3 kk = mix(vec3(.16, .14, .10), mix(vec3(.42, .37, .29), vec3(.30, .30, .29), hw(ki + 9.)) * (.5 + .5 * hw(ki + 3.)), ks * .8) * dot(uOndiep, vec3(.9)) * 2.4; lijf = mix(lijf, kk, helder * .75 * exp(-max(d, 0.) * .8) * exp(-L / 45.)); }
+  lijf *= .85 + .5 * zee * (c.b - .3); float dek = 1. - exp(-max(d, 0.) * (mix(2.3, 4.5, zee) + bruin * 4.)); 
   float g = max(dot(R, uZon), 0.); vec3 glans = uZonK * (pow(g, 380.) * 2.2 + pow(g, 40.) * .06);
   vec3 k = mix(lijf, lucht, f) + glans; float al = mix(dek * .96, 1., f);
   float sch = zee * smoothstep(.62, .9, c.b * .6 + a.b * .55) * .35 * exp(-L / 260.) + smoothstep(.16, .0, d + (a.b - .5) * .16) * (.12 + .75 * zee) * smoothstep(.38, .62, b.b * .5 + a.b * .5); k = mix(k, (uHor + uTop * .3 + uZonK * .12) * .8, clamp(sch, 0., .9)); al = max(al, sch);
-  if (ijs > .01) { float kr = smoothstep(.09, .0, abs(texture2D(tN, p * .07 + .3).b - .5)) * .25; k = mix(k, mix((uHor + uTop) * .42 + uZonK * .1, lucht, f * .6) * (1. + kr), ijs * .85); al = max(al, ijs * .94); }
+  #ifdef DIEP
+  if (zee > .05) { float nk = texture2D(tN, p * vec2(.006, .011) + 3.).b, gf = d * .62 + uT * .085 + (nk - .5) * 1.1, fr = fract(gf), kam = smoothstep(.80, .97, fr) * smoothstep(1., .985, fr), na = smoothstep(.42, .0, fr); float zone_ = smoothstep(2.6, 1.5, d) * smoothstep(.02, .22, d) * zee, vl = smoothstep(.3, .62, a.b * .5 + b.b * .55); float br = zone_ * (kam * (.55 + .6 * vl) + na * .5 * smoothstep(.46, .7, a.b * .55 + b.b * .5)); k *= 1. - zone_ * smoothstep(.55, .85, fr) * (1. - kam) * .22; k = mix(k, (uHor * 1.05 + uTop * .2 + uZonK * .16) * .95, clamp(br, 0., .95) * exp(-L / 420.)); al = max(al, br); }
+  #endif
+  if (ijs > .01) { float kr = smoothstep(mix(.09, .012, hard), .0, abs(texture2D(tN, p * mix(.07, .031, hard) + .3).b - .5)) * .25; if (hard > .5) { vec2 kq = p * .09; for (int i = 0; i < 3; i++) { float fi = float(i); vec2 cc = (floor(kq + fi * .37) + .5 - fi * .37) / .09 + (vec2(hw(floor(kq + fi * .37) + fi), hw(floor(kq + fi * .37) + 4.)) - .5) * 9., v = p - cc; float rr = 3. + 9. * hw(floor(kq) + fi * 3.); kr += smoothstep(.035, .0, abs(length(v) - rr)) * smoothstep(.1, .7, sin(atan(v.y, v.x) + fi * 2.)) * .22 * exp(-L / 30.); } } k = mix(k, mix((uHor + uTop) * .42 + uZonK * .1, lucht, f * .6) * mix(vec3(1.), mix(vec3(.36, .47, .54), vec3(.78, .84, .9), smoothstep(.45, .62, texture2D(tN, p * .013).b * .6 + texture2D(tN, p * .09).b * .4)), hard) * (1. + kr * (1. + hard * 1.6)), ijs * mix(.85, .96, hard)); al = max(al, ijs * .94); }
   gl_FragColor = vec4(k, al);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

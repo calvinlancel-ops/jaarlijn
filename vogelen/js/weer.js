@@ -4,18 +4,19 @@ import * as THREE from '../vendor/three.module.min.js';
 import { licht as L } from './groen.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t, h = (n, k = 0) => { const s = Math.sin(n * 127.13 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
 const NAT = [.26, .22, .18, .14, .14, .15, .17, .17, .2, .26, .28, .27], MIST = [.3, .3, .35, .25, .15, .1, .1, .2, .5, .5, .5, .35];
-export const weer = { bew: 0, regen: 0, sneeuw: 0, mist: 0, wind: .3, wit: 0, nat: 0, onweer: 0, dwing: null, aan: true }; // alles 0…1; dwing: vaste stand, voor testen
+export const weer = { bew: 0, regen: 0, sneeuw: 0, mist: 0, wind: .3, wit: 0, nat: 0, plas: 0, droog: 0, hitte: 0, onweer: 0, dwing: null, aan: true }; // alles 0…1; dwing: vaste stand, voor testen
+const DROOG = { 5: .1, 6: .4, 7: .8, 8: 1, 9: .4 };
 const HELDER = { bew: .05, bui: 0, wind: .25, on: 0 };
 function blok(b, maand) { // drie uur weer
   if (b < 16) return HELDER; const r = h(b), t = h(b, 1), w = h(b, 2), p = NAT[maand - 1]; if (r < p) return t < .22 && maand > 4 && maand < 10 ? { bew: 1, bui: 1, wind: .9, on: 1 } : t < .6 ? { bew: .92, bui: .85, wind: .55 + w * .35, on: 0 } : { bew: .85, bui: .4, wind: .2 + w * .3, on: 0 };
   if (r < p + .26) return { bew: .55 + t * .3, bui: 0, wind: .2 + w * .6, on: 0 }; return { bew: t * .3, bui: 0, wind: .12 + w * .5, on: 0 }; }
 const bui = (u, m) => { const b = Math.floor(u / 3), k = ss(.8, 1, u / 3 - b), A = blok(b, m), B = blok(b + 1, m); return [mix(A.bew, B.bew, k), mix(A.bui, B.bui, k), mix(A.wind, B.wind, k), k < .5 ? A.on : B.on]; };
 export function weerStap(dag, uur, maand, op) {
-  const W = weer, u = dag * 24 + uur; if (W.dwing) return Object.assign(W, { bew: 0, regen: 0, sneeuw: 0, mist: 0, wind: .3, wit: 0, nat: 0, onweer: 0 }, W.dwing);
+  const W = weer, u = dag * 24 + uur; if (W.dwing) return Object.assign(W, { bew: 0, regen: 0, sneeuw: 0, mist: 0, wind: .3, wit: 0, nat: 0, plas: 0, droog: 0, hitte: 0, onweer: 0 }, W.dwing);
   const [bew, val, wind, on] = bui(u, maand), winter = maand === 12 || maand < 3, wit = winter && (maand === 1 || h(dag, 5) < .55) ? maand === 1 ? 1 : .8 : 0;
-  W.wit = wit; if (!W.aan) return Object.assign(W, { bew: Math.min(bew, .4), regen: 0, sneeuw: 0, mist: 0, wind: Math.min(wind, .5), nat: 0, onweer: 0 });
+  W.wit = wit; if (!W.aan) return Object.assign(W, { bew: Math.min(bew, .4), regen: 0, sneeuw: 0, mist: 0, wind: Math.min(wind, .5), nat: 0, plas: 0, droog: DROOG[maand] ?? 0, hitte: 0, onweer: 0 });
   W.bew = bew; W.regen = wit ? 0 : val; W.sneeuw = wit ? val : 0; W.wind = wind; W.onweer = on && !wit ? val : 0; W.nat = wit ? .25 : cl(Math.max(val * 1.3, bui(u - .5, maand)[1], bui(u - 1, maand)[1] * .75, bui(u - 1.6, maand)[1] * .4));
-  W.mist = dag > 1 && h(dag, 7) < MIST[maand - 1] ? (.55 + .45 * h(dag, 8)) * ss(op - 2.5, op - .4, uur) * (1 - ss(op + 1, op + 3, uur)) * (1 - val) : 0; return W;
+  { let p = W.nat; for (let k = 1.5; k < 14 && !wit; k += 1.5) p = Math.max(p, bui(u - k, maand)[1] * (1 - k / 14)); W.plas = wit ? 0 : p; W.droog = (DROOG[maand] ?? 0) * (1 - p * .7); W.hitte = maand > 5 && maand < 9 ? ss(10, 13, uur) * (1 - ss(17, 19.5, uur)) * (1 - ss(.35, .7, bew)) * (1 - p) : 0; } W.mist = dag > 1 && h(dag, 7) < MIST[maand - 1] ? (.55 + .45 * h(dag, 8)) * ss(op - 2.5, op - .4, uur) * (1 - ss(op + 1, op + 3, uur)) * (1 - val) : 0; return W;
 }
 export const naam = () => weer.onweer > .3 ? 'onweer' : weer.sneeuw > .15 ? 'sneeuw' : weer.regen > .55 ? 'regen' : weer.regen > .1 ? 'lichte regen' : weer.mist > .25 ? 'mist' : weer.bew > .5 ? 'bewolkt' : weer.bew > .22 ? 'half bewolkt' : 'helder';
 
@@ -51,4 +52,4 @@ export class Neerslag {
     this.m = new THREE.Mesh(g, m); this.m.frustumCulled = false; this.m.renderOrder = 6; this.m.visible = false; scene.add(this.m); }
   stap(t, cam, kleur, hut, binnen, uit) { const s = weer.sneeuw > weer.regen, k = Math.max(weer.sneeuw, weer.regen); this.m.visible = k > .03 && !uit; if (!this.m.visible) return; this.m.geometry.instanceCount = Math.round(this.n * k * (s ? .8 : 1)); const u = this.u; u.uT.value = t % 2000; u.uC.value.copy(cam); u.uS.value = s ? 1 : 0; u.uV.value.set(s ? .5 + weer.wind : weer.wind * 3.4, s ? -1.05 : -9.5, s ? .3 : weer.wind * 1.6); u.uK.value.copy(kleur).multiplyScalar(s ? 1.25 : 1.1); u.uHut.value.set(...hut); u.uIn.value = binnen ? 2 : 0; }
 }
-export const zetGroen = () => { L.uNat.value = weer.nat; L.uWk.value.set(.45 + weer.wind * 1.5, Math.max(0, weer.wind - .12) * 1.1); };
+export const zetGroen = () => { L.uNat.value = weer.nat; L.uPl.value = weer.plas; L.uDroog.value = weer.droog; L.uWk.value.set(.45 + weer.wind * 1.5, Math.max(0, weer.wind - .12) * 1.1); };
