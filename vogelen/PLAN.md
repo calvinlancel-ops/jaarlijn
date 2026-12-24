@@ -59,4 +59,12 @@ H. KLAAR **Controle**: verhaal met drie reeksen keuzes, lopen op 26 plekken, sch
 
 Niet doen: 6, 38, 39 (vogels met een eigen dag, schetsen van Kees, bewoner per plek)
 
-**Daarna (gevraagd 24-12):** een zesde formulier met 50 nieuwe verbeteropties (ja/nee), geen herhalingen, gericht op de laptop.
+**Zesde formulier:** gemaakt en beantwoord op 24-12, zie plan 6.
+
+# Plan 6: laptop, ronde 6 (nee: 1, 4, 7, 12, 25, 26, 28, 35, 36, 37, 39, 41, 42, 43, 45, 48, 49, 50)
+Vier sporen naast elkaar, elk in een eigen worktree. Zo min mogelijk regels in `game.js`, `world.js` en `ui.js`: nieuwe dingen in een eigen module met een kleine haak. Oude opslag blijft werken, telefoon krijgt een lichtere versie.
+A. **Dieren en vogelgedrag** (vogel-agent): duikers onder water (2), slimme streken (3), zeetrek (6), zwijnen, dassen en marters (10), honden (11), vacht van echte haren (13), vogels die elkaar nadoen (47)
+B. **Nieuwe plekken** (wereld-agent): Zeeuwse delta (15), doolhof van kreken (16), snelweg met tankstation (17), industriehaven (18), vuilstort (19), polder met gemaal (20), sportvelden en schoolplein (21)
+C. **Weer, licht en beeld** (beeld-agent): mensen schuilen (14), ochtend na de storm (22), stromende mist (23), sporen in de sneeuw (24), licht dat weerkaatst (27), scherpere ondergrond (29), filmgezichten (30), druppels op glas (31), vallende bladeren (34)
+D. **Speler en spel** (hoofdspoor): camera achter je (8), eigen vogelaar (9), nestcamera (5), slow motion (33), eigen natuurgebied (38), naam intypen (40), foto's bewaren (44), autoradio (46), vloeiend beeld (32)
+E. **Samenvoegen en controle**
