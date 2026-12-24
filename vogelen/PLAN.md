@@ -52,10 +52,10 @@ C. KLAAR **Mensen en dieren**: kleren (8), handen (9), menigte (10), vakmensen (
 D. KLAAR **Plekken en weer**: grotere wereld (28), fort (16), eendenkooi (17), hunebedden (18), zandverstuiving (19), watermolen (20), wrak (21), windmolens (22), camping (23), winkelstraat (24), dauw (25), rijp (26), noorderlicht (27)
 E. KLAAR **Verhaal en bediening**: nieuws (40), hut groeit (41), muis (42), toetsen (43), leunen (44), volledig scherm (45), brede schermen (46), eigen programma (47), vergelijken (48)
 F. KLAAR **Geluid**: rondom (49), nacht (50)
-G. **Extra beeldslag op verzoek**: richting GTA, nu het op een computer is
+G. KLAAR **Extra beeldslag op verzoek**: richting GTA, nu het op een computer is
    - gedaan: stapelwolken in echte ruimte, kleur van gras, licht bij zonsopkomst, glans op nat hout en metaal, marktplein met platanen en fontein, nieuwe kramen, hittetrillen subtieler
-   - loopt (24-12, drie subagents in eigen worktrees): vogels als cgi; wereld (wegen, gebouwen, mensen, dieren); fouten zoeken in verhaal, opmaak en wereld. Daarna samenvoegen, `af.sh` per nieuwe module en alles opnieuw testen
-H. **Controle**
+   - gedaan (drie subagents): vogels (vorm, hals, veren met de hand gelegd, schouderveren over de vleugel), wereld (huizen, tuinen, bermen, bos, vee, voertuigen), fouten in verhaal, opmaak en wereld
+H. KLAAR **Controle**: verhaal met drie reeksen keuzes, lopen op 26 plekken, schermen op telefoon en laptop. Nog zwak: koppen van kleine vogels iets te dik, vogels vliegen heel soms door een huizenrij, nooit op een echte laptop gemeten
 
 Niet doen: 6, 38, 39 (vogels met een eigen dag, schetsen van Kees, bewoner per plek)
 
