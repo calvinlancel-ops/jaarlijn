@@ -1,6 +1,8 @@
 // Koeien, schapen, koniks, reeën, hazen, konijnen en honden: één huid met botten per dier. Grazen, lopen, liggen, opkijken en vluchten worden uitgerekend.
 import * as THREE from '../vendor/three.module.min.js';
 import { LIJF, maakVee } from './vee.js';
+import { oog } from './mens.js';
+import { LAPTOP } from './stand.js';
 import { RELIEF, RELIEF_N } from './groen.js';
 THREE.MeshLambertMaterial.prototype.defines ??= null; // zo mag een materiaal GEENWIT meekrijgen: geen sneeuwlaag
 const V = (x, y, z) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), hoek = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -35,7 +37,7 @@ const VACHT = {
   hond: (z, x, y, t, h, p, s) => { const K = [['#a8743c', '#caa06a'], ['#26211e', '#8a5a30'], ['#d9c9a4', '#e8dcc0'], ['#eee8dc', '#6a4428']][s % 4]; return t > .975 && p < 0 ? '#15110f' : p >= 0 && p < .35 || h < .25 || s % 4 === 3 && ruis(z * 6, y * 6, x * 6) > .55 ? K[1] : K[0]; },
 };
 const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
-const klaar = new Map();
+const klaar = new Map(); let nieuwVacht = 0;
 // botten: 0 romp · 1 nek · 2 kop · 3/4 linksvoor · 5/6 rechtsvoor · 7/8 linksachter · 9/10 rechtsachter · 11 staart
 function maak(soort, zaad) {
   const key = soort + zaad; if (klaar.has(key)) return klaar.get(key); const B = BOUW[soort === 'konijn' ? 'haas' : soort]; if (LIJF[soort]) { const q = maakVee(soort, zaad, ruis); for (const g of [q.g, q.ver]) g.boundingSphere = new THREE.Sphere(V(0, B.hoog * .6, -.1), B.hoog * 1.35); const r = { B, ...q, inv: q.piv.map(v => new THREE.Matrix4().makeTranslation(-v.x, -v.y, -v.z)), vee: 1 }; klaar.set(key, r); return r; } const vacht = VACHT[soort], p = [], c = [], si = [], sw = [], ix = [], k = new THREE.Color(), n = B.rug.length;
@@ -75,12 +77,21 @@ veeMat.onBeforeCompile = s => {
       outgoingLight += (diffuseColor.rgb * .28 + hG * vec3(.05, .06, .07)) * rnd; }
     #include <opaque_fragment>`); };
 veeMat.customProgramCacheKey = () => 'vee';
+// losse haren in lagen boven de huid, alleen van dichtbij; F = hoe fijn het haar is
+const vlM = {}, vachtlaag = soort => vlM[soort] ??= (() => { const m = new THREE.MeshLambertMaterial({ defines: { GEENWIT: '' }, vertexColors: true }), F = { schaap: 95, vos: 330, hert: 260, hinde: 260, bever: 330, haas: 420, konijn: 420, hond: 330 }[soort] ?? 380, wol = soort === 'schaap', kort = soort === 'koe' || soort === 'paard'; m.onBeforeCompile = s => {
+  s.vertexShader = 'attribute vec4 aV; attribute float aL, aLen; varying vec4 vV; varying vec3 vLP; varying float vL;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vLP = position; vV = aV; vL = aLen > .0004 ? aL : 2.; { vec3 kam = vec3(0., -.55, .85); kam -= normal * dot(kam, normal); transformed += (normal * (1. - .3 * aL) + kam * aL * ${wol ? '.12' : '.95'}) * aLen * aL + normal * .0008; }`);
+  s.fragmentShader = `varying vec4 vV; varying vec3 vLP; varying float vL; float hH(vec3 p) { p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+    float hN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(hH(i), hH(i + vec3(1, 0, 0)), f.x), mix(hH(i + vec3(0, 1, 0)), hH(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(hH(i + vec3(0, 0, 1)), hH(i + vec3(1, 0, 1)), f.x), mix(hH(i + vec3(0, 1, 1)), hH(i + vec3(1, 1, 1)), f.x), f.y), f.z); }\n` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    { if (vL > 1.5) discard; float a = hN(vLP * vec3(${F}., ${F}., ${wol ? F : (F * .55).toFixed(0)}.)), k = hN(vLP * 41. + 3.); if (a < .2 + .52 * vL + (k - .5) * .25) discard; float ww = max(fwidth(vV.a), .02); diffuseColor.rgb = mix(diffuseColor.rgb, vV.rgb, smoothstep(.5 - ww, .5 + ww, vV.a + (a - .6) * .12)); diffuseColor.rgb *= ${kort ? '(.86 + .2 * vL) * (.92 + .16 * hN(vLP * vec3(150., 150., 60.) + 5.))' : '(.66 + .5 * vL) * (.82 + .36 * hN(vLP * vec3(150., 150., 60.) + 5.))'}; }`); };
+  m.customProgramCacheKey = () => 'vacht' + soort; return m; })();
 export class Dier extends THREE.Group {
   constructor(soort, zaad = 0, schaal = 1) {
     super(); const m = this.d = maak(soort, zaad); this.soort = soort; this.rotation.order = 'YXZ'; this.bot = m.piv.map(() => new THREE.Bone()); m.ouder.forEach((o, i) => { const p = m.piv[i]; this.bot[i].position.copy(p); if (o >= 0) { this.bot[i].position.sub(m.piv[o]); this.bot[o].add(this.bot[i]); } }); this.vel = new THREE.SkinnedMesh(m.g, m.vee ? veeMat : vachtMat); this.vel.add(this.bot[0]); this.vel.bind(new THREE.Skeleton(this.bot, m.inv), new THREE.Matrix4()); this.vel.castShadow = true; this.add(this.vel); this.scale.setScalar(schaal); this.rotation.order = 'YXZ'; this.f = rnd(); this.t = rnd(99); this.zd = rnd(9); this.gr = 0; this.lg = 0; this.kijkH = 0; this.kh = 0; this.sn = 0; this.pose();
   }
   // v snelheid, graas 0/1, lig 0/1, kijk: draai van de kop
-  loop(dt, v, graas = 0, lig = 0, kijk = 0) { const B = this.d.B, s = this.scale.x; this.t += dt; this.sn += (v - this.sn) * Math.min(1, dt * 6); this.gr += (graas - this.gr) * Math.min(1, dt * 1.8); this.lg += cl(lig - this.lg, -dt * .55, dt * .45); this.kh += (kijk - this.kh) * Math.min(1, dt * 3); this.draf = this.sn > B.stap * s * 4.2; this.f = (this.f + dt * this.sn / (B.stap * s * (this.draf ? 4.6 : 2))) % 1; this.pose(); }
+  haren() { // vachtlagen aan of uit; het model wordt pas gemaakt als je er voor het eerst dichtbij staat
+    const e = this.matrixWorld.elements, d = (e[12] - oog.x) ** 2 + (e[14] - oog.z) ** 2, aan = d < (this.vl?.visible ? 130 : 110); if (aan && !this.vl) { if (!this.d.vacht || nieuwVacht > performance.now()) return; if (!this.d.gv) { nieuwVacht = performance.now() + 400; this.d.gv = this.d.vacht(); this.d.gv.boundingSphere = this.d.g.boundingSphere; } this.vl = new THREE.SkinnedMesh(this.d.gv, vachtlaag(this.soort)); this.vl.bind(this.vel.skeleton, new THREE.Matrix4()); this.vl.receiveShadow = true; this.add(this.vl); } if (this.vl) this.vl.visible = aan; }
+  loop(dt, v, graas = 0, lig = 0, kijk = 0) { if (LAPTOP) this.haren(); const B = this.d.B, s = this.scale.x; this.t += dt; this.sn += (v - this.sn) * Math.min(1, dt * 6); this.gr += (graas - this.gr) * Math.min(1, dt * 1.8); this.lg += cl(lig - this.lg, -dt * .55, dt * .45); this.kh += (kijk - this.kh) * Math.min(1, dt * 3); this.draf = this.sn > B.stap * s * 4.2; this.f = (this.f + dt * this.sn / (B.stap * s * (this.draf ? 4.6 : 2))) % 1; this.pose(); }
   pose() {
     const B = this.d.B, b = this.bot, t = this.t, s = this.scale.x, g = cl(this.sn / (B.stap * s * .5)), w = this.f * 6.28319, L = this.lg, l2 = L * L * (3 - 2 * L), galop = this.draf ? 1 : 0, amp = (galop ? .62 : .36) * g; const kauw = this.gr > .6 ? Math.sin(t * 5.5) * .035 : L > .5 ? Math.sin(t * 6) * .02 : 0;
     b[0].position.y = -B.lig * l2 + (galop ? Math.abs(Math.sin(w)) * B.hoog * .09 : Math.sin(w * 2) * B.hoog * .008 * g); b[0].rotation.set(galop * Math.sin(w) * .1 * g + Math.sin(L * Math.PI) * -.16, 0, Math.sin(w) * .018 * g * (1 - galop) + l2 * .06);
