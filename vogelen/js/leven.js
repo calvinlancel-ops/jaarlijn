@@ -7,7 +7,7 @@ import { Mens, oog, vul, mode } from './mens.js';
 import { wandelaar, mee } from './volk.js';
 import * as G from './game.js';
 import { SPECIES, BY_ID, gewicht, inMaand } from './species.js';
-import { EXTRA, OPEN, zone, grond, vloer as loopHoogte, nat as nattig, opWeg, PLEKKEN, NET, dichtstbij, route, GEUL, HALF, STAD, DORP, peil, dekHoogte } from './world.js';
+import { EXTRA, OPEN, zone, grond, vloer as loopHoogte, nat as nattig, opWeg, PLEKKEN, NET, dichtstbij, route, GEUL, HALF, STAD, DORP, peil, dekHoogte, inZin } from './world.js';
 import { Dier } from './dieren.js';
 import * as mo from './modellen.js';
 import * as tips from './tips.js';
@@ -177,7 +177,7 @@ let bord = [], bordDag = -1; export function klusbord() { if (bordDag !== S().da
 function gewoon(max = 2, f = () => true) { const m = G.maand(), L = SPECIES.filter(s => s.z <= max && inMaand(s, m) && s.ti !== 'n' && f(s)); let t = rnd(L.reduce((a, s) => a + gewicht(s, m), 0)); return L.find(s => (t -= gewicht(s, m)) < 0); }
 function maakKlus(t) {
   const mag = PLEKKEN.filter(p => !['eiland', 'oog'].includes(p.id) && haak.open?.(p.id) !== false), land = mag.filter(bijWeg); if (t === 'foto') { const sp = gewoon(Math.random() < .3 ? 3 : 2); return { t, sp: sp.id, titel: `Foto van een ${sp.naam.toLowerCase()}`, uitleg: `${kies(KLANT)} zoekt een foto van minstens 3 sterren.`, loon: 25 + sp.z * 20, uren: 30 }; }
-  if (t === 'telling') { const p = kies(mag), n = 5 + (Math.random() * 4 | 0); return { t, pl: p.id, x: p.x, z: p.z, n, zijn: [], titel: `Vogeltelling bij ${p.naam}`, uitleg: `Bekijk daar ${n} verschillende soorten door je kijker. Soorten die je al kent tellen ook.`, loon: 14 * n, uren: 8 }; }
+  if (t === 'telling') { const p = kies(mag), n = 5 + (Math.random() * 4 | 0); return { t, pl: p.id, x: p.x, z: p.z, n, zijn: [], titel: `Vogeltelling bij ${inZin(p)}`, uitleg: `Bekijk daar ${n} verschillende soorten door je kijker. Soorten die je al kent tellen ook.`, loon: 14 * n, uren: 8 }; }
   if (t === 'uilen') return { t, n: 2, zijn: [], titel: 'Uilen in de nacht', uitleg: 'Vind of hoor twee soorten uilen. Zoek ’s nachts in bos en dorp, met warmtekijker en lamp.', loon: 120, uren: 48 };
   if (t === 'taxi') { let a = kies(land), b = kies(land.filter(p => af(p.x, p.z, a.x, a.z) > 500)); if (!b) return null; const q = bijWeg(a), r = bijWeg(b), pad = route(q.x, q.z, r.x, r.z); if (!pad) return null; const m = pad.length * 5; return { t, stap: 0, a: q, b: r, van: a.naam, naar: b.naam, m, titel: `Lift naar ${b.naam}`, uitleg: `Haal een vogelaar op bij ${a.naam} en breng die met de auto of scooter weg. Er zit haast achter.`, loon: 25 + Math.round(m / 60) }; }
   if (t === 'gewond') { const a = kies(mag.filter(p => ['duin', 'polder', 'bos', 'akker', 'heide', 'strand', 'haven'].includes(p.id))), sp = gewoon(2, s => s.cm > 24 && s.cm < 70 && s.plekken.some(p => a.zones.includes(p[0]))) ?? BY_ID.buizerd; let x = a.x, z = a.z; for (let i = 0; i < 30; i++) { const X = a.x + rnd(-60, 60), Z = a.z + rnd(-60, 60); if (grond(X, Z) > .3 && !vast(X, Z, 1) && !opWeg(X, Z)) { x = X; z = Z; break; } } return { t, stap: 0, sp: sp.id, x, z, titel: `Gewonde ${sp.naam.toLowerCase()}`, uitleg: `Bij ${a.naam} ligt een ${sp.naam.toLowerCase()} met een zere vleugel. Pak hem op en breng hem snel naar de opvang in Elzerdorp.`, loon: 70 }; }

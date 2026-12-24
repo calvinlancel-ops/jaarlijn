@@ -199,6 +199,8 @@ export const PLEKKEN = [
   { id: 'wrak', naam: 'Het wrak van de Hoop', x: -1018, z: 1548, kijk: 2.1, zones: ['strand', 'zee'] },
 ];
 PLEKKEN[9].z = rivierZ(300) - 62;
+// de naam van een plek midden in een zin: 'bij de Gruttopolder', 'bij het Wijde Meer'
+export const inZin = p => { const n = p.naam.replace(/^(De|Het|Kijkhut|Uiterwaard|Groeve|Haven|Eiland|Beekdal|Landgoed|Hunebedden|Eendenkooi|Camping) /, m => m.toLowerCase()), l = { wad: 'de', polder: 'de', heide: 'de', bos: 'het', haven: 'de', hunebed: 'de', eiland: 'het', oog: 'het' }[p.id]; return l ? l + ' ' + n : n; };
 // ───── kleuren per seizoen ─────
 const C = h => new THREE.Color(h);
 const KL = {
