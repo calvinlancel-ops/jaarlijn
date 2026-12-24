@@ -9,8 +9,9 @@ function gewichten(g, n, f, van = 0, tot = n) { const I = van ? g.attributes.ski
 // st: station per punt (0…8 lijf, -1 aan de kop) · deel: per punt 0 niets, 4 ondersnavel, 5 staart, 6/7 vleugel
 export function nekwegen(g, P, st, deel, bek, van, tot) {
   const pp = g.attributes.position, keel = (i, s) => { if (s < .7 || s > 4.6) return 0; const j = Math.min(6, Math.floor(s)), f = s - j, cx = mix(P[j][0], P[j + 1][0], f), cy = mix(P[j][1], P[j + 1][1], f), r = mix(P[j][3], P[j + 1][3], f), tx = P[j][0] - P[j + 1][0], ty = P[j][1] - P[j + 1][1], l = Math.hypot(tx, ty) || 1, o = ((pp.getX(i) - cx) * ty - (pp.getY(i) - cy) * tx) / l / r; return zw(-.1, .85, o) * zw(.7, 1.7, s) * (1 - zw(2, 4.6, s)) * .7; }; // voorkant van de keel
+  const lz = P.hals === 1 ? 1 : 0; // lange hals: de bocht achter de kop wordt over een langer stuk verdeeld
   gewichten(g, st.length, i => { const d = deel[i], s = st[i]; if (d) return [[d, 1]]; if (s < 0) return [[3, 1]]; if (s >= 9) return [[0, 1]];
-    const k = 1 - zw(2.7, 3.75, s), m = (1 - zw(3.5, 4.7, s)) * (1 - k), b = (1 - zw(4.2, 5.6, s)) * (1 - k - m), stt = zw(7.2, 8, s) * .85, r = 1 - k - m - b; const kl = keel ? keel(i, s) : 0; return [[3, k * (1 - kl)], [2, m * (1 - kl)], [1, b * (1 - kl)], [0, r * (1 - stt) * (1 - kl)], [5, r * stt], [8, kl]].filter(q => q[1] > .001); }, van, tot);
+    const k = 1 - zw(2.7 - .35 * lz, 3.75 + .35 * lz, s), m = (1 - zw(3.5, 4.7, s)) * (1 - k), b = (1 - zw(4.2, 5.6, s)) * (1 - k - m), stt = zw(7.2, 8, s) * .85, r = 1 - k - m - b; const kl = keel ? keel(i, s) : 0; return [[3, k * (1 - kl)], [2, m * (1 - kl)], [1, b * (1 - kl)], [0, r * (1 - stt) * (1 - kl)], [5, r * stt], [8, kl]].filter(q => q[1] > .001); }, van, tot);
   const B = [mix(P[5][0], P[4][0], .18) - .02, mix(P[5][1], P[4][1], .22)], M = [P[4][0], P[4][1]], K = [mix(P[3][0], P[2][0], .25), mix(P[3][1], P[2][1], .25) - P[3][3] * .25], T = [P[7][0] * .4 + P[8][0] * .6, P[7][1] * .4 + P[8][1] * .6 + P[8][2] * .3], F = P[5];
   return { piv: [[0, 0, 0], [...B, 0], [...M, 0], [...K, 0], [bek[0], bek[1], 0], [...T, 0], [F[0] - .03, F[1] + F[2] * .4, F[4] * .8], [F[0] - .03, F[1] + F[2] * .4, -F[4] * .8], [mix(P[2][0], P[3][0], .3), mix(P[2][1], P[3][1], .3), 0]], ouder: [-1, 0, 1, 2, 3, 0, 0, 0, 3], tip: bek.slice(2) };
 }
@@ -25,15 +26,15 @@ export function lijfmesh(geo, mat, rig, straal) { // een huid met eigen botten
 // Hoe ver moeten nek en kop buigen om met de snavelpunt op hoogte y te komen? Eén keer per soort uitgezocht
 export function bukhoek(rig, kantel, y) {
   const [, B, M, K] = rig.piv, T = rig.tip, tip = a => { const D = bukdelen(a, rig); let x = T[0], v = T[1]; for (const [p, h] of [[K, D[2]], [M, D[1]], [B, D[0]], [[0, 0], -kantel]]) { const c = Math.cos(h), s = Math.sin(h), X = x - p[0], Y = v - p[1]; x = p[0] + X * c - Y * s; v = p[1] + X * s + Y * c; } return v; };
-  let best = .4, e = 9; for (let a = 0; a < 2.9; a += .04) { const d = Math.abs(tip(a) - y); if (d < e - 1e-4) { e = d; best = a; } } return best;
+  let best = .4, e = 9; bukdelen(0, rig); for (let a = 0; a < mix(1.6, 2.9, rig.lang); a += .04) { const d = Math.abs(tip(a) - y); if (d < e - 1e-4) { e = d; best = a; } else if (e < .03) break; } return best; // de eerste hoek waarbij de snavel er is; verder door buigen hoeft niet, en een korte nek stopt voor de eigen borst
 }
 const bukdelen = (a, rig) => { const l = rig.lang ??= cl((Math.hypot(rig.piv[3][0] - rig.piv[1][0], rig.piv[3][1] - rig.piv[1][1]) - .13) / .25); return [-a * mix(.62, .8, l), -a * mix(.2, .42, l), a * mix(-.1, .3, l)]; };
 // m.draai kop opzij (rad, + is links) · op omhoog · scheef kop scheef · buk 0…1 · steek kop naar voren · bek 0…1 open · slaap 0…1 kop in de veren
 const O = {};
 export function nekstand(mesh, m, bukMax) {
   const B = mesh.B, R = mesh.rust, D = bukdelen(m.buk * bukMax, mesh.rig), s = m.kit?.ar.uil ? 0 : m.slaap ?? 0, k = 1 - s, l = mesh.rig.lang, d = m.draai * k, op = (m.op ?? 0) * k, st = m.steek * k, ad = m.adem ?? 0, S = m.slaapkant ?? 1, n = (m.nek ?? 0) * k * (1 - m.buk) * l; // n: nek ingetrokken in een S, zoals een rustende reiger
-  B[1].rotation.set(0, d * .12 + s * S * .55, D[0] * k + op * .12 + st * (l ? -.12 * l : 0) + s * mix(.18, .42, l) + ad * .01 + n * .75); B[2].rotation.set(0, d * .33 + s * S * mix(.95, 1.15, l), D[1] * k + op * .22 + st * .1 * l + s * mix(.05, -.5, l) - n * 1.75);
-  B[3].rotation.set((m.scheef ?? 0) * k - s * S * .12, d * .55 + s * S * 1.25, D[2] * k + op * .66 + st * .04 - s * mix(.25, .1, l) + n * 1.0); B[3].position.set(R[3].x + st * .042 - s * .03, R[3].y - st * .004 - s * mix(.03, .1, l), R[3].z); B[2].position.set(R[2].x + st * .014, R[2].y - s * mix(.02, .07, l), R[2].z);
+  B[1].rotation.set(0, d * .12 + s * S * mix(.55, .8, l), D[0] * k + op * .12 + st * (l ? -.12 * l : 0) + s * mix(.18, .42, l) + ad * .01 + n * .75); B[2].rotation.set(0, d * .33 + s * S * mix(.95, 1.3, l), D[1] * k + op * .22 + st * .1 * l + s * mix(.05, -.5, l) - n * 1.75);
+  B[3].rotation.set((m.scheef ?? 0) * k - s * S * .12, d * .55 + s * S * mix(1.25, .8, l), D[2] * k + op * .66 + st * .04 - s * mix(.25, .1, l) + n * 1.0); B[3].position.set(R[3].x + st * .042 - s * .03, R[3].y - st * .004 - s * mix(.03, .1, l), R[3].z); B[2].position.set(R[2].x + st * .014, R[2].y - s * mix(.02, .07, l), R[2].z);
   B[4].rotation.z = -(m.bek ?? 0) * .42; { const q = 1 + .3 * (m.keel ?? 0); B[8].scale.set(q, q, 1 + .22 * (m.keel ?? 0)); } B[5].rotation.set(m.stdraai ?? 0, m.stzij ?? 0, m.stwip ?? 0); const v = (m.vlwip ?? 0) + (m.naleg ?? 0) * .6; B[6].rotation.set(-v * .1, v * .1, v * .1); B[7].rotation.set(v * .1, -v * .1, v * .1); const dicht = 1 - .55 * zw(.35, .8, m.vlopen ?? 0), vk = m.vlkant ?? 0; B[6].scale.setScalar(vk < 0 ? 1 : dicht); B[7].scale.setScalar(vk > 0 ? 1 : dicht);
 }
 // Zet een voet neer: dx naar voren, dy omhoog, teen = hoe ver de tenen dichtknijpen, zak = hoeveel het lijf door de poten zakt
