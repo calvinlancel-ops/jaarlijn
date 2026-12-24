@@ -1,6 +1,6 @@
 // Limburgs beekdal: een beek die door de heuvels slingert, een steile mergelwand, vakwerkhuizen, een boomgaard en een wijngaard.
 import * as THREE from '../vendor/three.module.min.js';
-import { steenMat, plaat } from './groen.js';
+import { plaat, RELIEF, RELIEF_N, VUIL } from './groen.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 export const VIJVER = [1690, 1405, 30]; export const WAND = { x: 1915, z: 1725 };
 const P0 = [[2385, 2130], [2250, 2015], [2120, 1962], [2015, 1885], [1962, 1775], [1882, 1682], [1792, 1603], [1732, 1502], [1690, 1410]];
@@ -16,15 +16,27 @@ export function dalHoogte(x, z, h, fbm) { // h: hoogte zonder dal
   const steil = b.kant > 0 ? 0 : ss(105, 60, Math.hypot(x - WAND.x, z - WAND.z)), zacht = ss(20, 205, d + n * 50), recht = ss(22, 31, d) * .62 + ss(31, 150, d) * .38; let y = vloer + (top - vloer) * mix(zacht, recht, steil);
   y = mix(y, b.y - .8, ss(9.5, 4.6, b.d) * ss(24, 34, vd)); y = mix(y, -1.5, ss(VIJVER[2] + 4, VIJVER[2] - 8, vd)); return mix(h, y, W);
 }
-const mergel = () => { const m = steenMat('rots', 4.2, { vertexColors: true, side: THREE.DoubleSide }), oud = m.onBeforeCompile; m.onBeforeCompile = s => { oud(s); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '{ float l = dot(texture2D(map, vMapUv).rgb, vec3(.33)); diffuseColor.rgb = vColor * clamp(.85 + l * 3.2, .8, 1.7) * vec3(1.06, 1., .84); }'); }; m.customProgramCacheKey = () => 'mergel'; return m; };
+// Mergel zoals in een echte groeve: banken van wisselende dikte, vuursteen in rijen, scheuren die van boven naar beneden lopen, en groene aanslag waar water langs druipt
+const mergel = () => { const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: plaat('rots') }); m.onBeforeCompile = s => {
+  s.vertexShader = 'varying vec3 vP; varying vec3 vN2;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vP = position; vN2 = normal;');
+  s.fragmentShader = 'varying vec3 vP, vN2;\n#define RELIEF_K 90.\n' + VUIL + RELIEF + s.fragmentShader.replace('#include <map_fragment>', '').replace('#include <normal_fragment_maps>', RELIEF_N).replace('#include <color_fragment>', `{
+    float u = abs(vN2.x) > abs(vN2.z) ? vP.z : vP.x, w = vP.x * .8 + vP.z * .6, pl = smoothstep(.45, .7, abs(vN2.y)), op = smoothstep(.72, .93, abs(vN2.y)), sch = vP.y + (vn(vec2(w * .07, 3.)) - .5) * 2.2 + (vn(vec2(u * .5, vP.y * .7)) - .5) * .3;
+    float dik = sch * .82 + sin(sch * .9) * .55, laag = floor(dik), f = fract(dik), lh = vh(vec2(laag, 7.)); vec3 k = mix(vec3(.62, .54, .36), vec3(.86, .80, .62), lh) * (.86 + .28 * vn(vec2(u * 1.3, vP.y * 5.)));
+    float voeg = smoothstep(.0, .06, f) * smoothstep(1., .93, f), ks = mix(texture2D(map, vec2(u, vP.y) / 2.6).g, texture2D(map, vP.xz / 2.6).g, pl), kf = mix(texture2D(map, vec2(u, vP.y) / .7).g, texture2D(map, vP.xz / .7).g, pl); k *= .7 + ks * .9; k *= .82 + kf * .55; gH = ks * .10 + kf * .025 + voeg * .07 + lh * .05;
+    k *= mix(.5, 1., voeg); float si = step(.62, vh(vec2(laag, 3.))) * smoothstep(.16, .02, abs(f - .45) + (vn(vec2(u * 2.6, laag * 5.)) - .5) * .5); k = mix(k, vec3(.075, .075, .085) * (.7 + kf), si * .9); gH += si * .05;
+    float sr = abs(vn(vec2(u * .55 + sin(vP.y * .6) * .16, vP.y * .13)) - .5), sp = smoothstep(.022, .0, sr); float s2 = smoothstep(.03, .0, abs(vn(vec2(u * 1.7 + vP.y * .25, vP.y * .5 + 9.)) - .5)) * .5; k *= 1. - max(sp, s2) * .72; gH -= max(sp, s2) * .16;
+    float dr = smoothstep(.52, .8, vn(vec2(u * .8, vP.y * .06 + 4.))) * smoothstep(.3, .7, vn(vec2(u * 4., vP.y * .5))); k = mix(k, k * vec3(.45, .56, .30), dr * .75); k = mix(k, k * vec3(1.05, .74, .42), smoothstep(.6, .85, vn(vec2(u * .35 + 20., vP.y * .4))) * .5);
+    float kg = texture2D(map, vP.xz / 1.9).g; vec3 gr = vColor * (.45 + kg * .9) * (.8 + .4 * vn(vP.xz * .4)); diffuseColor.rgb = mix(k * vColor.b * 1.35, gr, max(op, step(vColor.b, .3))); gH *= 1. - op; }`); }; m.customProgramCacheKey = () => 'mergel2'; return m; };
 // ───── steile wand: laag op laag mergel met vuursteenbanden, richels en een grot ─────
 export function rotswand(W, lijn, grond, hash, noise) { // lijn: [x, z, nx, nz] langs de voet; n wijst de berg in
-  const p = [], c = [], ix = [], R = 13, uit = (i, j, y) => (noise(i * .33 + 9, y * .28) - .5) * 3.2 + (noise(i * 1.1, y * .9 + 5) - .5) * .9 + (Math.floor(y / 2.6) % 2) * .35; const K = new THREE.Color(); W.richels ??= [];
-  const rand = lijn.map(([x, z, nx, nz]) => grond(x + nx * 18, z + nz * 18) + .4), glad = i => { let s = 0, n = 0; for (let k = -4; k <= 4; k++) if (rand[i + k] !== undefined) { s += rand[i + k]; n++; } return s / n; };
-  lijn.forEach(([x, z, nx, nz], i) => { const y0 = grond(x, z) - 1.2, y1 = glad(i), eind = ss(0, 3, i) * ss(lijn.length - 1, lijn.length - 4, i), Y1 = mix(y0 + 1, Math.max(y0 + 1.5, y1), eind);
-    for (let j = 0; j <= R + 2; j++) { const t = Math.min(1, j / R), y = mix(y0, Y1, t), in_ = j > R ? (j - R) * 8.5 : uit(i, j, y) + t * 1.6, X = x + nx * (2 + in_), Z = z + nz * (2 + in_), yy = j > R ? Math.max(Y1 - .15, grond(X, Z) + (j === R + 2 ? -.4 : .1)) : y; p.push(X, yy, Z); const band = Math.abs(((y * .62 + noise(i * .2, 3) * 1.4) % 1.9) - .95) < .11 ? .5 : 1, v = (.82 + noise(i * .9, j * .9) * .3) * band; K.set(j > R ? '#8d9458' : noise(i * .4 + 3, j * .5) > .72 ? '#a9a878' : '#eadfb8'); c.push(K.r * v, K.g * v, K.b * v); if (i && j) { const a = i * (R + 3) + j; ix.push(a - R - 4, a - R - 3, a - 1, a - R - 3, a, a - 1); }
-      if (j > 3 && j < R && eind > .95 && Y1 - y0 > 8 && hash(i * 7, j * 3) < .16) W.richels.push(new THREE.Vector3(x + nx * (1.75 + in_), y + .02, z + nz * (1.75 + in_))); }
-    if (i % 2 === 0 && eind > .3) { const r = Math.atan2(nx, nz); W.rail(x + nx * 5.5, z + nz * 5.5, 2.8, 4.2, y0 - 3, Y1 + 2, r); } });
+  lijn = lijn.flatMap((e, i) => i ? [.5, 1].map(t => { const v = lijn[i - 1].map((a, k) => a + (e[k] - a) * t), l = Math.hypot(v[2], v[3]) || 1; return [v[0], v[1], v[2] / l, v[3] / l]; }) : [e]);
+  const p = [], c = [], ix = [], R = 34, bank = y => { const d = y * .5 + Math.sin(y * .55) * .5; return hash(Math.floor(d) + 40, 5) * 1.5 - ss(.8, 1, d % 1) * .5; }, uit = (i, j, y) => (noise(i * .17 + 9, y * .24) - .5) * 4.2 + (noise(i * .6, y * .9 + 5) - .5) * 1.3 + (noise(i * 1.3, y * 2.1) - .5) * .5 + bank(y + 30 + (noise(i * .09, 2) - .5) * 3); const K = new THREE.Color(); W.richels ??= [];
+  const rand = lijn.map(([x, z, nx, nz]) => grond(x + nx * 18, z + nz * 18) + .4), glad = i => { let s = 0, n = 0; for (let k = -8; k <= 8; k++) if (rand[i + k] !== undefined) { s += rand[i + k]; n++; } return s / n; };
+  lijn.forEach(([x, z, nx, nz], i) => { const y0 = grond(x, z) - 1.2, y1 = glad(i), eind = ss(0, 6, i) * ss(lijn.length - 1, lijn.length - 7, i), Y1 = mix(y0 + 1, Math.max(y0 + 1.5, y1), eind);
+    for (let j = 0; j <= R + 2; j++) { const t = Math.min(1, j / R), y = mix(y0, Y1, t), in_ = j > R ? (j - R) * 8.5 : uit(i, j, y) + t * 1.6, X = x + nx * (2 + in_), Z = z + nz * (2 + in_), yy = j > R ? Math.max(Y1 - .15, grond(X, Z) + (j === R + 2 ? -.4 : .1)) : y; p.push(X, yy, Z); const v = (.86 + noise(i * .45, j * .35) * .24) * (.72 + .28 * ss(0, .16, t)); K.set(j > R ? '#7d8a4c' : '#f4efe2'); c.push(K.r * v, K.g * v, K.b * v); if (i && j) { const a = i * (R + 3) + j; ix.push(a - R - 4, a - R - 3, a - 1, a - R - 3, a, a - 1); }
+      if (j > 3 && j < R && eind > .95 && Y1 - y0 > 8 && j % 3 === 0 && hash(i * 7, j * 3) < .12) W.richels.push(new THREE.Vector3(x + nx * (1.75 + in_), y + .02, z + nz * (1.75 + in_))); }
+    if (eind > .4 && i % 5 === 2 && Y1 - y0 > 4) (W.rotsvoet ??= []).push([x, z, nx, nz, y0 + 1.2, Y1]);
+    if (i % 4 === 0 && eind > .3) { const r = Math.atan2(nx, nz); W.rail(x + nx * 5.5, z + nz * 5.5, 2.8, 4.2, y0 - 3, Y1 + 2, r); } });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(p.length / 3 * 2), 2)); g.setIndex(ix); g.computeVertexNormals(); g.computeBoundingSphere(); const m = new THREE.Mesh(g, W.mRots ??= mergel()); m.castShadow = m.receiveShadow = true; W.ver(m, 1800); W.g.add(m); return m;
 }
 export function bouwDal(W, { grond, hash, noise, GROEVE, opWeg }) {
