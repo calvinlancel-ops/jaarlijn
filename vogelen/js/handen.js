@@ -28,7 +28,7 @@ export const DUUR = .3; export const bezig = () => op && t < 1 ? 1 : 0; // zolan
 G.op('gereedschap', g => { if (g === nu) return; const was = nu; nu = g; if (!klaar() || G.spel.titel) return; if (g !== 'oog') { if (was !== 'oog') return; wat = g; op = 1; t = 0; document.body.classList.add('til'); } else { wat = was; op = 0; t = 0; document.body.classList.remove('til'); } });
 export function boek(aan) { boekAan = aan ? 1 : 0; }
 export function stap(dt) {
-  if (!klaar()) return; const rust = uit.g === 'oog';
+  if (!klaar()) return; const rust = uit.g === 'oog'; if (!rust && t >= 1) boekT = zwT = lampT = 0; // door de kijker zie je je eigen handen niet
   if (t < 1) { t = Math.min(1, t + dt / DUUR); if (t >= 1) document.body.classList.remove('til'); }
   for (const k in BAAN) { const e = eens.get(k), aan = k === wat && t < 1; if (!aan) { if (e) e.visible = false; continue; } const g = H(k), [a, r, b] = BAAN[k], q = sm(op ? t : 1 - t); g.visible = true; g.position.set(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, a[2] + (b[2] - a[2]) * q); g.rotation.set(-r * (1 - q), 0, .12 * (1 - q)); }
   boekT = cl(boekT + (boekAan ? dt / .38 : -dt / .26)); { const e = eens.get('boek'); if (boekT > 0) { const g = H('boek'), q = sm(boekT); g.visible = true; g.position.set(0, -.5 + q * .34, -.42); g.rotation.set(.75 + (1 - q) * .5, 0, 0); } else if (e) e.visible = false; }
