@@ -240,7 +240,7 @@ class Vogel {
       if (this.wachtop) { this.wachtop -= dt; if (this.wachtop <= 0) { this.wachtop = 0; this.opvliegen(); return; } }
       if (d < 160) { if ((this.kijkT -= dt) < 0) { this.kijkT = rnd(.5, s.cm < 25 ? 1.9 : 3.6); if (!(this.dut > 0) && !this.eet) gedrag.gewoonte.kijk(this, d, stoort); } }
       m.lijf.rotation.z = 0; this.zitten(dt); if (s.id === 'roerdomp' && this.st === 'zit') { const w = d < 30 ? 1 : 0; this.paal = (this.paal ?? 0) + (w - (this.paal ?? 0)) * Math.min(1, dt * 1.2); if (w) { this.naar = null; this.wacht = Math.max(this.wacht, 1.5); m.draaiDoel = 0; m.pik(0); } m.lijf.rotation.z = this.paal * .85 + Math.sin(this.t * 1.1) * .03 * this.paal; } /* paalhouding: snavel omhoog, meewiegend met het riet */ if (this.st !== 'zit') { this.duw(); return; } if (d < 160) { this.gedrag(dt); gedrag.gewoonte.na(this, dt); m.leef(dt); }
-    } else if (this.st === 'vlieg') this.reizen(dt); else this.zweven(dt, d);
+    } else if (this.st === 'vlieg') (this.oz || this.streek) && gedrag.gewoonte.lucht(this, dt) || this.reizen(dt); else this.zweven(dt, d);
     this.duw();
   }
   zitten(dt) {
