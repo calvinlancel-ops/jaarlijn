@@ -1,9 +1,10 @@
 // Jouw dagen: wat je meemaakt wordt bijgehouden en als dagboek opgeschreven. En de lijst met alle berichten.
 import * as G from './game.js';
-import { GEBIED } from './world.js';
+import { GEBIED, inZin } from './world.js';
 const { P, PLEKKEN, BY_ID, SPECIES } = G, S = () => G.S;
 const EIGEN = /^(Turks|Canad|Europ|Cetti|Pallas|Temm|Ponti|Noords|Jan|Humes|Siber|Ross'|Azia|Mongo|Kasp|Swin|Radd|Stej|Dauri|Iber|Prov|Amer|Baird|Dougal|Bonap|Forst)/; // "wilde eend", maar "Turkse tortel"
 export const klein = s => s.split(' ').map(w => EIGEN.test(w) ? w : w.toLowerCase()).join(' '); const rij = L => L.length < 2 ? L[0] ?? '' : L.slice(0, -1).join(', ') + ' en ' + L.at(-1), keus = (d, n, L) => L[(d * 7 + n * 13) % L.length];
+const plekNaam = id => { const p = PLEKKEN.find(p => p.id === id); return p && inZin(p); };
 const naamVan = id => { const n = BY_ID[id]?.naam ?? ''; return n && klein(n); };
 export const nu = () => { const L = S().dagboek ??= []; let d = L.at(-1); if (d?.d !== S().dag) { d = { d: S().dag, u: +S().uur.toFixed(1), nw: [], pl: [], x: [], km: 0 }; L.push(d); if (L.length > 160) L.shift(); } return d; };
 const zin = (t, max = 6) => { const d = nu(); if (d.x.length < max && !d.x.includes(t)) d.x.push(t); };
@@ -12,7 +13,7 @@ G.op('foto', r => { if (!r.beter) return; const d = nu(); if (!d.f || r.ster >= 
 G.op('ring', v => zin(`Een ${naamVan(v.sp.id)} droeg een ring. ${v.ring.code} stond erop, uit ${v.ring.waar}.`));
 G.op('toren', t => zin(`${t.naam} beklommen. Wat een uitzicht.`)); G.op('regenboog', () => zin('Er stond een regenboog.'));
 G.op('trekeind', t => { if (t.n > 20) zin(`Een grote trekdag: ${t.n.toLocaleString('nl')} vogels geteld van ${Object.keys(t.S).length} soorten.`); });
-G.op('klus', (w, k) => { if (w === 'klaar') zin(`Klus gedaan: ${klein(k.titel)}.`); }); G.op('blad', id => { const p = PLEKKEN.find(q => q.id === id); if (p) zin(`Een bladzijde van Kees gevonden, bij ${p.naam}.`); });
+G.op('klus', (w, k) => { if (w === 'klaar') zin(`Klus gedaan: ${klein(k.titel)}.`); }); G.op('blad', id => { const p = PLEKKEN.find(q => q.id === id); if (p) zin(`Een bladzijde van Kees gevonden, bij ${inZin(p)}.`); });
 G.op('dagboek', t => zin(t, 9)); G.op('ontdekt', p => { const d = nu(); if (!(d.on ??= []).includes(p.id)) d.on.push(p.id); });
 let t = 0, lx = null, lz = 0; export function stap(dt) {
   if ((t -= dt) > 0) return; t = 1; const d = nu(); if (lx !== null) { const a = Math.hypot(P.x - lx, P.z - lz); if (a < 45) d.km += a; } lx = P.x; lz = P.z; if (G.weer.regen > .25) d.r = (d.r ?? 0) + 1; if (G.weer.mist > .45) d.m = (d.m ?? 0) + 1;
@@ -20,9 +21,9 @@ let t = 0, lx = null, lz = 0; export function stap(dt) {
 }
 const maand = d => (2 + Math.floor((d - 1) / 2)) % 12, datum = d => `${(d - 1) % 2 * 15 + 1} ${G.MAAND[maand(d)]}`, tijd = u => `${u | 0}.${String((u % 1) * 60 | 0).padStart(2, '0')}`;
 export function tekst(d) {
-  const k = d.d, Z = [], pl = d.pl.map(id => PLEKKEN.find(p => p.id === id)?.naam).filter(Boolean), gez = d.nw.filter(q => !q[1]), geh = d.nw.filter(q => q[1]), dg = d.u < 6 ? 'nog in het donker' : d.u < 9 ? 'vroeg' : d.u < 13 ? 'in de loop van de ochtend' : d.u < 18 ? 'pas ’s middags' : '’s avonds';
+  const k = d.d, Z = [], pl = d.pl.map(plekNaam).filter(Boolean), gez = d.nw.filter(q => !q[1]), geh = d.nw.filter(q => q[1]), dg = d.u < 6 ? 'nog in het donker' : d.u < 9 ? 'vroeg' : d.u < 13 ? 'in de loop van de ochtend' : d.u < 18 ? 'pas ’s middags' : '’s avonds';
   if (pl.length) Z.push(keus(k, 1, [`Vandaag naar ${rij(pl)}`, `Op pad bij ${rij(pl)}`, `Naar ${rij(pl)}`]) + `, ${dg} begonnen.`); else Z.push(`${dg[0].toUpperCase() + dg.slice(1)} op pad.`);
-  if (d.on?.length) { const O = d.on.map(id => PLEKKEN.find(p => p.id === id)?.naam).filter(Boolean); Z.push(O.length === pl.length ? 'Ik was er nog nooit geweest.' : `Voor het eerst bij ${rij(O)}.`); }
+  if (d.on?.length) { const O = d.on.map(plekNaam).filter(Boolean); Z.push(O.length === pl.length ? 'Ik was er nog nooit geweest.' : `Voor het eerst bij ${rij(O)}.`); }
   if ((d.r ?? 0) > 60) Z.push(keus(k, 2, ['Het regende flink.', 'Nat geworden.', 'Veel regen.'])); else if ((d.m ?? 0) > 60) Z.push(keus(k, 3, ['Mist, je zag geen hand voor ogen.', 'Alles zat in de mist.'])); if (d.km > 2500) Z.push(`Zo’n ${Math.round(d.km / 1000)} kilometer onderweg geweest.`);
   if (gez.length) { const w = GEBIED[gez[0][2]], N = gez.slice(0, 7).map(q => naamVan(q[0])); Z.push(gez.length === 1 ? keus(k, 4, [`Mijn eerste ${N[0]}!`, `Eindelijk een ${N[0]} gezien.`, `Een ${N[0]}. Nieuw voor mij.`]) : `${gez.length} nieuwe soorten: ${rij(gez.length > 7 ? [...N, 'nog ' + (gez.length - 7)] : N)}.`); const z = gez.map(q => BY_ID[q[0]]).filter(s => s?.z > 3); if (z.length) Z.push(`Zo’n ${naamVan(z[0].id)} zie je in Nederland bijna nooit. Mijn hart bonkte.`); else if (w && gez.length === 1) Z.push(`Hij zat in het gebied ${w.toLowerCase()}.`); }
   if (geh.length) Z.push(`Alleen gehoord: ${rij(geh.map(q => naamVan(q[0])))}.`); if (d.f && d.f[1] > 2) Z.push(d.f[1] === 5 ? `De foto van de ${naamVan(d.f[0])} is de mooiste die ik kan maken.` : `Een mooie foto gemaakt van een ${naamVan(d.f[0])}.`); Z.push(...d.x);
