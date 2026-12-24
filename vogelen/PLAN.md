@@ -39,7 +39,7 @@ C. **Nieuwe plekken**: bollenvelden (16), molen (17), steenfabriek (20), moerasb
 D. **Dorp en stad**: dag in het dorp (6), verkeer (7), erf (8), tuinen (25), borden (34), kamers (36), avondstad (37) KLAAR
 E. **Leven**: vaste plekjes (1), kolonie (2), sporen (3), ganzenslaapplaats (4), broedplekken (5), boten (9), klein leven (11), verrassingen (50), klanken (49) KLAAR
 F. **Bewegen**: kanoën (45), overal komen (46), wandelroutes (47) KLAAR
-G. **Detailslag op verzoek**: vogels, mensen, gebouwen en landschap: scherpere texturen, kloppende kleuren, meer kleine details
+G. **Detailslag op verzoek**: vogels, mensen, gebouwen en landschap: scherpere texturen, kloppende kleuren, meer kleine details KLAAR
 H. **Controle**
 
 Niet doen: 10, 18, 19, 22, 27, 40, 42, 43, 44, 48 (sport, sluis, bunkers, strand in de zomer, hoogwater, keuzes in de wereld, geschiedenis per plek, feestdagen, sagen, kaart invullen)
