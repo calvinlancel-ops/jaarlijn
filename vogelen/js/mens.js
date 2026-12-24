@@ -108,7 +108,8 @@ function kleed(i, o, pet) { const m = M[i], k = (o.jas || '') + '|' + (o.broek |
 export const mode = { koud: false, warm: false, regen: 0 };
 // hoe iemand loopt: kad = passen per seconde, arm/heup = zwaai, voor = voorover, op = verend, breed = wijdbeens, buig = altijd wat gebogen, knie = hoe ver de knie buigt
 export const GANG = { gewoon: {}, haast: { kad: 1.1, arm: 1.45, heup: .8, voor: .09, el: .35 }, slenter: { kad: .84, arm: .7, heup: 1.5, voor: -.035, breed: .012, zw: .03 }, stijf: { kad: 1.18, arm: .45, heup: .45, voor: .05, knie: .7, breed: .03 }, veer: { kad: .97, arm: 1.2, heup: 1.1, op: 1.8 }, sjok: { kad: .92, arm: .55, heup: .9, voor: .08, kop: .13 }, oud: { kad: 1.25, arm: .4, heup: .5, voor: .1, knie: .62, breed: .03, buig: .17, kop: .06 }, kind: { kad: 1, arm: 1.35, heup: 1.2, op: 1.7, el: .25 } };
-const REGEN = ['#d8a81e', '#2c4a6a', '#3a5a44', '#a83a30', '#4a4e54', '#d8a81e'], PLU = ['#23262b', '#2c3f63', '#7a2a30', '#2f5a44', '#23262b', '#b8862c'], MUTS = ['#7a2f2a', '#2f4a63', '#4a4a4a', '#8a7a50', '#3f5a48'], HAARK = [['#8a6238', '#d8d6d0', '#4a2e1c', '#1a1412', '#b8823a', '#8a4a20', '#a8a6a0', '#241712'], '#a8a49c', '#d0ccc6', '#a8602a', '#2a1c14', '#c89a58', '#5a3a24'];
+export const HAARK = [['#8a6238', '#d8d6d0', '#4a2e1c', '#1a1412', '#b8823a', '#8a4a20', '#a8a6a0', '#241712'], '#a8a49c', '#d0ccc6', '#a8602a', '#2a1c14', '#c89a58', '#5a3a24'];
+const REGEN = ['#d8a81e', '#2c4a6a', '#3a5a44', '#a83a30', '#4a4e54', '#d8a81e'], PLU = ['#23262b', '#2c3f63', '#7a2a30', '#2f5a44', '#23262b', '#b8862c'], MUTS = ['#7a2f2a', '#2f4a63', '#4a4a4a', '#8a7a50', '#3f5a48'];
  // muts in plaats van pet // weerkaatst licht in gezichten onder een pet
 // Je eigen arm: uit een mensmodel gesneden. Vingers naar -z, handrug omhoog, duim naar binnen; de vingers krommen zich om wat je vasthoudt
 export function arm(kant, o = {}) {

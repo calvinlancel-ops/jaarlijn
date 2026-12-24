@@ -5,7 +5,7 @@ const S = self.speechSynthesis, U = self.SpeechSynthesisUtterance; let stemmen =
 const laad = () => { try { stemmen = S?.getVoices().filter(v => /^nl/i.test(v.lang)) ?? []; } catch { stemmen = []; } }; laad(); try { S?.addEventListener?.('voiceschanged', laad); } catch { }
 const VROUW = /ellen|claire|femke|flo|lotte|fenna|colette|maartje|dena|google nederlands|female|shelley|sandy|grandma/i, MAN = /xander|frank|ruben|maarten|arnaud|\bmale|eddy|reed|rocko|grandpa/i;
 // v = vrouw; toon en tempo per persoon
-const WIE = { Riet: [1, .88, .92], Harm: [0, .74, .9], Samira: [1, 1.14, 1.04], Bram: [0, 1.18, 1.14], 'Ilse van Loon': [1, 1, 1], Winston: [0, .62, .87], Kees: [0, .84, .86], 'Evert Kramer': [0, .78, .9] };
+const WIE = { Riet: [1, .88, .92], Harm: [0, .74, .9], Samira: [1, 1.14, 1.04], Bram: [0, 1.18, 1.14], 'Ilse van Loon': [1, 1, 1], Winston: [0, .62, .87], Kees: [0, .84, .86], Jolanda: [1, 1.06, 1.08], Henk: [0, .8, 1.02], Vogelnieuws: [1, .96, 1.06], Beller: [0, 1.04, 1.06], Reclame: [0, 1.12, 1.18], 'Evert Kramer': [0, .78, .9] };
 const wie = (naam, nr) => WIE[naam] ?? [nr > 3 ? 1 : 0, .85 + [...naam].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) % 7 * .05 + .1, 1];
 // iPhone: de stem doet het pas als hij een keer na een tik begonnen is
 export function klaar() { if (!S || !U || !mag() || kapot > 1) return; laad(); try { const u = new U(' '); u.volume = 0; u.lang = 'nl-NL'; S.speak(u); } catch { } }

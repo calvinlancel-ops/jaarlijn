@@ -68,3 +68,6 @@ B. **Nieuwe plekken** (wereld-agent): Zeeuwse delta (15), doolhof van kreken (16
 C. **Weer, licht en beeld** (beeld-agent): mensen schuilen (14), ochtend na de storm (22), stromende mist (23), sporen in de sneeuw (24), licht dat weerkaatst (27), scherpere ondergrond (29), filmgezichten (30), druppels op glas (31), vallende bladeren (34)
 D. **Speler en spel** (hoofdspoor): camera achter je (8), eigen vogelaar (9), nestcamera (5), slow motion (33), eigen natuurgebied (38), naam intypen (40), foto's bewaren (44), autoradio (46), vloeiend beeld (32)
 E. **Samenvoegen en controle**
+
+## Daarna: detailronde (gevraagd tijdens ronde zes)
+"Als je klaar bent met deze runs dan graag nog 1x extra details toevoegen aan alles, gebouwen, vogels etc, gewoon meer pixels en details die ze nu nog niet hebben." Dus na ronde zes: vogels, gebouwen, mensen, dieren, voertuigen en landschap, met fijnere texturen en kleine onderdelen die er nog niet zijn.

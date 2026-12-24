@@ -1,0 +1,55 @@
+// Jezelf: je eigen vogelaar, van achteren te zien, met gezicht en kleren die je zelf kiest. In de paskamer draait de camera om je heen, en een selfie kan ook.
+import * as THREE from '../vendor/three.module.min.js';
+import * as G from './game.js';
+import { Mens, klaar } from './mens.js';
+import { grond, loopHoogte, peil, nat } from './world.js';
+const { P, uit, cam, scene, spel, haak } = G, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = x => { x = cl(x); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t, hoek = a => Math.atan2(Math.sin(a), Math.cos(a));
+// ───── wat je kunt kiezen ─────
+export const KEUS = {
+  nr: [['0', 'Man, 40'], ['1', 'Man, 65'], ['2', 'Man, 25'], ['3', 'Man, 35'], ['4', 'Vrouw, 25'], ['5', 'Vrouw, 40'], ['6', 'Vrouw, 65'], ['7', 'Vrouw, 35']],
+  huid: [0, 1, 2, 3], haar: [0, 1, 2, 3, 4, 5, 6],
+  jas: ['#4c5a40', '#59654e', '#2f4a63', '#7d4a45', '#c8a03c', '#c8501e', '#3a3e44', '#6a5a40', '#4a7a78', '#70586a'], broek: ['#5e5a4a', '#3a4048', '#4a5a74', '#6a5a44', '#2e3234'],
+  pet: [null, '#4c5a40', '#8a7a58', '#2c3a50', '#7a2f2a', '#e6e0d0'], tas: [0, '#4a4634', '#2c3f58', '#7a3a2a', '#3a3e42'], bril: [0, 1], baard: [0, 1, 2, 3, 4], sjaal: [0, '#7a2f2a', '#2f4a63', '#8a7a50'] };
+const BASIS = { nr: 2, huid: 0, haar: 0, jas: '#4c5a40', broek: '#5e5a4a', pet: null, tas: '#4a4634', bril: 0, baard: 0, sjaal: 0 };
+export const ik = () => { const o = G.S.ik; return { ...BASIS, ...(o && typeof o === 'object' ? o : {}) }; };
+export const kleding = () => { const o = ik(), n = cl(+o.nr | 0, 0, 7); return { vast: 'ik', nr: n, huid: o.huid, haar: o.haar, jas: o.jas, broek: o.broek, pet: o.pet, tas: o.tas, bril: o.bril ? 1 : 0, baard: n < 4 ? o.baard : 0, sjaal: o.sjaal, schouder: 0, kijker: 1, maat: n > 3 ? .97 : 1.01, gang: n === 1 || n === 6 ? 'stijf' : 'gewoon' }; };
+export function zet(k, w) { G.S.ik = { ...ik(), [k]: w }; vers = true; }
+export function maak() { const m = new Mens(kleding()); m.kanPlu = false; return m; }
+// ───── houdingen die een voorbijganger niet heeft ─────
+function kijkerPlek(m, k) { // de kijker hangt om je nek of zit voor je ogen
+  if (!m.kk) return; const I = m.m.I, H = m.punt('hoofd').clone().add(V(0, m.m.kop[I.og_l].y - m.m.kop[I.hoofd].y, m.m.kop[I.og_l].z - m.m.kop[I.hoofd].z + .1).applyQuaternion(m.wereld[I.hoofd])), B = m.punt('borst').clone().add(V(0, -.07, m.m.borstdik ?? .16).applyQuaternion(m.wereld[I.borst])); m.kk.position.lerpVectors(B, H, k); m.kk.quaternion.slerpQuaternions(m.wereld[I.borst], m.wereld[I.hoofd], k); m.kk.rotateX((1 - k) * 1.25); m.riem?.forEach(q => { q.visible = false; }); }
+function hurk(m, dt, v) { // gehurkt, of zo langzaam vooruit
+  m.sn += (v - m.sn) * Math.min(1, dt * 6); m.f = (m.f + dt * m.sn * .62) % 1; if (!m.detail(dt)) return; const g = cl(m.sn * 1.4), w = m.f * 6.28318, h = mix(.44, .56, g), t = m.t; m.vast = new Uint8Array(23); m.bot[0].position.set(0, h + Math.sin(w * 2) * .012 * g, -.1); m.stand('heup', .3, Math.sin(w) * .08 * g, 0); m.stand('rug', .46, 0, 0); m.stand('borst', .5 + Math.sin(t * 1.4) * .008, 0, 0); m.stand('nek', .28, 0, 0); m.stand('hoofd', cl(.02 - P.pitch, -.5, .6), .16 * Math.sin(t * .4) * (1 - g), 0);
+  for (const s of 'lr') { const k = s === 'l' ? 1 : -1, p = w + (s === 'l' ? 0 : Math.PI), z = Math.cos(p) * .24 * g + (1 - g) * (s === 'l' ? .17 : -.12), op = Math.max(0, -Math.sin(p)) * .1 * g; m.reik(s, 1, V(k * .13, m.m.zool + .02 + op + (s === 'r' ? (1 - g) * .06 : 0), z), V(k * .34, .35, 1)); m.stand('vo_' + s, s === 'r' ? .55 * (1 - g) : 0, k * .14, 0); m.stand('sl_' + s, 0, 0, 0); m.reik(s, 0, V(k * .11, h + .33, .34), V(k * .8, -1, -.3)); }
+  m.gezicht(0, g); m.klaarmaken(); kijkerPlek(m, .12); }
+function lig(m, dt, v) { // plat op je buik, op je ellebogen
+  m.sn += (v - m.sn) * Math.min(1, dt * 5); m.f = (m.f + dt * m.sn * .9) % 1; if (!m.detail(dt)) return; const w = m.f * 6.28318, g = cl(m.sn * 2), t = m.t; m.vast = new Uint8Array(23); m.bot[0].position.set(0, .95, 0); m.stand('heup', -.06, 0, Math.sin(w) * .05 * g); m.stand('rug', -.22, 0, 0); m.stand('borst', -.42, 0, 0); m.stand('nek', -.78, 0, 0); m.stand('hoofd', -1.22, .2 * Math.sin(t * .35) * (1 - g), 0);
+  for (const s of 'lr') { const k = s === 'l' ? 1 : -1, z = Math.sin(w) * k * .5 + .5, trek = g * z; m.reik(s, 1, V(k * (.15 + trek * .16), .07 + trek * .24, -.03), V(k, 0, -.25)); m.stand('vo_' + s, 1.35, k * .2, 0); m.stand('sl_' + s, 0, 0, 0); m.reik(s, 0, V(k * .1, 1.52 + (g ? Math.sin(w) * k * .1 * g : 0), .3), V(k * .7, -.35, .7)); }
+  m.gezicht(0, 0); m.klaarmaken(); kijkerPlek(m, .3); }
+function rijden(m, dt, soort, stuur) { // achter het stuur, op de scooter of met de peddel
+  if (!m.detail(dt)) return; const t = m.t, H = { auto: .42, jeep: .46, scooter: .62, kano: .2 }[soort] ?? .45; m.vast = new Uint8Array(23); m.bot[0].position.set(0, H, 0); m.stand('heup', soort === 'scooter' ? .04 : -.16, 0, 0); m.stand('rug', soort === 'kano' ? .12 : -.02, 0, 0); m.stand('borst', .04 + Math.sin(t * 1.4) * .006, soort === 'kano' ? stuur : 0, 0); m.stand('nek', .02, 0, 0); m.stand('hoofd', 0, cl(-stuur * .5, -.4, .4) + .08 * Math.sin(t * .4), 0);
+  for (const s of 'lr') { const k = s === 'l' ? 1 : -1, vz = { auto: [.12, .12, .62], jeep: [.12, .1, .6], scooter: [.13, .24, .34], kano: [.11, .1, .78] }[soort] ?? [.12, .1, .6]; m.reik(s, 1, V(k * vz[0], vz[1] + m.m.zool, vz[2]), V(k * .16, 1, .35)); m.stand('vo_' + s, soort === 'scooter' ? 0 : -.35, 0, 0); m.stand('sl_' + s, 0, 0, 0); const h = soort === 'scooter' ? V(k * .31, H + .4, .42 + k * stuur * .1) : soort === 'kano' ? V(k * .3 + stuur * .2, H + .36 + k * stuur * .25, .42) : V(k * .19 * Math.cos(stuur) , H + .42 + k * .19 * Math.sin(stuur), .46); m.reik(s, 0, h, V(k * .8, -.8, -.4)); }
+  m.gezicht(0, 0); m.klaarmaken(); kijkerPlek(m, 0); }
+// ───── jij in de wereld ─────
+let m = null, vers = false, bh = 0, zichtbaar = false, pas = null, wisselT = 0; export const lijf = () => m;
+function nieuw() { const oud = m; if (oud) { oud.removeFromParent(); oud.vel.skeleton?.dispose?.(); } m = maak(); m.rotation.y = bh; scene.add(m); m.visible = false; vers = false; }
+const hut = () => !!G.W.binnen.nu || Math.abs(P.x - 150) < 3.2 && Math.abs(P.z + 262) < 2.4; // binnen is er geen plek voor een camera achter je
+export const buiten = () => G.S.opties.buiten && uit.g === 'oog' && !spel.film && !spel.titel && !P.voertuig && !P.zit && !P.boekOpen && !hut() && !haak.lijfFilm?.();
+export const afstand = () => P.laag === 2 ? 2.7 : P.laag ? 2.5 : P.fiets ? 4.1 : 3; // hoe ver de camera achter je hangt
+export function stap(dt) {
+  if (!klaar() || spel.titel) return; const v = P.voertuig, zien = (P.cam > .7 || pas || P.selfie) && !spel.film && uit.g !== 'warmte'; if (!zien) { if (m) m.visible = false; zichtbaar = false; return; } if (!m || vers) nieuw(); const eerst = !zichtbaar; zichtbaar = true;
+  if (v) { const s = Math.sin(v.h), c = Math.cos(v.h), [ox, , oz] = v.zit; bh = v.h; if (v.type === 'boot') { const bz = oz + .3; m.position.set(P.x + c * ox + s * bz, v.m.position.y + .12, P.z - s * ox + c * bz); m.rotation.set(0, v.h, 0); m.grijp = { l: [.2, 1.02, .4, 1], r: [-.2, 1.02, .4, 1] }; m.loop(dt, 0); } else { const y = { auto: .16, jeep: .3, scooter: .14, kano: -.02 }[v.type] ?? .2; m.grijp = null; m.position.set(P.x + c * ox + s * (oz + .05), v.m.position.y + y, P.z - s * ox + c * (oz + .05)); m.rotation.set(v.m.rotation.x, v.h, v.m.rotation.z); rijden(m, dt, v.type, v.type === 'kano' ? Math.sin((v.pt = (v.pt ?? 0) + dt * (Math.abs(G.invoer.y) > .1 ? 3.9 : .4))) * .5 : -v.st * 1.2); } m.visible = true; return; }
+  m.grijp = null; const sn = Math.hypot(P.vx, P.vz), wil = pas ? pas.h : P.selfie ? P.yaw : P.fiets || P.laag === 2 ? P.yaw : sn > .35 && P.snel > .15 ? Math.atan2(-P.vx, -P.vz) : spel.praat ? P.yaw : Math.abs(hoek(P.yaw - bh)) > 1.75 ? P.yaw : bh; bh += eerst ? hoek(wil - bh) : hoek(wil - bh) * (1 - Math.exp(-dt * (sn > .35 ? 9 : 5))); const y = P.gy ?? grond(P.x, P.z);
+  m.position.set(P.x, y, P.z); m.rotation.set(0, bh, 0); if (P.laag === 2 && !pas) { const s = Math.sin(bh), c = Math.cos(bh), L = 1.5, x1 = P.x + s * L, z1 = P.z + c * L, y1 = Math.max(loopHoogte(x1, z1), y - .5); m.position.set(x1, y1 + .17, z1); m.rotation.set(-1.5708 + Math.atan2(y - y1, L), bh, 0); lig(m, dt, P.snel); } else if (P.laag && !pas) hurk(m, dt, P.snel); else if (P.fiets) { m.position.x -= Math.sin(bh) * .34; m.position.z -= Math.cos(bh) * .34; m.rotation.z = P.kf ?? 0; m.fiets(dt, P.snel); } else { m.kijkt = false; if (P.selfie) { const k = .5; m.grijp = { r: [-.2 * k - .12, 1.5, .52, 1] }; } m.riem?.forEach(q => { q.visible = true; }); m.gz = 0; m.loop(dt, pas ? 0 : P.snel); if (nat(P.x, P.z)) m.position.y = Math.max(y, peil(P.x, P.z) - .75); }
+  // te dicht op de camera: dan zou je alleen een achterhoofd zien
+  const dx = cam.position.x - P.x, dz = cam.position.z - P.z, dy = cam.position.y - (y + 1.5); m.visible = pas || P.selfie ? true : dx * dx + dz * dz + dy * dy > .55;
+}
+// ───── camera's ─────
+let pasT = 0; function pasCam() { // paskamer: rustig om je heen
+  if (!pas) return; const nu = performance.now(), dt = Math.min(.06, (nu - pasT) / 1000); pasT = nu; pas.t += dt; pas.d += (pas.wd - pas.d) * Math.min(1, dt * 5); pas.o += (pas.wo - pas.o) * Math.min(1, dt * 6); const h = pas.h + pas.o, s = Math.sin(h), c = Math.cos(h), y = (P.gy ?? grond(P.x, P.z)), my = mix(1.52, .98, cl((pas.d - 1) / 2)), smal = innerWidth > 900, zij = smal ? pas.d * .34 : 0; const x = P.x - s * pas.d - c * -zij * 1, z = P.z - c * pas.d + s * -zij * 1; cam.fov = smal ? 34 : 44; cam.near = .1; cam.position.set(x, Math.max(y + my + .08, grond(x, z) + .3), z); cam.lookAt(P.x + c * zij, y + my - (smal ? 0 : pas.d * .16), P.z - s * zij); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
+export function selfieCam() { const s = Math.sin(P.yaw), c = Math.cos(P.yaw), D = .98, y = (P.gy ?? 0) + 1.66; cam.position.set(P.x - s * D + c * .24, y + .06 - P.pitch * .25, P.z - c * D - s * .24); cam.rotation.set(cl(P.pitch * .5 - .03, -.4, .4), P.yaw + Math.PI + .16, 0); cam.fov = 58; cam.near = .1; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
+export function open() { pas = { h: P.yaw, o: .35, wo: .35, d: 2.9, wd: 2.9, t: 0 }; spel.camera = pasCam; const vr = [0, .8, -.8, 1.6, -1.6, 2.4, -2.4, 3.14]; for (const a of vr) { const h = P.yaw + a, p0 = V(P.x, (P.gy ?? 0) + 1.4, P.z); if (G.W.vrij(p0, V(P.x - Math.sin(h) * 3.4, p0.y, P.z - Math.cos(h) * 3.4)) > .95) { pas.h = h; break; } } bh = pas.h; }
+export function dicht() { pas = null; spel.camera = null; if (m) m.visible = false; G.bewaar(); }
+export const draai = d => { if (pas) pas.wo += d; }, dichterbij = d => { if (pas) pas.wd = d; }, naar = o => { if (pas) { const e = hoek(o - pas.wo); if (Math.abs(e) > .9) pas.wo += e; } }, zoom = d => { if (pas) pas.wd = cl(pas.wd + d, 1.05, 3.6); };
+haak.selfie = selfieCam; haak.zelf = stap; haak.achterMij = () => buiten() ? afstand() : 0;
+export const test = { get m() { return m; }, get pas() { return pas; } };

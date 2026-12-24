@@ -29,6 +29,8 @@ export function editie() {
   const d = G.S.dag, J = jouw(), vers = J.filter(q => q.d >= d - 4), hoofd = [...vers].sort((a, b) => (b.n ? 3.5 : BY_ID[b.id].z) - (a.n ? 3.5 : BY_ID[a.id].z) || b.d - a.d)[0] ?? null, v = G.S.verhaal ?? {}, k = v.k ?? {}, h = Math.min(6, Math.max(1, v.h ?? 1)), keus = KEUS.find(q => q[0](k)), A = anderen(d, 4), verhaal = keus && d % 2 ? keus.slice(1) : VERHAAL[h - 1];
   return { nr: 4100 + d, d, datum: G.datum(), hoofd, J: J.filter(q => q !== hoofd).slice(0, 3), A, verhaal, weer: weerbericht() };
 }
+// hetzelfde nieuws, maar dan voorgelezen op de autoradio
+export function radio() { const E = editie(), s = E.hoofd && BY_ID[E.hoofd.id], w = E.weer[0], w2 = E.weer[1], n = 'Vogelnieuws', L = SPECIES.filter(q => q.z < 3 && inMaand(q, G.maand()) && q.d.weet), v = uit(L, G.S.dag, Math.floor(G.S.uur)), r = [[n, `Het vogelnieuws van ${E.datum}.`], s ? [n, `${kop1(E.hoofd, s)}.`] : [n, `${E.verhaal[0]}.`]]; for (const q of E.A.slice(0, 3)) r.push([n, `${q.n > 1 ? `${q.n} keer ${kl(q.s)}` : `Een ${kl(q.s)}`} bij ${inZin(q.p)}, gemeld door ${q.wie}.`]); if (v) r.push([n, `Vandaag extra aandacht voor de ${kl(v)}. ${v.d.weet}`]); r.push([n, `Het weer. Vandaag ${w[1]}, met ${w[2]}. Morgen ${w2[1]}.`]); return r; }
 const stand = () => { const d = G.S.dag, r = MENSEN.slice(0, 5).map((n, i) => [n, 38 + i * 9 + Math.floor((d % 24) * (4.2 + i * .7) + Math.min(9, d / 24) * 22)]); r.push(['Bram', 74 + Math.floor((d % 24) * 5.5 + Math.min(9, d / 24) * 26)]); r.push(['Jij', G.aantal()]); return r.sort((a, b) => b[1] - a[1]); };
 
 // ───── de voorpagina en het prikbord als plaat in de wereld ─────

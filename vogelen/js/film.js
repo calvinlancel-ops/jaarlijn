@@ -4,6 +4,7 @@ import * as muziek from './muziek.js';
 import * as stem from './stem.js';
 import { grond, vloer, PLEKKEN } from './world.js';
 import * as V from './verhaal.js';
+import { kleding } from './zelf.js';
 import { Mens } from './mens.js';
 import { SFEER } from './nabewerk.js';
 import { EVERT } from './kees.js';
@@ -28,7 +29,7 @@ const punt = ([x, y, z]) => [x, Math.max(vloer(x, z), .1) + y, z], dagVan = m =>
 const UIT = { riet: { nr: 6 }, harm: { nr: 0, jas: '#4c5a40', pet: '#3a5a34' }, samira: { nr: 7, jas: '#2f4a3a', kijker: 1 }, bram: { nr: 2, jas: '#c8501e', kijker: 1 }, kees: { nr: 1, jas: '#5a5a3c', pet: '#4c4a3a' }, jong: { vast: 'kees', nr: 1, haar: 1, jas: '#5a5a3c', pet: '#4c4a3a', sjaal: '#7a2f2a' } };
 // een acteur: staat er al iemand uit het verhaal, dan blijft die zolang even weg
 function speler(id, x, z, kijk, o = {}) {
-  const echt = V.personen.get(id); if (echt) echt.m.visible = echt.s.visible = false; const m = new Mens(id === 'evert' ? EVERT : { vast: id, tas: 0, schouder: 0, ...UIT[id] }); let h = kijk, v = 0, T = 0; m.position.set(x, vloer(x, z), z); m.rotation.y = h + Math.PI; G.scene.add(m);
+  const echt = V.personen.get(id); if (echt) echt.m.visible = echt.s.visible = false; const m = new Mens(id === 'ik' ? kleding() : id === 'evert' ? EVERT : { vast: id, tas: 0, schouder: 0, ...UIT[id] }); let h = kijk, v = 0, T = 0; m.position.set(x, vloer(x, z), z); m.rotation.y = h + Math.PI; G.scene.add(m);
   return { m, stap(dt) { T += dt; const [nv, nh] = o.loop?.(T) ?? [0, h]; v = nv; h = nh; m.kijkt = !!o.kijkt?.(T); x += Math.sin(h) * v * dt; z += Math.cos(h) * v * dt; const e = h + Math.PI - m.rotation.y; m.rotation.y += Math.atan2(Math.sin(e), Math.cos(e)) * Math.min(1, dt * 4); m.position.set(x, vloer(x, z), z); m.loop(dt, v); }, weg() { m.removeFromParent(); if (echt) echt.m.visible = true; } };
 }
 const samen = (...L) => ({ stap(dt) { for (const a of L) a.stap?.(dt); }, weg() { for (const a of L) a.weg(); } });
@@ -39,18 +40,18 @@ const SCENE = {
     { d: 5.5, uur: 7.2, weer: { bew: .2, mist: .25, wind: .1 }, van: [[152.6, 1.5, -211], [151.8, 1.6, -214.5]], naar: [[150.6, 1.5, -219], [150.2, 1.5, -224]], opzet: () => speler('riet', 150.4, -219, Math.PI) },
     { d: 7, uur: 18.6, weer: { bew: .35, wind: .4 }, van: [[x - sx * 5.5 + sz * 2, 2, z - sz * 5.5 - sx * 2], [x - sx * 3.6 + sz * 1.6, 1.8, z - sz * 3.6 - sx * 1.6]], naar: [[x + sx * 6, 1.6, z + sz * 6], [x + sx * 5, 1.6, z + sz * 5]], opzet: () => speler('evert', x, z, hz, { kijkt: t => t < 4.4, loop: t => t > 5 ? [1.2, hz + 1.7] : [0, hz] }) }]; },
   3: () => { const a = V.mensPlek('samira', 'duin'), b = V.mensPlek('harm', 'polder'); return [
-    { d: 6, uur: 19.4, maand: 5, weer: { bew: .2, wind: .3 }, van: [[a.x + 5, 1.5, a.z + 2], [a.x + 3.6, 1.6, a.z + 3.6]], naar: [[a.x, 1.45, a.z], [a.x - .3, 1.5, a.z]], opzet: () => speler('samira', a.x, a.z, .3, { kijkt: t => t > 1.4 && t < 4.2 }) },
+    { d: 6, uur: 19.4, maand: 5, weer: { bew: .2, wind: .3 }, van: [[a.x + 5, 1.5, a.z + 2], [a.x + 3.6, 1.6, a.z + 3.6]], naar: [[a.x, 1.45, a.z], [a.x - .3, 1.5, a.z]], opzet: () => samen(speler('samira', a.x, a.z, .3, { kijkt: t => t > 1.4 && t < 4.2 }), speler('ik', a.x - 1, a.z + .3, .45, { kijkt: t => t > 2.1 })) },
     { d: 7, uur: 6.3, maand: 6, weer: { bew: .3, mist: .3, wind: .15 }, van: [[b.x - 2.6, 1.1, b.z + 5.6], [b.x - 4.2, 1.9, b.z + 4.4]], naar: [[b.x, 1.3, b.z], [b.x + .6, 1.4, b.z - 2]], opzet: () => speler('harm', b.x, b.z, Math.PI, { loop: t => t > 3 ? [.9, Math.PI - .4] : [0, Math.PI] }) }]; },
   4: () => { const p = plek('polder'), b = V.mensPlek('bram', 'heide'); return [
     { d: 6.5, uur: 18.7, maand: 9, weer: { bew: .4, wind: .3 }, van: [[p.x, 2, p.z + 8], [p.x + 2, 2.2, p.z + 6]], naar: [[p.x - 24, 13, p.z - 26], [p.x + 26, 15, p.z - 30]], opzet: () => { const L = []; for (let i = 0; i < 11; i++) { const k = (i % 2 ? 1 : -1) * Math.ceil(i / 2), q = vogel('grauwe-gans', p.x - 46 - Math.abs(k) * 2.6, 24 + (i % 3) * .5, p.z - 30 + k * 2.2, 'lucht'); if (q.v) { q.v.vlucht(new THREE.Vector3(p.x + 300, 26, p.z - 30), 'lucht'); q.v.trek = new THREE.Vector3(1, 0, 0); q.v.kop = 0; q.v.vel.set(13, 0, 0); L.push(q); } } return samen(...L); } },
-    { d: 6.5, uur: 8.2, maand: 9, weer: { bew: .5, mist: .2, wind: .3 }, van: [[b.x + 4.4, 1.2, b.z + 2.2], [b.x + 2.8, 1.5, b.z + 2.4]], naar: [[b.x, 1.6, b.z], [b.x, 1.65, b.z]], opzet: () => speler('bram', b.x, b.z, .9, { kijkt: t => t < 3.6 }) }]; },
+    { d: 6.5, uur: 8.2, maand: 9, weer: { bew: .5, mist: .2, wind: .3 }, van: [[b.x + 4.4, 1.2, b.z + 2.2], [b.x + 2.8, 1.5, b.z + 2.4]], naar: [[b.x, 1.6, b.z], [b.x, 1.65, b.z]], opzet: () => samen(speler('bram', b.x, b.z, .9, { kijkt: t => t < 3.6 }), speler('ik', b.x - .5, b.z + 1, 1, { kijkt: t => t > 1.2 && t < 5 })) }]; },
   5: () => { const u = V.uilPlek(), h = Math.atan2(-240 - u.x, -1690 - u.z), sx = Math.sin(h), sz = Math.cos(h), kop = Math.atan2(-sz, sx), sn = { bew: .8, sneeuw: .35, wit: 1, wind: .3 }, x0 = u.x + sx * 24, z0 = u.z + sz * 24, uil = () => { V.zetPaal(u, true); return vogel('sneeuwuil', u.x, grond(u.x, u.z) + 1.42, u.z, 'paal', kop); }; return [
     { d: 6, uur: 13, maand: 1, oud: 1, weer: sn, van: [[x0 + sx * 6 + sz * 2.4, 1.7, z0 + sz * 6 - sx * 2.4], [x0 + sx * 3 + sz * 1.6, 1.9, z0 + sz * 3 - sx * 1.6]], naar: [[u.x, 2, u.z], [u.x, 2.2, u.z]], opzet: () => samen(uil(), speler('jong', x0 + sx * 3, z0 + sz * 3, h + Math.PI, { loop: t => t < 4.4 ? [.75, h + Math.PI] : [0, h + Math.PI] })) },
     { d: 6, uur: 13.1, maand: 1, oud: 1, weer: sn, van: [[u.x + sx * 5 + sz * 1.4, 2, u.z + sz * 5 - sx * 1.4], [u.x + sx * 3.2 + sz * .5, 1.85, u.z + sz * 3.2 - sx * .5]], naar: [[u.x, 1.75, u.z], [u.x, 1.75, u.z]], opzet: uil },
     { d: 6.5, uur: 13.2, maand: 1, oud: 1, weer: sn, van: [[u.x - sx * 3 + sz * 2, 2.6, u.z - sz * 3 - sx * 2], [u.x - sx * 7 + sz * 4, 5, u.z - sz * 7 - sx * 4]], naar: [[u.x + sx * 14, 1, u.z + sz * 14], [u.x + sx * 14, 1, u.z + sz * 14]], opzet: () => samen(uil(), speler('jong', u.x + sx * 13, u.z + sz * 13, h + Math.PI)) }]; },
   6: () => [
-    { d: 6, uur: 6.6, maand: 5, weer: { mist: .35, wind: .05 }, van: [[152.4, 1.7, -211], [151.6, 1.6, -214]], naar: [[150, 1.45, -221], [150, 1.45, -222]], opzet: () => samen(speler('kees', 149.6, -221, Math.PI), speler('riet', 150.6, -221.2, Math.PI)) },
-    { d: 7, uur: 7, maand: 5, weer: { bew: .15, wind: .1 }, van: [[151, 2.4, -209], [153, 11, -186]], naar: [[150, 1.4, -226], [150, 2, -262]], opzet: () => samen(speler('kees', 149.6, -221, Math.PI), speler('riet', 150.6, -221.2, Math.PI)) }],
+    { d: 6, uur: 6.6, maand: 5, weer: { mist: .35, wind: .05 }, van: [[152.4, 1.7, -211], [151.6, 1.6, -214]], naar: [[150, 1.45, -221], [150, 1.45, -222]], opzet: () => samen(speler('kees', 149.6, -221, Math.PI), speler('riet', 150.6, -221.2, Math.PI), speler('ik', 151.5, -220.8, Math.PI)) },
+    { d: 7, uur: 7, maand: 5, weer: { bew: .15, wind: .1 }, van: [[151, 2.4, -209], [153, 11, -186]], naar: [[150, 1.4, -226], [150, 2, -262]], opzet: () => samen(speler('kees', 149.6, -221, Math.PI), speler('riet', 150.6, -221.2, Math.PI), speler('ik', 151.5, -220.8, Math.PI)) }],
   licht: () => { const y = vloer(150, -262) + 1.7; return [
     { d: 4.5, uur: 22.2, maand: 6, weer: { mist: .3, wind: .1 }, van: [[156, 1.5, -238], [154, 1.6, -241]], naar: [[150, 2, -258], [150, 2, -259]], opzet: () => gloed(150, y, -261, 3), tekst: 'Er brandt licht in de hut.' },
     { d: 5.5, uur: 22.3, maand: 6, weer: { mist: .3, wind: .1 }, van: [[152.6, 1.5, -229], [152, 1.5, -227]], naar: [[150, 1.5, -240], [149.8, 1.5, -233]], opzet: () => samen(gloed(150, y, -261, 1.6), speler('evert', 150, -246, 0, { loop: t => t < 1.4 ? [0, Math.PI] : [2.5, 0] })), tekst: 'Een man met een grijze jas. Hij schrikt, en hij loopt door.' }]; },
