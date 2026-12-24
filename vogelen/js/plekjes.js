@@ -30,7 +30,7 @@ function bouwPlekjes(W) {
   // grote gele kwikstaart bij de bron, scholekster op een plat dak in de stad
   if (FABRIEK.bron) zet(['grote-gele-kwikstaart'], ...FABRIEK.bron, 'dak', 'beekdal');
   // blauwe reiger die elke dag op dezelfde kademuur staat te wachten
-  zet(['blauwe-reiger'], STAD.x + 26, 0, STAD.z - 157.5 + 10.95, 'dak', 'stad'); VAST.at(-1).y = vloer(VAST.at(-1).x, VAST.at(-1).z);
+  zet(['blauwe-reiger'], STAD.x + 7, 0, STAD.z - 157.5 + 10.95, 'dak', 'stad'); VAST.at(-1).y = vloer(VAST.at(-1).x, VAST.at(-1).z);
   const m = new THREE.Mesh(bouw(L), gevelMat); m.castShadow = true; W.g.add(m);
 }
 const mag = (p, m, u) => m >= p.m[0] && m <= p.m[1] && (p.uur === 'd' ? G.dag > .15 : p.uur === 's' ? G.dag < .75 || Math.floor(G.S.dag) % 3 === 0 : G.dag < .3);
