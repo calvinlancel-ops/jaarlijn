@@ -1,5 +1,6 @@
 // Mensen die iets doen: eendjes voeren, op een bankje zitten, met de hond spelen, een telescoop neerzetten, de markt en de tram. En de praatjes binnen.
 import * as krant from './krant.js';
+import * as schuil from './schuil.js';
 import { Mens } from './mens.js';
 import * as G from './game.js';
 import { SPECIES, BY_ID, inMaand } from './species.js';
@@ -72,5 +73,5 @@ export function actie() {
   return { t: 'verhaal', tekst: 'Bestel koffie (€ 3)', f: () => { if (G.S.geld < 3) { meld('toast', '<b>Te weinig geld</b>Help iemand met een klus, dan heb je zo weer wat.'); return; } G.S.geld -= 3; meld('geld', -3, 'koffie'); geluid.tik.kassa(); G.verstrijk(.5); const m = G.meldingen.find(q => !q.bekend); if (m) { m.bekend = 1; m.wie = 'het café'; m.getipt = G.S.dag * 24 + G.S.uur; meld('getipt', m); } meld('toast', `<b>Een half uur later</b>Aan de tafel naast je: ${m ? `‘Er zou een ${m.sp.naam.toLowerCase()} zitten, ${m.zin}.’ Hij staat op je kaart.` : kies(HOOR)}`, '', 9000); G.bewaar(); } };
 }
 export function blokken(L) { for (const e of spelers) if (e.s === 'spelen') for (const k of e.kids) L.push({ x: k.x, z: k.z, r: .18, y0: -9, y1: 99 }); else if (Math.abs(e.x - P.x) < 9 && Math.abs(e.z - P.z) < 9) L.push({ x: e.x, z: e.z, r: e.s === 'bank' ? .3 : .22, y0: -9, y1: 99 }); for (const e of G.W.binnen.L) if (af(e.x, e.z, P.x, P.z) < 14) for (const q of e.mensen) L.push({ x: q.x, z: q.z, r: .22, y0: -9, y1: 99 }); const t = tramBlok(); if (t && Math.abs(t.x - P.x) < 6 && Math.abs(t.z - P.z) < 20) L.push({ x: t.x, z: t.z, c: 1, s: 0, hx: 1.2, hz: 12.7, y0: t.y - .5, y1: t.y + 3 }); }
-export function stap(dt, verkeer) { T += dt; if ((zT -= dt) < 0) { zT = 1.3; zoekPlekken(); } for (const e of spelers) DOE[e.s](e, dt); tramStap(dt, verkeer); G.W.binnen.stap(dt, P, G.dag, G.maand()); }
+export function stap(dt, verkeer) { T += dt; if ((zT -= dt) < 0) { zT = 1.3; zoekPlekken(); } for (const e of spelers) if (!schuil.blijver(e, dt, T)) DOE[e.s](e, dt); tramStap(dt, verkeer); G.W.binnen.stap(dt, P, G.dag, G.maand()); }
 export const test = { zoekPlekken, erbij, DOE };
