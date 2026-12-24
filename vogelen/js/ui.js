@@ -109,7 +109,7 @@ $('mini').onclick = () => toonKaart(); $('a-actie').onclick = () => { L.doeActie
 const leer = maakLeer({ $, G, L, uit, P, TOUCH });
 
 // ───── panelen ─────
-let opDicht; function paneel(html, smal, dicht) { opDicht = dicht; spel.pauze = true; geluid.motor(null); if (document.pointerLockElement) document.exitPointerLock(); G.invoer.x = G.invoer.y = G.invoer.draai = 0; G.invoer.ren = false; door(false); rust(); vinger.clear(); toets.clear(); $('inhoud').className = smal ? 'smal' : ''; $('inhoud').innerHTML = html; $('inhoud').scrollTop = 0; $('paneel').hidden = false; $('inhoud').querySelector('.dicht')?.addEventListener('click', sluit); }
+let opDicht; function paneel(html, smal, dicht) { opDicht = dicht; spel.pauze = true; geluid.motor(null); if (document.pointerLockElement) document.exitPointerLock(); G.invoer.x = G.invoer.y = G.invoer.draai = 0; G.invoer.ren = false; door(false); rust(); vinger.clear(); toets.clear(); $('inhoud').className = smal ? 'smal' : ''; $('inhoud').innerHTML = html; $('paneel').hidden = false; $('inhoud').scrollTop = 0; $('inhoud').querySelector('.dicht')?.addEventListener('click', sluit); }
 function sluit() { if ($('paneel').hidden) return; L.handen.boek(false); $('paneel').classList.remove('traag'); kalmT = performance.now(); $('paneel').hidden = true; $('inhoud').innerHTML = ''; spel.pauze = false; geluid.stil(); const f = opDicht; opDicht = null; f?.(); knop(); }
 $('paneel').onclick = e => { if (e.target === $('paneel')) sluit(); }; const kop = t => `<div class="kop"><h2>${t}</h2><button class="dicht" aria-label="Sluiten">${I.x}</button></div>`;
 
