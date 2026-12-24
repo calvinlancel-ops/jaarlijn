@@ -3,7 +3,7 @@ import * as G from './game.js';
 import * as V_ from './verhaal.js';
 import * as L from './leven.js';
 import { Mens } from './mens.js';
-import { vloer, nat, zone, PLEKKEN } from './world.js';
+import { vloer, nat, zone, PLEKKEN, inZin } from './world.js';
 import * as mo from './modellen.js';
 import { richting } from './tips.js';
 import { VONDST, VRAAG, OVER, VRIEND, KOUD, BRIEFRIET } from './keestekst.js';
@@ -13,7 +13,7 @@ export { VONDST };
 export const heb = (s = V_.v()) => s.kv ??= {}, aantal = () => Object.keys(heb()).length;
 export const kan = (id, s = V_.v()) => (s.h > 1 || s.s > 2) && (s.h >= VONDST[id].h || id === 'cafe' && s.h > 3 && s.k.grijs !== 2) && V_.open(VONDST[id].plek);
 const bak = new Map(); export function waar(id) { if (!bak.has(id)) { const o = VONDST[id], p = plek(o.plek), i = Object.keys(VONDST).indexOf(id), k = V_.BLAD[o.plek] ? V_.kistPlek(o.plek) : { x: 1e6, z: 0 }; bak.set(id, V_.plekBij(p.x, p.z, 19 + i * 5 % 13, id === 'cafe' ? 2 : o.hoek, (x, z) => af(x, z, k.x, k.z) > 9 && (p.zones.includes(zone(x, z)) || o.plek === 'hut' || o.plek === 'rivier'))); } return bak.get(id); }
-export const hint = id => { const o = VONDST[id], p = plek(o.plek), q = waar(id); return `Vanaf het midden van ${p.naam} zo’n ${Math.round(af(p.x, p.z, q.x, q.z) / .75 / 10) * 10} passen naar het ${richting(p.x, p.z, q.x, q.z)}.`; };
+export const hint = id => { const o = VONDST[id], p = plek(o.plek), q = waar(id); return `Vanaf het midden van ${inZin(p)} zo’n ${Math.round(af(p.x, p.z, q.x, q.z) / .75 / 10) * 10} passen naar het ${richting(p.x, p.z, q.x, q.z)}.`; };
 let stof; export function trommel(open) { // koektrommel op een afgezaagd paaltje
   const D = [[mo.cil, '#6a5438', [0, .2, 0], , [.17, .5, .17]], [mo.cil, '#b89a6a', [0, .452, 0], , [.165, .012, .165]], [mo.doos, '#2f5a7a', [0, .53, 0], , [.3, .15, .21]], [mo.doos, '#d8b45a', [0, .53, .1065], , [.2, .08, .004]], [mo.doos, '#d8b45a', [0, .53, -.1065], , [.2, .08, .004]], [mo.doos, '#2f5a7a', [0, .53, .109], , [.16, .05, .004]]];
   if (open) D.push([mo.doos, '#24465f', [.02, .03, .34], [.1, .5, 0], [.32, .035, .23]], [mo.doos, '#ece4cc', [.02, .61, 0], [.1, .3, .1], [.2, .012, .14]]); else D.push([mo.doos, '#24465f', [0, .617, 0], , [.32, .035, .23]], [mo.doos, '#d8b45a', [0, .637, 0], , [.12, .006, .08]]);

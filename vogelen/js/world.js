@@ -203,6 +203,8 @@ export const PLEKKEN = [
   { id: 'wrak', naam: 'Het wrak van de Hoop', x: -1018, z: 1548, kijk: 2.1, zones: ['strand', 'zee'] },
 ];
 PLEKKEN[9].z = rivierZ(300) - 62;
+// de naam van een plek midden in een zin: 'bij de Gruttopolder', 'bij het Wijde Meer'
+export const inZin = p => { const n = p.naam.replace(/^(De|Het|Kijkhut|Uiterwaard|Groeve|Haven|Eiland|Beekdal|Landgoed|Hunebedden|Eendenkooi|Camping) /, m => m.toLowerCase()), l = { wad: 'de', polder: 'de', heide: 'de', bos: 'het', haven: 'de', hunebed: 'de', eiland: 'het', oog: 'het' }[p.id]; return l ? l + ' ' + n : n; };
 // ───── kleuren per seizoen ─────
 const C = h => new THREE.Color(h);
 const KL = {
@@ -446,7 +448,7 @@ export class World {
   }
   botstRuw(x, z, r) { return this.binnen?.bezet(x, z, r) || this.muren.some(m => { const e = m.matrixWorld.elements; return m.geometry === this.unit && Math.abs(e[12] - x) < Math.abs(e[0]) / 2 + Math.abs(e[8]) / 2 + r && Math.abs(e[14] - z) < Math.abs(e[2]) / 2 + Math.abs(e[10]) / 2 + r; }) || (this.obst ?? []).some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + r) || (this.lantaarns ?? []).some(o => Math.hypot(o[0] - x, o[1] - z) < r); }
   stof(kl) { // kleur → materiaal: baksteen, dakpan, hout of effen
-    const M = this.mm ??= {}; if (M[kl]) return M[kl]; const st = [0x94705c, 0x9c7864, 0x7c6052, 0x947464, 0x8c6c5c, 0xa08070, 0xac9080], dk = [0xa4745a, 0x5a5c60, 0x946a54, 0x50545a], ho = [0xa38a66, 0x7c6448, 0x977d5a, 0x5a4430, 0x8a6a48, 0x9a8260], c = f => C(kl).multiplyScalar(f);
+    const M = this.mm ??= {}; if (M[kl]) return M[kl]; const st = [0x94705c, 0x9c7864, 0x7c6052, 0x947464, 0x8c6c5c, 0xa08070, 0xac9080], dk = [0xa4745a, 0x5a5c60, 0x946a54, 0x50545a], ho = [0xa38a66, 0xa38a67, 0x7c6448, 0x977d5a, 0x5a4430, 0x8a6a48, 0x9a8260], c = f => C(kl).multiplyScalar(f);
     return M[kl] = st.includes(kl) ? steenMat('baksteen', 1.7, { color: c(1.75) }) : dk.includes(kl) ? steenMat('pannen', 2.1, { color: c(2.1) }) : ho.includes(kl) ? steenMat('planken', 1.3, { color: c(2.2) }) : kl === 0x9a7061 ? steenMat('klinkers', 1.7, { color: new THREE.Color(1.5, 1.2, 1.1) }) : kl === 0x77787a ? steenMat('asfalt', 3, { color: c(2) }) : new THREE.MeshLambertMaterial({ color: kl });
   }
   doos(g, w, h, d, x, y, z, kl, ry = 0) { const m = new THREE.Mesh(this.unit ??= new THREE.BoxGeometry(1, 1, 1), this.stof(kl)); m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); if (w * h * d > .3) this.muren.push(m); return m; }
@@ -475,7 +477,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); fijn.traverse(o => { o.castShadow = false
     // vogelkijkhut op palen, met steiger
     const h = new THREE.Group(); h.position.set(HUT.x, 0, HUT.z); const hout = 0xa38a66, don = 0x7c6448; for (const k of [hout, don]) { const m = this.stof(k); m.emissive.set(k); m.emissiveIntensity = .16; } this.mHut = [this.mm[hout], this.mm[don]]; for (const m of this.mHut) { m.emissiveMap = m.map; m.emissive.set(0xffe2b8); m.defines = { ...m.defines, GEENWIT: '' }; } this.doos(h, 6.4, .16, 4.8, 0, HUT.y - .08, 0, hout); for (const a of [-3, 3]) for (const b of [-2.2, 2.2]) this.doos(h, .2, 4.8, .2, a, 1.3, b, don);
     this.doos(h, 6.4, .95, .1, 0, HUT.y + .47, -2.35, hout); this.doos(h, 6.4, .5, .1, 0, HUT.y + 2.35, -2.35, hout); for (const a of [-3.15, 3.15]) this.doos(h, .1, 2.6, 4.8, a, HUT.y + 1.3, 0, hout); for (const a of [-2.1, 2.1]) this.doos(h, 2.2, 2.6, .1, a, HUT.y + 1.3, 2.35, hout); this.doos(h, 7.2, .14, 5.8, 0, HUT.y + 2.72, 0, don); this.doos(h, 5.8, .08, .4, 0, HUT.y + .98, -2.15, don);
-    const e = -227 - HUT.z, k0 = -236 - HUT.z, yl = DEK.find(d => d[1] < -236 && d[1] > -236.1)[5]; for (let q = 2.5; q < e; q += .34) { const y = q < k0 ? HUT.y : mix(HUT.y, yl, (q - k0) / (e - k0)); const p = this.doos(h, 2.2, .07, .31, 0, y - .035, q, (q * 100 | 0) % 3 ? hout : 0x977d5a); p.rotation.x = q < k0 ? 0 : (HUT.y - yl) / (e - k0); }
+    const e = -227 - HUT.z, k0 = -236 - HUT.z, yl = DEK.find(d => d[1] < -236 && d[1] > -236.1)[5]; for (let q = 2.5; q < e; q += .34) { const y = q < k0 ? HUT.y : mix(HUT.y, yl, (q - k0) / (e - k0)); const p = this.doos(h, 2.2, .07, .31, 0, y - .035, q, (q * 100 | 0) % 3 ? 0xa38a67 /* niet het hout van binnen: daar valt geen sneeuw op */ : 0x977d5a); p.rotation.x = q < k0 ? 0 : (HUT.y - yl) / (e - k0); }
     for (const a of [-1, 1]) { this.doos(h, .12, .16, k0 - 2, a * .9, HUT.y - .13, k0 / 2 + 1, don); for (let q = 3; q <= k0 + .1; q += 2.9) this.doos(h, .11, 3.2, .11, a * 1.08, .65, q, don); const st = a > 0 ? [[2.4, k0]] : [[2.4, 5.9], [5.9, 8.8], [8.8, k0]]; /* links is een stuk dat opengaat als de steiger er ligt */ for (const [q0, q1] of st) { const los = a < 0 && q0 === 5.9; if (!los) for (const y of [.5, 1]) this.doos(h, .06, .09, q1 - q0, a * 1.06, HUT.y + y, (q0 + q1) / 2, hout); this.rail(HUT.x + a * 1.1, HUT.z + (q0 + q1) / 2, .05, (q1 - q0) / 2, .6, 2.4); if (los) this.hutHek = this.dicht.at(-1); } } this.g.add(h);
     this.stad(); this.havens();
     // bruggen

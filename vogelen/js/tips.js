@@ -2,7 +2,7 @@
 import { Mens } from './mens.js';
 import * as G from './game.js';
 import { SPECIES, gewicht, inMaand } from './species.js';
-import { zone, grond, vloer as loopHoogte, nat, opWeg, PLEKKEN, NET, dichtstbij } from './world.js';
+import { zone, grond, vloer as loopHoogte, nat, opWeg, PLEKKEN, NET, dichtstbij, inZin } from './world.js';
 import * as mo from './modellen.js';
 const { THREE, P, scene } = G, rnd = (a, b) => a + Math.random() * (b - a), kies = l => l[Math.random() * l.length | 0], af = (a, b, c, d) => Math.hypot(a - c, b - d);
 // om en om, zodat naam en uiterlijk bij elkaar passen (mens.js: 0-3 en 4-7)
@@ -36,7 +36,7 @@ export function vraag(k) {
   if (k.dag !== G.S.dag) { k.dag = G.S.dag; k.tips = 0; } if (k.tips >= 2) return { zinnen: ['Meer weet ik vandaag niet. Kom morgen nog eens langs, of vraag het een ander.'] };
   let m = null; const los = G.meldingen.filter(q => !q.bekend).sort((a, b) => af(a.x, a.z, k.x, k.z) - af(b.x, b.z, k.x, k.z)); if (k.tips === 0 && los.length && Math.random() < .8) m = los[0];
   if (!m) m = buurt(k); if (!m) return { zinnen: ['Het is stil vandaag. Loop vooral vroeg in de ochtend je rondje, dan zingt alles.'] }; k.tips++; m.bekend = 1; m.wie = k.naam; m.getipt = G.S.dag * 24 + G.S.uur; G.meld('getipt', m); G.bewaar();
-  const d = af(m.x, m.z, k.x, k.z), n = m.sp.naam.toLowerCase(), zeld = m.sp.z, r = richting(k.x, k.z, m.x, m.z), waar = d < 1200 ? `${ver(d)} naar het ${r}, ${m.zin}` : `bij ${m.pl.naam}, ${m.zin}`, u = m.getipt - m.van, wanneer = u < 2 ? 'net nog' : u < 9 ? 'een paar uur geleden' : u < 26 ? 'vandaag of gisteren' : 'een dag of wat geleden';
+  const d = af(m.x, m.z, k.x, k.z), n = m.sp.naam.toLowerCase(), zeld = m.sp.z, r = richting(k.x, k.z, m.x, m.z), waar = d < 1200 ? `${ver(d)} naar het ${r}, ${m.zin}` : `bij ${inZin(m.pl)}, ${m.zin}`, u = m.getipt - m.van, wanneer = u < 2 ? 'net nog' : u < 9 ? 'een paar uur geleden' : u < 26 ? 'vandaag of gisteren' : 'een dag of wat geleden';
   const op = zeld === 5 ? kies([`Je gelooft het niet: een ${n}! Een echte dwaalgast.`, `Heb je het al gehoord? Er zit een ${n}!`]) : zeld === 4 ? kies([`Er zit een ${n} in de buurt, die zie je hier bijna nooit.`, `Ik heb een ${n} gezien. Mijn dag kan niet meer stuk.`]) : kies([`Als je even tijd hebt: er zit een ${n}.`, `Ik heb een ${n} gevonden. Leuke soort.`]);
   const kl = G.kleedNu(m.sp), let_ = m.sp.d.opv?.find(o => !(kl === 'wi' ? /\((zomer|voorjaar|broed)/i : /\(winter/i).test(o)) ?? m.sp.d.dia?.[0]?.[0], hint = let_ ? ` Let op: ${(let_[0].toLowerCase() + let_.slice(1)).replace('(man)', 'bij het mannetje').replace('(vrouw)', 'bij het vrouwtje').replace('(winter)', 'in de winter').replace('(zomer)', 'in de zomer')}.` : ''; return { m, zinnen: [op, `Ik zag hem ${wanneer}, ${waar}.${m.nacht ? ' Ga wel als het donker is.' : ''}`, G.SCHUIL.has(m.sp.id) ? 'Hij zit goed verstopt. Pak je warmtekijker erbij, anders loop je er zo langs.' : hint.trim()].filter(Boolean) };
 }
