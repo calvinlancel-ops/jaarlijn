@@ -44,5 +44,15 @@ H. **Controle** KLAAR
 
 Niet doen: 10, 18, 19, 22, 27, 40, 42, 43, 44, 48 (sport, sluis, bunkers, strand in de zomer, hoogwater, keuzes in de wereld, geschiedenis per plek, feestdagen, sagen, kaart invullen)
 
-# Plan 5: de laptop (formulier 5 staat klaar, nog geen keuzes gemaakt)
-Doel vanaf nu: spelen op een laptop, met muis, toetsenbord en groot scherm. Beeldkwaliteit en indeling daarop afstemmen; op de telefoon moet het blijven werken met lichtere instellingen.
+# Plan 5: de laptop (ja: alles behalve 6, 38, 39)
+Doel vanaf nu: spelen op een laptop, met muis, toetsenbord en groot scherm. Op de telefoon blijft het werken met lichtere instellingen.
+A. KLAAR **Beeld**: beeldstand (29), dichte bossen (14), gras tot de horizon (15), relief (30), schaduw tot ver (31), glans per materiaal (32), golven (33), wolken (34), lampen (35), rustig beeld (36), scherpe spiegeling (37)
+B. KLAAR **Vogels**: volle scherpte (1), steltloperwolk (2), weerschijn (3), wind in veren (4), nat en modder (5), stofbad en zonnen (7)
+C. **Mensen en dieren**: kleren (8), handen (9), menigte (10), vakmensen (11), edelherten (12), bevers en vissen (13)
+D. **Plekken en weer**: grotere wereld (28), fort (16), eendenkooi (17), hunebedden (18), zandverstuiving (19), watermolen (20), wrak (21), windmolens (22), camping (23), winkelstraat (24), dauw (25), rijp (26), noorderlicht (27)
+E. **Verhaal en bediening**: nieuws (40), hut groeit (41), muis (42), toetsen (43), leunen (44), volledig scherm (45), brede schermen (46), eigen programma (47), vergelijken (48)
+F. **Geluid**: rondom (49), nacht (50)
+G. **Extra beeldslag op verzoek**: richting GTA, nu het op een computer is
+H. **Controle**
+
+Niet doen: 6, 38, 39 (vogels met een eigen dag, schetsen van Kees, bewoner per plek)

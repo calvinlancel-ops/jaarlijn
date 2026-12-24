@@ -39,7 +39,7 @@ export const poelMat = new THREE.MeshBasicMaterial({ map: poelTex, transparent: 
 export function koplicht(m, x, z, h) { if (!m.poel) { m.poel = new THREE.Mesh(poelGeo, poelMat); m.poel.castShadow = false; m.poel.renderOrder = 2; m.add(m.poel); } m.poel.visible = donker > .02; koplamp(m); }
 let donker = 0, tijd = 0;
 export function stap(dt, verkeer) {
-  tijd += dt; donker = cl((.42 - G.dag) * 3.2) * (G.uit.g === 'warmte' ? 0 : 1); poelMat.color.setScalar(donker * .5); mat.uniforms.uL.value = .1 + .95 * G.dag; mat.uniforms.uH.value = innerHeight * Math.min(2, devicePixelRatio || 1); wm.uniforms.tR.value ??= plaat('g_aarde', { ruw: 1 });
+  tijd += dt; donker = cl((.42 - G.dag) * 3.2) * (G.uit.g === 'warmte' ? 0 : 1); poelMat.color.setScalar(donker * (G.TOUCH ? .5 : .12)); mat.uniforms.uL.value = .1 + .95 * G.dag; mat.uniforms.uH.value = innerHeight * Math.min(2, devicePixelRatio || 1); wm.uniforms.tR.value ??= plaat('g_aarde', { ruw: 1 });
   const v = P.voertuig; if (v && !v.vaart) { v.y = P.gy; wielen(v, dt, Math.abs(v.v)); if (v.type !== 'scooter') koplicht(v.m); }
   for (const e of verkeer) if (e.x !== undefined) { const d = Math.hypot(e.x - P.x, e.z - P.z); if (e.soort === 'auto') { koplicht(e.m); if (d < 110) wielen(e, dt, e.v, d); } } hekgolf(dt); deelStap(dt);
 }
