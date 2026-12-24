@@ -153,6 +153,7 @@ export const vloer = (x, z) => Math.max(grond(x, z), dekHoogte(x, z), wegHoogte(
 export const peil = (x, z) => { const i = Math.round((x - SX) / 90); return slootDip(x, z) > 0 ? vlak(SX + i * 90, z) - .52 : beekPeil(x, z) ?? zeepeil(x, z); }; // waterspiegel: in een sloot hoger dan in de plas
 export function loopHoogte(x, z) { return Math.max(grond(x, z), dekHoogte(x, z)); }
 // hier kun je niet staan: open water, dieper dan je enkels
+export const ondiep = (x, z) => slootDip(x, z) < .3 && dekHoogte(x, z) < -9 && (beekPeil(x, z) ?? zeepeil(x, z)) - vlak(x, z) < .62; // hier kun je nog doorheen waden
 export function nat(x, z) { if (dekHoogte(x, z) > -9) return false; if (slootDip(x, z) > .36) return true; const d = (beekPeil(x, z) ?? zeepeil(x, z)) - vlak(x, z); return d > .1 && (d > .32 || !['wad', 'strand'].includes(zone(x, z))); }
 
 export const PLEKKEN = [
@@ -382,7 +383,7 @@ export class World {
         const lx = dx * b.c - dz * b.s, lz = dx * b.s + dz * b.c, qx = cl(lx, -b.hx, b.hx), qz = cl(lz, -b.hz, b.hz); let ex = lx - qx, ez = lz - qz, ux, uz; const d = Math.hypot(ex, ez); if (d >= r) continue;
         if (d > 1e-5) { ux = ex / d * (r - d); uz = ez / d * (r - d); } else { const a = b.hx - Math.abs(lx) + r, e = b.hz - Math.abs(lz) + r; if (a < e) { ux = (lx < 0 ? -1 : 1) * a; uz = 0; } else { ux = 0; uz = (lz < 0 ? -1 : 1) * e; } }
         p.x += ux * b.c + uz * b.s; p.z += -ux * b.s + uz * b.c; nu = true; }
-      for (const t of this.bomenBij(p.x, p.z, r + .9)) { if (!t.sr) continue; const dx = p.x - t.x, dz = p.z - t.z, d = Math.hypot(dx, dz) || .01, m = t.sr + r; if (d < m) { p.x += dx * (m - d) / d; p.z += dz * (m - d) / d; nu = true; } }
+      for (const t of this.bomenBij(p.x, p.z, r + .9)) { if (!t.sr || t.t === 'struik' && r < .5) continue; const dx = p.x - t.x, dz = p.z - t.z, d = Math.hypot(dx, dz) || .01, m = t.sr + r; if (d < m) { p.x += dx * (m - d) / d; p.z += dz * (m - d) / d; nu = true; } }
       if (!nu) return raak; raak = true; } return true;
   }
   botst(x, z, r, y = grond(x, z), los = true) { const p = { x, z }; this.duw(p, r, y, los); return Math.hypot(p.x - x, p.z - z) > .01; }
