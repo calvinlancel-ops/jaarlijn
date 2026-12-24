@@ -121,7 +121,7 @@ export const P = { x: S.x, z: S.z, y: 2, yaw: S.yaw, pitch: 0, laag: false, vx: 
 const basisF = () => cam.aspect < 1 ? 73.6 : 64, veld = x => 2 * Math.atan(Math.tan(basisF() * Math.PI / 360) / x) * 360 / Math.PI / 2; export const vergroting = () => { const [a, b] = GEREEDSCHAP[uit.g].x; return a * Math.pow(b / a, uit.zoom); };
 // Hoeveel van het beeld een vogel vult: een gans blijft groter dan een mees
 export const vulling = (v, x = v.sp.cm) => Math.min(.56, .15 + .0052 * x) * (v.st === 'zit' ? 1 : .72) * (uit.g === 'kijker' ? 1 : 1.35);
-export const uit = { g: 'oog', zoom: .35, lamp: false }; export const invoer = { x: 0, y: 0, ren: false, draai: 0, stick: false };
+export const uit = { g: 'oog', zoom: .35, lamp: false }; export const invoer = { x: 0, y: 0, ren: false, draai: 0, stick: false, leun: 0 };
 export let fov = 64; let kijkhoogte = 1.65;
 export function pak(g) { if (g === uit.g && g !== 'oog') g = 'oog'; const was = uit.g; uit.g = g; uit.zoom = g === 'camera' ? .3 : g === 'warmte' ? .2 : g === 'kijker' ? .25 : .1; if (g === 'scope') { P.naar = null; P.vx = P.vz = 0; } uit.auto = true; if (g !== 'oog') P.fiets = false; if ((g === 'warmte') !== (was === 'warmte')) { for (const b of vogels) b.m.heet(g === 'warmte'); W.mWarm.forEach(m => m.emissive.set(g === 'warmte' ? '#cfcfcf' : '#000')); } canvas.classList.toggle('warmte', g === 'warmte'); geluid.tik.klik(); licht(); meld('gereedschap', g); }
 export function zoom(d) { if (uit.g !== 'oog' && !(uit.g === 'kijker' && d < 0 && uit.zoom <= .01)) { if (d > 0 && uit.g === 'kijker' && uit.zoom > .995 && P.volg && !P.voertuig) { richtMet(P.volg, 'scope'); return; } uit.auto = false; uit.zoom = cl(uit.zoom + d); meld('zoom'); } else if (d > 0 && uit.g === 'oog') pak('kijker'); else if (d < 0 && uit.g === 'kijker') pak('oog'); }
@@ -133,7 +133,7 @@ export const verlicht = () => licht();
 export function sluip() { if (P.zit || P.toren) return; P.laag = ((+P.laag || 0) + 1) % 3; if (P.laag) P.fiets = false; meld('gereedschap', uit.g); }
 export function fiets() { P.fiets = !P.fiets; if (P.fiets) { P.laag = false; if (uit.g !== 'oog') pak('oog'); } meld('gereedschap', uit.g); }
 // Kijken: de vinger of muis zet een doel, het beeld volgt soepel. zwaai geeft een korte uitloop na een snelle veeg
-let kx = 0, ky = 0, zx = 0, stilKijk = 9; const gevoel = () => .0023 * S.opties.gevoel * Math.max(.02, fov / 64) * (fov < 20 ? 1.2 : 1) * (uit.g !== 'oog' && !P.volg && doelwit && doelwit !== vrij && doelwit.scherm && Math.hypot(doelwit.scherm.x, doelwit.scherm.y) < .3 ? .6 : 1); // vlak bij een vogel richt je vanzelf fijner
+let kx = 0, ky = 0, zx = 0, stilKijk = 9, metMuis = false; const gevoel = muis => .0023 * (muis ? (S.opties.muis ?? S.opties.gevoel) * (uit.g === 'oog' ? 1 : (S.opties.muisK ?? .7) * (P.fijn ? .35 : 1)) : S.opties.gevoel) * Math.max(.02, fov / 64) * (fov < 20 ? 1.2 : 1) * (uit.g !== 'oog' && !P.volg && doelwit && doelwit !== vrij && doelwit.scherm && Math.hypot(doelwit.scherm.x, doelwit.scherm.y) < .3 ? .6 : 1); // vlak bij een vogel richt je vanzelf fijner
 // Richthulp: de kijker blijft op de vogel rusten tot je zelf wegdraait
 let volgV = null, volgY = 0, volgP = 0, volgA = 0, volgB = 0, los = 0, vrij = null, rustT = 0; export function richt(v, g = 'kijker') { vrij = null; if (uit.g === 'oog') pak(g); P.volg = v; los = 0; P.naar = null; stilKijk = 9; zx = 0; uit.auto = true; }
 export function richtMet(v, g) { if (uit.g !== g) pak(g); richt(v, g); }
@@ -151,17 +151,18 @@ function volgStap(dt) {
 let zmT = 0;
 // Tik op de grond en je loopt erheen
 export function loopNaar(nx, ny) { const d = V(nx, ny, .5).unproject(cam).sub(cam.position).normalize(); if (d.y > -.015) return null; for (let r = 1; r < 90; r += .25 + r * .01) { const x = cam.position.x + d.x * r, z = cam.position.z + d.z * r; if (cam.position.y + d.y * r <= loopHoogte(x, z)) { if (nat(x, z) || Math.abs(x) > HALF - 14 || Math.abs(z) > HALF - 14) return null; P.naar = { x, z, t: 0, y: loopHoogte(x, z) }; return P.naar; } } return null; }
-export function kijk(dx, dy) { const s = gevoel(); if (P.volg && (los += Math.hypot(dx, dy) * s) > fov * .0026) { vrij = P.volg; P.volg = null; uit.auto = false; } P.kijkt = 1; kx -= dx * s; ky -= dy * s; zx = 0; stilKijk = 0; }
+export function muis(dx, dy) { if (Math.abs(dx) > 600 || Math.abs(dy) > 600) return; /* een browser meldt soms één sprong */ metMuis = true; kijk(dx, S.opties.omgekeerd ? -dy : dy, 1); }
+export function kijk(dx, dy, m) { if (!m) metMuis = false; const s = gevoel(m); if (P.volg && (los += Math.hypot(dx, dy) * s) > fov * .0026) { vrij = P.volg; P.volg = null; uit.auto = false; } P.kijkt = 1; kx -= dx * s; ky -= dy * s; zx = 0; stilKijk = 0; }
 export function zwaai(v) { zx = cl(v * gevoel(), -4, 4); }
 export function omkeren() { if (!P.voertuig) { kx += Math.PI; zx = 0; stilKijk = 0; } }
-function kijkStap(dt) { const k = 1 - Math.exp(-dt * (fov < 30 ? 22 : 28)), a = kx * k, b = ky * k; kx -= a; ky -= b; if (zx) { P.yaw -= zx * dt; zx *= Math.exp(-dt * 5.5); if (Math.abs(zx) < .02) zx = 0; } P.yaw += a; P.pitch = cl(P.pitch + b, -1.45, 1.45); stilKijk += dt; volgStap(dt); }
+function kijkStap(dt) { const k = 1 - Math.exp(-dt * (metMuis ? fov < 30 ? 34 : 60 : fov < 30 ? 22 : 28)), a = kx * k, b = ky * k; kx -= a; ky -= b; if (zx) { P.yaw -= zx * dt; zx *= Math.exp(-dt * 5.5); if (Math.abs(zx) < .02) zx = 0; } P.yaw += a; P.pitch = cl(P.pitch + b, -1.45, 1.45); stilKijk += dt; volgStap(dt); }
 export const staan = () => { if (nat(P.x, P.z) && ondiep(P.x, P.z)) return; const [x, z] = W.vrijePlek(P.x, P.z); if (x !== P.x || z !== P.z) { P.x = x; P.z = z; P.gy = undefined; P.vx = P.vz = 0; } };
 let inklap = 0, vastT = 0, pas = 0, landt = 0; const p2 = { x: 0, z: 0 };
 function zet1(dx, dz) { // één klein stapje: uit muren geduwd, nooit het water in of van een rand af
   p2.x = P.x + dx; p2.z = P.z + dz; const raak = W.duw(p2, .34, P.gy ?? 0); if (Math.abs(p2.x) > HALF - 12 || Math.abs(p2.z) > HALF - 12 || nat(p2.x, p2.z) && !ondiep(p2.x, p2.z) && !(nat(P.x, P.z) && grond(p2.x, p2.z) >= grond(P.x, P.z))) return false; const h = loopHoogte(p2.x, p2.z), nu = loopHoogte(P.x, P.z); if (h - nu > .5 || nu - h > .75 || raak && W.botst(p2.x, p2.z, .3, h)) return false; P.x = p2.x; P.z = p2.z; return true;
 }
 function loop(dt) {
-  if (haak.lijf?.(dt)) return;
+  if (haak.lijf?.(dt)) { P.leun = (P.leun ?? 0) * Math.exp(-dt * 9); return; }
   if (P.voertuig) { haak.rijd(dt); P.y = P.gy + P.voertuig.oog; P.snel = Math.abs(P.voertuig.v); return; }
   // Op het scherm: opzij duwen draait je om (met kijker in de hand stap je opzij). Pijltjes draaien ook
   let ix = invoer.x, iy = invoer.y, dr = invoer.draai; if (invoer.stick && S.opties.draai && uit.g === 'oog') { dr += Math.sign(ix) * Math.max(0, Math.abs(ix) - .12) ** 1.35 * 1.2; ix *= .22; } P.dr = (P.dr ?? 0) + (dr - (P.dr ?? 0)) * (1 - Math.exp(-dt * (P.fiets ? 6 : 13))); if (Math.abs(P.dr) < .004) P.dr = 0; dr = P.dr; if (dr) P.yaw -= dr * dt * (P.fiets ? 1.7 : 2.3);
@@ -178,8 +179,16 @@ function loop(dt) {
   if (P.fiets) { P.bob = 0; P.kf = (P.kf ?? 0) + (cl((P.dr ?? 0) * P.snel * .009, -.11, .11) - (P.kf ?? 0)) * Math.min(1, dt * 5); } else { P.kf = 0; const was = pas; pas += P.snel * dt / (P.snel > 5 ? 1.25 : .74); P.pas = pas; if (Math.floor(pas) !== Math.floor(was) && P.snel > .5) { let o = ondergrond(); if (weer.wit > .3 && seizoen() === 'W' && ['gras', 'zand', 'blad'].includes(o) && !droogHut()) o = 'sneeuw'; if (P.waadt < 1) { o = 'water'; plons(P.x - Math.sin(P.yaw) * .4, peil(P.x, P.z), P.z - Math.cos(P.yaw) * .4); } if (P.inStruik) geluid.stap('blad', .7); geluid.stap(o, P.laag ? .3 : P.snel > 5 ? 1 : .6); gang = GANG[o] ?? GANG.gras; haak.voetstap?.(); } P.bob += (Math.min(1, P.snel / 3.5) - P.bob) * Math.min(1, dt * 7); }
   for (let i = 0; i < 5; i++) gk[i] += (gang[i] - gk[i]) * Math.min(1, dt * 5); const w2 = pas * Math.PI * 2, dein = S.opties.deining === false ? 0 : P.bob * (P.snel > 5 ? 1.55 : 1) * (P.laag ? .6 : 1) * (fov > 40 ? 1 : 0); // zand: diep wegzakken en traag omhoog; planken: kort en verend; gras: iets ongelijk
   P.op = -(Math.cos(w2) + gk[3] * Math.sin(w2 * 2) * .5) * gk[0] * dein + Math.sin(pas * 1.7) * Math.sin(pas * .83) * gk[4] * dein - (landt = Math.max(0, landt - dt * .5)); P.zij = Math.sin(pas * Math.PI) * gk[1] * dein; P.kant = Math.sin(pas * Math.PI) * gk[2] * dein + (P.kf ?? 0); { const vx = -(P.vx * s + P.vz * c), ax = (vx - (P.vv ?? 0)) / Math.max(dt, .004); P.vv = vx; P.knik = (P.knik ?? 0) + ((S.opties.deining === false ? 0 : cl(-ax * .0022, -.014, .014) + Math.sin(w2 + .6) * .0018 * dein) - (P.knik ?? 0)) * Math.min(1, dt * 9); }
-  P.y = P.gy + kijkhoogte + P.op;
+  P.y = P.gy + kijkhoogte + P.op; leunStap(dt);
   if (TOUCH && P.snel > 1.5 && stilKijk > 1.6 && uit.g === 'oog') P.pitch += (-.03 - P.pitch) * Math.min(1, dt * .9); // al lopend komt je blik vanzelf recht
+}
+// Leunen: je lijf blijft achter de stam of de muur, alleen je hoofd komt eromheen. Vogels aan de andere kant merken je dan nauwelijks op
+let dekT = 0; const lp0 = new THREE.Vector3(), lp1 = new THREE.Vector3();
+export function gedekt(x, z, y) { const dx = x - P.x, dz = z - P.z, L = Math.hypot(dx, dz) || 1; for (const t of W.bomenBij(P.x + dx / L * 1.2, P.z + dz / L * 1.2, 2.6)) { if (!(t.sr > .1)) continue; const u = ((t.x - P.x) * dx + (t.z - P.z) * dz) / L; if (u > .1 && u < L - .5 && Math.abs((t.x - P.x) * dz - (t.z - P.z) * dx) / L < t.sr + .16) return true; } lp0.set(P.x, (P.gy ?? 0) + (P.laag ? .5 : 1.15), P.z); lp1.set(P.x + dx / L * Math.min(L, 2.6), lp0.y + ((y ?? lp0.y) - lp0.y) * Math.min(1, 2.6 / L), P.z + dz / L * Math.min(L, 2.6)); return W.vrij(lp0, lp1) < .97; }
+function leunStap(dt) {
+  let d = P.fiets || P.voertuig || uit.g === 'scope' || P.snel > 3.4 ? 0 : invoer.leun; if (d) { const c = Math.cos(P.yaw), s = Math.sin(P.yaw); let m = .66; for (; m > .05; m -= .11) if (!W.botst(P.x + c * m * d, P.z - s * m * d, .13, P.gy ?? 0)) break; d *= Math.max(0, m) / .66; }
+  P.leun = (P.leun ?? 0) + (d - (P.leun ?? 0)) * (1 - Math.exp(-dt * 9)); if (Math.abs(P.leun) < .002) P.leun = 0; P.y -= Math.abs(P.leun) * .09; P.fijn = invoer.ren && uit.g !== 'oog' && !invoer.x && !invoer.y;
+  if ((dekT -= dt) < 0) { dekT = .25; const w = !P.voertuig && !P.fiets && P.snel < 2 && gedekt(P.x - Math.sin(P.yaw) * 30, P.z - Math.cos(P.yaw) * 30); if (w !== !!P.gedekt) { P.gedekt = w; meld('gedekt', w); } }
 }
 // [op en neer, opzij, kantelen, wegzakken, oneffen]
 const GANG = { zand: [.034, .032, .0085, .55, .014], gras: [.027, .022, .006, .15, .012], blad: [.028, .023, .0065, .2, .014], hout: [.017, .012, .0035, -.45, .002], steen: [.02, .016, .0045, 0, 0], water: [.03, .028, .008, .6, .012] }, gk = [.02, .016, .005, 0, 0]; let gang = GANG.steen;
@@ -187,12 +196,12 @@ const ondergrond = () => { const h = loopHoogte(P.x, P.z), g = grond(P.x, P.z), 
 let tijd = 0;
 function camera(dt) {
   const doel = haak.tilt?.() ? basisF() : veld(vergroting() * (spel.praat ? 1.4 : 1)); let f = fov + (doel - fov) * (1 - Math.exp(-dt * 11)); if (Math.abs(f - doel) < .01) f = doel; fov = f;
-  const tr = uit.g === 'oog' ? 0 : (uit.g === 'scope' ? .00001 : uit.g === 'kijker' ? .00075 : .0005) * Math.min(1, fov / 6) * (P.laag ? .5 : 1) * (1 + P.snel * 1.6);
-  const vt = P.voertuig, der = vt && S.opties.buiten && uit.g === 'oog', slinger = !vt && uit.g === 'oog' ? P.kant ?? 0 : 0; P.cam = der ? (P.cam ?? 0) + (vt.cam * (cam.aspect < 1 ? 1.25 : 1) - (P.cam ?? 0)) * Math.min(1, dt * 7) : 0;
+  const tr = uit.g === 'oog' ? 0 : (uit.g === 'scope' ? .00001 : uit.g === 'kijker' ? .00075 : .0005) * Math.min(1, fov / 6) * (P.laag ? .5 : 1) * (P.fijn ? .2 : 1) * (1 + P.snel * 1.6);
+  const vt = P.voertuig, der = vt && S.opties.buiten && uit.g === 'oog', slinger = vt ? 0 : (uit.g === 'oog' ? P.kant ?? 0 : 0) - (P.leun ?? 0) * (uit.g === 'oog' ? .13 : .05); P.cam = der ? (P.cam ?? 0) + (vt.cam * (cam.aspect < 1 ? 1.25 : 1) - (P.cam ?? 0)) * Math.min(1, dt * 7) : 0;
   const px = P.pitch + (!vt && uit.g === 'oog' ? P.knik ?? 0 : 0) + (Math.sin(tijd * 1.3) + Math.sin(tijd * 2.9 + 1) * .5) * tr, py = P.yaw + (Math.sin(tijd * 1.1 + 2) + Math.sin(tijd * 3.3) * .4) * tr; cam.rotation.set(px + (vt && !der ? vt.kx * .8 : 0), py, slinger + (vt && !der ? vt.m.rotation.z * .7 : 0));
   if (P.cam > .05) { const k = P.cam, sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), cp = Math.cos(P.pitch), ay = P.gy + 1.55; a0.set(P.x + sy * cp * k, ay - Math.sin(P.pitch) * k + k * .16, P.z + cy * cp * k); const f = W.vrij(pv.set(P.x, ay, P.z), a0); a0.sub(pv).multiplyScalar(f).add(pv); a0.y = Math.max(a0.y, grond(a0.x, a0.z) + .45, .4); cam.position.copy(a0); }
   else if (vt) { const s = Math.sin(vt.h), c = Math.cos(vt.h), [ox, , oz] = vt.zit; cam.position.set(P.x + c * ox + s * oz, P.y, P.z - s * ox + c * oz); }
-  else { const c = Math.cos(P.yaw), s = Math.sin(P.yaw), o = uit.g === 'oog' ? P.zij ?? 0 : 0; cam.position.set(P.x + c * o, P.y, P.z - s * o); }
+  else { const c = Math.cos(P.yaw), s = Math.sin(P.yaw), o = (uit.g === 'oog' ? P.zij ?? 0 : 0) + (P.leun ?? 0) * .66; cam.position.set(P.x + c * o, P.y, P.z - s * o); }
   cam.fov = fov; cam.near = fov < 15 ? .8 : .12; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 }
 
@@ -223,7 +232,7 @@ class Vogel {
   }
   update(dt) {
     const d = Math.hypot(this.pos.x - P.x, this.pos.z - P.z); this.afst = d; this.t += dt;
-    const s = this.sp, m = this.m, stoort = s.flush * (this.mak ?? 1) * (haak.laagte?.() ?? 1) * (uit.g !== 'oog' && P.snel < .3 ? .6 : 1) * (P.voertuig ? P.snel > 8 ? 1.7 : P.snel > .5 ? 1.1 : .6 : P.fiets ? 1.25 : P.snel > 6 ? 1.5 : P.snel < .3 ? .75 : 1) * (S.spul.jas ? .7 : 1) * (uit.lamp && dag < .3 && d < 40 ? 1.2 : 1) * (inHut() ? .25 : 1); this.onrust = d < stoort * 1.5;
+    const s = this.sp, m = this.m, stoort = s.flush * (this.mak ?? 1) * (haak.laagte?.() ?? 1) * (uit.g !== 'oog' && P.snel < .3 ? .6 : 1) * (P.voertuig ? P.snel > 8 ? 1.7 : P.snel > .5 ? 1.1 : .6 : P.fiets ? 1.25 : P.snel > 6 ? 1.5 : P.snel < .3 ? .75 : 1) * (S.spul.jas ? .7 : 1) * (uit.lamp && dag < .3 && d < 40 ? 1.2 : 1) * (inHut() ? .25 : 1) * ((this.dkT = (this.dkT ?? Math.random() * .5) - dt) < 0 ? (this.dkT = .5, this.dek = d < s.flush * 2 && d > 2.5 && !P.voertuig && this.st === 'zit' && gedekt(this.pos.x, this.pos.z, this.pos.y) ? .4 : 1) : this.dek ?? 1); this.onrust = d < stoort * 1.5;
     if (this.st === 'zit') {
       if ((this.gtT = (this.gtT ?? rnd(5)) - dt) < 0) { this.gtT = rnd(3, 7); const p = this.plek; if (!this.kroost && ['slik', 'vloedlijn', 'oever', 'water'].includes(p.soort) && deel(this.pos.x, this.pos.z) > .3) { const w = peil(this.pos.x, this.pos.z) - grond(this.pos.x, this.pos.z); if (p.soort === 'water' ? w < .1 : w > .06 + m.kit.been * m.kit.schaal * .6) { const n = zoekPlek(s, this.pos.x, this.pos.z, 45, p.gebied); if (n && n.soort !== 'lucht') { this.plek0 = p.soort; this.plek = n; this.vlucht(n.pos, 'zit'); return; } } } } // het tij keert: opschuiven
       if (gedrag.zit(this, dt, d, stoort)) { if (this.toneel) return; gedrag.gewoonte.na(this, dt); if (d < 160) m.leef(dt); if (this.st === 'zit') { this.duw(); return; } }
@@ -510,7 +519,8 @@ function meet(dt) {
   if (gem > .029 && prT < 0 && trap < TR) { if (gemVoor && gem > gemVoor * .93 && trap > 1) { trap = Math.max(0, trap - 2); prT = 90; gemVoor = 0; } else { if (tijd - opT < 12) wacht = Math.min(240, wacht * 2.5); gemVoor = gem; trap++; prT = 2.5; } zetTrap(); vlotT = 0; }
   else if (gem < .0205 && trap > 0) { if ((vlotT += dt) > wacht) { trap--; zetTrap(); opT = tijd; vlotT = 0; prT = 2.5; gemVoor = 0; } } else vlotT = 0;
 }
-function lus(n) { requestAnimationFrame(lus); const e = (n - vorig) / 1000, dt = Math.min(.06, e || .016); vorig = n; if (n > 6000) meet(e); stap(dt); teken(false); meld('beeld', dt); }
+let dichtG = null; const achter = () => spel.pauze && !spel.titel && !spel.film && !(dichtG ??= document.getElementById('paneel'))?.hidden; // achter een open scherm hoeft de wereld maar af en toe getekend
+function lus(n) { requestAnimationFrame(lus); if (achter() && n - vorig < (spel.tafel ? 1200 : 220)) return; const e = (n - vorig) / 1000, dt = Math.min(.06, e || .016); vorig = n; if (n > 6000) meet(e); stap(dt); teken(false); meld('beeld', dt); }
 export const laad = async () => { await Promise.all([laadGroen(vroeg() ? 'W' : seizoen()), laadMensen()]); await new Promise(r => setTimeout(r)); warm(); };
 export const plons = (x, y, z) => { spat(new THREE.Vector3(x, y, z), 9, .45); };
 export function begin() { zetSfeer(); maat_(); addEventListener('resize', maat_); W = new World(scene, TOUCH, ren); const kleed = (v, k) => { if (k && !v.sp.look[k]) return; v.m.weg(); v.kleed = k; v.m = new BirdMesh(v.sp, k); if (uit.g === 'warmte') v.m.heet(true); scene.add(v.m); v.zet(); v.duw(); }; paren.start({ maand, kleed, nu: kleedNu, hoogte: grond, vrij: (x, z, p) => { const y = grond(x, z), w = peil(x, z); return p === 'water' ? y < w - .12 : y > (p === 'grond' ? .12 : -.12) && !W.botst(x, z, .3, y); } }); zwerm.start({ TOUCH, scene, P, uit, maand, dag: () => dag, meld, maak: (sp, p) => { const v = new Vogel(sp, p); vogels.push(v); return v; } }); gedrag.start({ fov: () => fov, plaats, zetGroep, op: () => SEIZOEN[seizoen()].op, scene, W, P, S, vogels, uit, TOUCH, maand, dag: () => dag, neer: () => SEIZOEN[seizoen()].neer, meld, spat, zoekPlek, roep: v => roep(v, omgeef(), hoor), maak: (sp, p) => { const v = new Vogel(sp, p); vogels.push(v); return v; }, kleed }); laadMeldingen(); haak.begin?.(); zonTijd(); W.seizoen(szNu = seizoen(), vroeg(), maand()); licht(); loop(.01); camera(1); for (let i = 0; i < 20 && vogels.length < 5; i++) bevolk(true); W.nabijUpdate(P.x, P.z); for (const v of vogels.slice(0, 2)) v.m.donzig(true); beeldKeus(S.opties.beeld ?? 'auto'); if (na) ren.setRenderTarget(na.hoofd); ren.compile(scene, cam); ren.setRenderTarget(null); for (const v of vogels) v.m.donzig(false); requestAnimationFrame(lus); }

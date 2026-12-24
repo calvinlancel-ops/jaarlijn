@@ -1,4 +1,5 @@
 // Mensen die iets doen: eendjes voeren, op een bankje zitten, met de hond spelen, een telescoop neerzetten, de markt en de tram. En de praatjes binnen.
+import * as krant from './krant.js';
 import { Mens } from './mens.js';
 import * as G from './game.js';
 import { SPECIES, BY_ID, inMaand } from './species.js';
@@ -60,7 +61,7 @@ export const tramBlok = () => TR.m ? { x: G.W.tramX, z: TR.z, y: TR.m.position.y
 // ───── binnen: iets doen aan de balie ─────
 const HOOR = ['‘Bij hoog water zitten ze allemaal vlak onder de dijk, dan hoef je niet te lopen.’', '‘Wie vroeg op pad gaat, hoort het meest. Na negenen is de helft al stil.’', '‘Mijn buurman zag gisteren een ijsvogel bij het park. Een blauwe streep, weg was hij.’', '‘Je moet eerst luisteren en dan pas kijken, zei Kees altijd.’', '‘In de regen blijven de muggen laag, en de zwaluwen dus ook.’', '‘Als alle mezen tegelijk schelden, zit er ergens een uil.’'];
 export function actie() {
-  const e = G.W.binnen.nu; if (!e) return null; const [x, z] = e.W(...e.balie); if (af(x, z, P.x, P.z) > 2.2) return null;
+  const e = G.W.binnen.nu; if (!e) return null; const kr = krant.actie(); if (kr) return kr; const [x, z] = e.W(...e.balie); if (af(x, z, P.x, P.z) > 2.2) return null;
   if (e.id === 'winkel') return { t: 'verhaal', tekst: 'Bekijk wat er te koop is', f: () => meld('balie', 'winkel') };
   const kan = n => { if (G.S.geld >= n) { G.S.geld -= n; geluid.tik.kassa(); return true; } meld('toast', '<b>Te weinig geld</b>Help iemand met een klus, dan heb je zo weer wat.'); return false; };
   if (e.id === 'bakker') return { t: 'verhaal', tekst: 'Koop een krentenbol (€ 2)', f: () => { if (!kan(2)) return; meld('geld', -2, 'krentenbol'); const m = G.meldingen.find(q => !q.bekend); if (m && Math.random() < .5) { m.bekend = 1; m.wie = 'de bakker'; m.getipt = G.S.dag * 24 + G.S.uur; meld('getipt', m); } meld('toast', `<b>Nog warm</b>${m?.bekend && m.wie === 'de bakker' ? `‘Mijn bezorger zag een ${m.sp.naam.toLowerCase()}, ${m.zin}.’ Hij staat op je kaart.` : kies(['‘De mussen weten precies hoe laat ik open ga.’', '‘Om vier uur begin ik. Dan zingt de merel al.’', '‘Kees nam er altijd twee. Eentje voor onderweg, zei hij.’', '‘Kruimels? Niet doen hoor, van brood krijgen eenden dunne poep.’'])}`, '', 8000); G.bewaar(); } };
