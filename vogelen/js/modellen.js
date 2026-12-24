@@ -2,6 +2,13 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { licht as zonlicht, VUIL } from './groen.js';
 THREE.MeshLambertMaterial.prototype.defines ??= null; THREE.MeshPhongMaterial.prototype.defines ??= null; // zo mag een materiaal GEENWIT meekrijgen: geen sneeuwlaag
+// Elk voorwerp zonder eigen glans vangt toch de lucht: droog alleen een randje strijklicht, en nat hout, metaal en steen gaan glimmen
+const GLIMU = 'uniform vec3 uLh, uLt, uZon, uZonK; uniform float uNat;\n', GLIM = `#ifndef GEENGLIM
+{ vec3 gV = normalize(vViewPosition), gN = normalize(normal), gR = (vec4(reflect(-gV, gN), 0.) * viewMatrix).xyz; float gF = pow(1. - max(0., dot(gV, gN)), 4.5), gW = uNat * mix(.3, 1., smoothstep(-.2, .9, (vec4(gN, 0.) * viewMatrix).y)); vec3 gL = mix(uLh, uLt, smoothstep(0., .8, max(0., gR.y))) * mix(.3, 1., smoothstep(-.1, .1, gR.y)); outgoingLight = mix(outgoingLight * (1. - .25 * gW), gL, .004 + .07 * gF + (.025 + .5 * gF) * gW) + uZonK * (pow(max(0., dot(gR, uZon)), 90.) * gW * .1); }
+#endif
+#include <opaque_fragment>`;
+const glimU = () => ({ uLh: zonlicht.uLh, uLt: zonlicht.uLt, uZon: zonlicht.uZon, uZonK: zonlicht.uZonK, uNat: zonlicht.uNat }), glimmen = s => { Object.assign(s.uniforms, glimU()); s.fragmentShader = GLIMU + s.fragmentShader.replace('#include <opaque_fragment>', GLIM); };
+THREE.MeshLambertMaterial.prototype.onBeforeCompile = THREE.MeshPhongMaterial.prototype.onBeforeCompile = glimmen;
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), A = (a, d = 0) => new THREE.Vector3(...(a ?? [d, d, d]));
 export const mat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 40, specular: 0x333333 }), mens = new THREE.MeshLambertMaterial({ defines: { GEENWIT: '' }, vertexColors: true }), licht = new THREE.MeshBasicMaterial({ vertexColors: true });
 // delen: [geometrie, kleur, plek, draai, schaal]
@@ -38,7 +45,7 @@ const D90 = Math.PI / 2;
 // ───── gevels: kozijnen met glas en gordijn, deuren, goten, windveren, dakkapel, schoorsteen ─────
 export const gevelMat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x222222 });
 gevelMat.onBeforeCompile = s => { s.vertexShader = 'varying vec3 vWd;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n { vec4 q = vec4(position, 1.);\n#ifdef USE_INSTANCING\n q = instanceMatrix * q;\n#endif\n vWd = (modelMatrix * q).xyz; }'); // verf die verweert, vuil in de hoeken en regenstrepen
-  s.fragmentShader = 'varying vec3 vWd;\n' + VUIL + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { vec2 q = vec2(vWd.x + vWd.z * .8, vWd.y); float a = vn(q * 5.) * .55 + vn(q * 19.) * .45, st = vn(vec2(q.x * 9., q.y * .6)); diffuseColor.rgb *= (.8 + .3 * a) * (1. - .22 * smoothstep(.55, .85, st)); float kaal = smoothstep(.7, .74, vn(q * 13.) * .6 + vn(q * 37.) * .4) * smoothstep(.35, .7, vn(q * .7)) * smoothstep(.1, .2, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.26, .21, .16), kaal * .6); }'); };
+  s.fragmentShader = 'varying vec3 vWd;\n' + VUIL + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { vec2 q = vec2(vWd.x + vWd.z * .8, vWd.y); float a = vn(q * 5.) * .55 + vn(q * 19.) * .45, st = vn(vec2(q.x * 9., q.y * .6)); diffuseColor.rgb *= (.8 + .3 * a) * (1. - .22 * smoothstep(.55, .85, st)); float kaal = smoothstep(.7, .74, vn(q * 13.) * .6 + vn(q * 37.) * .4) * smoothstep(.35, .7, vn(q * .7)) * smoothstep(.1, .2, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.26, .21, .16), kaal * .6); }'); glimmen(s); };
 export function kozijn(L, x, y, z, b, h, ry, o = {}) { // midden van het raam; ry: kant waar het naar kijkt
   const c = Math.cos(ry), s = Math.sin(ry), P = (dx, dy, dz) => [x + dx * c + dz * s, y + dy, z - dx * s + dz * c], D = (k, dx, dy, dz, w, hh, d) => L.push([doos, k, P(dx, dy, dz), [0, ry, 0], [w, hh, d]]), wit = o.wit ?? '#f3f0e8', t = .085;
   D('#26343c', 0, 0, -.01, b - t, h - t, .03); D('#5d7480', 0, h * .2, .006, b - t * 2, h * .5, .012); for (const q of [-1, 1]) D(o.gordijn ?? '#e6dfd0', q * (b * .5 - t - b * .07), 0, .012, b * .14, h - t * 2, .012);

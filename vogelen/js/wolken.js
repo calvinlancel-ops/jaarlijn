@@ -45,21 +45,33 @@ let plaat; function veldPlaat() {
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / n, v = y / n, i = (y * n + x) * 4, a = A(u, v), b = B(u, v), c = D(u, v); d[i] = 255 * (a * .55 + b * .3 + c * .15); d[i + 1] = 255 * (b * .6 + c * .4); d[i + 2] = 255 * (vn(u * M, v * M) * .7 + vn(u * M * 3 + 7, v * M * 3 + 7) * .3); d[i + 3] = 255; }
   plaat = new THREE.DataTexture(d, n, n); plaat.wrapS = plaat.wrapT = THREE.RepeatWrapping; plaat.magFilter = THREE.LinearFilter; plaat.minFilter = THREE.LinearMipmapLinearFilter; plaat.generateMipmaps = true; plaat.needsUpdate = true; return plaat;
 }
-export const wolkU = { get tW() { return { value: veldPlaat() }; }, uSch: { value: 0 }, uDik: { value: 1 }, uBos: { value: 1 }, uFr, uBui: { value: 0 } };
-// door de wolk heen lopen, van de platte onderkant naar de bollende toppen. Kop en staart in de verte worden dunner
+// ── ruimtelijke ruis: bloemkoolbollen in drie maten, naadloos in alle richtingen. Zo heeft een wolk echt een voorkant, een zijkant en een onderkant
+let ruimte; function ruimtePlaat() {
+  if (ruimte) return ruimte; const n = LAPTOP ? 48 : 32, d = new Uint8Array(n * n * n * 2); let s = 4711; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const laag = N => { const P = new Float32Array(N * N * N * 3).map(r), uit = new Float32Array(n * n * n), st = N / n; for (let z = 0, q = 0; z < n; z++) { const w = (z + .5) * st, k = Math.floor(w); for (let y = 0; y < n; y++) { const v = (y + .5) * st, j = Math.floor(v); for (let x = 0; x < n; x++, q++) { const u = (x + .5) * st, i = Math.floor(u); let m = 9; for (let c = k - 1; c < k + 2; c++) { const C = (c + N) % N * N; for (let b = j - 1; b < j + 2; b++) { const B = (C + (b + N) % N) * N; for (let a = i - 1; a < i + 2; a++) { const o = (B + (a + N) % N) * 3, X = a + P[o] - u, Y = b + P[o + 1] - v, Z = c + P[o + 2] - w, e = X * X + Y * Y + Z * Z; if (e < m) m = e; } } } uit[q] = 1 - Math.min(1, Math.sqrt(m)); } } } return uit; };
+  const A = laag(4), B = laag(8), D = laag(15); for (let i = 0; i < A.length; i++) { d[i * 2] = 255 * (A[i] * .6 + B[i] * .28 + D[i] * .12); d[i * 2 + 1] = 255 * (B[i] * .62 + D[i] * .38); }
+  ruimte = new THREE.Data3DTexture(d, n, n, n); ruimte.format = THREE.RGFormat; ruimte.wrapS = ruimte.wrapT = ruimte.wrapR = THREE.RepeatWrapping; ruimte.magFilter = THREE.LinearFilter; ruimte.minFilter = THREE.LinearFilter; ruimte.unpackAlignment = 1; ruimte.needsUpdate = true; return ruimte;
+}
+export const wolkU = { get tW() { return { value: veldPlaat() }; }, get tR() { return { value: ruimtePlaat() }; }, uSch: { value: 0 }, uDik: { value: 1 }, uBos: { value: 1 }, uFr, uBui: { value: 0 } };
+// Eerst met grote passen tot de rand van een wolk, dan een stap terug en met kleine passen naar binnen. Licht komt van de zon door de wolk heen, de onderkant is vlak en grijs
 export const wolkGlsl = `
-uniform sampler2D tW; uniform float uFr, uBui; uniform float uSch, uDik, uBos;
-float veld(vec2 p) { return texture2D(tW, p / ${RONDE}.).b; }
+uniform sampler2D tW; uniform highp sampler3D tR; uniform float uFr, uBui; uniform float uSch, uDik, uBos;
+float veld(vec2 p) { return textureLod(tW, p / ${RONDE}., 0.).b; }
+float romp(vec3 p, float h, float dek) { return veld(p.xz) - dek - .02 - .36 * h * h - .05 * h - .16 * smoothstep(.1, 0., h); }
+float dicht(vec3 p, float h, float dek) { float q = romp(p, h, dek); if (q < -.3) return q; vec3 n = p * vec3(1., 1.15, 1.); return q + (textureLod(tR, n / 1050., 0.).r - .52) * .62 + (textureLod(tR, n / 330. + .37, 0.).g - .5) * (.16 + .1 * h); }
 vec4 stapel(vec3 r, vec3 zr, float dek, vec3 licht, vec3 schaduw, vec2 cp, float ru) {
-  float afst = ${HOOG}. / (r.y + .055), dikte = mix(430., 150., smoothstep(.3, .1, dek)); vec2 ri = r.xz, p0 = cp + ri * afst + vec2(uSch, 0.), st = ri * dikte / (r.y + .1); float al = 0.; vec3 kl = vec3(0.); if (max(veld(p0), veld(p0 + st * .5)) < dek - .3) return vec4(0.);
-  float rl = pow(max(0., dot(r, zr)), 9.) * .9 * smoothstep(.1, .35, dek);
-  for (int i = 0; i < ${LAPTOP ? 13 : 8}; i++) { float h = (float(i) + .2 + ru * .6) / ${LAPTOP ? 13 : 8}., H = h * dikte; vec2 p = p0 + st * h; float v = veld(p), b = texture2D(tW, p / 1500. + H * vec2(.00021, .00013)).r, f = texture2D(tW, vec2(p.x + p.y * .7, H * 1.3) / 700.).r * .5 + texture2D(tW, vec2(p.y - p.x * .6, H * 1.3) / 430.).g * .5;
-    float vorm = v + (b - .55) * .5 + (f - .5) * .34 - dek - (.3 * h * h * h + .1 * h) - .02, dn = smoothstep(.0, .17, vorm); if (dn < .01) continue;
-    float zon = clamp((v - veld(p + zr.xz * 110.)) * 2.2 + (b - texture2D(tW, (p + zr.xz * 60.) / 1500. + H * vec2(.00021, .00013)).r) * 1.6 + (f - .5) * 1. + .0 + smoothstep(.0, .55, h) * 1.05, 0., 1.); zon = mix(clamp(.42 + (v - .5) * 1.1 + (b - .5) * .35, 0., 1.), zon, smoothstep(.12, .42, dek)); vec3 k = mix(schaduw, licht, zon); k += licht * rl * (1. - dn * .75) * (1. - al); float a = dn * ${LAPTOP ? '.5' : '.68'}; kl += (1. - al) * a * k; al += (1. - al) * a; if (al > .97) break; }
-  return vec4(al > 0. ? kl / al : kl, al * smoothstep(.0, .05, r.y));
+  float dikte = mix(620., 170., smoothstep(.32, .1, dek)), ry = r.y + .055, t0 = ${HOOG}. / ry, lang = dikte / (r.y + .1), ds = lang / ${LAPTOP ? '12.' : '8.'}, fijn = max(ds * .28, 16.), t = ru * ds, al = 0., diep = 0.; vec3 kl = vec3(0.), o = vec3(cp.x + uSch, 0., cp.y) + vec3(r.x, 0., r.z) * t0; vec2 rv = r.xz; bool in_ = false;
+  float mu = max(0., dot(r, zr)), rand = pow(mu, 9.) * smoothstep(.1, .35, dek), vol = smoothstep(.12, .42, dek);
+  for (int i = 0; i < ${LAPTOP ? 26 : 16}; i++) { float h = t / lang; if (h > 1.) break; vec3 p = o + vec3(rv.x * t, h * dikte, rv.y * t);
+    if (!in_) { if (dicht(p, h, dek) > 0.) { in_ = true; t = max(0., t - ds + fijn * (.3 + ru * .7)); } else t += ds; continue; }
+    float d = dicht(p, h, dek); if (d < 0.) { diep += 1.; if (diep > 3.) { in_ = false; diep = 0.; t += ds * .6; } else t += fijn; continue; } diep = 0.;
+    float dn = smoothstep(0., .13, d), a = 1. - exp(-dn * fijn * ${LAPTOP ? '.036' : '.044'}); vec3 q1 = p + zr * vec3(70.), q2 = p + zr * vec3(190.); float h1 = clamp(h + zr.y * 70. / dikte, 0., 1.), dk = max(0., romp(q1, h1, dek) + (textureLod(tR, q1 / 1050., 0.).r - .52) * .62) * 4.6 + max(0., romp(q2, clamp(h + zr.y * 190. / dikte, 0., 1.), dek)) * 3.;
+    float zon = exp(-dk * 2.3) * (.5 + .5 * smoothstep(0., .2, d)) * (.55 + .45 * smoothstep(.02, .3, h)) + smoothstep(.1, .8, h) * .14; zon = mix(clamp(.42 + (veld(p.xz) - .5) * 1.1 + d * .3, 0., 1.), clamp(zon, 0., 1.), vol);
+    vec3 k = mix(schaduw * mix(mix(.92, .7, vol), 1.12, smoothstep(0., .5, h)), licht, zon) + licht * rand * (1. - dn * .75) * (1. - al) * .9; kl += (1. - al) * a * k; al += (1. - al) * a; if (al > .97) break; t += fijn * (1. + al * .6); }
+  return vec4(al > 0. ? kl / al : kl, min(1., al * 1.03) * smoothstep(.0, .05, r.y));
 }
 // buien in de verte: grijze sluiers die onder de donkerste wolken hangen
-float buien(vec3 r, vec2 cp, float dek) { if (uBui < .01 || r.y > .2) return 0.; vec2 w = normalize(r.xz + 1e-5), q = cp + w * 5200. + vec2(uSch, 0.); float a = atan(w.y, w.x), s = smoothstep(.5, .72, veld(q)), st = texture2D(tW, vec2(a * 3. + r.y * .5, r.y * .25)).g; return s * uBui * smoothstep(.17, .02, r.y - (st - .5) * .05) * (.55 + .45 * st) * .8; }
+float buien(vec3 r, vec2 cp, float dek) { if (uBui < .01 || r.y > .2) return 0.; vec2 w = normalize(r.xz + 1e-5), q = cp + w * 5200. + vec2(uSch, 0.); float a = atan(w.y, w.x), s = smoothstep(.5, .72, veld(q)), st = textureLod(tW, vec2(a * 1.1 + r.y * .35, r.y * .12 + .2), 1.5).r; return smoothstep(0., 1., s) * uBui * smoothstep(.16, .0, r.y - (st - .5) * .05) * (.8 + .2 * st) * .62; }
 // de bosrand aan de einder: dorpen en singels in blauw, zonder ooit een boom te tekenen
 float einder(vec3 r, vec2 cp) { vec2 w = normalize(r.xz + 1e-5), q = cp + w * 3400.; float a = atan(w.y, w.x) + dot(cp, vec2(-w.y, w.x)) / 3400., land = smoothstep(-900., -300., q.x) * max(smoothstep(-2100., -1500., q.y), step(900., q.x)); float h = texture2D(tW, vec2(a * .5, .13)).b * .011 * smoothstep(.35, .6, texture2D(tW, vec2(a * .16, .4)).b) + texture2D(tW, vec2(a * 9., .7)).g * .0035 + .001; return land * uBos * smoothstep(h + .0012, h - .0006, r.y) * step(-.03, r.y); }
 `;
