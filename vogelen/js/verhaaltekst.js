@@ -53,7 +53,7 @@ const harm1 = async (z, v) => {
   if (a === 1) { await z.zeg('Van Kees? Zeg dat dan meteen.'); z.band('harm', 1); }
   if (a === 2) { await z.zeg('Gewoon gras. Tuurlijk. En de zee is gewoon water.'); z.band('harm', -1); }
   await z.zeg('Ik ben Harm. Kees kwam hier elk voorjaar tellen. Dan zette hij stokjes bij de nesten, en ik maaide eromheen.');
-  await z.zeg('In zijn eerste jaar zaten hier zestig paar grutto’s. Nu mag ik blij zijn met twaalf.');
+  await z.zeg('In zijn eerste jaren zaten hier zestig paar grutto’s. Nu mag ik blij zijn met twaalf.');
   const b = await z.kies(['Hoe komt dat?', 'Doe je er zelf iets aan?']);
   if (b === 0) await z.zeg('Droger land, eerder maaien, minder insecten. En ja, ik deed daar zelf aan mee. Van de lucht kan ik mijn koeien niet voeren.');
   else { await z.zeg('Ik laat een stuk nat en ik maai laat. Dat kost me geld. Maar toen Kees wegbleef, wilde ik niet degene zijn die ermee stopte.'); z.band('harm', 1); }
@@ -132,23 +132,23 @@ const harm2 = async (z, v) => {
   await z.zeg('Zie je die paaltjes met die oranje linten? Daar komt een distributiecentrum. Elf voetbalvelden groot.');
   const a = await z.kies(['Dat kan toch niet zomaar?', 'Heb jij het land verkocht?']);
   await z.zeg(a === 0 ? 'Jawel hoor. Ze zeggen dat hier niks bijzonders zit. Niemand heeft geteld sinds Kees wegbleef.' : 'Nog niet. Er ligt een contract op de keukentafel. Al drie weken.');
-  await z.zeg('Ik zal eerlijk zijn. Het is meer geld dan ik in twintig jaar verdien. En mijn dochter wil geen boer worden.');
+  await z.zeg('Ik zal eerlijk zijn. Het is meer geld dan ik in twintig jaar verdien. En mijn dochter wil geen boer worden zoals ik.');
   const b = await z.kies(['Als je tekent, ben jij het die de grutto’s wegjaagt.', 'Ik snap het. Wat zou jij nodig hebben om te blijven?', 'Het is jouw land. Ik tel alleen wat er zit.']);
   if (b === 0) { await z.zeg('Zo. Die komt aan. Jij hebt makkelijk praten, met je verrekijker.'); z.zet(() => { v.k.harm = 'druk'; }); z.band('harm', -1); }
   if (b === 1) { await z.zeg('Dat heeft nog niemand me gevraagd. Een vergoeding voor nat land. En iemand die telt, zodat ik kan laten zien waarvoor ik het doe.'); await z.zeg('Als je dat rond krijgt, gooi ik dat contract in de kachel.'); z.zet(() => { v.k.harm = 'steun'; }); z.band('harm', 2); }
   if (b === 2) { await z.zeg('Dat had Kees ook kunnen zeggen. Goed. Tel dan. Dan beslis ik als ik weet waarover ik beslis.'); z.zet(() => { v.k.harm = 'eerlijk'; }); z.band('harm', 1); }
-  await z.zeg('Over drie weken beslist de gemeente. Als er weidevogels in jouw boekje staan, met een foto erbij, dan kunnen ze er niet omheen.');
+  await z.zeg('Aan het eind van de zomer beslist de gemeente. Als er weidevogels in jouw boekje staan, met een foto erbij, dan kunnen ze er niet omheen.');
   await z.zeg('En ga ook eens in het donker op pad. Er roept hier ’s nachts een uil, en die tellen ze bij de gemeente dubbel.');
 };
 const ilse1 = async (z, v) => {
   await z.zeg('Van Loon. Ik heb vijf minuten. U bent de… vogelteller?');
-  const a = await z.kies(['Ik kom voor de Gruttopolder.', 'Zeg maar gewoon jij.']);
+  const a = await z.kies(['Ik kom voor de Gruttopolder.', 'Zeg maar gewoon jij.']), jij = a === 1; z.zet(() => { v.k.jij = jij ? 1 : 0; }); // zeg je dat, dan doet ze dat ook
   await z.zeg(a === 0 ? 'Ah. Acht hectare, tweehonderd banen. U begrijpt dat ik daar iets tegenover moet kunnen zetten.' : 'Goed. Jij, dan. Tweehonderd banen liggen er op tafel. Wat ligt er tegenover?');
-  if (v.k.grijs) await z.zeg('U bent trouwens de tweede die hier over de heer Verhoef begint. Er was een meneer met een grijze jas. Hij wilde zijn oude brieven inzien.');
+  if (v.k.grijs) await z.zeg((jij ? 'Je' : 'U') + ' bent trouwens de tweede die hier over de heer Verhoef begint. Er was een meneer met een grijze jas. Hij wilde zijn oude brieven inzien.');
   await z.vertel('Je legt je tellingen, je foto en je uil op haar bureau. Twaalf paar grutto’s. Het is veel minder dan in Kees’ tijd.');
-  const b = await z.kies(['Dit is wat er zit. Niet meer, niet minder.', 'Er zitten hier wel vijftig paar grutto’s!', 'Bram zet dit vanavond online als u ja zegt.']);
+  const b = await z.kies(['Dit is wat er zit. Niet meer, niet minder.', 'Er zitten hier wel vijftig paar grutto’s!', 'Bram zet dit vanavond online als u nee zegt.']);
   if (b === 0) {
-    await z.zeg('Twaalf. U had ook dertig kunnen zeggen, ik had het niet geweten.');
+    await z.zeg('Twaalf. ' + (jij ? 'Je' : 'U') + ' had ook dertig kunnen zeggen, ik had het niet geweten.');
     const c = await z.kies(['Dan had u er later niets meer aan gehad.', 'Kees telde ook altijd wat er zat.']);
     await z.zeg(c === 0 ? 'Dat is waar. Cijfers die kloppen, daar kan ik mee naar de raad.' : 'Kees Verhoef? Die heeft dertig jaar brieven gestuurd. Ze klopten altijd. We lazen ze nooit.');
     z.zet(() => { v.k.raad = 'eerlijk'; });
@@ -161,12 +161,12 @@ const ilse1 = async (z, v) => {
     z.zet(() => { v.k.raad = 'overdreven'; });
   }
   if (b === 2) {
-    await z.zeg('Dreigt u nu met internet?');
+    await z.zeg(jij ? 'Dreig je nu met internet?' : 'Dreigt u nu met internet?');
     const c = await z.kies(['Ik noem het openheid.', 'Ja.']);
     await z.zeg(c === 0 ? 'Handig gevonden. Goed, ik zie de reacties al binnenkomen.' : 'Eerlijk is eerlijk. Ik hou van duidelijkheid, niet van chantage.');
     z.zet(() => { v.k.raad = 'bram'; }); z.band('bram', 1);
   }
-  await z.zeg('Aan het eind van de zomer hoort u van ons. En zeg tegen de heer Verhoef… nee. Laat maar. Zeg hem dat ik ze alsnog lees.');
+  await z.zeg((jij ? 'Aan het eind van de zomer hoor je' : 'Aan het eind van de zomer hoort u') + ' van ons. En zeg tegen de heer Verhoef… nee. Laat maar. Zeg hem dat ik ze alsnog lees.');
 };
 export const uitslag = v => { let p = 0; if (v.k.harm !== 'druk') p++; if (v.k.harm === 'steun') p++; if (v.k.raad === 'eerlijk') p++; if (v.k.raad === 'overdreven') p--; if (v.k.nest !== 'vertel' || v.k.bekend) p++; return p >= 3 ? 'heel' : 'half'; };
 const harm3 = async (z, v) => {
@@ -338,7 +338,7 @@ export const LOS = {
   harm: v => v.k.polder === 'heel' ? ['Hoor je dat? Grutto. Dat blijft zo.', 'Mijn dochter vroeg laatst hoe je een nest vindt. Ik zei niks. Ik wees.'] : v.k.polder ? ['Zes paar. Ik tel ze elke ochtend. Voor de zekerheid.'] : ['Op het pad blijven, dan zijn wij vrienden.', 'Nat land is goed land. Dat snapt alleen een grutto.'],
   samira: v => v.k.nest === 'vertel' ? ['Ik loop nu elke ochtend een extra ronde. Je weet waarom.'] : ['Vanmorgen liep er een vos over het strand. Alsof het van hem was.', 'Zie je sporen in het zand? Lees ze. Dat is de krant van vannacht.'],
   bram: v => v.k.bram === 'openbaar' ? ['Laat me maar even.'] : v.k.bram === 'apart' ? ['Ik heb gisteren een uur gekeken zonder te filmen. Gek gevoel. Goed gevoel.'] : ['Heb je al op volgen gedrukt?', 'Mijn lens kostte meer dan mijn auto.'],
-  ilse: () => ['Er zit een slechtvalk op het stadhuis. Sinds jij hier was, kijk ik elke dag even omhoog.', 'Ik lees nu de brieven van de heer Verhoef. Jaargang 1994. Hij had humor.'],
+  ilse: v => ['Er zit een slechtvalk op het stadhuis. Sinds ' + (v.k.jij ? 'jij' : 'u') + ' hier was, kijk ik elke dag even omhoog.', 'Ik lees nu de brieven van de heer Verhoef. Jaargang 1994. Hij had humor.'],
   winston: v => v.h > 5 ? ['Hij is weer mee geweest. Heen grapjes, terug grapjes.'] : ['Als de zeehonden op de plaat liggen, blijf ik uit de buurt. Dat is ook varen.', 'Wind uit het noorden, dan komt er wat aan.'],
   kees: () => ['Ik tel nog. Maar nu alleen als ik er zin in heb.', 'Weet je wat het mooiste is? Dat er morgen weer iets anders zit.', 'Een roerdomp hoor je pas als je stopt met luisteren.'],
 };
