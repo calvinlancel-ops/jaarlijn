@@ -1,10 +1,10 @@
 // De nieuwe plekken: een molen waar je in kunt, de verlaten steenfabriek, het moerasbos, de bollenschuur, meer vakwerk met een bron, en de geheime plekken die niet op de kaart staan.
 import * as THREE from '../vendor/three.module.min.js';
-import { bouw, buis, mat, gevelMat } from './modellen.js';
+import { bouw, buis, mat, gevelMat, keisteen } from './modellen.js';
 import { steenMat, plaat } from './groen.js';
 import { grond, hash, noise, nat, slootDip, opWeg, OPEN } from './world.js';
 import { MOLEN, STEEN, MOERAS, BRON, BOOTHUIS, BOL, VERGETEN, GEHEIM, bolVak, moerasD, HOL } from './oord.js';
-const D90 = Math.PI / 2, T2 = Math.PI * 2, box = new THREE.BoxGeometry(1, 1, 1), cil = new THREE.CylinderGeometry(1, 1, 1, 16), bol = new THREE.SphereGeometry(1, 12, 8), kegel = new THREE.ConeGeometry(1, 1, 12), dood = new THREE.DodecahedronGeometry(1, 0);
+const D90 = Math.PI / 2, T2 = Math.PI * 2, box = new THREE.BoxGeometry(1, 1, 1), cil = new THREE.CylinderGeometry(1, 1, 1, 16), bol = new THREE.SphereGeometry(1, 12, 8), kegel = new THREE.ConeGeometry(1, 1, 12), dood = keisteen(.6);
 const D = (k, x, y, z, a, b, c, r) => [box, k, [x, y, z], r, [a, b, c]], C = (k, x, y, z, r, h, rot) => [cil, k, [x, y, z], rot, [r, h, r]], K = (k, x, y, z, a, b, c, r) => [dood, k, [x, y, z], r, [a, b, c]], rij = (n, f) => Array.from({ length: n }, (_, i) => f(i)).flat(1), toon = (h, f) => '#' + new THREE.Color(h).multiplyScalar(f).getHexString(), M = L => { const m = new THREE.Mesh(bouw(L), mat); m.castShadow = m.receiveShadow = true; return m; };
 const vast = (W, g, x, z, ry, lx, lz, hx, hz, y0, y1, r = 0) => { const c = Math.cos(ry), s = Math.sin(ry); W.rail(x + lx * c + lz * s, z - lx * s + lz * c, hx, hz, y0, y1, ry + r); };
 export const licht = []; // [groep, x, z] met lampjes die 's avonds aan gaan

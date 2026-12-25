@@ -1,6 +1,5 @@
 // Bouwt per soort een 3D-vogel: lijf, kop, snavel, vleugels, staart en poten, met een per veer geschilderde textuur.
 // Een lijf loopt langs 9 stations: 0 snavelbasis · 1 voorhoofd/teugel · 2 oog en kruin · 3 achterkop · 4 hals · 5 borst/schouder · 6 buik · 7 anaalstreek · 8 staartbasis
-import { eenmalig } from './krimp.js';
 import { stijl, vleugelstand } from './vlucht.js';
 import { nekwegen, pootwegen, lijfmesh, nekstand, voetstand, bukhoek } from './skelet.js';
 import * as THREE from '../vendor/three.module.min.js';
@@ -548,7 +547,7 @@ function hoorn(zet) { // snavel: groeilijnen, neusgat met rand, mondspleet · po
 function hoogte(fijn) {
   if (HOOGTE.has(fijn)) return HOOGTE.get(fijn); const w = TW * DS, hh = TH * DS, a = new Uint8Array(w * hh * 4).fill(128); for (let i = 3; i < a.length; i += 4) a[i] = 255; for (const reg in REG) { const [X, Y, W, H] = REG[reg].map(q => q * DS), [R, G] = veerveld(reg, reg === 'lijf' || reg === 'vleugel' ? fijn : 1); for (let y = 0; y < H; y++) for (let x = 0, o = ((hh - 1 - Y - y) * w + X) * 4, i = y * W; x < W; x++, o += 4, i++) { a[o] = R[i]; a[o + 1] = G[i]; } }
   hoorn((x, y, h, t) => { const o = ((hh - 1 - y) * w + x) * 4; a[o] = Math.min(255, Math.max(0, h)); a[o + 1] = Math.min(255, Math.max(0, t * 128)); });
-  const t = new THREE.DataTexture(a, w, hh); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; HOOGTE.set(fijn, eenmalig(t)); return t;
+  const t = new THREE.DataTexture(a, w, hh); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; HOOGTE.set(fijn, t); return t; /* blijft bewaard: het boekje tekent met een eigen tekenaar en heeft hem ook nodig */
 }
 export const warm = () => [1.25, 1.05, .85, .7].forEach(f => { haarkaart(0); haarkaart(1); hoogte(f); for (const r in REG) veren(r, r === 'lijf' || r === 'vleugel' ? f : 1); }); // vooraf klaarzetten, anders hapert het bij de eerste vogel van elke maat
 let STR; function strengen() { // herhaalbaar veld van korte baardjes, helderheid = lengte van het baardje

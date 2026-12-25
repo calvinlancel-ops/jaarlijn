@@ -1,6 +1,7 @@
 // Limburgs beekdal: een beek die door de heuvels slingert, een steile mergelwand, vakwerkhuizen, een boomgaard en een wijngaard.
 import * as THREE from '../vendor/three.module.min.js';
 import { plaat, RELIEF, RELIEF_N, VUIL } from './groen.js';
+import { keisteen, rotsMat } from './modellen.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 export const VIJVER = [1690, 1405, 30]; export const WAND = { x: 1915, z: 1725 };
 const P0 = [[2385, 2130], [2250, 2015], [2120, 1962], [2015, 1885], [1962, 1775], [1882, 1682], [1792, 1603], [1732, 1502], [1690, 1410]];
@@ -48,7 +49,7 @@ export function bouwDal(W, { grond, hash, noise, GROEVE, opWeg }) {
   const nat = W.strook([{ pts: BEEK.filter(b => b.y > .02).map(b => [b.x, b.z]), w: 7.6, y: (x, z) => beekBij(x, z)?.y ?? 0 }], W.mSloot); W.stilWater.push(nat);
   // stenen en stroomversnellingen
   const st = []; for (let i = 6; i < BEEK.length - 14; i++) { const b = BEEK[i]; for (let q = 0; q < 3; q++) if (hash(i, q) < (i % 17 < 3 ? .9 : .28)) { const o = (hash(q, i) - .5) * 7.6; st.push([b.x + b.nx * o + hash(i, q + 7) * 3, b.z + b.nz * o, .16 + hash(i + 3, q) * .42]); } }
-  const im = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: 0xb4ae9e, map: plaat('rots') }), st.length), d = new THREE.Object3D(); st.forEach(([x, z, s], i) => { d.position.set(x, grond(x, z) + s * .25, z); d.rotation.set(hash(i, 1) * 7, hash(i, 2) * 7, 0); d.scale.set(s * 1.25, s * .8, s); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }); im.computeBoundingSphere(); im.castShadow = im.receiveShadow = true; W.ver(im, 420); W.g.add(im); W.stenen = st;
+  const im = new THREE.InstancedMesh(keisteen(.2, 2, 5), rotsMat('#c2bcaa', .6), st.length), d = new THREE.Object3D(); st.forEach(([x, z, s], i) => { d.position.set(x, grond(x, z) + s * .25, z); d.rotation.set(hash(i, 1) * 7, hash(i, 2) * 7, 0); d.scale.set(s * 1.25, s * .8, s); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }); im.computeBoundingSphere(); im.castShadow = im.receiveShadow = true; W.ver(im, 420); W.g.add(im); W.stenen = st;
   // wanden: in het dal en rond de groeve
   const w1 = []; BEEK.forEach(b => { const D = Math.hypot(b.x - b.nx * 20 - WAND.x, b.z - b.nz * 20 - WAND.z); if (D < 78) for (const u of [0, .5]) w1.push([b.x - b.nx * 15 + (u ? (BEEK[BEEK.indexOf(b) + 1]?.x ?? b.x) - b.x : 0) * u, b.z - b.nz * 15 + (u ? (BEEK[BEEK.indexOf(b) + 1]?.z ?? b.z) - b.z : 0) * u, -b.nx, -b.nz]); }); rotswand(W, w1, grond, hash, noise);
   const boog = []; let run = []; for (let a = 0; a <= 6.4; a += .028) { const nx = Math.cos(a), nz = Math.sin(a); let r = GROEVE[2] - 16; const y0 = grond(GROEVE[0] + nx * r, GROEVE[1] + nz * r); while (r < GROEVE[2] + 22 && grond(GROEVE[0] + nx * r, GROEVE[1] + nz * r) < y0 + 2.2) r++; const x = GROEVE[0] + nx * r, z = GROEVE[1] + nz * r, hoog = grond(x + nx * 13, z + nz * 13) - y0; if (hoog > 6 && ![0, 6, 12, 18].some(o => opWeg(x + nx * o, z + nz * o))) run.push([x, z, nx, nz, r]); else { if (run.length > 14) boog.push(run); run = []; } } if (run.length > 14) boog.push(run);

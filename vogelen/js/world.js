@@ -15,7 +15,7 @@ import { oordZone, oordHoogte, holte, PLANK, bolVak, moerasD, VERGETEN, GEHEIM, 
 import { bouwMolen, bouwOorden, oordBomen, bolBloei, zetDek, molen } from './oorden.js';
 import * as kruising from './kruising.js';
 import { streek, relief, VLONDER, STEIGER, WEGEN2, oogBij } from './oog.js';
-import { huisGevel, kerkGevel, torenGevel } from './modellen.js';
+import { huisGevel, kerkGevel, torenGevel, keisteen, rotsMat, havenlicht } from './modellen.js';
 import { Bomen, KROON, groen, halm, pol, halmKleur, grondMat, steenMat, wegMat, bermMat, plaat, wind, licht, gevelStad, RELIEF, RELIEF_N } from './groen.js';
 import { stolp, rijtjes, grachten, huisFijn } from './huizen.js';
 import { getij, zeepeil } from './getij.js';
@@ -561,9 +561,10 @@ fijn.add(huisGevel(k, w, d, h, muur)); huisFijn(this, g, fijn, k, w, d, h); fijn
     let i = 3; for (const g of GEHUCHT) { const w = WEGEN.filter(q => q.w > 2.8).flatMap(q => q.map((p, k) => [p, q[Math.min(q.length - 1, k + 1)], q[Math.max(0, k - 1)]])).filter(([p]) => Math.hypot(p[0] - g.x, p[1] - g.z) < g.r - 14), op = []; w.forEach(([p, b, a], k) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; for (const s of [-1, 1]) { const d = 14 + hash(k, s) * 5, x = p[0] + nx * s * d, z = p[1] + nz * s * d; if (op.some(o => Math.hypot(o[0] - x, o[1] - z) < 19) || [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6]].some(([a, b]) => opWeg(x + a, z + b)) || hash(k * 3, s + 7) < .12) continue; op.push([x, z]); this.huis(x, z, Math.atan2(-nx * s, -nz * s), i++, 1 + hash(z, x) * .12); } }); }
   }
   havens() {
-    const rots = [], rm = new THREE.MeshLambertMaterial({ color: 0xb8b4ae, map: plaat('rots') }); for (const [z, x0] of HAVEN.pieren) for (let x = x0 - 6; x < -960; x += 2.2) for (const k of [-1, 1]) for (let q = 0; q < 2; q++) rots.push([x + R() * 1.6, z + k * (5.6 + q * 2.4 + R()), .8 + R() * .7]);
-    const im = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), rm, rots.length), d = new THREE.Object3D(), c = new THREE.Color(); rots.forEach(([x, z, s], i) => { d.position.set(x, grond(x, z) - .1, z); d.rotation.set(R() * 7, R() * 7, R() * 7); d.scale.set(s, s * .7, s); d.updateMatrix(); im.setMatrixAt(i, d.matrix); const v = .75 + R() * .5; im.setColorAt(i, c.setRGB(v, v, v)); }); im.computeBoundingSphere(); im.castShadow = im.receiveShadow = true; this.ver(im, 1500); this.g.add(im);
-    for (const [i, [z, x]] of HAVEN.pieren.entries()) { const g = new THREE.Group(); g.position.set(x + 3, grond(x + 3, z), z); this.doos(g, 1, 5, 1, 0, 2.5, 0, i ? 0x2e7d46 : 0xc4142c); this.doos(g, 1.4, .8, 1.4, 0, 5.3, 0, 0xf4f2ec); this.g.add(g); this.obst.push([x + 3, z, .8]); }
+    const rots = [], rm = rotsMat('#c4c0b8', .25); for (const [z, x0] of HAVEN.pieren) for (let x = x0 - 6; x < -960; x += 2.2) for (const k of [-1, 1]) for (let q = 0; q < 2; q++) rots.push([x + R() * 1.6, z + k * (5.6 + q * 2.4 + R()), .8 + R() * .7]);
+    const d = new THREE.Object3D(), c = new THREE.Color(), brok = [keisteen(.9, 2, 3), keisteen(.9, 1, 3)], vak = new Map(); for (const r of rots) { const k = Math.floor(r[0] / 42) + ',' + (r[1] > 480); (vak.get(k) ?? vak.set(k, []).get(k)).push([...r, R() * 7, R() * 7, R() * 7, .75 + R() * .5]); }
+    for (const L of vak.values()) for (const [i, g] of brok.entries()) { const im = new THREE.InstancedMesh(g, rm, L.length); L.forEach(([x, z, s, a, b, e, v], n) => { d.position.set(x, grond(x, z) - .1, z); d.rotation.set(a, b, e); d.scale.set(s, s * .7, s); d.updateMatrix(); im.setMatrixAt(n, d.matrix); im.setColorAt(n, c.setRGB(v, v, v)); }); im.computeBoundingSphere(); im.castShadow = im.receiveShadow = true; i ? this.ver(im, 1500, -76) : this.ver(im, -76); this.g.add(im); } // dichtbij fijn, verderop grover
+    for (const [i, [z, x]] of HAVEN.pieren.entries()) { const g = new THREE.Group(); g.position.set(x + 3, grond(x + 3, z), z); g.add(havenlicht(i ? '#2c7a48' : '#b8202a')); this.g.add(g); this.obst.push([x + 3, z, .95]); }
     for (const [x, z, r, k] of [[-880, 420, 1.57, 1], [-880, 442, 1.57, 3], [-880, 520, 1.57, 0], [-880, 546, 1.57, 2]]) this.huis(x, z, r, k, 1.25);
     // paalhoofden: rijen palen in de branding
     const pp = []; for (let z = -1050; z < 2300; z += 150) { if (z > 330 && z < 640) continue; let x = -1100; while (grond(x, z) < 1 && x < -850) x += 2; for (let i = 0; i < 26; i++) for (const k of [0, 1]) pp.push([x - i * 2.1 + R() * .3, z + k * 1.5 + R() * .3, 1.3 - i * .035 + R() * .2]); }
@@ -633,7 +634,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); huisFijn(this, g, fijn, k, w, d, h); fijn
   }
   lampjes(x, z, k) { // de twee dichtstbijzijnde lantaarns geven echt licht
     const n = k ? this.lantaarns.map(l => [Math.hypot(l[0] - x, l[1] - z), l]).filter(l => l[0] < 60).sort((a, b) => a[0] - b[0]) : []; const e = this.binnen?.bij(x, z, 3); this.winkelG?.avond(k); this.lampen.forEach((p, i) => { if (e && !i) { p.position.set(e.x, e.y + 2.4, e.z); p.intensity = 9 + 9 * k; return; } p.intensity = n[i] ? 60 * k : 0; if (n[i]) p.position.set(n[i][1][0], grond(n[i][1][0], n[i][1][1]) + 4.7, n[i][1][1]); }); this.mGevel.emissiveIntensity = k * .9; }
-  zichtbaar(x, z) { for (const [m, a, b, r1, r0] of this.afstand) { const d = Math.hypot(a - x, b - z); Zacht.zet(m, d < r1 * (this.verder ?? 1) + (r0 ? 0 : 130) && d >= (r0 ? r0 + 130 : 0)); } }
+  zichtbaar(x, z) { for (const [m, a, b, r1, r0] of this.afstand) { const d = Math.hypot(a - x, b - z); Zacht.zet(m, d < (r1 < 0 ? r1 : r1 * (this.verder ?? 1)) + (r0 ? 0 : 130) && d >= (r0 ? r0 + 130 : 0)); } }
   update(t, dt) {
     wind.value = t; this.wieken.rotation.z = -t * .5; if (molenDraai.length) for (const [o, k] of molenDraai) o.rotation.y = t * .5 * k;
     this.schuim.forEach((s, i) => { const f = (t * .09 + i / 4) % 1; s.position.x = -26 + f * 30 + getij.stand * (getij.stand > 0 ? 34 : 16); s.material.opacity = Math.sin(f * Math.PI) * .85; s.position.y = getij.stand + .1 + Math.max(0, f - .8) * .6; });

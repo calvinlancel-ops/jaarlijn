@@ -21,7 +21,7 @@ function bouwLicht(W) {
 const LK = [[new THREE.Color('#ff2a1c'), new THREE.Color('#3a0c0a')], [new THREE.Color('#ffb020'), new THREE.Color('#3a2808')], [new THREE.Color('#2cf07a'), new THREE.Color('#08301a')]];
 const rood = (x, z, h, v) => { const s = Math.sin(h), c = Math.cos(h); for (const k of KR) { const dx = k.x - x, dz = k.z - z, f = -dx * s - dz * c, zij = Math.abs(dx * c - dz * s); if (zij < 4.2 && f > 5.4 && f < 6.6 + v * 1.25) { const q = fase(k, Math.abs(c) > .7); if (q === 0 || q === 1 && f > 5 + v * .55) return f; } } return 0; };
 OPEN.push([-180, 900]); // bij de rotonde blijft het zicht vrij
-const K2 = (k, x, y, z, a, b, c) => [new THREE.DodecahedronGeometry(1, 0), k, [x, y, z], , [a, b, c]];
+const K2 = (k, x, y, z, a, b, c) => [mo.keisteen(.3), k, [x, y, z], , [a, b, c]];
 // ───── haltes en bussen ─────
 const HALTE = [['Elzerdorp, Dorpsplein', -118, 70], ['Merelstad, Markt', STAD.x + 80, STAD.z + 30], ['Zilt, Haven', -780, 437], ['Hollebos', 700, 150], ['Mergelberg', 960, 1062], ['Eikerade', 1916, 1390], ['Wierdijk', -180, -964], ['Het Wijde Meer', 1440, -1276]], halte = [];
 function bouwHaltes(W) {
