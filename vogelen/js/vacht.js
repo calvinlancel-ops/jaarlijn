@@ -35,5 +35,6 @@ export const vachtlaag = soort => M[soort] ??= (() => {
         vec3 zon = reflectedLight.directDiffuse / max(diffuseColor.rgb, vec3(.012)); outgoingLight += zon * mix(.6, vL, gCon) * ${f2(glans)} * (pow(s2, 90.) * (.10 + .16 * uNat) + pow(s2, 12.) * diffuseColor.rgb * .38);
         float tegen = pow(max(-dot(Vk, Lz), 0.), 3.) * pow(1. - abs(dot(normal, Vk)), 2.) * vL; outgoingLight += directionalLights[0].color * tegen * mix(diffuseColor.rgb, vec3(.5), .25) * .5 * (1. - .5 * uNat); } // tegenlicht door de haarpunten
       #endif
+      if (emissive.r > .1) { float fz = max(dot(normal, normalize(vViewPosition)), 0.); outgoingLight = vec3(mix(.3, 1.15, fz * fz) * (.8 + .25 * vL)); }
       #include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 'vacht3' + soort; m.emissive.set(gloed); return m; })();
