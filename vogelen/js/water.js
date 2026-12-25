@@ -51,9 +51,9 @@ void main(){
   #endif
   vec3 V = cameraPosition - vW; float L = length(V); V /= L; vec2 p = vW.xz;
   #ifdef DIEP
-    float d = vW.y - texture2D(tH, ((p + ${HALF.toFixed(1)}) / ${(2 * HALF).toFixed(1)} * ${N.toFixed(1)} + .5) / ${(N + 1).toFixed(1)}).r; float zee = max(smoothstep(-820., -980., p.x), smoothstep(-1150., -1300., p.y) * step(p.x, 700.) * .6); float md = meerD(p), luw = luwte(p, md); zee *= smoothstep(-20., 20., md);
+    float d = vW.y - texture2D(tH, ((p + ${HALF.toFixed(1)}) / ${(2 * HALF).toFixed(1)} * ${N.toFixed(1)} + .5) / ${(N + 1).toFixed(1)}).r; float zee = max(smoothstep(-820., -980., p.x), smoothstep(-1150., -1300., p.y) * step(p.x, 700.) * .6); float md = meerD(p), luw = luwte(p, md); zee *= smoothstep(-20., 20., md); float kreek = smoothstep(-1500., -1440., p.x) * smoothstep(-940., -960., p.x) * step(3500., p.y) * step(p.y, 4545.), slib = max(max(kreek, smoothstep(-1395., -1450., p.x) * smoothstep(-1700., -1600., p.x) * step(3500., p.y)), smoothstep(-1010., -1060., p.y) * smoothstep(-1900., -1700., p.y) * step(p.x, 760.)); zee *= 1. - .93 * kreek;
   #else
-    float kx = abs(mod(p.x + 697.5 + 45., 90.) - 45.); float d = .62 * smoothstep(2.02, 1.2, kx + (texture2D(tN, p * .11).b - .5) * .5), zee = 0., luw = 0., md = 999.;
+    float kx = abs(mod(p.x + 697.5 + 45., 90.) - 45.); float d = .62 * smoothstep(2.02, 1.2, kx + (texture2D(tN, p * .11).b - .5) * .5), zee = 0., luw = 0., md = 999., slib = 0.;
   #endif
   float bruin = 0., helder = 0., ven = 0.;
   #ifdef DIEP
@@ -73,7 +73,7 @@ void main(){
   vec3 N = normalize(vec3(-n.x, 1., -n.y)); float f = .02 + .98 * pow(1. - max(dot(N, V), 0.), 5.); f = min(f, .9 - zee * .18); float raam = max(kijkgat(p, uOn[0], uOb[0]), kijkgat(p, uOn[1], uOb[1])); f *= 1. - raam * .4;
   vec3 R = reflect(-V, N); R.y = abs(R.y); vec3 lucht = mix(uHor, uTop, pow(R.y, .48)) * .92; vec2 wq = R.xz / (R.y + .13) * .06 + uT * .0002; lucht = mix(lucht, uHor * 1.05, smoothstep(.45, .75, texture2D(tN, wq).b) * .35 * smoothstep(.02, .2, R.y));
   float stil = uSp * (1. - zee) * (1. - ijs * .5) * (1. - uRg * .4) * smoothstep(.34, .06, abs(vW.y - uSpY)); if (stil > .01 && vSp.w > 0.) { vec2 q = vSp.xy / vSp.w * .5 + .5 + n * vec2(.32, .55) * clamp(6. / max(4., L * .35), .12, 1.); vec2 e = smoothstep(vec2(0.), vec2(.04), q) * smoothstep(vec2(1.), vec2(.96), q); vec4 sp = texture2D(tSp, clamp(q, .002, .998)); lucht = mix(lucht, sp.rgb, stil * e.x * e.y); }
-  vec3 lijf = mix(uOndiep, uDiep, 1. - exp(-max(d, 0.) * 1.5)); lijf = mix(lijf, lijf * vec3(.62, .40, .20), bruin * .85); lijf = mix(lijf, dot(lijf, vec3(.3, .5, .2)) * vec3(.93, 1.0, 1.0), zee * .55); { float rv = step(560., p.y) * step(p.y, 760.) * (1. - helder); lijf = mix(lijf, lijf * vec3(1.12, 1.04, .82), rv); }
+  vec3 lijf = mix(uOndiep, uDiep, 1. - exp(-max(d, 0.) * 1.5)); lijf = mix(lijf, lijf * vec3(.62, .40, .20), bruin * .85); lijf = mix(lijf, dot(lijf, vec3(.3, .5, .2)) * vec3(.93, 1.0, 1.0), zee * .55); lijf = mix(lijf, dot(lijf, vec3(.3, .5, .2)) * vec3(1.28, 1.12, .82), slib * .8); { float rv = step(560., p.y) * step(p.y, 760.) * (1. - helder); lijf = mix(lijf, lijf * vec3(1.12, 1.04, .82), rv); }
   if (helder > .01) { vec2 kc = p * 6.5 + (texture2D(tN, p * .6).rg - .5) * 1.6, ki = floor(kc); vec2 kf = fract(kc) - .5 + (vec2(hw(ki), hw(ki + 5.)) - .5) * .4; float ks = smoothstep(.5, .32, length(kf * (.9 + hw(ki + 2.) * .6))); vec3 kk = mix(vec3(.16, .14, .10), mix(vec3(.42, .37, .29), vec3(.30, .30, .29), hw(ki + 9.)) * (.5 + .5 * hw(ki + 3.)), ks * .8) * dot(uOndiep, vec3(.9)) * 2.4; lijf = mix(lijf, kk, helder * .75 * exp(-max(d, 0.) * .8) * exp(-L / 45.)); }
   lijf *= .85 + .5 * zee * (c.b - .3); float dek = 1. - exp(-max(d, 0.) * (mix(2.3, 4.5, zee) + bruin * 4.)); 
   float g = max(dot(R, uZon), 0.); vec3 glans = uZonK * (pow(g, 380.) * 2.2 + pow(g, 40.) * .06);

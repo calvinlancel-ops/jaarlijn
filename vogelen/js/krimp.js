@@ -42,3 +42,9 @@ const PP = new THREE.Vector3(); function luiKijk(o, x, z) { // komt deze plaat e
 /** af en toe eentje klaarzetten op de videokaart, liefst als je stilstaat */
 export function luiStap(ren, stil) { if (!ZO.length || ++om % (stil ? 8 : 40)) return; const t = ZO.shift(); if (LUI.has(t)) ren.initTexture(t); }
 export const test = { RIJ, klaar, LEEG, LUI, ZO };
+// plant op een doorzichtige ondergrond: de lege punten krijgen de gemiddelde kleur van hun rij, anders trekt er een zwart randje om elk blad
+export function plantTex(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); f(x, w, h); const q = x.getImageData(0, 0, w, h), a = q.data, som = []; c.width = c.height = 1;
+  for (let y = 0; y < h; y++) { const s = [0, 0, 0, .001]; for (let i = y * w * 4, e = i + w * 4; i < e; i += 4) if (a[i + 3] > 40) { const v = a[i + 3]; s[0] += a[i] * v; s[1] += a[i + 1] * v; s[2] += a[i + 2] * v; s[3] += v; } som.push(s); }
+  let vorig = null; for (let y = 0; y < h; y++) { const s = [0, 0, 0, 0]; for (let k = Math.max(0, y - 9); k <= Math.min(h - 1, y + 9); k++) for (let n = 0; n < 4; n++) s[n] += som[k][n]; if (s[3] > 500) vorig = [s[0] / s[3], s[1] / s[3], s[2] / s[3]]; som[y].kl = vorig; } for (let y = h - 1; y >= 0; y--) som[y].kl ? vorig = som[y].kl : som[y].kl = vorig ?? [128, 128, 128];
+  for (let y = 0; y < h; y++) { const [r, g, b] = som[y].kl; for (let i = y * w * 4, e = i + w * 4; i < e; i += 4) { const t = Math.min(1, a[i + 3] / 110); if (t < 1) { a[i] = r + (a[i] - r) * t; a[i + 1] = g + (a[i + 1] - g) * t; a[i + 2] = b + (a[i + 2] - b) * t; } } }
+  const t = new THREE.DataTexture(new Uint8Array(a.buffer), w, h); t.colorSpace = THREE.SRGBColorSpace; t.flipY = true; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return eenmalig(t); }
