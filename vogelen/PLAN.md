@@ -114,11 +114,19 @@ Nog zwak na ronde zeven:
 
 # Plan 8: laptop, ronde 8 (nee: 6, 7, 10, 11, 22, 23, 29, 31, 33, 34, 40, 41, 43, 44, 45, 48, 49)
 Vier sporen naast elkaar, elk in een eigen worktree, met nieuwe modules en kleine haken in de gedeelde bestanden. Oude opslag blijft werken, telefoon krijgt een lichtere versie, het spel mag niet zwaarder worden en het geheugen moet omlaag.
-A. **Vogels** (vogel-agent): uilen van alle kanten (1), vleugels die veer voor veer opvouwen (2), koppen net zo fijn als de vleugels (3), kleuren in vlucht (4), meeuwen van elke leeftijd (5), boom vol ransuilen (8), visarend met vis (9), zwaluwen op de draad (12), sperwer bij zijn prooi (13), geen hapering bij een nieuwe vogel (35)
-B. **Nieuwe plekken** (wereld-agent): pier (24), moderne stad (25), bruggen die opengaan (26), lopend over het wad (27), terpdorp (28), verlaten spoorlijn (30), kruiend ijs (32), brekende golven (39)
-C. **Mensen en dieren** (mensen-agent): kleren (14), krullen, vlechten en knotjes (15), lippen (16), verschillende lijven (17), adem in de kou (18), kikkers, adders en hagedissen (19), otter (20), bruinvissen (21)
-D. **Beeld, geheugen en spel** (hoofdspoor): niets dat opeens opduikt (36), minder geheugen (37), alles wat nog hoekig is (38), het leven na het einde (42), tijd die voorbijvliegt (46), reservekopie (47), fluiten als een uil (50)
-E. **Samenvoegen en controle**
+A. KLAAR **Vogels** (vogel-agent): uilen van alle kanten (1), vleugels die veer voor veer opvouwen (2), koppen net zo fijn als de vleugels (3), kleuren in vlucht (4), meeuwen van elke leeftijd (5), boom vol ransuilen (8), visarend met vis (9), zwaluwen op de draad (12), sperwer bij zijn prooi (13), geen hapering bij een nieuwe vogel (35)
+B. KLAAR **Nieuwe plekken** (wereld-agent): pier (24), moderne stad (25), bruggen die opengaan (26), lopend over het wad (27), terpdorp (28), verlaten spoorlijn (30), kruiend ijs (32), brekende golven (39)
+C. KLAAR **Mensen en dieren** (mensen-agent): kleren (14), krullen, vlechten en knotjes (15), lippen (16), verschillende lijven (17), adem in de kou (18), kikkers, adders en hagedissen (19), otter (20), bruinvissen (21)
+D. KLAAR **Beeld, geheugen en spel** (hoofdspoor): niets dat opeens opduikt (36), minder geheugen (37), alles wat nog hoekig is (38), het leven na het einde (42), tijd die voorbijvliegt (46), reservekopie (47), fluiten als een uil (50)
+E. KLAAR **Samenvoegen en controle**
+
+Modules van de helpers: vogels = vouwen, uilkop, meeuwjong, vogeltonelen, ransboom, visroof, plukplaats, draadzwaluw; plekken = branding, klapbrug, torenstad, pier, nieuwegrond, verder, wadloop, terp, spoorlijn, ijswal, laat; mensen en dieren = snit, kapsel, lijven, lippen, adem, kruipers, otter, otterlijf, bruinvis, dierbij.
+
+Nog zwak na ronde acht:
+- Nooit op een echte laptop gemeten, geluiden niet beluisterd
+- Na reizen zijn vogels een paar tellen onzichtbaar; uilenkop van recht boven nog stomp; druppels bij de visarend nauwelijks te zien
+- Lippen en lijven alleen op stilstaande platen beoordeeld; vogeladem bijna onzichtbaar
+- Kruiend ijs kost in januari 0,4 miljoen driehoeken extra op de dijk; auto's in de rij voor een open brug niet gezien
 
 ## Ronde 9: bekeken als natuurkenner
 
