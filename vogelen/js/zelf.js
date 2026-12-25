@@ -9,10 +9,10 @@ export const KEUS = {
   nr: [['0', 'Man, 40'], ['1', 'Man, 65'], ['2', 'Man, 25'], ['3', 'Man, 35'], ['4', 'Vrouw, 25'], ['5', 'Vrouw, 40'], ['6', 'Vrouw, 65'], ['7', 'Vrouw, 35']],
   huid: [0, 1, 2, 3], haar: [0, 1, 2, 3, 4, 5, 6],
   jas: ['#4c5a40', '#59654e', '#2f4a63', '#7d4a45', '#c8a03c', '#c8501e', '#3a3e44', '#6a5a40', '#4a7a78', '#70586a'], broek: ['#5e5a4a', '#3a4048', '#4a5a74', '#6a5a44', '#2e3234'],
-  pet: [null, '#4c5a40', '#8a7a58', '#2c3a50', '#7a2f2a', '#e6e0d0'], tas: [0, '#4a4634', '#2c3f58', '#7a3a2a', '#3a3e42'], bril: [0, 1], baard: [0, 1, 2, 3, 4], sjaal: [0, '#7a2f2a', '#2f4a63', '#8a7a50'], kapsel: ['', 'zijkort', 'krul', 'kroes', 'krullos', 'los', 'bob', 'knot', 'vlecht', 'vlechten', 'rijtjes'] };
-const BASIS = { nr: 2, huid: 0, haar: 0, jas: '#4c5a40', broek: '#5e5a4a', pet: null, tas: '#4a4634', bril: 0, baard: 0, sjaal: 0, kapsel: '' };
+  pet: [null, '#4c5a40', '#8a7a58', '#2c3a50', '#7a2f2a', '#e6e0d0'], tas: [0, '#4a4634', '#2c3f58', '#7a3a2a', '#3a3e42'], bril: [0, 1], baard: [0, 1, 2, 3, 4], sjaal: [0, '#7a2f2a', '#2f4a63', '#8a7a50'], kapsel: ['', 'zijkort', 'krul', 'kroes', 'krullos', 'los', 'bob', 'knot', 'vlecht', 'vlechten', 'rijtjes'], lijf: ['', 'slungel', 'tenger', 'breed', 'buik', 'stevig', 'dik', 'klein', 'krom'] };
+const BASIS = { nr: 2, huid: 0, haar: 0, jas: '#4c5a40', broek: '#5e5a4a', pet: null, tas: '#4a4634', bril: 0, baard: 0, sjaal: 0, kapsel: '', lijf: '' };
 export const ik = () => { const o = G.S.ik; return { ...BASIS, ...(o && typeof o === 'object' ? o : {}) }; };
-export const kleding = () => { const o = ik(), n = cl(+o.nr | 0, 0, 7); return { vast: 'ik', effen: 1, nr: n, huid: o.huid, haar: o.haar, kapsel: o.kapsel || (n === 3 ? 'krul' : ''), jas: o.jas, broek: o.broek, pet: o.pet, tas: o.tas, bril: o.bril ? 1 : 0, baard: n < 4 ? o.baard : 0, sjaal: o.sjaal, schouder: 0, kijker: 1, maat: n > 3 ? .97 : 1.01, gang: n === 1 || n === 6 ? 'stijf' : 'gewoon' }; };
+export const kleding = () => { const o = ik(), n = cl(+o.nr | 0, 0, 7); return { vast: 'ik', effen: 1, nr: n, huid: o.huid, haar: o.haar, lijf: o.lijf || '', kapsel: o.kapsel || (n === 3 ? 'krul' : ''), jas: o.jas, broek: o.broek, pet: o.pet, tas: o.tas, bril: o.bril ? 1 : 0, baard: n < 4 ? o.baard : 0, sjaal: o.sjaal, schouder: 0, kijker: 1, maat: n > 3 ? .97 : 1.01, gang: n === 1 || n === 6 ? 'stijf' : 'gewoon' }; };
 export function zet(k, w) { G.S.ik = { ...ik(), [k]: w }; vers = true; }
 export function maak() { const m = new Mens(kleding()); m.eigen = 1; m.kanPlu = false; m.groetT = 1e9; /* je zwaait niet naar jezelf */ return m; }
 // ───── houdingen die een voorbijganger niet heeft ─────
