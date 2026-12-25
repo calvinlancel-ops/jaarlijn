@@ -223,7 +223,7 @@ export const PLEKKEN = [
 ];
 PLEKKEN[9].z = rivierZ(300) - 62;
 // de naam van een plek midden in een zin: 'bij de Gruttopolder', 'bij het Wijde Meer'
-export const inZin = p => { const n = p.naam.replace(/^(De|Het|Kijkhut|Uiterwaard|Groeve|Haven|Eiland|Beekdal|Landgoed|Hunebedden|Eendenkooi|Camping|Tankstation|Industriehaven|Vuilstort|Gemaal|Sportpark|Veerpont|Kassengebied|Volkstuinen) /, m => m.toLowerCase()), l = { wad: 'de', polder: 'de', heide: 'de', bos: 'het', haven: 'de', hunebed: 'de', eiland: 'het', oog: 'het', snelweg: 'het', zeehaven: 'de', stort: 'de', gemaal: 'het', sport: 'het', pont: 'de', kassen: 'het', tuinen: 'de' }[p.id]; return l ? l + ' ' + n : n; };
+export const inZin = p => { const n = p.naam.replace(/^(De|Het|Kijkhut|Uiterwaard|Groeve|Haven|Eiland|Beekdal|Landgoed|Hunebedden|Eendenkooi|Camping|Tankstation|Industriehaven|Vuilstort|Gemaal|Sportpark|Veerpont|Kassengebied|Volkstuinen|Startpunt) /, m => m.toLowerCase()), l = { wad: 'de', polder: 'de', heide: 'de', bos: 'het', haven: 'de', hunebed: 'de', eiland: 'het', oog: 'het', snelweg: 'het', zeehaven: 'de', stort: 'de', gemaal: 'het', sport: 'het', pont: 'de', kassen: 'het', tuinen: 'de', pier: 'de', wadloop: 'het' }[p.id]; return l ? l + ' ' + n : n; };
 // ───── kleuren per seizoen ─────
 const C = h => new THREE.Color(h);
 const KL = {
