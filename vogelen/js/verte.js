@@ -88,6 +88,6 @@ export const kaal = (x, z) => z < 2140 ? z < -3000 && (Math.abs(z - baan(x)) < 2
 export const stil = (x, z) => z > 3440 && z < 4570 || z < -2930 && x < 560 && x > -520;
 export const steen = (x, z) => x < KADE.x1 + 12 && z < KADE.z1 + 12, aarde = (x, z) => z < -4330 && x > 2380;
 // tint van gras en grond: het schor is grijsgroen, het sportveld fris, de stort bruin
-export const schoon = (x, z) => x < DELTA.dijk - 26 && z > 3500 && z < 4560; // geen madeliefjes op het schor
+export const schoon = (x, z) => x < DELTA.dijk - 6 && z > 3500 && z < 4560; // geen madeliefjes op het schor
 const T = { schor: [1.02, .84, .82], schorH: [1.22, .8, .8], slik: [.86, .88, .86], veld: [.8, 1.04, .7], veld2: [.92, 1.12, .82], stort: [.62, .52, .4], kade: [.98, .97, .96], griend: [.92, .9, .72] };
 export function tint(z, x, y) { if (y > -2930 && y < 2140) return null; if (z === 'haven') return y < -4330 && x > 2380 ? T.stort : y < -4000 ? T.kade : null; if (x < -900 && y > 3440 && y < 4570) return z === 'weiland' ? x > DELTA.dijk - 30 ? null : Math.sin(x / 17 + Math.sin(y / 23) * 2) + Math.sin(y / 13) > .5 ? T.schorH : T.schor : z === 'wad' ? T.slik : null; if (y < 2400 && y > 0) for (const [a, b] of SPORT.veld) if (Math.abs(x - a) < SPORT.bv / 2 + 3 && Math.abs(y - b) < SPORT.lv / 2 + 3) return Math.floor((y - b + 400) / 8.4) & 1 ? T.veld : T.veld2; if (y < 0 && x < 470 && y > -3860 && z === 'riet') return T.griend; return null; }
