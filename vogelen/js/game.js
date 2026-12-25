@@ -19,6 +19,7 @@ import { getij, zetGetij, volgende, klokTijd, zeepeil, deel } from './getij.js';
 import { fijnU } from './fijn.js';
 import { krimp } from './krimp.js';
 import * as omvliegen from './omvliegen.js';
+import * as lichaam from './lichaam.js';
 import { maakNabewerk, SFEER, TRAP, kan as kanNa } from './nabewerk.js';
 import { laadMensen, oog, weerZet } from './mens.js';
 import { KEUZE, BEGIN, fijnheid, uFr } from './stand.js';
@@ -233,7 +234,7 @@ class Vogel {
   duw() { this.m.position.copy(this.pos); this.m.position.y += this.dein + (this.st === 'zit' && this.plek.soort === 'water' ? golfH(this.pos.x, this.pos.z) : 0); this.m.rotation.set(this.rol, this.kop, this.pitch, 'YZX'); }
   vlucht(doel, dan) {
     const water = this.st === 'zit' && this.plek0 === 'water'; gedrag.gewoonte.losTak(this); this.st = 'vlieg'; this.doel = doel; if (this.dut || this.rek) { this.dut = this.rek = 0; this.m.eenpoot = this.m.achterpoot = this.m.vlkant = 0; for (const w of this.m.vleugels) w[0].scale.setScalar(1); } this.m.slaapDoel = this.m.opDoel = this.m.nekDoel = this.m.scheefDoel = this.m.stwip = this.m.vlwip = 0; this.m.lijf.rotation.x = 0; this.dan = dan; this.m.houding('vlucht'); this.opT = 0; this.vt = 0; this.f = 2.6; this.pikt = this.poets = this.gr0 = this.duik = 0; this.m.visible = true; this.naar = null; this.balts = null; this.zangvlucht = false; this.dein = 0; this.ren = water && AANLOOP.has(this.sp.arch) ? this.sp.cm > 100 ? 2.6 : 1.4 : 0;
-    if (this.vel.length() < 2 || this.ren) { const h = Math.atan2(-(doel.z - this.pos.z), doel.x - this.pos.x), v = this.ren ? 1.5 : 2.2; this.kop = this.kop + Math.atan2(Math.sin(h - this.kop), Math.cos(h - this.kop)) * .75; this.vel.set(Math.cos(this.kop) * v, this.ren ? 0 : this.steil() ? 4.2 : 2.4, -Math.sin(this.kop) * v); } if (water && !this.ren) spat(this.pos, 12, .8);
+    if (this.vel.length() < 2 || this.ren) { const h = Math.atan2(-(doel.z - this.pos.z), doel.x - this.pos.x), v = this.ren ? 1.5 : 2.2; this.kop = this.kop + Math.atan2(Math.sin(h - this.kop), Math.cos(h - this.kop)) * .75; this.vel.set(Math.cos(this.kop) * v, this.ren ? 0 : this.steil() ? 4.2 : 2.4, -Math.sin(this.kop) * v); } if (water && !this.ren) spat(this.pos, 12, .8); lichaam.sprong(this);
   }
   steil() { return ['eend', 'hoen', 'snip'].includes(this.sp.arch); }
   opvliegen(ver = false) { // weg van de speler
@@ -245,13 +246,13 @@ class Vogel {
     const s = this.sp, m = this.m, stoort = s.flush * (this.mak ?? 1) * (haak.laagte?.() ?? 1) * (uit.g !== 'oog' && P.snel < .3 ? .6 : 1) * (P.voertuig ? P.snel > 8 ? 1.7 : P.snel > .5 ? 1.1 : .6 : P.fiets ? 1.25 : P.snel > 6 ? 1.5 : P.snel < .3 ? .75 : 1) * (S.spul.jas ? .7 : 1) * (uit.lamp && dag < .3 && d < 40 ? 1.2 : 1) * (inHut() ? .25 : 1) * ((this.dkT = (this.dkT ?? Math.random() * .5) - dt) < 0 ? (this.dkT = .5, this.dek = d < s.flush * 2 && d > 2.5 && !P.voertuig && this.st === 'zit' && gedekt(this.pos.x, this.pos.z, this.pos.y) ? .4 : 1) : this.dek ?? 1); this.onrust = d < stoort * 1.5;
     if (this.st === 'zit') {
       if ((this.gtT = (this.gtT ?? rnd(5)) - dt) < 0) { this.gtT = rnd(3, 7); const p = this.plek; if (!this.kroost && ['slik', 'vloedlijn', 'oever', 'water'].includes(p.soort) && deel(this.pos.x, this.pos.z) > .3) { const w = peil(this.pos.x, this.pos.z) - grond(this.pos.x, this.pos.z); if (p.soort === 'water' ? w < .1 : w > .06 + m.kit.been * m.kit.schaal * .6) { const n = zoekPlek(s, this.pos.x, this.pos.z, 45, p.gebied); if (n && n.soort !== 'lucht') { this.plek0 = p.soort; this.plek = n; this.vlucht(n.pos, 'zit'); return; } } } } // het tij keert: opschuiven
-      if (gedrag.zit(this, dt, d, stoort)) { if (this.toneel) return; gedrag.gewoonte.na(this, dt); if (d < 160) m.leef(dt); if (this.st === 'zit') { this.duw(); return; } }
+      if (gedrag.zit(this, dt, d, stoort)) { if (this.toneel) return; gedrag.gewoonte.na(this, dt); if (d < 160) m.leef(dt); if (this.st === 'zit') { this.duw(); lichaam.zit(this, dt); return; } }
       if (d < stoort && !this.kroost) { if (this.vast && d < stoort * .9) meld('verstoord', this); this.opvliegen(); for (const b of vogels) if (b !== this && b.sp === s && b.st === 'zit' && b.pos.distanceTo(this.pos) < 16) b.wachtop = rnd(.05, .9); return; }
       if (this.wachtop) { this.wachtop -= dt; if (this.wachtop <= 0) { this.wachtop = 0; this.opvliegen(); return; } }
       if (d < 160) { if ((this.kijkT -= dt) < 0) { this.kijkT = rnd(.5, s.cm < 25 ? 1.9 : 3.6); if (!(this.dut > 0) && !this.eet) gedrag.gewoonte.kijk(this, d, stoort); } }
       m.lijf.rotation.z = 0; this.zitten(dt); if (s.id === 'roerdomp' && this.st === 'zit') { const w = d < 30 ? 1 : 0; this.paal = (this.paal ?? 0) + (w - (this.paal ?? 0)) * Math.min(1, dt * 1.2); if (w) { this.naar = null; this.wacht = Math.max(this.wacht, 1.5); m.draaiDoel = 0; m.pik(0); } m.lijf.rotation.z = this.paal * .85 + Math.sin(this.t * 1.1) * .03 * this.paal; } /* paalhouding: snavel omhoog, meewiegend met het riet */ if (this.st !== 'zit') { this.duw(); return; } if (d < 160) { this.gedrag(dt); gedrag.gewoonte.na(this, dt); m.leef(dt); }
-    } else if (this.st === 'vlieg') (this.oz || this.streek) && gedrag.gewoonte.lucht(this, dt) || this.reizen(dt); else this.zweven(dt, d);
-    this.duw();
+    } else if (this.st === 'vlieg') lichaam.afzet(this, dt) || (this.oz || this.streek) && gedrag.gewoonte.lucht(this, dt) || this.reizen(dt); else this.zweven(dt, d);
+    this.duw(); if (this.st === 'zit') lichaam.zit(this, dt);
   }
   zitten(dt) {
     const s = this.sp, m = this.m, p = this.plek.soort, a = s.arch, nat = weer.regen; this.wacht -= dt * (1 - .6 * nat);
@@ -307,7 +308,7 @@ class Vogel {
     const S = this.S, op = this.opT < 1.3 && this.st === 'vlieg' ? 1 - this.opT / 1.3 : 0; let k = kr, dicht = 0, g = 0; this.vt += dt;
     if (kr > .3 && !rem && !op && !this.hup) { const u = (this.vt % S.T) / S.T; if (S.pat === 'golf') { dicht = ss(S.f, S.f + .1, u) * ss(1, .9, u); k = kr * (1 - dicht); g = S.golf * (u < S.f ? -Math.cos(u / S.f * 3.1416) : Math.cos((u - S.f) / (1 - S.f) * 3.1416)); this.pitch += (u < S.f ? 1 : -1) * S.golf * dt * 1.6; } else if (S.pat === 'glij') k = kr * (ss(0, .1, u) - ss(S.f, S.f + .14, u)); }
     this.kr = (this.kr ?? k) + (k - (this.kr ?? k)) * Math.min(1, dt * 9); const kk = S.pat === 'golf' ? k : this.kr, w = S.hz * 6.2832 * (1 + op * .28 + rem * .15); this.f += dt * w * (kk > .08 ? 1 : .35); this.dein += ((g + deining(S, this.f, kk)) - this.dein) * Math.min(1, dt * 18);
-    if (rem) this.pitch += (.7 * rem - this.pitch) * Math.min(1, dt * 9 * rem); if (op && !this.ren) this.pitch += op * dt * 2.2; const L = Math.min(1.25, kk * (1 + op * .22 + rem * .2)); this.m.slaat(this.f, L, dicht, pijl, rem); this.m.landing(rem); this.m.stuur(Math.max(spreid ?? S.sp * (1 - kk) + .12, rem, op * .7), -this.rol * .35 + (S.sp && this.sp.arch === 'wouw' ? Math.sin(this.t * 1.3) * .4 : 0), -rem * .45 - op * .12); this.kijkVlucht(dt);
+    if (rem) this.pitch += ((this.hup ? .6 : 1) * rem - this.pitch) * Math.min(1, dt * 26 * rem); if (op && !this.ren) this.pitch += op * dt * 2.2; const L = Math.min(1.25, kk * (1 + op * .22 + rem * .2)); this.m.slaat(this.f, L, dicht, pijl, rem); this.m.landing(Math.max(rem, lichaam.poot(this))); this.m.stuur(Math.max(spreid ?? S.sp * (1 - kk) + .12, rem, op * .7), -this.rol * .35 + (S.sp && this.sp.arch === 'wouw' ? Math.sin(this.t * 1.3) * .4 : 0), -rem * .45 - op * .12); this.kijkVlucht(dt);
   }
   kijkVlucht(dt) { const m = this.m; if (this.afst > 130) return; m.draaiDoel = this.st === 'lucht' ? cl((this.om ?? 0) * -.8, -.6, .6) : 0; m.buk = this.zoekt ? .75 : 0; m.steek = tijd < (this.zingtTot ?? -1) ? .5 : 0; m.leef(dt); }
   reizen(dt) { // van A naar B: opstijgen, kruisen, afremmen en landen
@@ -316,7 +317,7 @@ class Vogel {
     if (this.dan === 'hap') { to.normalize().multiplyScalar(Math.min(S.v * .8, 2.5 + l * 1.4)); this.koers(dt, to, 6); this.slag(dt, 1); if (l < .7 || this.opT > 3) { this.vlucht(this.plek.pos, 'zit'); gedrag.gewoonte.gehapt(this); } return; }
     const zit = this.dan === 'zit', snel = S.v * (zit ? .82 : 1) * Math.min(1, .3 + this.opT / 1.9), sn = zit ? Math.min(snel, Math.max(this.hup ? 1.6 : .9, l * (this.r > .25 ? .75 : 1.05))) : snel; if (zit && l > 16) to.y += Math.min(6, l * .16); else if (zit && this.plek.soort === 'paal' && l > 3) to.y -= .8; if (this.steil() && this.opT < .8) to.y = Math.max(to.y, l * .8);
     to.normalize().multiplyScalar(sn); this.koers(dt, to, this.hup ? 7 : l < 9 && zit ? 4.5 : S.bocht); this.pos.y = Math.max(this.pos.y, grond(this.pos.x, this.pos.z) + .3 * Math.min(1, l)); const w = this.plek.soort === 'water' && zit, LP = zit && this.m.kit.been > .2 && !this.hup, rem = zit ? cl(1 - l / (this.hup ? .7 : 1.6 + this.r * 5)) : 0; if (rem) this.rol *= 1 - Math.min(1, dt * 6); this.slag(dt, l < 26 && l > 6 && zit && S.pat !== 'golf' && this.r > .12 ? .12 : 1, rem); if (LP && l < 9) this.m.landing(Math.max(rem, ss(9, 2.5, l) * .85)); else if (w && l < 5 && this.r > .15) this.m.landing(Math.max(rem, ss(5, 1.5, l)));
-    if (zit && l < .2 + this.r * .4) { const d = this.r > .12 && !w; this.pos.copy(this.doel); this.hup = 0; this.m.landing(0); if (w) spat(this.pos, 14, 1); this.zet(); if (w && this.sp.cm > 26) this.slip = 1.4 + this.sp.cm * .012; if (d && this.sp.cm > 24) { this.openT = .5; this.open = 1; } } else if (!zit && l < 20) this.klaar = true;
+    if (zit && l < .2 + this.r * .4) { const d = this.r > .06 && !w; this.landP = this.pitch; this.pos.copy(this.doel); this.hup = 0; this.m.landing(0); if (w) spat(this.pos, 14, 1); this.zet(); if (w && this.sp.cm > 26) this.slip = 1.4 + this.sp.cm * .012; if (d && this.opT > .45) this.klap = 1; } else if (!zit && l < 20) this.klaar = true;
   }
   zweven(dt, d) { // lucht: trekken, cirkelen, bidden, laag jagen, zangvlucht
     const s = this.sp, S = this.S;
