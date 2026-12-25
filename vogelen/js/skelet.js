@@ -2,6 +2,7 @@
 // Botten van het lijf: 0 romp · 1 nekbasis · 2 middennek · 3 kop · 4 ondersnavel · 5 staart · 6 en 7 dichte vleugels (rechts, links)
 // Botten van de poten: 0 romp · per poot (rechts, links) scheen, loopbeen en voet
 import * as THREE from '../vendor/three.module.min.js';
+import { dichtweg } from './vouwen.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), zw = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
 
 // van/tot: een grote huid in stukken, over een paar beeldjes verdeeld
@@ -35,7 +36,7 @@ export function nekstand(mesh, m, bukMax) {
   const B = mesh.B, R = mesh.rust, D = bukdelen(m.buk * bukMax, mesh.rig), s = m.kit?.ar.uil ? 0 : m.slaap ?? 0, k = 1 - s, l = mesh.rig.lang, d = m.draai * k, op = (m.op ?? 0) * k, st = m.steek * k, ad = m.adem ?? 0, S = m.slaapkant ?? 1, n = (m.nek ?? 0) * k * (1 - m.buk) * l; // n: nek ingetrokken in een S, zoals een rustende reiger
   B[1].rotation.set(0, d * .12 + s * S * mix(.55, .8, l), D[0] * k + op * .12 + st * (l ? -.12 * l : 0) + s * mix(.18, .42, l) + ad * .01 + n * .75); B[2].rotation.set(0, d * .33 + s * S * mix(.95, 1.3, l), D[1] * k + op * .22 + st * .1 * l + s * mix(.05, -.5, l) - n * 1.75);
   B[3].rotation.set((m.scheef ?? 0) * k - s * S * .12, d * .55 + s * S * mix(1.25, .8, l), D[2] * k + op * .66 + st * .04 - s * mix(.25, .1, l) + n * 1.0); B[3].position.set(R[3].x + st * .042 - s * .03, R[3].y - st * .004 - s * mix(.03, .1, l), R[3].z); B[2].position.set(R[2].x + st * .014, R[2].y - s * mix(.02, .07, l), R[2].z);
-  B[4].rotation.z = -(m.bek ?? 0) * .42; { const q = 1 + .3 * (m.keel ?? 0); B[8].scale.set(q, q, 1 + .22 * (m.keel ?? 0)); } B[5].rotation.set(m.stdraai ?? 0, (m.stzij ?? 0) + (m.stzx ?? 0), (m.stwip ?? 0) + (m.stx ?? 0)); const v = (m.vlwip ?? 0) + (m.naleg ?? 0) * .6; B[6].rotation.set(-v * .1, v * .1, v * .1); B[7].rotation.set(v * .1, -v * .1, v * .1); const dicht = 1 - .55 * zw(.35, .8, m.vlopen ?? 0), vk = m.vlkant ?? 0; B[6].scale.setScalar(vk < 0 ? 1 : dicht); B[7].scale.setScalar(vk > 0 ? 1 : dicht);
+  B[4].rotation.z = -(m.bek ?? 0) * .42; { const q = 1 + .3 * (m.keel ?? 0); B[8].scale.set(q, q, 1 + .22 * (m.keel ?? 0)); } B[5].rotation.set(m.stdraai ?? 0, (m.stzij ?? 0) + (m.stzx ?? 0), (m.stwip ?? 0) + (m.stx ?? 0)); const v = (m.vlwip ?? 0) + (m.naleg ?? 0) * .6; B[6].rotation.set(-v * .1, v * .1, v * .1); B[7].rotation.set(v * .1, -v * .1, v * .1); { const w = dichtweg(m.vl?.visible || !(m.vlopen > .02) ? 0 : m.vlu), vk = m.vlkant ?? 0; for (const [i, s] of [[6, 1], [7, -1]]) { const u = vk && vk !== s ? 0 : w; B[i].scale.setScalar(Math.max(.0001, 1 - u)); B[i].position.z = R[i].z * (1 - .4 * u); } } // de dichte vleugel zakt weg onder de open vleugel
 }
 // Zet een voet neer: dx naar voren, dy omhoog, teen = hoe ver de tenen dichtknijpen, zak = hoeveel het lijf door de poten zakt
 export function voetstand(mesh, kant, dx, dy, teen = 0, zak = 0) {

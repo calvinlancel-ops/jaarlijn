@@ -4,7 +4,7 @@ import { voetstand } from './skelet.js';
 import { vleugelstand } from './vlucht.js';
 const rnd = (a, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 const HOOG = { op: 0, neer: 0, arm: .95, hand: -.2, vouw: 0, pijl: .55, draai: 0 }, WAGGEL = { gans: .085, eend: .1, duikeend: .11, zwaan: .07, duif: .045, meeuw: .05, kleinm: .045, aalscholver: .09, koet: .06, kraai: .05, zaagbek: .1 }, STEUN = new Set(['grond', 'tak', 'stengel']);
-const vleugels = (m, k) => { m.open(Math.max(.05, k)); vleugelstand(m, HOOG, 0, 0, 1 - k, 0, 0); for (const [s] of m.vleugels) { s.scale.set(k ** .5 + .01, k ** .5 + .01, s.scale.z * (.25 + .75 * k)); } }, dicht = m => { m.open(0); for (const [s] of m.vleugels) s.scale.setScalar(1); };
+const vleugels = (m, k) => { m.open(Math.max(.021, k)); vleugelstand(m, HOOG, 0, 0, 1 - k, 0, 0); }, dicht = m => m.open(0);
 const zak = (m, z) => { m.zit.position.y = -m.kit.voet - z; voetstand(m.mPoot, 0, 0, 0, 0, z); voetstand(m.mPoot, 1, 0, 0, 0, z); };
 
 // ───── de sprong: roep aan het eind van vlucht() ─────

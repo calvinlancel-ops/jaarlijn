@@ -4,6 +4,7 @@ import * as G from './game.js';
 import { plaatje } from './birdmodel.js';
 import { GEBIED } from './world.js';
 import { PUNTEN, ZELDZAAM } from './species.js';
+import { isJong, jongNoten } from './meeuwjong.js';
 const { SPECIES, BY_ID, uit, P } = G;
 
 export const GROEPEN = [
@@ -28,9 +29,10 @@ const WAAR = { water: 'Zwemt op het water', boom: 'Zit in een boom', struik: 'Zi
 const GELUID = /roep|zang|lied|geroep|ratel|tsjilp|naaimachine|'/i;
 const snavel = s => { const b = s.look.bill ?? [.06, .03], v = b[4], f = s.fam; if (f === 'roof' || f === 'uil' || v === 'haak') return 'Korte haaksnavel'; if (v === 'plat') return 'Platte, brede snavel'; if (f === 'zwaan' || f === 'gans' || f === 'eend') return b[0] > .1 ? 'Lange, brede snavel' : 'Brede snavel'; if (v === 'lepel') return 'Snavel als een lepel'; const l = b[0], k = (b[3] ?? 0); const krom = k < -.12 ? ', omlaag gebogen' : k > .12 ? ', omhoog gebogen' : ''; return (l > .2 ? 'Heel lange snavel' : l > .13 ? 'Lange snavel' : b[1] / l > .6 ? 'Korte, dikke snavel' : l > .075 ? 'Spitse snavel' : 'Kort, fijn snaveltje') + krom; };
 export function noten(v) { // alle kenmerken die je aan deze ene vogel kunt zien, in de volgorde waarin ze opvallen
-  if (v.noten) return v.noten; const s = v.sp, naam = s.naam.toLowerCase(), l = [[MATEN.find(m => s.cm <= m[0])[1]], [v.st !== 'zit' ? WAAR.lucht : WAAR[v.plek.soort] ?? WAAR.grond]], anders = v.kleed === 'v' || v.kleed === 'j';
-  for (const o of s.d.opv) { const t = o.toLowerCase(), man = /\(man|man met|\(adult/.test(t); if (t.includes(naam)) continue; if (/\(winter/.test(t) && v.kleed !== 'wi' || /\((zomer|voorjaar|broed)/.test(t) && (v.kleed === 'wi' || anders) || man && anders || /\(vrouw/.test(t) && v.kleed !== 'v' || /\(jong/.test(t) && v.kleed !== 'j') continue; if (GELUID.test(o)) { l.push([o.replace(/\s*\(.*\)/, ''), 'geluid']); continue; } if (anders && s.look[v.kleed]?.b && /zwart|wit|rood|oranje|geel|blauw|groen|roest|roze|kap|kop/.test(t)) continue; l.push([o.replace(/\s*\((man|zomer|winter|voorjaar|adult|vrouw|jong).*?\)/, '')]); }
-  if (anders) l.push([v.kleed === 'r' ? (s.fam === 'eend' ? 'Bruin als een vrouwtje, maar met de snavel van een man: in de rui' : 'Gaten in vleugels en staart: deze vogel ruit') : v.kleed === 'v' ? 'Onopvallend kleed, misschien een vrouwtje' : 'Rommelig kleed, vast een jonge vogel']); l.splice(2, 0, [snavel(s)]);
+  if (v.noten) return v.noten; const s = v.sp, naam = s.naam.toLowerCase(), l = [[MATEN.find(m => s.cm <= m[0])[1]], [v.st !== 'zit' ? WAAR.lucht : WAAR[v.plek.soort] ?? WAAR.grond]], jong = isJong(v.kleed), anders = v.kleed === 'v' || jong;
+  const jm = jongNoten(s, v.kleed); if (jm) l.push(...jm.map(q => [q])); // een jonge meeuw lijkt niet op de plaat in het boek
+  for (const o of s.d.opv) { const t = o.toLowerCase(), man = /\(man|man met|\(adult/.test(t); if (t.includes(naam) || jm && !GELUID.test(o)) continue; if (/\(winter/.test(t) && v.kleed !== 'wi' || /\((zomer|voorjaar|broed)/.test(t) && (v.kleed === 'wi' || anders) || man && anders || /\(vrouw/.test(t) && v.kleed !== 'v' || /\(jong/.test(t) && !jong) continue; if (GELUID.test(o)) { l.push([o.replace(/\s*\(.*\)/, ''), 'geluid']); continue; } if (anders && s.look[v.kleed]?.b && /zwart|wit|rood|oranje|geel|blauw|groen|roest|roze|kap|kop/.test(t)) continue; l.push([o.replace(/\s*\((man|zomer|winter|voorjaar|adult|vrouw|jong).*?\)/, '')]); }
+  if (anders) l.push([v.kleed === 'r' ? (s.fam === 'eend' ? 'Bruin als een vrouwtje, maar met de snavel van een man: in de rui' : 'Gaten in vleugels en staart: deze vogel ruit') : v.kleed === 'v' ? 'Onopvallend kleed, misschien een vrouwtje' : v.kleed === 'j2' ? 'Half bruin, half grijs: een vogel in zijn tweede jaar' : v.kleed === 'j3' ? 'Bijna volwassen, met nog wat bruin en zwart' : 'Rommelig kleed, vast een jonge vogel']); l.splice(2, 0, [snavel(s)]);
   return v.noten = l.slice(0, 7);
 }
 export const gezienNoten = v => noten(v).filter((n, i) => (v.nn ?? 0) >> i & 1);
@@ -109,5 +111,5 @@ export function maakGids(ui) {
 }
 // het boek in volgorde: wie staat er op de bladzijde ervoor en erna?
 const REEKS = GROEPEN.flatMap(g => [...LEDEN[g[0]]].sort((a, b) => a.z - b.z)); export function bladzij(s) { const i = REEKS.indexOf(s), g = GROEPEN.find(g => g[0] === groep(s)), l = REEKS.filter(q => groep(q) === g[0]); return { i, groep: g[1], id: g[0], n: l.indexOf(s) + 1, van: l.length, voor: REEKS[i - 1], na: REEKS[i + 1] }; }
-export const KLEED = { v: 'Vrouwtje', wi: 'Winterkleed', zo: 'Zomerkleed', j: 'Jong', r: 'In de rui' };
+export const KLEED = { v: 'Vrouwtje', wi: 'Winterkleed', zo: 'Zomerkleed', j: 'Jong', j2: 'Tweede jaar', j3: 'Derde jaar', r: 'In de rui' };
 export { PUNTEN, ZELDZAAM };

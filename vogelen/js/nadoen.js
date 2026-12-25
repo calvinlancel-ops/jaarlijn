@@ -9,7 +9,7 @@ const REP = {
 };
 export const REPERTOIRE = REP; let dwing = null; export const test = { dwing: id => { dwing = id; } };
 export function kies(v, soort) { // welke soort speelt hij nu, of null: zijn eigen stem. Hij zit altijd: wie schrikt, roept als zichzelf
-  const R = REP[v.sp.id]; if (!R || v.kleed === 'j' || v.st !== 'zit' || v.onrust) return null; if (v.naKeus) return v.naKeus; // de opname wordt nog geladen
+  const R = REP[v.sp.id]; if (!R || v.kleed?.[0] === 'j' || v.st !== 'zit' || v.onrust) return null; if (v.naKeus) return v.naKeus; // de opname wordt nog geladen
   if (!dwing && (v.naEigen || Math.random() > R[soort])) { v.naEigen = 0; return null; } const [id, s] = dwing ? [dwing, 'r'] : (v.naLijst ??= [kies1(R.L), kies1(R.L), kies1(R.L)])[Math.random() * 3 | 0]; return BY_ID[id] ? v.naKeus = [BY_ID[id], s] : null; // elke vogel heeft een eigen klein repertoire
 }
 export function gezongen(v, na, t, duur) { v.naKeus = null; v.naEigen = 1; v.nadoet = { sp: na, tot: t + duur + 9 }; return Object.create(v, { sp: { value: na }, nep: { value: v.sp }, echt: { value: v } }); } // het scherm hoort de vogel die hij nadoet
