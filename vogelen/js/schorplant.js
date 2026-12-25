@@ -3,10 +3,10 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { plantTex } from './krimp.js';
 import { groen } from './groen.js';
-let sd = 77; const R = (a = 0, b = 1) => { sd = sd * 16807 % 2147483647; return a + (b - a) * sd / 2147483647; };
-const kl = (r, g, b, l) => `rgb(${Math.min(255, r * l) | 0},${Math.min(255, g * l) | 0},${Math.min(255, b * l) | 0})`;
+let sd = 77; export const R = (a = 0, b = 1) => { sd = sd * 16807 % 2147483647; return a + (b - a) * sd / 2147483647; };
+export const kl = (r, g, b, l) => `rgb(${Math.min(255, r * l) | 0},${Math.min(255, g * l) | 0},${Math.min(255, b * l) | 0})`;
 const S = 512, W = 4 * S;
-function blad(x, X, Y, h, l, br, r, g, b) { // rechtopstaand langwerpig blad met een middennerf, één helft in het licht
+export function blad(x, X, Y, h, l, br, r, g, b) { // rechtopstaand langwerpig blad met een middennerf, één helft in het licht
   const p = (q, u) => [X + Math.sin(h) * l * q + Math.cos(h) * u, Y - Math.cos(h) * l * q + Math.sin(h) * u + Math.abs(h) * q * q * l * .22], rand = s => { for (let i = 0; i <= 8; i++) { const q = i / 8; x.lineTo(...p(q, s * br * Math.sin(Math.PI * Math.min(1, Math.pow(q, 1.5) * .96 + .03)))); } };
   for (const s of [-1, 1]) { x.fillStyle = kl(r, g, b, s > 0 ? 1.12 : .9); x.beginPath(); x.moveTo(...p(0, 0)); rand(s); x.closePath(); x.fill(); } x.strokeStyle = kl(r, g, b, 1.35); x.lineWidth = 1.3; x.beginPath(); x.moveTo(...p(.04, 0)); x.lineTo(...p(.5, 0)); x.lineTo(...p(.94, 0)); x.stroke();
 }
@@ -33,11 +33,11 @@ const uDroog = { value: 0 }, uBl = { value: 0 }, uHf = { value: 0 }, uDr = { val
 export function maand(m) { uBl.value = m >= 7 && m <= 9 ? 1 : 0; uHf.value = { 8: .15, 9: .7, 10: 1, 11: .8 }[m] ?? 0; uDr.value = { 11: .45, 12: .85, 1: 1, 2: 1, 3: .7, 4: .25 }[m] ?? 0; }
 const teken = x => [lamsoor, zeekraal, melde, gras].forEach((f, i) => { x.save(); x.beginPath(); x.rect(i * S + 3, 0, S - 6, S); x.clip(); x.translate(i * S, 0); f(x); x.restore(); });
 let t = null; /** o: de ring waarin de planten staan (rand, binnen) */ export function schorMat(o) {
-  if (!t) { t = plantTex(W, S, teken); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; } const mat = groen(t, .05, {}, { ...o, zacht: .35, rij: 1 }); mat.color.setRGB(.8, .8, .76); const oud = mat.onBeforeCompile, k = mat.customProgramCacheKey();
+  if (!t) { t = plantTex(W, S, teken, 4); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; } const mat = groen(t, .05, {}, { ...o, zacht: .35, rij: 1 }); mat.color.setRGB(.8, .8, .76); const oud = mat.onBeforeCompile, k = mat.customProgramCacheKey();
   mat.onBeforeCompile = s => { oud(s); Object.assign(s.uniforms, { uBl, uHf, uDr, uDroog }); /* de kwelder verdroogt niet */ s.fragmentShader = 'uniform float uBl, uHf, uDr;\n' + s.fragmentShader.replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
     { float vak = floor(vMapUv.x * 4.), lu = dot(diffuseColor.rgb, vec3(.3, .6, .1)), bl = vak < .5 ? smoothstep(1., 1.25, sampledDiffuseColor.b / max(.004, sampledDiffuseColor.g)) : 0.; if (bl > .4 && uBl < .5) { if (uHf + uDr < .1) discard; diffuseColor.rgb = lu * vec3(1.1, .92, .66); } else if (bl > .2) diffuseColor.rgb = mix(diffuseColor.rgb, lu * vec3(1.26, .98, 1.72), bl * .85);
       if (vak > .5 && vak < 1.5) diffuseColor.rgb = mix(diffuseColor.rgb, lu * mix(vec3(2.3, .5, .42), vec3(1.9, .9, .34), smoothstep(.2, .8, fract(vMapUv.y * 3. + vMapUv.x * 21.))), uHf * .85); diffuseColor.rgb = mix(diffuseColor.rgb, lu * vec3(1.36, 1.06, .7), uDr * (vak > 1.5 && vak < 2.5 ? .35 : .85)); }`); };
   mat.customProgramCacheKey = () => k + 'schor'; return mat;
 }
 /** drie gekruiste kaarten van w breed en h hoog uit vak v; de normaal wijst omhoog, zodat de plant het licht van de grond heeft */
-export function schorVorm(v, w, h, n = 3) { const p = [], u = [], q = [], ix = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI + .2, c = Math.cos(a) * w / 2, s = Math.sin(a) * w / 2, o = p.length / 3; p.push(-c, 0, -s, c, 0, s, c, h, s, -c, h, -s); for (let k = 0; k < 4; k++) q.push(0, 1, 0); const u0 = (v + .008) / 4, u1 = (v + .992) / 4; u.push(...i % 2 ? [u1, 0, u0, 0, u0, 1, u1, 1] : [u0, 0, u1, 0, u1, 1, u0, 1]); ix.push(o, o + 1, o + 2, o, o + 2, o + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(q, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); return g; }
+export function schorVorm(v, w, h, n = 3, rij = 0, tot = 1) { /* rij: rij in de plaat, van boven geteld */ const p = [], u = [], q = [], ix = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI + .2, c = Math.cos(a) * w / 2, s = Math.sin(a) * w / 2, o = p.length / 3; p.push(-c, 0, -s, c, 0, s, c, h, s, -c, h, -s); for (let k = 0; k < 4; k++) q.push(0, 1, 0); const u0 = (v + .008) / 4, u1 = (v + .992) / 4; const v0 = 1 - (rij + 1) / tot, v1 = 1 - (rij + .004) / tot; u.push(...i % 2 ? [u1, v0, u0, v0, u0, v1, u1, v1] : [u0, v0, u1, v0, u1, v1, u0, v1]); ix.push(o, o + 1, o + 2, o, o + 2, o + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(q, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); return g; }
