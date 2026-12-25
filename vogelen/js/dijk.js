@@ -10,6 +10,7 @@ import { deeltje, spetter } from './stof.js';
 import { Mens } from './mens.js';
 import { later } from './lui.js';
 import { betonMat } from './landgerei.js';
+import { keisteen } from './modellen.js';
 import { windNaar, windNaam, windUit } from './windrichting.js';
 const { P } = G, X0 = MEER.west, H = MEER.h, GL = [G.TOUCH ? 700 : 2600], RUST = [X0 + 5.6, -3150];
 // ───── bekleding: stroken die over het grondlijf liggen. off: afstanden tot de kruin, buiten is positief ─────
@@ -29,7 +30,7 @@ function lijf(W) {
   const pl = [], st = []; for (let u = 20; u < DIJKL; u += 50) { if (!vrijU(u)) continue; const [x, z, tx, tz] = dijkU(u); for (const d of [-3.7, 3.9]) pl.push([x - tz * d, grond(x - tz * d, z + tx * d), z + tx * d, Math.atan2(tx, tz)]); W.palen.push(V(x - tz * 3.9, grond(x - tz * 3.9, z + tx * 3.9) + .93, z + tx * 3.9)); } veel(W, bouw([D('#e8e8e4', 0, .45, 0, .11, .9, .08), D('#1c1e20', 0, .7, 0, .115, .16, .085), D('#d8482a', 0, .7, .044, .06, .1, .006), D('#f0f0ea', 0, .7, -.044, .06, .1, .006)]), gevelMat, pl, 260, { schaduw: false });
   for (let u = 8; u < DIJKL; u += 3.2) { if (!vrijU(u)) continue; const [x, z, tx, tz] = dijkU(u); st.push([x + tz * 5.9, grond(x + tz * 5.9, z - tx * 5.9) + .075, z - tx * 5.9, Math.atan2(tx, tz), .09, .006, 1.1]); } veel(W, box, new THREE.MeshLambertMaterial({ color: '#d8d6cc', polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8 }), st, 0, { schaduw: false }).material.userData.zacht = 1;
   const kb = []; for (let k = 1; k < DIJKL / 500; k++) { const u = k * 500 + 12; if (!vrijU(u)) continue; const [x, z, tx, tz] = dijkU(u), X = x - tz * 4.3, Z = z + tx * 4.3, y = grond(X, Z), q = plak(.42, .5, vel(64, 76, c => { c.fillStyle = '#1f7a48'; c.fillRect(0, 0, 64, 76); c.strokeStyle = '#fff'; c.lineWidth = 3; c.strokeRect(3, 3, 58, 70); schrijf(c, (k / 2).toFixed(1).replace('.', ','), 32, 40, 32); }, { dubbel: 1 }), X, y + 1.35, Z, Math.atan2(tx, tz)); W.g.add(q); zicht(W, q, 200); kb.push(C8('#9aa2a6', X, y + .7, Z, .03, 1.4)); } W.g.add(zicht(W, M(kb), 2600)); }
-let SG = null, SM = null; const steenG = () => SG ??= (() => { const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getY(i), c = p.getZ(i), k = .74 + noise(a * 1.4 + 3, c * 1.4 + b * 2) * .5; p.setXYZ(i, a * k, b * k, c * k); } g.computeVertexNormals(); return g; })(), basaltLos = () => SM ??= new THREE.MeshLambertMaterial({ map: steenMat('asfalt', 1).map ?? null });
+let SG = null, SM = null; const steenG = () => SG ??= keisteen(.75, 1, 4), basaltLos = () => SM ??= new THREE.MeshLambertMaterial({ map: steenMat('asfalt', 1).map ?? null });
 // ───── de spuisluis: zes openingen, zeven pijlers met torens, stalen schuiven ─────
 const schuiven = []; let kolk = null, kolkT = null, open = 0;
 function sluis(W) {

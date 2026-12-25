@@ -2,7 +2,7 @@
 import { tint as verteTint, leeg } from './gewest.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { VORM } from './aankleding.js';
-import { buis, bouw } from './modellen.js';
+import { buis, bouw, keisteen } from './modellen.js';
 import { wegMat } from './groen.js';
 import { KERN } from './wijd.js';
 import { grond, opWeg, nat, zone, hash, noise, slootDip, loopHoogte, wegAf, WEGEN, PLEKKEN, HOEVEN, HALF, STAD, DORP } from './world.js';
@@ -40,12 +40,12 @@ export function bomen(zet, vrij, { GROEVE, inDal }) {
 }
 // ───── waar een fietspad ophoudt ligt een rond plein van schelpen ─────
 export function eindes(W, leg) {
-  const m = W.mEinde ??= wegMat(1.9); for (const w of WEGEN) if (w.w < 2) for (const [x, z] of [w[0], w.at(-1)]) {
-    if (WEGEN.some(q => q !== w && q.some(p => Math.hypot(p[0] - x, p[1] - z) < 7)) || loopHoogte(x, z) > grond(x, z) + .1) continue; const p = [], u = [], ix = [], R = 4.6, N = 28; for (let r = 0; r <= 5; r++) for (let i = 0; i <= N; i++) { const a = i / N * 6.2832, d = R * r / 5, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; p.push(X, grond(X, Z) + .07, Z); u.push(.5 + r / 10, i * .2); if (r && i) { const e = r * (N + 1) + i; ix.push(e - N - 2, e - N - 1, e - 1, e - N - 1, e, e - 1); } }
+  const m = W.mEinde ??= wegMat(1.9); m.polygonOffsetFactor = m.polygonOffsetUnits = -11; /* ligt over het eind van het fietspad heen */ for (const w of WEGEN) if (w.w < 2) for (const [x, z] of [w[0], w.at(-1)]) {
+    if (WEGEN.some(q => q !== w && q.some(p => Math.hypot(p[0] - x, p[1] - z) < 7)) || loopHoogte(x, z) > grond(x, z) + .1) continue; const p = [], u = [], ix = [], R = 4.6, N = 28; for (let r = 0; r <= 5; r++) for (let i = 0; i <= N; i++) { const a = i / N * 6.2832, d = R * r / 5, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; p.push(X, grond(X, Z) + .1, Z); u.push(.5 + r / 10, i * .2); if (r && i) { const e = r * (N + 1) + i; ix.push(e - N - 2, e - N - 1, e - 1, e - N - 1, e, e - 1); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals(); g.computeBoundingSphere(); const q = new THREE.Mesh(g, m); q.receiveShadow = true; W.ver(q, 700); W.g.add(q); leg(q); }
 }
 // ───── kleine dingen ─────
-const box = new THREE.BoxGeometry(1, 1, 1), bol = new THREE.SphereGeometry(1, 10, 7), cil = new THREE.CylinderGeometry(1, 1, 1, 14), kei = new THREE.IcosahedronGeometry(1, 2), maakKei = () => { const g = kei; const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = .72 + noise(x * 1.6 + 5, z * 1.6 + y * 1.3) * .42 + noise(x * 4 + 9, y * 4 + z * 3) * .12; p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); };
+const box = new THREE.BoxGeometry(1, 1, 1), bol = new THREE.SphereGeometry(1, 10, 7), cil = new THREE.CylinderGeometry(1, 1, 1, 14), kei = keisteen(.3, 3, 7);
 const D = (k, x, y, z, a, b, c, r) => [box, k, [x, y, z], r, [a, b, c]], C = (k, x, y, z, r, h, rot) => [cil, k, [x, y, z], rot, [r, h, r]], B = (k, x, y, z, a, b = a, c = a, r) => [bol, k, [x, y, z], r, [a, b, c]], K = (k, x, y, z, a, b, c, r) => [kei, k, [x, y, z], r, [a, b, c]], rij = (n, f) => Array.from({ length: n }, (_, i) => f(i)).flat(1);
 const toon = (h, f) => '#' + new THREE.Color(h).multiplyScalar(f).getHexString(), hout = i => toon('#8f7452', .75 + hash(i, 5) * .5);
 const NIEUW = {
@@ -67,7 +67,7 @@ const NIEUW = {
 };
 export const ERFSPUL = ['brandhout', 'kruiwagen', 'melkbus', 'pallets', 'emmer', 'emmer'];
 export function spullen(A) {
-  maakKei(); Object.assign(VORM, NIEUW);
+  Object.assign(VORM, NIEUW);
   const W = A.W, V = (x, z, r = .5) => A.vrij(x, z, r) && !W.bomenBij(x, z, r + .4).length, zet = (k, x, z, s = 1, r) => A.zet(k, x, z, r ?? hash(x, z) * 6.28, s);
   // bladhopen onder de bomen in dorp, stad en park
   A.eigen.bladhoop = { R: 95, maand: m => m > 9 && m < 13, m: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), g: () => bouw([[kei, '#6a4520', [0, .02, 0], , [.78, .3, .72]], ...rij(150, i => { const a = i * 2.4, r = Math.sqrt(i / 150) * 1.15, y = Math.max(.02, .33 * (1 - r * r * 1.25)); return [D(['#b0702c', '#8a5222', '#c89038', '#6e4420', '#a85a24'][i % 5], Math.cos(a) * r, y + hash(i, 4) * .03, Math.sin(a) * r, .13, .004, .09, [(hash(i, 1) - .5) * 1.1, a, (hash(i, 2) - .5) * 1.1])]; })]) };
