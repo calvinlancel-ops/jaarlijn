@@ -6,9 +6,9 @@ import * as THREE from '../vendor/three.module.min.js';
 // dicht: oogleden (deel) · hv: haarvolume · hl: lengte van lang haar · knip: lang haar afgeknipt, meters onder het oog · kaal: 1 helemaal, .5 alleen bovenop · inham: haargrens naar achteren · kop: breedte, hoogte, diepte · h: haarkleuren · t: huidtinten · sp: sproeten · oud: rimpels · buik · b: breedte van het lijf · l: lengte
 const F = [
   [ // 0 · man van veertig
-    { h: [0, 2, 9, 5], t: [0, 1, 2] },
-    { kaak: 5.5, kin: 3, kinb: 3, juk: 1.5, wang: -1, brauw: 2.6, brug: 1.8, neusl: 2.5, neusb: 1.6, neusz: 1.5, lip: -.8, mond: 2, oor: .1, wenk: .5, dicht: .12, hv: .55, inham: 9, h: [4, 6, 9], t: [2, 4], oud: .35, l: 1.03, b: 1.05 },
-    { kaak: -4, kin: 5, kinz: -2, kinb: -2.5, juk: -1, wang: -2.6, neusl: 4, neusb: -1.4, neusz: 2.8, brug: 2.4, lip: -.6, mond: -1.5, oor: .14, oorx: 3, voor: 5, oog: -1.2, h: [8, 5, 3], t: [1, 3], sp: .7, kop: [.95, 1.03, 1], hv: 1.15, l: 1.05, b: .94 },
+    { h: [0, 2, 9, 5], t: [0, 1, 2], kap: ['', 'zijkort', ''] },
+    { kap: ['', 'zijkort'], kaak: 5.5, kin: 3, kinb: 3, juk: 1.5, wang: -1, brauw: 2.6, brug: 1.8, neusl: 2.5, neusb: 1.6, neusz: 1.5, lip: -.8, mond: 2, oor: .1, wenk: .5, dicht: .12, hv: .55, inham: 9, h: [4, 6, 9], t: [2, 4], oud: .35, l: 1.03, b: 1.05 },
+    { kap: ['krul', ''], kaak: -4, kin: 5, kinz: -2, kinb: -2.5, juk: -1, wang: -2.6, neusl: 4, neusb: -1.4, neusz: 2.8, brug: 2.4, lip: -.6, mond: -1.5, oor: .14, oorx: 3, voor: 5, oog: -1.2, h: [8, 5, 3], t: [1, 3], sp: .7, kop: [.95, 1.03, 1], hv: 1.15, l: 1.05, b: .94 },
     { kaak: 3, kin: -3, kinb: 1, wang: 4.5, juk: 1, neusl: -1.5, neusb: 2.6, neusz: -1, neusop: 1.4, lip: 1, mond: .5, oog: 1.2, dicht: .08, kaal: 1, h: [0, 2, 6], t: [0, 1], oud: .3, kop: [1.05, .98, 1.02], buik: 75, b: 1.09, l: .99 },
   ],
   [ // 1 · man van vijfenzestig
@@ -18,40 +18,40 @@ const F = [
     { kaak: 2, kin: 2, kinb: 2, juk: 2, neusl: -1, neusb: 2.2, neusz: .5, lip: 1.4, mond: 2, filt: 1, hoek: .8, oor: .06, dicht: .1, hv: .5, inham: 12, wenk: .3, h: [1], t: [6, 5], oud: .55, l: 1, b: 1.04 },
   ],
   [ // 2 · man van vijfentwintig
-    { h: [0, 9, 4, 6], t: [0, 1, 2, 3] },
-    { kaak: 4.5, kin: 2, kinz: 1.5, kinb: 3, juk: 2.2, wang: -1.6, brauw: 2, neusl: 1, neusb: 1.2, neusz: .6, lip: .9, mond: 2, oog: 1, wenk: .55, dicht: .06, hv: .45, h: [4, 6], t: [5, 4], l: 1.02, b: 1.03 },
-    { kaak: -3.5, kin: -3, kinz: -2, kinb: -2, wang: 1, neusl: -2, neusb: -1.4, neusop: 1.6, lip: .6, mond: -1, oog: 1.8, oogy: -1, oor: .12, oorx: 3.5, voor: 3, h: [8, 9, 3], t: [3, 1], sp: 1, kop: [.98, .98, .99], hv: 1.2, l: .97, b: .93 },
-    { kaak: 1, kin: 4.5, kinb: .5, juk: -1, wang: 2.4, brug: 2, neusl: 3.2, neusb: 1.8, neusz: 2, neusop: -1, lip: 1.4, mond: 1.2, oog: -1.2, wenk: .7, wenky: -1, dicht: .1, h: [4, 6], t: [2, 7], kop: [.98, 1.03, 1.02], hv: .85, l: 1.03, b: 1.01, buik: 30 },
+    { h: [0, 9, 4, 6], t: [0, 1, 2, 3], kap: ['', 'zijkort', ''] },
+    { kap: ['zijkort', 'krul', ''], kaak: 4.5, kin: 2, kinz: 1.5, kinb: 3, juk: 2.2, wang: -1.6, brauw: 2, neusl: 1, neusb: 1.2, neusz: .6, lip: .9, mond: 2, oog: 1, wenk: .55, dicht: .06, hv: .45, h: [4, 6], t: [5, 4], l: 1.02, b: 1.03 },
+    { kap: ['krul', '', 'krul'], kaak: -3.5, kin: -3, kinz: -2, kinb: -2, wang: 1, neusl: -2, neusb: -1.4, neusop: 1.6, lip: .6, mond: -1, oog: 1.8, oogy: -1, oor: .12, oorx: 3.5, voor: 3, h: [8, 9, 3], t: [3, 1], sp: 1, kop: [.98, .98, .99], hv: 1.2, l: .97, b: .93 },
+    { kap: ['krul', '', 'los'], kaak: 1, kin: 4.5, kinb: .5, juk: -1, wang: 2.4, brug: 2, neusl: 3.2, neusb: 1.8, neusz: 2, neusop: -1, lip: 1.4, mond: 1.2, oog: -1.2, wenk: .7, wenky: -1, dicht: .1, h: [4, 6], t: [2, 7], kop: [.98, 1.03, 1.02], hv: .85, l: 1.03, b: 1.01, buik: 30 },
   ],
   [ // 3 · man van vijfendertig, donker
-    { h: [0, 4], t: [0, 1, 2] },
-    { kaak: -3, kin: 3, juk: 2.4, wang: -2, neusl: 2, neusb: -2.2, neusz: 1.8, brug: 1.2, lip: -1, mond: -.8, oog: -.8, kop: [.95, 1.03, 1], hv: .35, h: [4, 0], t: [8], l: 1.04, b: .95 },
+    { h: [0, 4], t: [0, 1, 2], kap: ['krul', 'kroes', 'rijtjes'] },
+    { kap: ['kroes', 'rijtjes', 'krul'], kaak: -3, kin: 3, juk: 2.4, wang: -2, neusl: 2, neusb: -2.2, neusz: 1.8, brug: 1.2, lip: -1, mond: -.8, oog: -.8, kop: [.95, 1.03, 1], hv: .35, h: [4, 0], t: [8], l: 1.04, b: .95 },
     { kaak: 4, kin: -2, kinb: 3, wang: 3.6, neusb: 2, neusz: -.6, lip: 1.2, mond: 1.6, oog: 1.4, oor: -.08, kaal: 1, kop: [1.05, .98, 1.01], h: [0, 4], t: [0, 9], buik: 60, b: 1.08, l: 1 },
-    { kaak: 1.5, kin: 1.5, kinz: -1, juk: 1, brug: -1, neusl: -1.5, neusb: 1, neusop: 1, lip: .4, voor: 4, helling: 2, oog: .4, dicht: .1, inham: 10, hv: .7, h: [2, 0], t: [9, 8], oud: .5, l: .99 },
+    { kap: ['krul'], kaak: 1.5, kin: 1.5, kinz: -1, juk: 1, brug: -1, neusl: -1.5, neusb: 1, neusop: 1, lip: .4, voor: 4, helling: 2, oog: .4, dicht: .1, inham: 10, hv: .7, h: [2, 0], t: [9, 8], oud: .5, l: .99 },
   ],
   [ // 4 · vrouw van vijfentwintig, haar naar achteren
-    { h: [0, 9, 5, 7], t: [0, 1, 2, 3] },
-    { kaak: 3, kin: -2, kinb: 1.5, juk: 2.6, wang: 2.4, neusl: -1, neusb: 1.6, neusz: -.8, neusop: 1.2, lip: 1.6, mond: 1.8, oog: 1.8, dicht: .05, h: [4, 6], t: [5, 7], wenk: .2, l: .98, b: 1.03 },
-    { kaak: -3, kin: 3.5, kinb: -1.6, wang: -2, juk: .6, neusl: 2.6, neusb: -.8, neusz: 2.4, brug: 1.6, lip: -.6, mond: .6, oog: -1, voor: 4, h: [8, 5], t: [3, 1], sp: 1, kop: [.96, 1.02, 1], l: 1.04, b: .95 },
-    { kaak: 1.5, kin: 1, kinz: 1.4, juk: -.6, wang: 3.2, neusl: 1, neusb: 2, neusz: .8, lip: .9, mond: 1, hoek: .6, oog: .4, oor: .08, wenk: .35, h: [4, 6, 0], t: [4, 2], kop: [1.04, .99, 1.01], buik: 25, b: 1.07, l: .99 },
+    { h: [0, 9, 5, 7], t: [0, 1, 2, 3], kap: ['', 'knot', 'vlecht', 'bob'] },
+    { kap: ['krullos', 'vlechten', '', 'rijtjes'], kaak: 3, kin: -2, kinb: 1.5, juk: 2.6, wang: 2.4, neusl: -1, neusb: 1.6, neusz: -.8, neusop: 1.2, lip: 1.6, mond: 1.8, oog: 1.8, dicht: .05, h: [4, 6], t: [5, 7], wenk: .2, l: .98, b: 1.03 },
+    { kap: ['los', 'vlecht', '', 'knot'], kaak: -3, kin: 3.5, kinb: -1.6, wang: -2, juk: .6, neusl: 2.6, neusb: -.8, neusz: 2.4, brug: 1.6, lip: -.6, mond: .6, oog: -1, voor: 4, h: [8, 5], t: [3, 1], sp: 1, kop: [.96, 1.02, 1], l: 1.04, b: .95 },
+    { kap: ['kroes', 'krullos', 'knot'], kaak: 1.5, kin: 1, kinz: 1.4, juk: -.6, wang: 3.2, neusl: 1, neusb: 2, neusz: .8, lip: .9, mond: 1, hoek: .6, oog: .4, oor: .08, wenk: .35, h: [4, 6, 0], t: [4, 2], kop: [1.04, .99, 1.01], buik: 25, b: 1.07, l: .99 },
   ],
   [ // 5 · vrouw van veertig, pony
-    { h: [0, 9, 6, 5], t: [0, 1, 2] },
+    { h: [0, 9, 6, 5], t: [0, 1, 2], kap: ['', '', 'knot'] },
     { kaak: 3.5, kin: 1.5, kinb: 2.4, wang: 1.5, juk: 1, neusl: 1.8, neusb: 1.2, neusz: 1.4, lip: -.6, mond: 1.6, hoek: -.5, dicht: .1, hl: .72, h: [2, 1, 5], t: [1, 0], oud: .6, b: 1.06, buik: 30 },
-    { kaak: -3, kin: -1.5, kinb: -1.5, juk: 2.6, wang: -.8, neusl: -1.6, neusb: .8, neusz: -1.6, neusop: .8, brug: -1.6, lip: 1.4, mond: -.4, oog: 1.6, dicht: .16, hl: 1.18, h: [4], t: [7, 2], l: .96, b: .95 },
-    { kaak: -1, kin: 4, kinz: 1, wang: -2.2, juk: 1.2, brug: 2.2, neusl: 3, neusz: 2.4, neusop: -.8, lip: .4, mond: 1.8, oog: -.8, wenk: .3, hv: 1.1, h: [4, 6, 9], t: [4, 2], kop: [.96, 1.03, 1], oud: .3, l: 1.03 },
+    { kap: ['', 'vlecht', 'los'], kaak: -3, kin: -1.5, kinb: -1.5, juk: 2.6, wang: -.8, neusl: -1.6, neusb: .8, neusz: -1.6, neusop: .8, brug: -1.6, lip: 1.4, mond: -.4, oog: 1.6, dicht: .16, hl: 1.18, h: [4], t: [7, 2], l: .96, b: .95 },
+    { kap: ['krullos', '', 'bob'], kaak: -1, kin: 4, kinz: 1, wang: -2.2, juk: 1.2, brug: 2.2, neusl: 3, neusz: 2.4, neusop: -.8, lip: .4, mond: 1.8, oog: -.8, wenk: .3, hv: 1.1, h: [4, 6, 9], t: [4, 2], kop: [.96, 1.03, 1], oud: .3, l: 1.03 },
   ],
   [ // 6 · vrouw van vijfenzestig, grijs
     { h: [0, 1, 2], t: [0, 1, 2] },
-    { kaak: 3.5, kin: -2, wang: 4.5, juk: 1.5, neusl: -.6, neusb: 2.2, neusop: .8, lip: .6, mond: .8, hoek: .9, hl: .42, hv: 1.12, h: [1, 2], t: [1, 3], oud: .5, kop: [1.05, .98, 1.02], buik: 55, b: 1.09, l: .97 },
-    { kaak: -3.5, kin: 2.6, kinz: 1.5, wang: -2.6, juk: 2, neusl: 3, neusz: 3, brug: 2.6, lip: -.8, mond: -.8, oor: .12, oog: -.8, hl: .3, hv: .8, h: [1, 0], t: [2, 0], oud: .85, kop: [.95, 1.02, 1], b: .92, l: .99 },
+    { kap: ['krul', ''], kaak: 3.5, kin: -2, wang: 4.5, juk: 1.5, neusl: -.6, neusb: 2.2, neusop: .8, lip: .6, mond: .8, hoek: .9, hl: .42, hv: 1.12, h: [1, 2], t: [1, 3], oud: .5, kop: [1.05, .98, 1.02], buik: 55, b: 1.09, l: .97 },
+    { kap: ['knot', '', 'vlecht'], kaak: -3.5, kin: 2.6, kinz: 1.5, wang: -2.6, juk: 2, neusl: 3, neusz: 3, brug: 2.6, lip: -.8, mond: -.8, oor: .12, oog: -.8, hl: .3, hv: .8, h: [1, 0], t: [2, 0], oud: .85, kop: [.95, 1.02, 1], b: .92, l: .99 },
     { kaak: 1, kin: 1, juk: 2.4, wang: 1, neusl: 1, neusb: 2.8, neusz: .4, lip: 1.8, mond: 2, oog: 1, hl: .55, h: [6, 1, 4], t: [6, 5], oud: .45, b: 1.05 },
   ],
   [ // 7 · vrouw van vijfendertig, lang haar
-    { h: [0, 4, 6], t: [0, 2] },
-    { kaak: 2.5, kin: 2, kinb: 1.4, juk: -.6, wang: .6, brug: 1.6, neusl: 2.4, neusb: -1.2, neusz: 2.6, lip: -.8, mond: 1, oog: -1.2, dicht: -.02, knip: .15, h: [7, 8], t: [3, 1], sp: .6, l: 1.03 },
+    { h: [0, 4, 6], t: [0, 2], kap: ['', '', 'vlecht', 'knot'] },
+    { kap: ['', 'krullos', 'bob'], kaak: 2.5, kin: 2, kinb: 1.4, juk: -.6, wang: .6, brug: 1.6, neusl: 2.4, neusb: -1.2, neusz: 2.6, lip: -.8, mond: 1, oog: -1.2, dicht: -.02, knip: .15, h: [7, 8], t: [3, 1], sp: .6, l: 1.03 },
     { kaak: -2.4, kin: 2.4, kinb: -1, juk: 2, wang: -2, brauw: .8, brug: 2, neusl: 2, neusz: 2, neusb: .4, lip: 1.2, mond: 1.4, oog: .4, knip: .34, h: [6, 4], t: [4, 5], wenk: .35, kop: [.96, 1.02, 1], b: .96 },
-    { kaak: 3.6, kin: -2.4, wang: 4, juk: 1.2, neusb: 1.6, neusop: 1, lip: .4, mond: -.4, oog: 1.4, knip: .2, hv: 1.08, h: [9, 3, 5], t: [1, 0], kop: [1.05, .98, 1.01], buik: 40, b: 1.09, l: .97 },
+    { kap: ['', 'krul', 'knot'], kaak: 3.6, kin: -2.4, wang: 4, juk: 1.2, neusb: 1.6, neusop: 1, lip: .4, mond: -.4, oog: 1.4, knip: .2, hv: 1.08, h: [9, 3, 5], t: [1, 0], kop: [1.05, .98, 1.01], buik: 40, b: 1.09, l: .97 },
   ],
 ];
 F.forEach((L, nr) => L.forEach((f, k) => { f.id = nr + '.' + k; f.k = k; }));
@@ -62,7 +62,7 @@ export const kaal = f => f?.kaal === 1, haarweg = f => (f?.kaal ?? 0) > 0;
 const V4 = (...q) => ({ value: new THREE.Vector4(...q) }), m = .001;
 // f leeg of het eerste gezicht: niets aan de hand (uVn 0). E: maat om de schedel van dit hoofd, voor het haar
 export function vormU(f, M, E) {
-  f ??= {}; const n = Object.keys(f).some(k => !['h', 't', 'id', 'k', 'l', 'b'].includes(k)), g = k => (f[k] ?? 0) * m, P = M.kop[M.I.og_l];
+  f ??= {}; const n = Object.keys(f).some(k => !['h', 't', 'id', 'k', 'l', 'b', 'kap'].includes(k)), g = k => (f[k] ?? 0) * m, P = M.kop[M.I.og_l];
   return { uVn: { value: n ? 1 : 0 }, uVe0: { value: new THREE.Vector3(P.x, P.y, P.z) }, uVy: { value: new THREE.Vector2(M.neusy ??= neuspunt(M), P.y - M.kop[M.I.heup].y) }, uVa: V4(g('kaak'), g('kin'), g('kinz'), g('kinb')), uVb: V4(g('juk'), g('wang'), g('brauw'), g('brug')), uVc: V4(g('neusl'), g('neusb'), g('neusz'), g('neusop')), uVd: V4(g('lip'), g('mond'), g('hoek'), g('filt')), uVe: V4(f.oor ?? 0, g('oorx'), g('voor'), g('helling')), uVo: V4(g('oog'), g('oogy'), f.wenk ?? 0, g('wenky')), uHv: V4(f.hv ?? 1, f.hl ?? 1, f.kaal ?? 0, g('inham')), uVk: { value: new THREE.Vector3(E[0], E[1], E[2]) }, uVr: { value: new THREE.Vector3(E[3], E[4], E[5]) }, uVl: { value: new THREE.Vector2(g('buik'), 0) }, uSpr: { value: f.sp ?? 0 }, uKn: { value: f.knip ?? 0 }, uHn: { value: f.id ? 1 / Math.max(.02, M.haark.r * .3 + M.haark.g * .59 + M.haark.b * .11) : 0 }, uVv: { value: M.voorhoofd ??= voorhoofd(M) } };
 }
 const neuspunt = M => { const P = M.geo[0].attributes.position, D = M.geo[0].attributes.aX, e = M.kop[M.I.og_l]; let z = -9, y = -.043; for (let i = 0; i < P.count; i++) { if (D.getX(i) > .5 || Math.abs(P.getX(i)) > .012) continue; const h = P.getY(i) - e.y; if (h < -.015 && h > -.06 && P.getZ(i) > z) { z = P.getZ(i); y = h; } } return y; };
