@@ -109,7 +109,7 @@ function wielGeo(R, b, chroom) { // band, velg met vijf spaken; as langs x
 }
 const wM = new THREE.Matrix4(), wP = new THREE.Vector3(), wQ = new THREE.Quaternion(), wE = new THREE.Euler(0, 0, 0, 'YXZ'), een = new THREE.Vector3(1, 1, 1);
 class Wielen extends THREE.InstancedMesh { // [x, y, z, stuurt mee]
-  constructor(g, plekken, R) { super(g, band, plekken.length); this.pl = plekken; this.R = R; this.h = 0; this.st = 0; this.castShadow = true; this.rol(0, 0, 1); }
+  constructor(g, plekken, R) { super(g, band, plekken.length); this.pl = plekken; this.R = R; this.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, R, 0), Math.max(...plekken.map(p => Math.hypot(p[0], p[2]))) + R + .3); this.h = 0; this.st = 0; this.castShadow = true; this.rol(0, 0, 1); }
   rol(ds, st = 0, dwing) { if (!dwing && Math.abs(ds) < 1e-5 && Math.abs(st - this.st) < .004) return; this.h = (this.h - ds / this.R) % 6.28319; this.st = st; this.pl.forEach(([x, y, z, s], i) => { wE.set(this.h, s ? st : 0, 0); wQ.setFromEuler(wE); if (x < 0) { wE.set(-this.h, (s ? st : 0) + Math.PI, 0); wQ.setFromEuler(wE); } this.setMatrixAt(i, wM.compose(wP.set(x, y, z), wQ, een)); }); this.instanceMatrix.needsUpdate = true; }
 }
 function kenteken(L, y, z, ach) { L.push([doos, '#f2c21a', [0, y, z], , [.5, .11, .02]], [doos, '#1c3f94', [ach ? -.225 : .225, y, z + (ach ? .004 : -.004)], , [.04, .11, .02]]); const k = kentekens[(kn = kn * 5 + 3) % kentekens.length], q = ach ? 1 : -1; [...k].forEach((c, i) => { const x0 = (i - (k.length - 1) / 2) * .052 + .018; for (const [a, b, e, f] of TEKEN[c]) { const l = Math.hypot(e - a, f - b); L.push([doos, '#1a1a18', [q * (x0 + (a + e) / 2 * .016), y + (b + f) / 2 * .031, z + q * .0105], [0, 0, q * Math.atan2((f - b) * .031, (e - a) * .016)], [Math.hypot((e - a) * .016, (f - b) * .031) + .008, .0085, .002]]); } }); L.push([doos, '#2a2d30', [0, y - .062, z], , [.53, .012, .022]], [doos, '#2a2d30', [0, y + .062, z], , [.53, .012, .022]], ...[-1, 1].map(s => [cil, '#c8ccd0', [s * .17, y + .043, z + q * .011], [D90, 0, 0], [.005, .003, .005]])); }
@@ -161,7 +161,7 @@ export function auto(soort = 'hatch', kleur = '#b0b4b8', opschrift) {
     }
     return [bouw(L), bouw(G), bouw(D), bouw(licht)];
   });
-  kast.add(mesh(delen[0], lak), mesh(delen[1], bus ? glas : ruitglas), mesh(delen[2], mat), mesh(delen[3], licht)); kast.children[1].renderOrder = 1; g.add(kast); const bw = a.ruw ? .23 : .2, x = a.b - .1; g.wielen = new Wielen(eens('wiel' + a.R, () => wielGeo(a.R, bw, a.ruw ? '#6d7276' : '#c3c8cc')), [[x, a.R, zv, 1], [-x, a.R, zv, 1], [x, a.R, za, 0], [-x, a.R, za, 0]], a.R); g.wielen.frustumCulled = false; g.add(g.wielen); g.kast = kast; g.rotation.order = kast.rotation.order = 'YXZ'; return g;
+  kast.add(mesh(delen[0], lak), mesh(delen[1], bus ? glas : ruitglas), mesh(delen[2], mat), mesh(delen[3], licht)); kast.children[1].renderOrder = 1; g.add(kast); const bw = a.ruw ? .23 : .2, x = a.b - .1; g.wielen = new Wielen(eens('wiel' + a.R, () => wielGeo(a.R, bw, a.ruw ? '#6d7276' : '#c3c8cc')), [[x, a.R, zv, 1], [-x, a.R, zv, 1], [x, a.R, za, 0], [-x, a.R, za, 0]], a.R); g.add(g.wielen); g.kast = kast; g.rotation.order = kast.rotation.order = 'YXZ'; return g;
 }
 export const slang = (P, r, k, n = 14, q = 7) => [new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(...p))), n, r, q), k]; // gebogen buis
 const schoon = spiegel(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x222222 }), '.05', '.55', '.05', .22); // lak zonder modderspatten
