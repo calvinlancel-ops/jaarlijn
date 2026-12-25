@@ -1,5 +1,6 @@
 // Schermen en bediening
 import { LAPTOP } from './stand.js';
+import * as vogelzin from './vogelzin.js';
 import * as G from './game.js';
 import * as L from './leven.js';
 import { plaatje } from './birdmodel.js';
@@ -101,7 +102,7 @@ G.op('ring', v => { const r = v.ring, S = G.S, R = S.ringen ??= [], pl = G.plekN
 G.op('trekbegin', t => { if (!spel.praat) toast(`<b>Vandaag is een grote trekdag</b>Er trekken de hele ochtend vogels over. Vanaf het duin zie je de meeste.`, '', 8000); });
 G.op('trektel', (t, s, n) => { const e = $('trektel'); e.hidden = false; e.innerHTML = `<b>${t.n.toLocaleString('nl')}</b> ${t.n === 1 ? 'vogel' : 'vogels'}, ${Object.keys(t.S).length} ${Object.keys(t.S).length === 1 ? 'soort' : 'soorten'}<span>${n > 1 ? n + ' ' : ''}${esc(s.naam.toLowerCase())}</span>`; clearTimeout(e.t); e.t = setTimeout(() => { e.hidden = true; }, 7000); });
 G.op('trekeind', t => { $('trektel').hidden = true; const S = G.S, r = !S.trekrecord || t.n > S.trekrecord.n; if (r) S.trekrecord = { n: t.n, s: Object.keys(t.S).length, dag: t.dag }; toast(`<b>De trek van vandaag</b>${t.n.toLocaleString('nl')} vogels van ${Object.keys(t.S).length} ${Object.keys(t.S).length === 1 ? 'soort' : 'soorten'}.${r ? ' Je beste telling tot nu toe.' : ''}`, 'goed', 8000); });
-G.op('gedrag', (n, v) => { const g = GEDRAG[n]; if (!g || spel.pauze || spel.praat) return; const T = G.S.gedrag ??= {}, [k, t, max] = g(v); if ((T[n] ?? 0) >= max) return; T[n] = (T[n] ?? 0) + 1; toast(`<b>${k}</b>${t}`, '', 6500); });
+Object.assign(GEDRAG, vogelzin.zinnen(kant)); G.op('gedrag', (n, v) => { const g = GEDRAG[n]; if (!g || spel.pauze || spel.praat) return; const T = G.S.gedrag ??= {}, [k, t, max] = g(v); if ((T[n] ?? 0) >= max) return; T[n] = (T[n] ?? 0) + 1; toast(`<b>${k}</b>${t}`, '', 6500); });
 G.op('gemist', v => { if ((G.S.gemist ?? 0) < 2) { G.S.gemist = (G.S.gemist ?? 0) + 1; toast(`<b>Daar vloog iets op</b>Die zat pal voor je en je zag hem niet. Met de warmtekijker (${TOUCH ? 'onder Spullen' : '{Digit4}'}) vind je zulke vogels voordat ze gaan.`, '', 7000); } });
 G.op('geld', (n, w) => { hud(); const e = document.createElement('i'); e.textContent = (n < 0 ? '− € ' : '+ € ') + Math.abs(n) + (w ? ' ' + w : ''); if (n < 0) e.className = 'min'; $('geldlog').append(e); while ($('geldlog').children.length > 3) $('geldlog').firstChild.remove(); setTimeout(() => e.remove(), 3600); });
 G.op('ster', t => { hud(); if (t) toast(`<b>${L.zoek.ster ? 'De boswachter komt eraan' : 'Boswachter'}</b>${esc(t)}${/[.!]$/.test(t) ? '' : '.'}`, '', 4200); });
