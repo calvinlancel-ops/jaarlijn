@@ -33,7 +33,7 @@ const WEGEN6 = [[2.9, [[956, -3850], [900, -3862], [800, -3893], [690, -3934], [
 export const WEGEN5 = [...V.WEGEN5, ...WEGEN6], DEK5 = [...V.DEK5, ...DEK6];
 export const PLEKKEN5 = [...V.PLEKKEN5,
   { id: 'kassen', naam: 'Kassengebied Glazendorp', x: 2778, z: 3688, kijk: -1.35, zones: ['weiland', 'plas'] }, { id: 'pont', naam: 'Veerpont Het Visdiefje', x: PONT.x + 7, z: PONT.z - 50, kijk: Math.PI - .35, zones: ['rivier'] },
-  { id: 'dijk', naam: 'De Lange Dijk', x: MEER.west + 4.6, z: -3150, kijk: .35, zones: ['plas', 'zee', 'weiland'] }, { id: 'wijk', naam: 'De Zwaluwhof in aanbouw', x: -512, z: 1889, kijk: 1.75, zones: ['dorp'] },
+  { id: 'dijk', naam: 'De Lange Dijk', x: MEER.west + 9, z: -3161.5, kijk: .12, zones: ['plas', 'zee', 'weiland'] }, { id: 'wijk', naam: 'De Zwaluwhof in aanbouw', x: -512, z: 1889, kijk: 1.75, zones: ['dorp'] },
   { id: 'kerkhof', naam: 'Het oude kerkhof', x: KERK.x + 30.5, z: KERK.z, kijk: Math.PI / 2, zones: ['park', 'weiland'] }, { id: 'tuinen', naam: 'Volkstuinen Eigen Teelt', x: 287, z: 1868, kijk: 0, zones: ['dorp'] }];
 const wijkIn = (x, z) => x > WIJK.x0 && x < WIJK.x1 && z > WIJK.z0 && z < WIJK.z1, tuinIn = (x, z) => x > TUINV.x0 - 6 && x < TUINV.x1 + 6 && z > TUINV.z0 - 6 && z < TUINV.z1 + 6, kasIn = (x, z, m = 0) => x > KAS.x0 - m && x < KAS.x1 + m && z > KAS.z0 - m && z < KAS.z1 + m;
 export const kasVak = (x, z, m = 0) => { const i = Math.floor((x - KAS.x0) / 90), c = KAS.x0 + i * 90; if (i < 1 || i > 12 || x < c + 7 - m || x > c + 83 + m || c < KAS.weg2 && c + 90 > KAS.weg2) return -1; return KAS.rij.findIndex(([a, b]) => z > a - m && z < b + m); }; // welke rij kassen, of -1
