@@ -7,7 +7,7 @@ import { grond, zone } from './world.js';
 import { BY_ID } from './species.js';
 import { klink } from './dorpsleven.js';
 const { P } = G, T2 = Math.PI * 2, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), h2 = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); }, rnd = (a, b) => a + Math.random() * (b - a), af = (a, b, c, d) => Math.hypot(a - c, b - d);
-const VOL = LAPTOP ? 6.8 : 3.6, PER = LAPTOP ? 21 : 10, NN = LAPTOP ? [420, 1000] : [90, 200];
+const VOL = LAPTOP ? 6.8 : 3.6, PER = LAPTOP ? 28 : 11, NN = LAPTOP ? [500, 1250] : [90, 200];
 // één stengel van een meter hoog; de rest is schalen. aZ: 0 stengel, 1 blad, 2 pluim
 function stengel(blad, fijn) {
   let z = 7; const R = (a, b) => { z = z * 48271 % 2147483647; return a + z / 2147483647 * (b - a); }, p = [], n = [], k = [], s = [], ix = [], zet = (x, y, w, nx, ny, nz, c, t) => { p.push(x, y, w); n.push(nx, ny, nz); k.push(...c); s.push(t); return p.length / 3 - 1; };
