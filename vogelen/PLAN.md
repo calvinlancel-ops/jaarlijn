@@ -110,4 +110,12 @@ Nog zwak na ronde zeven:
 - Kroos ziet er van heel dichtbij uit als platte vlekjes
 - Gezichten (25-12): losse haren, wenkbrauwen, wimpers en baard per hoofd uit media/mens/h*.json, scherpe huid uit g*.webp, alleen op de laptop en binnen 5 meter; kost 72 MB als alle acht hoofden geladen zijn
 
-**Achtste formulier:** gemaakt op 25-12, 50 ideeën, nog niet beantwoord.
+**Achtste formulier:** gemaakt en beantwoord op 25-12, zie plan 8.
+
+# Plan 8: laptop, ronde 8 (nee: 6, 7, 10, 11, 22, 23, 29, 31, 33, 34, 40, 41, 43, 44, 45, 48, 49)
+Vier sporen naast elkaar, elk in een eigen worktree, met nieuwe modules en kleine haken in de gedeelde bestanden. Oude opslag blijft werken, telefoon krijgt een lichtere versie, het spel mag niet zwaarder worden en het geheugen moet omlaag.
+A. **Vogels** (vogel-agent): uilen van alle kanten (1), vleugels die veer voor veer opvouwen (2), koppen net zo fijn als de vleugels (3), kleuren in vlucht (4), meeuwen van elke leeftijd (5), boom vol ransuilen (8), visarend met vis (9), zwaluwen op de draad (12), sperwer bij zijn prooi (13), geen hapering bij een nieuwe vogel (35)
+B. **Nieuwe plekken** (wereld-agent): pier (24), moderne stad (25), bruggen die opengaan (26), lopend over het wad (27), terpdorp (28), verlaten spoorlijn (30), kruiend ijs (32), brekende golven (39)
+C. **Mensen en dieren** (mensen-agent): kleren (14), krullen, vlechten en knotjes (15), lippen (16), verschillende lijven (17), adem in de kou (18), kikkers, adders en hagedissen (19), otter (20), bruinvissen (21)
+D. **Beeld, geheugen en spel** (hoofdspoor): niets dat opeens opduikt (36), minder geheugen (37), alles wat nog hoekig is (38), het leven na het einde (42), tijd die voorbijvliegt (46), reservekopie (47), fluiten als een uil (50)
+E. **Samenvoegen en controle**
