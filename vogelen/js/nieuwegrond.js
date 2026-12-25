@@ -57,3 +57,9 @@ export const kaal = (x, z) => vakD(x, z, Z) < 4 || pierD(x, z) < 6 || x < -926 &
 export const leeg = (x, z) => vakD(x, z, Z) < 30 || opTerp(x, z) && terpD(x, z) < 96 || (([d, u]) => d < 12 || d < 27 && Math.abs(u - STATION) < 44)(spoorD(x, z)) || V.leeg(x, z);
 export const opDek = (x, z) => V.opDek(x, z) || pierD(x, z) < 0;
 const T = { terp: [.94, 1.02, .72] }; export function tint(g, x, z) { const v = V.tint(g, x, z); if (v) return v; return opTerp(x, z) && terpD(x, z) < 90 && (g === 'weiland' || g === 'dorp') ? T.terp : null; }
+// ───── op de wandelkaart: de torens, de pier, het spoor, het terpdorp en de wadroute ─────
+export const KAARTVAK = []; // torenstad.js legt hier zijn plattegrond neer
+export function opKaart(x, P, u, s) { const pad = (L, w, k, d = []) => { x.setLineDash(d.map(q => q * u)); x.lineWidth = w * u; x.strokeStyle = k; x.beginPath(); L.forEach((q, i) => i ? x.lineTo(...P(q)) : x.moveTo(...P(q))); x.stroke(); x.setLineDash([]); }, vak = (a, b, w, d, k, r = 0) => { x.save(); x.translate(...P([a, b])); x.rotate(-r); x.fillStyle = k; x.fillRect(-w * s / 2, -d * s / 2, w * s, d * s); x.strokeRect(-w * s / 2, -d * s / 2, w * s, d * s); x.restore(); };
+  const lijn = SPOOR.filter((_, i) => i % 5 === 0); pad(lijn, 2.6, '#5d5048'); pad(lijn, 5.4, '#5d5048', [1, 5]); // het spoor, met dwarsliggers
+  pad(Array.from({ length: 34 }, (_, i) => { const z = WAD.z0 + (WAD.z1 - WAD.z0) * i / 33; return [wadX(z), z]; }), 1.8, '#a34a34', [1.6, 4]); pad([[PIER.x0 + 20, PIER.z], [PIER.x1, PIER.z]], 5, '#6d5540'); pad([[PIER.x0 + 20, PIER.z], [PIER.x1, PIER.z]], 3, '#f3e6c8');
+  x.strokeStyle = '#7c4a40'; x.lineWidth = .8 * u; vak((PIER.kop[0] + PIER.kop[1]) / 2, PIER.z, 36, 36, '#f3e6c8'); for (const [a, b, w, d] of KAARTVAK) vak(a, b, w, d, '#8d7f86'); for (const e of ERF) vak(e.x, e.z, e.groot ? 26 : 15, e.groot ? 18 : 13, '#5c2f28', e.ry); vak(TERP.x, TERP.z, 32, 14, '#b5796a'); }

@@ -3,7 +3,7 @@
 import * as G from './game.js';
 import { THREE, D, C, C8, B, S, M, V, rij, buis, vel, schrijf, plak, zicht, veel, vloerplaat, vlakMat, kaalvlak, gevelMat, bouw, box, cil, D90, T2, cl, af, rnd, kies, ss, mix, toon, loop, grond, hash } from './vertegerei.js';
 import { EIGENBOOM, vloer } from './world.js';
-import { ZUID, METRO, DAK8, PLEIN8 } from './nieuwegrond.js';
+import { ZUID, METRO, DAK8, PLEIN8, KAARTVAK } from './nieuwegrond.js';
 import { licht } from './groen.js';
 import { later } from './lui.js';
 import { klink } from './dorpsleven.js';
@@ -18,7 +18,7 @@ const RH = 1.7; export const TORENS = [
   { x: -668, z: 2336, w: 30, d: 30, n: 28, st: 0, k: '#c9d4d8', kant: 4, draai: .9 }, { x: -611, z: 2332, w: 30, d: 26, n: 15, st: 3, k: '#a4694e' }, { x: -583, z: 2380, w: 34, d: 18, n: 9, st: 3, k: '#d8cfbe' }, { x: -652, z: 2384, w: 50, d: 17, n: 7, st: 2, k: '#c8ced0' },
   { x: -512, z: 2342, w: 26, d: 26, n: 25, st: 4, k: '#d8dcdc', top: 1 }, { x: DAK8.x, z: DAK8.z, w: 27, d: 27, n: Math.floor((DAK8.h - L0) / FH), st: 0, k: '#aebcc2', rond: 1, h: DAK8.h - RH + .02 }, { x: -418, z: 2338, w: 30, d: 42, n: 19, st: 1, k: '#77706a' }, { x: -350, z: 2342, w: 42, d: 26, n: 14, st: 3, k: '#e2dccd' },
   { x: -349, z: 2244, w: 34, d: 44, n: 24, st: 0, k: '#3a444a', stap: 1 }, { x: -430, z: 2384, w: 58, d: 17, n: 6, st: 2, k: '#e0ddd4' }, { x: -345, z: 2386, w: 46, d: 18, n: 8, st: 3, k: '#8c5a48' }, { x: -512, z: 2384, w: 30, d: 20, n: 10, st: 1, k: '#ddd6c6' }];
-const MOD = [4.5, 3.6, 3.6, 5.4, 4.8]; for (const [i, t] of TORENS.entries()) { t.i = i; t.h ??= L0 + t.n * FH; t.zaad = Math.floor(hash(i * 3 + 1, 7) * 60 + 1) / 64; t.lagen = t.draai ? rij(14, q => [[q / 14, (q + 1) / 14, 1, 1, q / 14 * t.draai, (q + 1) / 14 * t.draai]]) : t.top ? [[0, .89, 1, 1, 0, 0], [.89, 1.2, .62, .62, 0, 0]] : t.stap ? [[0, .58, 1, 1, 0, 0], [.58, .84, .78, .78, 0, 0], [.84, 1, .54, .54, 0, 0]] : [[0, 1, 1, t.taps ?? 1, 0, 0]]; }
+KAARTVAK.push(...TORENS.map(t => [t.x, t.z, t.w, t.d])); const MOD = [4.5, 3.6, 3.6, 5.4, 4.8]; for (const [i, t] of TORENS.entries()) { t.i = i; t.h ??= L0 + t.n * FH; t.zaad = Math.floor(hash(i * 3 + 1, 7) * 60 + 1) / 64; t.lagen = t.draai ? rij(14, q => [[q / 14, (q + 1) / 14, 1, 1, q / 14 * t.draai, (q + 1) / 14 * t.draai]]) : t.top ? [[0, .89, 1, 1, 0, 0], [.89, 1.2, .62, .62, 0, 0]] : t.stap ? [[0, .58, 1, 1, 0, 0], [.58, .84, .78, .78, 0, 0], [.84, 1, .54, .54, 0, 0]] : [[0, 1, 1, t.taps ?? 1, 0, 0]]; }
 export const TOP = TORENS.find(t => t.top); TOP.nestY = Y + (L0 + Math.round((TOP.h * .89 - L0) / FH) * FH) + .06; // het terras waar de valk broedt
 const VORM = t => { const a = t.w / 2, b = t.d / 2, k = t.kant ?? 0; return t.rond ? Array.from({ length: 32 }, (_, i) => [Math.cos(-i / 32 * T2) * a, Math.sin(-i / 32 * T2) * b]) : k ? [[-a + k, b], [a - k, b], [a, b - k], [a, -b + k], [a - k, -b], [-a + k, -b], [-a, -b + k], [-a, b - k]] : [[-a, b], [a, b], [a, -b], [-a, -b]]; };
 function torenGeo() { const p = [], n = [], f = [], g = [], c = [], kl = new THREE.Color(), pt = (q, y, s, r) => { const e = Math.cos(r), o = Math.sin(r); return [q[0] * s * e + q[1] * s * o, y, -q[0] * s * o + q[1] * s * e]; }, a = V(), b = V();
