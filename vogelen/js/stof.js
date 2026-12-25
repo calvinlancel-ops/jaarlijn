@@ -19,7 +19,7 @@ function deelStap(dt) { if (!leeft) return; leeft = 0; for (let i = 0; i < N; i+
 // ───── wat er onder wielen en voeten gebeurt ─────
 export const bodem = (x, z) => { const g = zone(x, z), h = vloer(x, z), r = grond(x, z); if (h > r + .2) return 'hout'; if (opWeg(x, z) || g === 'stad' || g === 'haven') return 'steen'; return g === 'strand' || g === 'duin' || g === 'wad' ? 'zand' : g === 'heide' || g === 'akker' ? 'aarde' : 'gras'; };
 export function wielen(v, dt, snel, ver = 0) { // stof op droge grond, opspattend water op een natte weg
-  if (snel < 3 || G.uit.g === 'warmte') return; v.stT = (v.stT ?? 0) + dt * Math.min(snel, 22); if (v.stT < (ver > 60 ? 3 : G.weer.nat > .25 ? .6 : 1.3)) return; v.stT = 0; const s = Math.sin(v.h), c = Math.cos(v.h), nat = G.weer.nat, b = bodem(v.x, v.z), as = v.type === 'scooter' || v.soort === 'fiets' ? .5 : 1.3, br = v.type === 'scooter' || v.soort === 'fiets' ? 0 : .75, y = v.y ?? vloer(v.x, v.z);
+  if (snel < 3 || G.uit.g === 'warmte') return; v.stT = (v.stT ?? 0) + dt * Math.min(snel, 22); if (v.stT < (ver > 60 ? 3 : G.weer.nat > .25 ? .6 : 1.3)) return; v.stT = 0; const s = Math.sin(v.h), c = Math.cos(v.h), nat = G.weer.nat, b = bodem(v.x, v.z), as = v.twee || v.soort === 'fiets' ? .5 : 1.3, br = v.twee || v.soort === 'fiets' ? 0 : .75, y = v.y ?? vloer(v.x, v.z);
   for (const q of br ? [-1, 1] : [0]) { const x = v.x + s * as + c * q * br, z = v.z + c * as - s * q * br; if (nat > .25 && (b === 'steen' || b === 'hout')) { const plas = plasKracht(x, z); spetter(x, y, z, Math.round((1 + plas * 7) * Math.min(1, snel / 9)), .45 + plas * .8 + snel * .012, s * snel * .25 + c * q * plas * 2.4, c * snel * .25 - s * q * plas * 2.4); if (snel > 6) deeltje(x, y + .2, z, s * snel * .3, .5, c * snel * .3, { k: [.7, .75, .78], d: 1.1, m0: .3, m1: 2.2, a: .075 * nat, rem: 1.5 }); if (plas > .5 && v === P.voertuig && (v.plT = (v.plT ?? 0)) < tijd) { v.plT = tijd + .5; G.geluid.tik.plons?.(); } }
     else if (nat < .25 && G.weer.wit < .2 && b !== 'steen' && b !== 'hout') { if (b === 'gras' && Math.random() < .6) continue; stof(x, y, z, 1, b === 'zand' ? 'zand' : 'aarde', .55 + snel * .055, s * snel * .12, c * snel * .12); } }
 }
@@ -40,7 +40,7 @@ export function koplicht(m, x, z, h) { if (!m.poel) { m.poel = new THREE.Mesh(po
 let donker = 0, tijd = 0;
 export function stap(dt, verkeer) {
   tijd += dt; donker = cl((.42 - G.dag) * 3.2) * (G.uit.g === 'warmte' ? 0 : 1); poelMat.color.setScalar(donker * (G.TOUCH ? .5 : .12)); mat.uniforms.uL.value = .1 + .95 * G.dag; mat.uniforms.uH.value = innerHeight * Math.min(2, devicePixelRatio || 1); wm.uniforms.tR.value ??= plaat('g_aarde', { ruw: 1 });
-  const v = P.voertuig; if (v && !v.vaart) { v.y = P.gy; wielen(v, dt, Math.abs(v.v)); if (v.type !== 'scooter') koplicht(v.m); }
+  const v = P.voertuig; if (v && !v.vaart) { v.y = P.gy; wielen(v, dt, Math.abs(v.v)); if (!v.twee) koplicht(v.m); }
   for (const e of verkeer) if (e.x !== undefined) { const d = Math.hypot(e.x - P.x, e.z - P.z); if (e.soort === 'auto') { koplicht(e.m); if (d < 110) wielen(e, dt, e.v, d); } } hekgolf(dt); deelStap(dt);
 }
 export const test = { L, spoor, plasKracht };
