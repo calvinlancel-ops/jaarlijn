@@ -19,6 +19,7 @@ import { VELD, veldHoogte, veldPeil, veldZone, kaalVeld, binnenVeld } from './ak
 import { BEEK, VIJVER, beekBij, beekPeil as beekPeil0, inDal, dalHoogte, bouwDal } from './limburg.js';
 import { waterMat, golfVeld } from './water.js';
 import { fijnheid } from './stand.js';
+import { Vastspul } from './vastspul.js';
 import { FIJN, fijnU } from './fijn.js';
 import { Binnen } from './binnen.js';
 import { kraam, winkels, rails, halte } from './markt.js';
@@ -259,7 +260,7 @@ export class World {
   constructor(scene, laag, ren) {
     this.ren = ren; this.scene = scene; this.laag = laag; this.bomen = []; this.vak = new Map(); this.daken = []; this.palen = []; this.struiken = []; this.obst = []; this.muren = []; this.straal = new THREE.Raycaster();
     this.g = new THREE.Group(); scene.add(this.g);
-    this.maakTexturen(); this.terrein(); this.water(); this.sloten(); this.begroeiing(); this.wegen(); this.gebouwen(); this.gehuchten(); this.bermen(); this.paaltjes(); this.dieren(); this.nabij(); pad.bouwPaden(this, grond, (x, z) => nat(x, z) || opWeg(x, z) || slootDip(x, z) > .02 || dekHoogte(x, z) > grond(x, z)); this.kaal = new Set(); this.binnen = new Binnen(this); for (const e of this.binnen.L) for (let a = -e.hw - .4; a <= e.hw + .4; a += .4) for (let b = -e.hd - .4; b <= e.hd + 2.4; b += .4) { const [x, z] = e.W(a, b); this.kaal.add(Math.round(x * 2) * 16384 + Math.round(z * 2)); } this.aankleding = new Aankleding(this); for (const f of EXTRA) f(this); this.botsvakken(); this.bundel();
+    this.maakTexturen(); this.terrein(); this.water(); this.sloten(); this.begroeiing(); this.wegen(); this.gebouwen(); this.gehuchten(); this.bermen(); this.paaltjes(); this.dieren(); this.nabij(); pad.bouwPaden(this, grond, (x, z) => nat(x, z) || opWeg(x, z) || slootDip(x, z) > .02 || dekHoogte(x, z) > grond(x, z)); this.kaal = new Set(); this.binnen = new Binnen(this); for (const e of this.binnen.L) for (let a = -e.hw - .4; a <= e.hw + .4; a += .4) for (let b = -e.hd - .4; b <= e.hd + 2.4; b += .4) { const [x, z] = e.W(a, b); this.kaal.add(Math.round(x * 2) * 16384 + Math.round(z * 2)); } this.aankleding = new Aankleding(this); for (const f of EXTRA) f(this); this.botsvakken(); this.bundel(); this.vastspul();
   }
   maakTexturen() {
     const grijs = l => `rgb(${l},${l},${l * .92 | 0})`;
@@ -332,7 +333,7 @@ export class World {
     const k = this.pal = {}; for (const [a, b] of Object.entries({ ...KL[S], zand: '#dcc99c', nat: '#a8946c', slik: '#8a7c64', nat2: '#6c6452', duin: S === 'W' ? '#9c9660' : '#8f9a58', modder: '#5a4c38', veen: { L: '#8a7a4c', Z: '#7a7844', H: '#94703c', W: '#8a7450' }[S], veeng: { L: '#7d7f42', Z: '#6d7a3c', H: '#7e6a3a', W: '#7a6c48' }[S], veenn: '#3c3424', naaldg: '#6e5a3c', mergel: '#e6d9b0', steen: '#8c8076' })) k[a] = C(b);
     if (pad.paars(maand)) { k.heide = C('#85697a'); k.heidek = C('#a67d9e'); k.heide2 = C('#86704e'); } else if (S === 'Z' || S === 'H') { k.heide = C(S === 'Z' ? '#6c6848' : '#74564a'); k.heidek = C(S === 'Z' ? '#86845a' : '#8a6654'); }
     for (const m of this.chunks) this.kleurStuk(m);
-    const M = this.mat, gm = k.gras.clone().lerp(k.gras2, .5); halmKleur(M.gras, 'gras', gm, S === 'W' ? .66 : S === 'H' ? .68 : .74, S === 'W' ? 1.15 : S === 'H' ? 1 : .8); halmKleur(M.riet, 'riet', k.rietk, S === 'Z' ? .6 : S === 'L' ? .68 : .76); halmKleur(M.helm, 'helm', C(S === 'W' ? '#9a8f66' : '#7f8c58'), .72); halmKleur(M.graan, 'graan', k.graan, .95); M.heide.color.copy(k.heidek); this.bomenG.seizoen(B).then(() => this.bomenG.S === B && this.aankleding && this.aankleding.seizoen(B, this.bomenG.mLoof.map));
+    const M = this.mat, gm = k.gras.clone().lerp(k.gras2, .5); halmKleur(M.gras, 'gras', gm, S === 'W' ? .66 : S === 'H' ? .68 : .74, S === 'W' ? 1.15 : S === 'H' ? 1 : .8); halmKleur(M.riet, 'riet', k.rietk, S === 'Z' ? .6 : S === 'L' ? .68 : .76); halmKleur(M.helm, 'helm', C(S === 'W' ? '#9a8f66' : '#7f8c58'), .72); halmKleur(M.graan, 'graan', k.graan, .95); M.heide.color.copy(k.heidek); this.bomenG.seizoen(B).then(() => this.bomenG.S === B && this.aankleding && this.aankleding.seizoen(B, plaat('loof' + B, { los: 1 })));
     this.S = S; this.bolKleur?.(maand); this.nabijKey = null; for (const q of this.ringen ?? []) q.cel.clear();
   }
   water() {
@@ -447,6 +448,7 @@ export class World {
     for (const [x, z, r] of this.obst) L.push({ x, z, r, y0: -9, y1: 99 }); for (const [x, z] of this.lantaarns) L.push({ x, z, r: .1, y0: -9, y1: 99 });
     for (const b of L) { const h = b.r ?? Math.hypot(b.hx, b.hz); for (let i = Math.floor((b.x - h) / 16); i <= (b.x + h) / 16; i++) for (let j = Math.floor((b.z - h) / 16); j <= (b.z + h) / 16; j++) { const k = i * 1024 + j; (this.bv.get(k) ?? this.bv.set(k, []).get(k)).push(b); } }
   }
+  vastspul() { const t0 = performance.now(), v = new Vastspul(this, grond, loopHoogte); this.g.updateMatrixWorld(true); this.g.traverse(o => { if (o.isMesh) v.lees(o); }); v.spullen(this.aankleding); this.vast = v.klaar(); v.duur = performance.now() - t0; }
   // Duwt een cirkel uit alles waar hij in zit. p: {x, z}, y: voethoogte. Geeft terug of er contact was
   duw(p, r, y, los = true) {
     let raak = false; for (let keer = 0; keer < 3; keer++) { let nu = false; const bij = []; for (let i = Math.floor((p.x - r) / 16); i <= Math.floor((p.x + r) / 16); i++) for (let j = Math.floor((p.z - r) / 16); j <= Math.floor((p.z + r) / 16); j++) bij.push(this.bv.get(i * 1024 + j) ?? []); if (los) bij.push(this.los);
@@ -456,6 +458,7 @@ export class World {
         if (d > 1e-5) { ux = ex / d * (r - d); uz = ez / d * (r - d); } else { const a = b.hx - Math.abs(lx) + r, e = b.hz - Math.abs(lz) + r; if (a < e) { ux = (lx < 0 ? -1 : 1) * a; uz = 0; } else { ux = 0; uz = (lz < 0 ? -1 : 1) * e; } }
         p.x += ux * b.c + uz * b.s; p.z += -ux * b.s + uz * b.c; nu = true; }
       for (const t of this.bomenBij(p.x, p.z, r + .9)) { if (!t.sr || t.t === 'struik' && r < .5) continue; const dx = p.x - t.x, dz = p.z - t.z, d = Math.hypot(dx, dz) || .01, m = t.sr + r; if (d < m) { p.x += dx * (m - d) / d; p.z += dz * (m - d) / d; nu = true; } }
+      this.vast?.bij(p.x, p.z, r, y, (x, z) => { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz) || .01, m = r + .13; if (d < m) { p.x += dx * (m - d) / d; p.z += dz * (m - d) / d; nu = true; } });
       if (!nu) return raak; raak = true; } return true;
   }
   botst(x, z, r, y = grond(x, z), los = true) { const p = { x, z }; this.duw(p, r, y, los); return Math.hypot(p.x - x, p.z - z) > .01; }

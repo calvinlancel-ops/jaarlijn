@@ -14,7 +14,7 @@ const BASIS = { nr: 2, huid: 0, haar: 0, jas: '#4c5a40', broek: '#5e5a4a', pet: 
 export const ik = () => { const o = G.S.ik; return { ...BASIS, ...(o && typeof o === 'object' ? o : {}) }; };
 export const kleding = () => { const o = ik(), n = cl(+o.nr | 0, 0, 7); return { vast: 'ik', effen: 1, nr: n, huid: o.huid, haar: o.haar, jas: o.jas, broek: o.broek, pet: o.pet, tas: o.tas, bril: o.bril ? 1 : 0, baard: n < 4 ? o.baard : 0, sjaal: o.sjaal, schouder: 0, kijker: 1, maat: n > 3 ? .97 : 1.01, gang: n === 1 || n === 6 ? 'stijf' : 'gewoon' }; };
 export function zet(k, w) { G.S.ik = { ...ik(), [k]: w }; vers = true; }
-export function maak() { const m = new Mens(kleding()); m.kanPlu = false; m.groetT = 1e9; /* je zwaait niet naar jezelf */ return m; }
+export function maak() { const m = new Mens(kleding()); m.eigen = 1; m.kanPlu = false; m.groetT = 1e9; /* je zwaait niet naar jezelf */ return m; }
 // ───── houdingen die een voorbijganger niet heeft ─────
 function kijkerPlek(m, k) { // de kijker hangt om je nek of zit voor je ogen
   if (!m.kk) return; const I = m.m.I, H = m.punt('hoofd').clone().add(V(0, m.m.kop[I.og_l].y - m.m.kop[I.hoofd].y, m.m.kop[I.og_l].z - m.m.kop[I.hoofd].z + .1).applyQuaternion(m.wereld[I.hoofd])), B = m.punt('borst').clone().add(V(0, -.07, m.m.borstdik ?? .16).applyQuaternion(m.wereld[I.borst])); m.kk.position.lerpVectors(B, H, k); m.kk.quaternion.slerpQuaternions(m.wereld[I.borst], m.wereld[I.hoofd], k); m.kk.rotateX((1 - k) * 1.25); m.riemPlek(k); }

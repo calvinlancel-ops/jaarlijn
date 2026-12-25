@@ -2,7 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { bouw, buis, doos, gevelMat } from './modellen.js';
 import { wijngaard } from './limburg.js';
-import { groen, haag, plaat } from './groen.js';
+import { groen, haag, plaat, haagLijf, wandMat, wand } from './groen.js';
 import { natuur } from './natuur.js';
 import { spullen } from './land.js';
 import { TUIN, tuinen, blad } from './tuinen.js';
@@ -59,10 +59,10 @@ export class Aankleding {
   licht(d) { this.mDraad.color.set(0x5c5a54).multiplyScalar(.06 + .94 * d); this.mLijn.color.set(0x3c4246).multiplyScalar(.06 + .94 * d); } // draad krijgt geen zonlicht, dus dimmen we hem zelf
   constructor(W) {
     W.g.updateMatrixWorld(true);
-    this.W = W; this.L = {}; this.g = W.g; this.mBlad = groen(plaat('loofZ', { los: 1 }), .0004, { vertexColors: true }, { tril: 1 });
+    this.W = W; this.L = {}; this.g = W.g; this.mBlad = groen(plaat('loofZ', { los: 1 }), .0004, { vertexColors: true }, { tril: 1 }); this.mWand = wandMat(); this.mWand.map = plaat('loofZ', { los: 1 });
     for (const [a, b, ry, hw, hd] of this.W.tegels ?? []) { const c = Math.cos(ry), s = Math.sin(ry); for (let u = -hw; u <= hw; u += .4) for (let t = -hd; t <= hd; t += .4) this.W.kaal.add(Math.round((a + u * c + t * s) * 2) * 16384 + Math.round((b - u * s + t * c) * 2)); } for (const t of this.W.tuin ?? []) this.zet(...t);
     this.erven(); this.bermen(); wijngaard(this); this.plekken(); this.stad(); this.draad(); this.turbines(); this.masten(); tuinen(this); natuur(this); spullen(this); straat(this, { WEGEN, opWeg, STAD, vloer });
-    this.s = Object.entries(this.L).map(([k, L]) => { const blad = k === 'haag', eg = this.eigen[k], q = new THREE.InstancedMesh(eg ? eg.g() : blad ? haag() : bouw(VORM[k]()), eg ? eg.m : blad ? this.mBlad : gevelMat, L.length); q.frustumCulled = false; q.count = 0; q.castShadow = !['bermpaal', 'bloemen', 'pot', 'lelie', 'kroos', 'klimop', 'kiezel', 'wol', 'want', 'laars', 'molshoop', 'stoep0', 'stoep1', 'stoep2'].includes(k); q.receiveShadow = true; this.g.add(q); const M = new THREE.Object3D(); for (const e of L) { M.position.set(e.x, e.y, e.z); M.rotation.set(0, e.ry, 0); M.scale.setScalar(e.s); if (SCHUIN.has(k)) { const o = .9; M.quaternion.premultiply(Q0.setFromUnitVectors(OP, N0.set(grond(e.x - o, e.z) - grond(e.x + o, e.z), o * 2, grond(e.x, e.z - o) - grond(e.x, e.z + o)).normalize())); } M.updateMatrix(); e.m = M.matrix.clone(); } return { q, L, k, eg, R: eg?.R ?? VERRE[k] ?? 160 }; });
+    this.s = Object.entries(this.L).map(([k, L]) => { const blad = k === 'haag', eg = this.eigen[k], q = new THREE.InstancedMesh(eg ? eg.g() : blad ? haag() : bouw(VORM[k]()), eg ? eg.m : blad ? this.mBlad : gevelMat, L.length); q.frustumCulled = false; q.count = 0; q.castShadow = !['bermpaal', 'bloemen', 'pot', 'lelie', 'kroos', 'klimop', 'kiezel', 'wol', 'want', 'laars', 'molshoop', 'stoep0', 'stoep1', 'stoep2'].includes(k); q.receiveShadow = true; this.g.add(q); const M = new THREE.Object3D(); for (const e of L) { M.position.set(e.x, e.y, e.z); M.rotation.set(0, e.ry, 0); M.scale.setScalar(e.s); if (SCHUIN.has(k)) { const o = .9; M.quaternion.premultiply(Q0.setFromUnitVectors(OP, N0.set(grond(e.x - o, e.z) - grond(e.x + o, e.z), o * 2, grond(e.x, e.z - o) - grond(e.x, e.z + o)).normalize())); } M.updateMatrix(); e.m = M.matrix.clone(); } let lijf = null; if (blad) { lijf = new THREE.InstancedMesh(haagLijf(), this.mWand, L.length); lijf.instanceMatrix = q.instanceMatrix; lijf.frustumCulled = false; lijf.count = 0; lijf.castShadow = lijf.receiveShadow = true; q.castShadow = false; this.g.add(lijf); } return { q, L, k, eg, lijf, R: eg?.R ?? VERRE[k] ?? 160 }; });
   }
   zet(k, x, z, ry = 0, s = 1, y) { const e = { x, z, y: y ?? grond(x, z) - .02, ry, s }; (this.L[k] ??= []).push(e); const d = DICHT[k]; if (d) this.W.rail(x, z, d[0] * s, d[1] * s, e.y - .3, e.y + d[2] * s, ry); return e; }
   vrij(x, z, r = .6, zelf) { return !this.W.tegels?.some(([a, b, ry, hw, hd]) => { const c = Math.cos(ry), s = Math.sin(ry), dx = x - a, dz = z - b; return Math.abs(dx * c - dz * s) < hw + r && Math.abs(dx * s + dz * c) < hd + r + (hd > 4 ? 5 : 0); }) && !this.W.binnen?.bezet(x, z, r) && Math.abs(x) < HALF - 20 && Math.abs(z) < HALF - 20 && grond(x, z) > .35 && !nat(x, z) && slootDip(x, z) < .02 && loopHoogte(x, z) < grond(x, z) + .1 && ![[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => opWeg(x + a, z + b)) && !this.W.bomenBij(x, z, r + .5).some(t => t.sr) && !this.W.erven.some(e => e !== zelf && Math.hypot(e.x - x, e.z - z) < e.d * .72 + r) && !PLEKKEN.some(p => Math.hypot(p.x - x, p.z - z) < 3.5 + r); }
@@ -110,9 +110,9 @@ export class Aankleding {
     // een draad is altijd minstens één beeldpunt dik en een mastbuis niet: verderop wordt de draad daarom ijler en de buis dikker. Telt mee hoe ver je inzoomt
     this.mLijn = dm; dunner(dm, 130, 1000, 420);
   }
-  async seizoen(S, t) { this.S = S; this.px = undefined; if (S === 'W') { t = plaat('loofH', { los: 1 }); if (!t.klaar) await t.belofte; if (this.S !== S) return; } this.mBlad.map = t; this.mBlad.color.set(S === 'W' ? '#c9a184' : S === 'H' ? '#dcd6b8' : '#ffffff'); } // beukenheg houdt zijn bruine blad de hele winter vast
+  async seizoen(S, t) { this.S = S; this.px = undefined; if (S === 'W') { t = plaat('loofH', { los: 1 }); if (!t.klaar) await t.belofte; if (this.S !== S) return; } if (t?.image) { const m = wand(this.W.bomenG.ren, t, this.W.bomenG.laag); this.mWand.map = m; this.mWand.color.set(S === 'W' ? '#b08a6c' : S === 'H' ? '#dcd6b8' : '#ffffff'); } this.mBlad.map = t; this.mBlad.color.set(S === 'W' ? '#c9a184' : S === 'H' ? '#dcd6b8' : '#ffffff'); } // beukenheg houdt zijn bruine blad de hele winter vast
   update(x, z, t) {
     for (const [r, o] of this.rotor) r.rotation.z = -t * .85 - o; if (this.px !== undefined && Math.hypot(x - this.px, z - this.pz) < 9) return; this.px = x; this.pz = z;
-    const mnd = this.W.maand ?? 5; for (const { q, L, R, eg } of this.s) { if (eg?.maand && !eg.maand(mnd)) { q.count = 0; q.visible = false; continue; } if (eg?.kleur) eg.m.color.setRGB(...eg.kleur(mnd)); let n = 0; const R2 = R * R; for (const e of L) if ((e.x - x) ** 2 + (e.z - z) ** 2 < R2) q.setMatrixAt(n++, e.m); q.count = n; q.visible = n > 0; q.instanceMatrix.needsUpdate = true; }
+    const mnd = this.W.maand ?? 5; for (const { q, L, R, eg, lijf } of this.s) { if (eg?.maand && !eg.maand(mnd)) { q.count = 0; q.visible = false; continue; } if (eg?.kleur) eg.m.color.setRGB(...eg.kleur(mnd)); let n = 0; const R2 = R * R; for (const e of L) if ((e.x - x) ** 2 + (e.z - z) ** 2 < R2) q.setMatrixAt(n++, e.m); q.count = n; q.visible = n > 0; q.instanceMatrix.needsUpdate = true; if (lijf) { lijf.count = n; lijf.visible = n > 0; } }
   }
 }
