@@ -6,9 +6,10 @@ import { stofje } from './gewoonte.js';
 import { grond, peil, hash, rivierZ, EXTRA } from './world.js';
 import { bouw, buis, doos, bol } from './modellen.js';
 import { burl, tik } from './audio.js';
+import * as wroeters from './wroeters.js';
 const P = G.P, TOUCH = matchMedia('(pointer: coarse)').matches, V = (x, y, z) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), af = (a, b, c, d) => Math.hypot(a - c, b - d), rnd = (a, b) => a + Math.random() * (b - a), hoek = a => Math.atan2(Math.sin(a), Math.cos(a)), D = new THREE.Object3D();
 export const BURCHT = [[470, rivierZ(470) - 34], [-420, rivierZ(-420) - 34]];
-const mt = new THREE.MeshLambertMaterial({ vertexColors: true }); let t = 0; const L = [], vis = []; export const bevers = () => L;
+const mt = new THREE.MeshLambertMaterial({ vertexColors: true }); let t = 0; const L = [], vis = []; export const bevers = () => [...L, ...wroeters.lijst()];
 
 EXTRA.push(W => { // burcht: hoop takken en modder tegen de oever, met afgeknaagde stammen eromheen
   for (const [n, [X, Z]] of BURCHT.entries()) {
@@ -58,4 +59,4 @@ function hertStap(dt) {
     if (aan && d.wat !== 'vlucht' && !(d.burl > 0) && (d.bt = (d.bt ?? rnd(2, 9)) - dt) < 0) { d.bt = rnd(9, 26); d.burl = 4; roep(d, d.a); } }
 }
 function roep(d, a) { const h = hoek(Math.atan2(-(d.x - P.x), -(d.z - P.z)) - P.yaw); burl(cl(1.25 / (1 + a / 70)), cl(-Math.sin(h) * .85, -1, 1), cl(a / 420)); }
-export function stap(dt) { if (!G.W?.kudde) return; t += dt; vissen(dt); beverStap(dt); hertStap(dt); }
+export function stap(dt) { if (!G.W?.kudde) return; t += dt; vissen(dt); beverStap(dt); hertStap(dt); wroeters.stap(dt); }

@@ -1,5 +1,6 @@
 // Gewoontes van vogels: rondkijken, slapen, strekken, eten, ruziemaken, baltsen, geringd zijn, en samen door het bos of over het land trekken
 import * as THREE from '../vendor/three.module.min.js';
+import * as duikers from './duikers.js';
 import { BY_ID } from './species.js';
 import { grond, vloer, peil, zone, PLEKKEN } from './world.js';
 import { vleugelstand } from './vlucht.js';
@@ -69,7 +70,7 @@ export function na(v, dt) { // laatste hand, vlak voor de vogel op zijn plek wor
 // ───── eten in de snavel ─────
 const GEO = {}, geo = (n, f) => GEO[n] ??= f(), bol = (x, y, z) => new THREE.SphereGeometry(.5, 9, 7).scale(x, y, z), plak = L => { const p = [], n = []; for (const g of L) { const q = g.toNonIndexed(); p.push(...q.attributes.position.array); n.push(...q.attributes.normal.array); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); return g; };
 const HAP = { // lengte in meters, dwars in de snavel
-  vis: [.085, 0xb9c6cc, () => plak([bol(.32, .9, .16), new THREE.ConeGeometry(.17, .3, 4).scale(1, 1, .25).translate(0, -.5, 0)])], worm: [.07, 0xb0705c, () => new THREE.TorusGeometry(.42, .055, 5, 14, 3.6).translate(0, -.3, 0)], rups: [.03, 0x7c9a3c, () => bol(.24, 1, .24)], slak: [.016, 0xa9834e, () => plak([bol(1, .9, .7), bol(.6, .3, .3).translate(.3, -.4, 0)])], noot: [.018, 0x8a6338, () => bol(.75, 1, .75)], libel: [.05, 0x3f7f9a, () => plak([bol(.1, 1, .1), bol(1.3, .03, .2).translate(0, .15, 0), bol(1.1, .03, .2).translate(0, .32, 0)])], wier: [.13, 0x3f5a2c, () => plak([0, 1, 2, 3, 4].map(i => bol(.1, .9, .06).rotateZ(i * .5 - 1).translate(i * .12 - .24, -.35, 0)))] };
+  vis: [.085, 0xb9c6cc, () => plak([bol(.32, .9, .16), new THREE.ConeGeometry(.17, .3, 4).scale(1, 1, .25).translate(0, -.5, 0)])], worm: [.07, 0xb0705c, () => new THREE.TorusGeometry(.42, .055, 5, 14, 3.6).translate(0, -.3, 0)], rups: [.03, 0x7c9a3c, () => bol(.24, 1, .24)], slak: [.016, 0xa9834e, () => plak([bol(1, .9, .7), bol(.6, .3, .3).translate(.3, -.4, 0)])], noot: [.018, 0x8a6338, () => bol(.75, 1, .75)], walnoot: [.04, 0xa5804f, () => bol(.9, 1, .9)], eikel: [.028, 0x9a7a3a, () => plak([bol(.6, .9, .6), bol(.72, .35, .72).translate(0, .32, 0)])], broodje: [.17, 0xcf9a58, () => plak([bol(.42, 1, .34), bol(.34, .94, .42).translate(.02, 0, 0)])], libel: [.05, 0x3f7f9a, () => plak([bol(.1, 1, .1), bol(1.3, .03, .2).translate(0, .15, 0), bol(1.1, .03, .2).translate(0, .32, 0)])], wier: [.13, 0x3f5a2c, () => plak([0, 1, 2, 3, 4].map(i => bol(.1, .9, .06).rotateZ(i * .5 - 1).translate(i * .12 - .24, -.35, 0)))] };
 export function geef(v, soort, duur = 4, dan) { neem(v); const [l, k, f] = HAP[soort]; v.eet = { soort, t: 0, duur, dan, o: new THREE.Mesh(geo(soort, f), m_(soort, k)), l: Math.min(l, v.sp.cm * .0042) }; }
 export function ruim(v) { neem(v); v.worm?.o?.removeFromParent(); v.worm = null; if (v.smid) { v.smid.o.userData.t = 5; v.smid = null; } }
 export function neem(v) { v.eet?.o.removeFromParent(); v.eet = null; }
@@ -94,8 +95,8 @@ function eten(v, dt) {
   return false;
 }
 const OP = V(0, 1, 0), stenen = []; function z(v, o) { const m = v.m, q = m.mZit, t = q.rig.tip, p = q.rig.piv[3]; m.updateMatrixWorld(true); return q.B[3].localToWorld(o.set(t[0] - p[0], t[1] - p[1], 0)); }
-export function gehapt(v) { if (!v.plons) return; v.plons = 0; T.spat(v.pos, 16, 1.1); if (Math.random() < .7) geef(v, 'vis', 4.5, 'sla'); } // ijsvogel: raak
-export function boven(v) { if (v.sp.fam !== 'eend' && VISSERS.has(v.sp.id) && Math.random() < .4) geef(v, 'vis', rnd(1.2, 2.6), 'schud'); } // weer boven na een duik
+export function gehapt(v) { if (!v.plons) return; v.plons = 0; T.spat(v.pos, 16, 1.1); duikers.plons(v, v.afst ?? 99); if (Math.random() < .7) geef(v, 'vis', 4.5, 'sla'); } // ijsvogel: raak
+export function boven(v) { const g = duikers.vangst(v); if (g) { if (g > 0) geef(v, 'vis', rnd(1.6, 3), 'schud'); return; } if (v.sp.fam !== 'eend' && VISSERS.has(v.sp.id) && Math.random() < .4) geef(v, 'vis', rnd(1.2, 2.6), 'schud'); } // weer boven na een duik
 export function gedoken(v) { if (DUIKT.has(v.sp.id) && Math.random() < .55) { geef(v, 'vis', 99); roof(v); } }
 export function gepikt(v) { if (LOERT.has(v.sp.id) && ['oever', 'slik', 'vloedlijn'].includes(v.plek.soort) && Math.random() < .4) geef(v, 'vis', rnd(1.4, 2.6), 'schud'); }
 
@@ -134,7 +135,7 @@ function zwaan(v, dt, d) { // met de vleugels omhoog op je af
 }
 // Een meeuw heeft de vis van een ander gezien
 function roof(v) { const m = T.vogels.find(q => q !== v && q.sp.fam === 'meeuw' && q.st === 'lucht' && !q.leider && !q.roofT && q.pos.distanceTo(v.pos) < 90 && !['visdief'].includes(q.sp.id) && q.sp.cm > 34); if (m) m.roofT = { doel: v, t: 0 }; }
-export function lucht(v, dt) { // bijzondere vluchten; waar: de gewone vlucht overslaan
+export function lucht(v, dt) { if (v.oz && duikers.ijs(v, dt)) return true; if (v.streek) return v.streek.vlieg(v, dt); // bijzondere vluchten; waar: de gewone vlucht overslaan
   if (v.eet) mond(v, dt); if (v.buitel) return buitel(v, dt);
   if (v.roofT) { const r = v.roofT, o = r.doel; r.t += dt; if (o.klaar || r.t > 11 || !o.eet && !r.los) { v.roofT = null; return false; } a1.copy(o.pos).sub(v.pos); const l = a1.length(); a1.setLength(Math.min(v.S.v * 1.35, 5 + l)); v.koers(dt, a1, 3.2); v.slag(dt, 1); if (l < 16 && Math.random() < dt * .6) T.roep(v); if (l < 2.2 && r.t > 2) { if (o.eet) { neem(o); geef(v, 'vis', 3); T.meld('gedrag', 'roof', v); T.roep(o); } v.roofT = null; } return true; }
   if (['kievit', 'grutto'].includes(v.sp.id) && !v.leider) return false; return false;
@@ -177,7 +178,7 @@ function trekStap(dt) {
 export const ruit = (sp, m) => m >= 6 && m <= 9 && ['roof', 'meeuw', 'kraai', 'reiger', 'ooievaar', 'gierzwaluw', 'lijster', 'duif', 'spreeuw'].includes(sp.fam);
 
 export function zit(v, dt, d, stoort) { // waar: het gewone gedrag overslaan
-  if (v.toneel) return true; slaap(v, dt, d, stoort); if (zwaan(v, dt, d)) return true; if (d > 130) return false; const rustig = !v.naar && !(v.pikt > 0) && !v.duik && !(v.gr0 > 0) && !(v.openT > 0) && !(v.poets > 0) && !(v.dut > 0) && !v.eet && !v.worm && !v.onrust && !(v.bad > 0); if (koester(v, dt, rustig && !(v.rek > 0))) { v.pos.y = v.bodem(); return true; } if (strek(v, dt, rustig)) { v.wacht = Math.max(v.wacht, .5); v.naar = null; if (v.plek.soort === 'water') drijf(v); else if (v.plek.soort === 'grond') { v.dein = v.m.stap(0); v.pos.y = v.bodem(); } return true; }
+  if (v.toneel) return true; if ((v.duik || v.oz) && duikers.zwemt(v, dt, d)) return true; slaap(v, dt, d, stoort); if (zwaan(v, dt, d)) return true; if (d > 130) return false; const rustig = !v.naar && !(v.pikt > 0) && !v.duik && !(v.gr0 > 0) && !(v.openT > 0) && !(v.poets > 0) && !(v.dut > 0) && !v.eet && !v.worm && !v.onrust && !(v.bad > 0); if (koester(v, dt, rustig && !(v.rek > 0))) { v.pos.y = v.bodem(); return true; } if (strek(v, dt, rustig)) { v.wacht = Math.max(v.wacht, .5); v.naar = null; if (v.plek.soort === 'water') drijf(v); else if (v.plek.soort === 'grond') { v.dein = v.m.stap(0); v.pos.y = v.bodem(); } return true; }
   if (eten(v, dt)) { if (v.plek.soort === 'grond') { v.dein = v.m.stap(0); v.pos.y = v.bodem(); } return true; } return false;
 }
 export function stap(dt, t) { tijd = t; stofStap(dt); toneelStap(dt); baltsvlucht(dt); ringStap(dt); groepStap(dt); trekStap(dt); for (let i = stenen.length; i--;) if ((stenen[i].userData.t -= dt) < 0) { stenen[i].removeFromParent(); stenen.splice(i, 1); } for (const q of los) if (q.m.visible) { q.t += dt; q.m.position.y = q.y + q.A * 1.6 * Math.exp(-2 * q.t) * Math.sin(q.t * 9); if (q.t > 2) { q.m.visible = false; q.m.removeFromParent(); } } }
