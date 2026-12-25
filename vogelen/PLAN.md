@@ -14,7 +14,7 @@ A. (klaar) **Echtere vogels**: het model zelf (veren, licht, vorm, beweging), ko
 B. (klaar) **Vogelgedrag**: balts (1), eten (2), rui (3), ruzie (5), ringen (6), mezengroepen (7), trekdagen (8)
 C. **Bewegen en wereld** KLAAR: hurken en liggen (11), klimmen (12), deuren (13), regenboog en halo (17), sterren en maan (18), uitkijkpunten (22), bloemen (23), paden (24), nachten (26) KLAAR
 D. **Nieuwe gebieden** KLAAR: tweede eiland (15), hoogveen (16), boeren (19), huizen (25)
-E. **Verhaal, opmaak, geluid** KLAAR: foto's (28), stroper (31), dagboek (32), dorpsbewoners (33), eindes (34), beginscherm (42), kaart (43), snel reizen (44), berichten (46), ochtendkoor (47), geluid per plek (48), opnemen (49)
+E. KLAAR **Verhaal, opmaak, geluid** KLAAR: foto's (28), stroper (31), dagboek (32), dorpsbewoners (33), eindes (34), beginscherm (42), kaart (43), snel reizen (44), berichten (46), ochtendkoor (47), geluid per plek (48), opnemen (49)
 F. **Controle**: alles nog eens op fouten, opmaak en dingen die opvallen
 
 Niet doen: 20, 21, 27, 29, 30, 35, 36, 37, 38, 39, 40, 41, 45, 50.
@@ -26,7 +26,7 @@ B. **Bediening en gemak**: lopen en kijken (37), kijker richten (38), spullenwie
 C. **Mensen en vee**: gezichten (10), haar (11), kleren bij het weer (12), kinderen en ouderen (13), loopjes (14), gebaren (15), vee (16) KLAAR
 D. **Wereld en licht**: gras (17), bosvloer (18), wolken (19), oevers (20), licht (24), verte (25), gevels (26), gebruikte spullen (27), sfeer (28) KLAAR
 D2. **Op verzoek, direct na D** KLAAR: vogels en mensen echter: minder bol, minder getekend, meer detail, natuurlijker beweging
-E. **Nieuwe plekken**: haven (21), binnenstad (22), landgoed (23) KLAAR
+E. KLAAR **Nieuwe plekken**: haven (21), binnenstad (22), landgoed (23) KLAAR
 F. **Verhaal**: Kees leren kennen (30), spanning (31), gesprekken (32), filmpjes (33) KLAAR
 G. **Controle** KLAAR
 
@@ -37,7 +37,7 @@ A. **Grond en groen**: eigen gezicht per gebied (12), bloemen (13), rotswanden (
 B. **Water en weer**: droge zomers (28), herfst (29), plassen (30), schaatsen (31), natte straten (35), water per plek (38)
 C. **Nieuwe plekken**: bollenvelden (16), molen (17), steenfabriek (20), moerasbos (21), vakwerkdorp (23), meer hoogte (26), geheime plekken (41) KLAAR
 D. **Dorp en stad**: dag in het dorp (6), verkeer (7), erf (8), tuinen (25), borden (34), kamers (36), avondstad (37) KLAAR
-E. **Leven**: vaste plekjes (1), kolonie (2), sporen (3), ganzenslaapplaats (4), broedplekken (5), boten (9), klein leven (11), verrassingen (50), klanken (49) KLAAR
+E. KLAAR **Leven**: vaste plekjes (1), kolonie (2), sporen (3), ganzenslaapplaats (4), broedplekken (5), boten (9), klein leven (11), verrassingen (50), klanken (49) KLAAR
 F. **Bewegen**: kanoën (45), overal komen (46), wandelroutes (47) KLAAR
 G. **Detailslag op verzoek**: vogels, mensen, gebouwen en landschap: scherpere texturen, kloppende kleuren, meer kleine details KLAAR
 H. **Controle** KLAAR
@@ -91,9 +91,12 @@ A. KLAAR **Vogels** (vogel-agent): slankere koppen bij kleine vogels (1), om hui
 B. KLAAR **Nieuwe plekken** (wereld-agent): kassengebied (15), veerpont (17), lange dijk (18), wijk in aanbouw (19), kerkhof (20), volkstuinen (21)
 C. KLAAR **Mensen, dieren en voertuigen** (mensen-agent): mensen die reageren (8), veel meer gezichten (9), meer om in te rijden (12), wolven (13), muziek op straat (46)
 D. KLAAR **Beeld en spel** (hoofdspoor): heggen van heel dichtbij (26), testje voor de laptop (27), berm die vervaagt (28), riet (29), macrolens (30), nachtkijker (31), zonlicht binnen (32), groepsapp (34), vogel geheimhouden (37), plek markeren (40), van bovenaf inzoomen (43), bewijzen wat je zag (50). Modules: loof, meetlat, oogpas, rietveld, macro, zonstof + zonbinnen, telefoon + groepsapp, geheim + toeloop, markeer, reisvlucht, commissie. Extra voor het echte: zweef (zaadpluis, libellen, schaatsenrijders, herfstdraden)
-E. **Samenvoegen en controle**
+E. KLAAR **Samenvoegen en controle**
 F. KLAAR **Kruisingen** (tussendoor gevraagd 25-12: "Die wegen lopen niet in elkaar over? Misschien rotondes als oplossing?"): rotondes op de grote kruisingen, zijwegen met een ronde mond, fietspad loopt eromheen (kruising.js)
 G. KLAAR **Insectenogen** (tussendoor gevraagd 25-12): ogen in de macrolens op echte maat
+H. KLAAR **Minder tekens boven hoofden** (gevraagd 25-12): over de hele kaart hebben zo'n vijf vogelaars per dag een bijzondere vondst, minstens 650 m uit elkaar; de rest vertelt wat er gewoon zit (tips.js)
+I. **Vogels in vlucht** (gevraagd 25-12: "Ik wil zowat alle veren kunnen tellen"): staart met losse pennen die open en dicht gaan, handpennen, armpennen en dekveren los te zien, lijf in vlucht (vogel-agent, volgt als tweede bijwerking)
+J. KLAAR **Mist zonder blokjes** en scherpstellen op dieren met de kijker (gevonden bij het nalopen)
 Op verzoek in elk spoor: "maak weer een slag op realistischere vogels en wereld door meer pixels, details etc toe te voegen en animaties"
 
 Modules van de helpers: vogels = kopvorm, omvliegen, koekoeksjong, vogelzin, thermiek, kraaien, regenvogels, winters, lijsterbes, lichaam; plekken = nieuwland, gewest, dijk, pont, kassen, kasgloed, bouwwijk, kerkhof, volkstuin, opknap, windrichting; mensen en voertuigen = gezichten, reacties, rijtuigen, landgerei, wolven, straatmuziek
