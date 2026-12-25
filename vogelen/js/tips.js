@@ -26,7 +26,7 @@ export function stap(dt) {
 }
 // Wie heeft er iets bijzonders? Elke dag op ongeveer één van de acht plekken: vijf mensen als de hele kaart open is, en nooit twee vlak bij elkaar. Je allereerste vogelaar weet altijd iets, zo leer je dat je het kunt vragen
 const dagTips = () => { const t = G.S.tipdag; if (t?.[0] === G.S.dag && t[1]) return t[1]; const o = {}, L = PLEKKEN.filter(p => G.haak.open?.(p.id) !== false).sort(() => Math.random() - .5), n = Math.max(1, Math.round(L.length / 8)), W = []; for (const p of L) if (W.length < n && !W.some(q => af(p.x, p.z, q.x, q.z) < 650)) { W.push(p); o[p.id] = 1; } G.S.tipdag = [G.S.dag, o]; return o; };
-function loot(k) { if (k.dag === G.S.dag) return; k.dag = G.S.dag; k.gev = 0; const o = dagTips(), id = k.plek ?? 'weg', nog = kenners.some(q => q !== k && q.dag === k.dag && q.tips); k.tips = !nog && (o[id] || !k.plek && !(id in o) && Math.random() < .04 || !G.S.leer?.gevraagd && G.S.leer?.vraag !== 9 && !(id in o)) ? 1 : 0; if (!k.plek) o[id] = 0; }
+function loot(k) { if (k.dag === G.S.dag) return; k.dag = G.S.dag; k.gev = 0; const o = dagTips(), id = k.plek ?? 'weg', nog = kenners.some(q => q !== k && q.dag === k.dag && q.tips); const les = !nog && !o[id] && !o.les && !G.S.leer?.gevraagd && G.S.leer?.vraag !== 9 && !(id in o); k.tips = !nog && (o[id] || les || !k.plek && !(id in o) && Math.random() < .04) ? 1 : 0; if (les) { o.les = 1; if (k.plek) o[id] = 1; } if (!k.plek) o[id] = 0; }
 export const heeftTip = k => { loot(k); return k.tips > 0; };
 // en anders: wat er echt om jullie heen zit
 function gewoon(k) {
