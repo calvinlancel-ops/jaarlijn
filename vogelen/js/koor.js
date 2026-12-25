@@ -17,7 +17,7 @@ const FAMVER = { gans: 480, zwaan: 380, meeuw: 330, reiger: 260, roof: 280, uil:
 export const bereik = sp => VER[sp.id] ?? FAMVER[sp.fam] ?? (sp.cm > 30 ? 260 : 140);
 const zanger = sp => ZANGFAM.has(sp.fam) && !(sp.fam === 'gors' && ['sneeuwgors', 'ijsgors'].includes(sp.id)) || OOKZANG.has(sp.id);
 export function zangkans(sp, m, uur, op, neer, plek, kleed) { // 0…1
-  if (!zanger(sp) || kleed === 'v' || kleed === 'j') return 0; const M = MAANDEN[sp.id] ?? [4, 5, 6]; if (!M.includes(m)) return 0;
+  if (!zanger(sp) || kleed === 'v' || kleed?.[0] === 'j') return 0; const M = MAANDEN[sp.id] ?? [4, 5, 6]; if (!M.includes(m)) return 0;
   const wacht = !(sp.fam === 'uil' || sp.fam === 'nacht' || NACHT.has(sp.id)) && uur < 12; if (wacht && uur - op < begint(sp)) return 0; const piek = m >= 3 && m <= 6 ? 1 : .4, a = uur - op, b = neer - uur, na = b < -1 && a < -1.2 || a < -1.2 || b < -1, uil = sp.fam === 'uil' || sp.fam === 'nacht';
   let k = uil || NACHT.has(sp.id) ? na ? 1 : Math.exp(-(((Math.min(Math.abs(a), Math.abs(b))) / 1.2) ** 2)) * .7 : 0; if (!uil && !na) { const oc = a < 1.3 ? cl((a - begint(sp) + .1) * 5, .3, 1) : Math.exp(-(((a - 1.3) / 1.9) ** 2)), av = Math.exp(-(((b - .6) / 1.5) ** 2)); k = Math.max(k, (HELEDAG.has(sp.id) ? .5 : .16) + oc * .8 + av * (VROEG.has(sp.id) ? .75 : .35)); }
   if (plek === 'grond' && !['weide', 'hoen', 'ral', 'lijster', 'mus'].includes(sp.fam)) k *= .25; return cl(k) * piek * (sp.z > 3 ? .3 : 1);
