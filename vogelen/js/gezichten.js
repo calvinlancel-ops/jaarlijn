@@ -74,7 +74,7 @@ float krans(float z) { return mix(.046, .078, smoothstep(-.07, -.17, z)) - .1 * 
 vec3 vervorm(vec3 p, float soort) {
   if (soort > 4.5 && soort < 5.5) return p; /* de oogbol verschuift met zijn bot */
   vec3 q = vec3(abs(p.x), p.y - uVe0.y, p.z - uVe0.z), d = vec3(0.); float s = p.x < 0. ? -1. : 1.;
-  if (q.y < -.2) { if (uVl.x > 0. && q.x < .24 && soort > .5 && soort < 3.5) { float h = (p.y - (uVe0.y - uVy.y) - .07) / .16; p.z += uVl.x * g2(h) * smoothstep(-.03, .1, p.z) * g2(q.x / .13); p.x += s * uVl.x * .3 * g2(h) * smoothstep(.05, .14, q.x) * smoothstep(.24, .17, q.x); } }
+  if (q.y < -.2) { if (uVl.x > 0. && q.x < .24 && soort > .5 && soort < 3.5) { float h = (p.y - (uVe0.y - uVy.y) - .07) / .16; p.z += uVl.x * (soort > 1.5 && soort < 2.5 ? .8 : 1.) * g2(h) * smoothstep(-.03, .1, p.z) * g2(q.x / .13); p.x += s * uVl.x * .3 * g2(h) * smoothstep(.05, .14, q.x) * smoothstep(.24, .17, q.x); } }
   float voor = smoothstep(-.075, -.02, q.z), nek = smoothstep(-.19, -.135, q.y), ny = uVy.x, my = uGez.y - uVe0.y;
   if (soort > 3.5 && soort < 4.5) {
     if (uHv.z > .75) return uVk; vec3 k = (p - uVk) / uVr; float l = length(k), hoog = smoothstep(-.35, .15, k.y); if (uHv.z > .25) { float c = krans(q.z) - q.y; if (c < -.02) return uVk; if (l > 1.) { p = uVk + k / l * (1. + (l - 1.) * mix(.15, .75, smoothstep(.0, .035, c))) * uVr; k = (p - uVk) / uVr; l = length(k); } }
