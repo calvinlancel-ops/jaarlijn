@@ -45,7 +45,9 @@ function stof(uni, gez, bd, vrij) { // bd: { k: kleur, l: lengte, snor: 0 zonder
       if (${vrij ? 'true' : 'ks > 3.5 && ks < 4.5'}) { float los = smoothstep(uGez.x - .02, uGez.x - .22, hp.y); vec2 mp = modelMatrix[3].xz; transformed += los * vec3(sin(uT * 1.5 + mp.x * 3. + hp.y * 5.) * .012 + sin(uT * 3.7 + mp.y + hp.x * 30.) * .004, 0., sin(uT * 1.15 + mp.y * 3. + hp.y * 4.) * .014);
         if (uPet.w > 0.) { vec3 q = (hp - uPet.xyz) / uPm.xyz; float r = length(q), mm = smoothstep(-.12, .1, q.y - q.z * uPm.w); transformed -= (q - q * min(1., .93 / r)) * uPm.xyz * mm; } } }
       if (uL3.w > .5) transformed = lijf(transformed, 0.);
-      ${zacht(THREE.ShaderChunk.skinning_vertex)}`).replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0\n worldPosition.xyz += inverseTransformDirection(transformedNormal, viewMatrix) * .022;\n#endif') /* anders werpt de kap eronder stippels op de haren */.replace('#include <project_vertex>', `#include <project_vertex>
+      ${vrij ? `#ifdef USE_SKINNING
+      { vec4 sv = bindMatrix * vec4(transformed, 1.), sa = getBoneMatrix(skinIndex.x) * sv * skinWeight.x + getBoneMatrix(skinIndex.y) * sv * skinWeight.y + getBoneMatrix(skinIndex.z) * sv * skinWeight.z + getBoneMatrix(skinIndex.w) * sv * skinWeight.w; if (any(notEqual(skinIndex, sI2)) || any(notEqual(skinWeight, sW2))) sa = mix(sa, getBoneMatrix(sI2.x) * sv * sW2.x + getBoneMatrix(sI2.y) * sv * sW2.y + getBoneMatrix(sI2.z) * sv * sW2.z + getBoneMatrix(sI2.w) * sv * sW2.w, hu); transformed = (bindMatrixInverse * sa).xyz; }
+      #endif` : zacht(THREE.ShaderChunk.skinning_vertex)}`).replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0\n worldPosition.xyz += inverseTransformDirection(transformedNormal, viewMatrix) * .022;\n#endif') /* anders werpt de kap eronder stippels op de haren */.replace('#include <project_vertex>', `#include <project_vertex>
       { vec4 t4 = vec4(aT.xyz, 0.);
       #ifdef USE_SKINNING
         t4 = bindMatrixInverse * (skinMatrix * (bindMatrix * t4));
