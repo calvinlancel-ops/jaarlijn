@@ -1,0 +1,46 @@
+// Slierten mist: laag boven water, sloten en dalen kruipen witte banen met de wind mee. In de ochtendzon gaan ze open, worden dunner en lossen op.
+// Het beeld wordt op halve scherpte doorlopen (een paar stappen per beeldpunt, over beelden uitgemiddeld) en daarna over de wereld gelegd. Alleen waar het beeld ook tot rust komt (trap 0 t/m 3 op een laptop).
+import * as THREE from '../vendor/three.module.min.js';
+import * as G from './game.js';
+import { grond, zone, peil, nat } from './world.js';
+const { P } = G, N = 96, CEL = 6.5, M = N * CEL, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), half = THREE.DataUtils.toHalfFloat;
+const LAAG = { rivier: 1, plas: 1, veen: .9, riet: 1, weiland: .8, polder: .85, beekdal: 1, park: .5, heide: .6, akker: .55, heuvel: .4, bos: .34, naald: .28, duin: .25, strand: .2, wad: .5, zee: .4, haven: .3, dorp: .28, stad: .14 };
+function ruis() { // vier velden met wolken op vier grofheden, naadloos
+  const n = 256, D = new Uint8Array(n * n * 4), R = f => { const v = new Float32Array(f * f); for (let i = 0; i < v.length; i++) v[i] = Math.random(); return (x, y) => { const a = x * f / n, b = y * f / n, i = Math.floor(a), j = Math.floor(b), u = a - i, w = b - j, s = u * u * (3 - 2 * u), t = w * w * (3 - 2 * w), q = (p, r) => v[(r % f) * f + p % f]; return (q(i, j) * (1 - s) + q(i + 1, j) * s) * (1 - t) + (q(i, j + 1) * (1 - s) + q(i + 1, j + 1) * s) * t; }; };
+  const L = [0, 1, 2, 3].map(c => [4, 8, 16, 32, 64].map(f => R(f * (c > 1 ? 2 : 1)))); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) for (let c = 0; c < 4; c++) { let s = 0, a = .5; for (const f of L[c]) { s += f(x, y) * a; a *= .52; } D[(y * n + x) * 4 + c] = cl((s / .98 - .24) / .52) * 255; }
+  const t = new THREE.DataTexture(D, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+}
+// de bodem rond de speler: hoogte van land of water, en hoe graag mist daar blijft hangen
+let kaart = null, bodem, graag, rij = -1, ox = 1e9, oz = 1e9, nx = 0, nz = 0, klaar = false;
+function vul() {
+  if (rij < 0) { if (Math.max(Math.abs(P.x - ox), Math.abs(P.z - oz)) < 70) return; nx = Math.round(P.x / CEL) * CEL; nz = Math.round(P.z / CEL) * CEL; rij = 0; bodem ??= new Float32Array(N * N); graag ??= new Float32Array(N * N); }
+  for (let k = 0; k < (klaar ? 2 : 6) && rij < N; k++, rij++) for (let i = 0; i < N; i++) { const x = nx + (i + .5 - N / 2) * CEL, z = nz + (rij + .5 - N / 2) * CEL, w = nat(x, z), g = grond(x, z), z0 = zone(x, z); bodem[rij * N + i] = w ? Math.max(g, peil(x, z)) : g; graag[rij * N + i] = w && z0 !== 'zee' ? 1.15 : LAAG[z0] ?? .5; } if (rij < N) return; rij = -1;
+  const veeg = (A, r) => { let s = A; for (const as of [1, N]) { const u = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let t = 0, n = 0; for (let q = -r; q <= r; q++) { const a = as === 1 ? i + q : i, b = as === 1 ? j : j + q; if (a < 0 || b < 0 || a >= N || b >= N) continue; t += s[b * N + a]; n++; } u[j * N + i] = t / n; } s = u; } return s; }, breed = veeg(bodem, 9), gl = veeg(bodem, 1), gg = veeg(graag, 1), D = new Uint16Array(N * N * 4);
+  for (let i = 0; i < N * N; i++) { const dal = cl((breed[i] - gl[i]) / 2.2, -1, 1), a = i % N, b = i / N | 0, rand = cl(Math.min(a, b, N - 1 - a, N - 1 - b) / 9); D[i * 4] = half(Math.min(gl[i], bodem[i] + .25)); D[i * 4 + 1] = half(cl(gg[i] * (1 + dal * (dal > 0 ? .7 : .75)), 0, 1.4) * rand); D[i * 4 + 3] = half(1); }
+  if (!kaart) { kaart = new THREE.DataTexture(D, N, N, THREE.RGBAFormat, THREE.HalfFloatType); kaart.magFilter = kaart.minFilter = THREE.LinearFilter; } else kaart.image.data = D; kaart.needsUpdate = true; ox = nx; oz = nz; klaar = true;
+}
+const VS = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }', mat = (fs, uniforms) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: 'precision highp float; varying vec2 u;\n' + fs, uniforms, depthTest: false, depthWrite: false }), W = v => ({ value: v });
+let mLoop = null, mLeg, rt, vol, dx = 0, dz = 0, dt2 = 0, sterk = 0;
+function begin() {
+  mLoop = mat(`uniform highp sampler2D tD; uniform sampler2D tM, tN; uniform vec4 uP, uK, uD, uV; uniform mat3 uR; uniform vec3 uC, uL, uZ, uZr; uniform float uF, uMax;
+    float dicht(vec3 p, float t) { vec2 g = texture2D(tM, (p.xz - uK.xy) * uK.z + .5).rg; float h = p.y - g.r; if (h < -.5 || h > 9.) return 0.; vec2 q = p.xz + uD.xy; q = vec2(dot(q, vec2(.876, .482)) * .42, dot(q, vec2(-.482, .876))); float a = texture2D(tN, q / 150. + h * vec2(.004, .0027)).r, b = texture2D(tN, (q + uD.xy * .3) / 47. + vec2(uD.z, -uD.z) * .013 + h * vec2(.013, .008)).g, c = t < 70. ? texture2D(tN, (q * vec2(1.6, 1.) + uD.xy * .5) / 14. + vec2(-uD.z, uD.z) * .021 + h * vec2(.06, .043)).b : .5;
+      float n = a * .5 + b * .34 + c * .16, w = smoothstep(uV.x, uV.x + .14, n + (g.g - .7) * .2), top = (.3 + 3.1 * w * smoothstep(.25, .8, b * .6 + c * .4)) * uV.z; return w * exp(-max(h, 0.) / top * 1.15) * smoothstep(-.4, .05, h) * min(1., g.g * 1.15); }
+    void main(){ float z = uP.w / (texture2D(tD, u).r * 2. - 1. + uP.z); vec3 r = uR * vec3((u * 2. - 1.) / uP.xy, -1.); float l = length(r), T = min(z * l, uMax); r /= l; float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy + uF * 5.588, vec2(.06711056, .00583715))));
+      float van = 0.; if (r.y > .0005) T = min(T, max(0., uV.w - uC.y) / r.y); else if (r.y < -.0005 && uC.y > uV.w) van = min(T, (uC.y - uV.w) / -r.y); float len = T - van, dr = 1., s = 0.; vec3 li = vec3(0.); if (len > .01) { float zk = max(0., dot(r, uZr)), f = pow(zk, 14.) * 1.5 + pow(zk, 3.) * .45 + .16; vec3 kl = uL + uZ * f;
+        for (int i = 0; i < 14; i++) { float a = (float(i) + j) / 14., t = van + len * a * a, st = len * 2. * a / 14.; float d = dicht(uC + r * t, t) * uV.y; if (d < .0004) continue; float e = exp(-d * st); li += kl * dr * (1. - e); dr *= e; if (dr < .02) break; } }
+      gl_FragColor = vec4(li, dr); }`, { tD: W(null), tM: W(null), tN: W(ruis()), uP: W(new THREE.Vector4()), uK: W(new THREE.Vector4()), uD: W(new THREE.Vector4()), uV: W(new THREE.Vector4()), uR: W(new THREE.Matrix3()), uC: W(new THREE.Vector3()), uL: W(new THREE.Color()), uZ: W(new THREE.Color()), uZr: W(new THREE.Vector3()), uF: W(0), uMax: W(280) });
+  mLeg = mat(`uniform sampler2D tK, tS; uniform highp sampler2D tD; uniform vec4 uP; uniform vec2 px; float ld(vec2 q){ return uP.w / (texture2D(tD, q).r * 2. - 1. + uP.z); }
+    void main(){ vec2 sz = 1. / px, p = u * sz - .5, c = floor(p), f = p - c; float z = ld(u), w = 0.; vec4 s = vec4(0.); for (int i = 0; i < 4; i++) { vec2 o = vec2(mod(float(i), 2.), floor(float(i) * .5)), q = (c + o + .5) * px; float k = (o.x > .5 ? f.x : 1. - f.x) * (o.y > .5 ? f.y : 1. - f.y) + .004; k /= 1. + abs(min(ld(q), 300.) - min(z, 300.)) * 14. / (1. + z * .06); s += texture2D(tS, q) * k; w += k; } s /= w; gl_FragColor = vec4(texture2D(tK, u).rgb * s.a + s.rgb, 1.); }`, { tK: W(null), tS: W(null), tD: W(null), uP: W(new THREE.Vector4()), px: W(new THREE.Vector2()) });
+  rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); vol = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
+}
+const zk = new THREE.Vector3();
+// tussen de wereld en het tot rust brengen van het beeld
+export function pas({ bron, hoofd, camera, e, pas, w, h, rust, fr }) {
+  if (!rust || sterk < .02 || !klaar) return; if (!mLoop) begin(); if (vol.width !== w || vol.height !== h) { vol.setSize(w, h); rt.setSize(w >> 1, h >> 1); }
+  const q = mLoop.uniforms, W = G.weer, L = G.licht0(); q.tD.value = hoofd.depthTexture; q.tM.value = kaart; q.uP.value.set(e[0], e[5], e[10], e[14]); q.uK.value.set(ox, oz, 1 / M, 0); q.uD.value.set(dx, dz, dt2, 0); q.uR.value.setFromMatrix4(camera.matrixWorld); q.uC.value.setFromMatrixPosition(camera.matrixWorld); q.uF.value = fr; q.uMax.value = camera.fov < 30 ? 420 : 280; let y = grond(P.x, P.z); q.uV.value.set(.525 + .16 * W.slierO, .27 * sterk * (1 - .55 * W.slierO), 1 - .45 * W.slierO, Math.max(y, 0) + 16);
+  q.uL.value.copy(L.mist).lerp(zk2.setScalar(L.mist.g * 1.12), .6).multiplyScalar(1.32); q.uZ.value.copy(L.zon.color).multiplyScalar(L.zon.intensity * .1 * (1 - .7 * W.bew)); q.uZr.value.copy(L.richting).normalize(); pas(mLoop, rt);
+  const g = mLeg.uniforms; g.tK.value = bron.texture; g.tS.value = rt.texture; g.tD.value = hoofd.depthTexture; g.uP.value.copy(q.uP.value); g.px.value.set(1 / rt.width, 1 / rt.height); pas(mLeg, vol); return vol;
+}
+const zk2 = new THREE.Color();
+export function stap(dt) { const W = G.weer, t = G.uit.g === 'warmte' || G.W.binnen?.nu || G.beeldStand().trap > 3 ? 0 : W.slier ?? 0; sterk += (t - sterk) * Math.min(1, dt * (Math.abs(t - sterk) > .5 ? 3 : .6)); if (t < .02 && sterk < .02) return; vul(); const v = .35 + W.wind * 1.7; dx -= v * dt; dz -= v * .55 * dt; dt2 = (dt2 + dt * .5) % 4000; }
+export const test = { get m() { return mLoop; }, get sterk() { return sterk; }, get klaar() { return klaar; }, nu() { while (!klaar || rij >= 0) vul(); sterk = G.weer.slier; } };

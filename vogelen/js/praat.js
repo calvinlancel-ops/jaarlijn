@@ -11,7 +11,7 @@ const GEBAAR = [[/\bha(ha)+\b|\blach|grap|\bha!/i, 'lach'], [/geen idee|weet (ik
 function gebaarBij(m, zin) { if (!m?.gebaar) return; m.stil = 1; const g = GEBAAR.find(q => q[0].test(zin))?.[1] ?? (zin.length > 40 ? 'open' : null); if (g) { m.geb = null; const w = zin.length % 2 ? 1 : -1; m.gebaar(g, g === 'open' ? Math.min(4, zin.length * .035) : g === 'wijs' ? 2.4 : 2, g === 'wijs' ? w * .7 : w); } }
 function wacht() { const n = nu; return new Promise((ja, nee) => { n.door = ja; n.weg = nee; }); }
 function typ(tekst, soort) {
-  const n = nu, t = $('p-tekst'); n.soort = soort; n.vol = tekst; n.n = 0; n.fase = 'typt'; n.open = 1; $('p-kies').innerHTML = ''; $('p-verder').hidden = true; $('praat').className = soort; $('p-naam').textContent = soort === 'zelf' ? '' : n.naam; $('p-naam').hidden = soort === 'zelf';
+  const n = nu, t = $('p-tekst'); if (!n) throw STOP; /* net afgebroken */ n.soort = soort; n.vol = tekst; n.n = 0; n.fase = 'typt'; n.open = 1; $('p-kies').innerHTML = ''; $('p-verder').hidden = true; $('praat').className = soort; $('p-naam').textContent = soort === 'zelf' ? '' : n.naam; $('p-naam').hidden = soort === 'zelf';
   // de hele zin staat er meteen (onzichtbaar), zodat er tijdens het praten niets verspringt
   t.innerHTML = `<span></span><i>${esc(tekst)}</i>`; if (soort === 'ander') { if (n.mens) { n.mens.praat = 1; gebaarBij(n.mens, tekst); } n.spreekt = true; const b = n.zin = {}; stem.zeg(tekst, n.naam, n.mens?.nr ?? 0, () => { if (n.zin !== b) return; n.spreekt = false; if (n.fase !== 'typt' && n.mens) n.mens.praat = 0; }); } else { n.zin = null; stem.zwijg(); if (n.mens) n.mens.praat = 0; } if (rustig) n.n = 1e4;
   return new Promise((ja, nee) => { n.getypt = ja; n.weg = nee; });
@@ -20,14 +20,14 @@ export function stap(dt) {
   const n = nu; if (!n) return;
   if (n.fase === 'typt') { const vorig = n.vol[n.n | 0]; n.n += dt * (/[.!?…]/.test(vorig ?? '') ? 9 : 52); const k = Math.min(n.vol.length, n.n | 0); if (n.mens && n.soort === 'ander') n.mens.mond = MOND[n.vol[k]?.toLowerCase()] ?? (/[a-z]/i.test(n.vol[k] ?? '') ? [.16, .05] : [0, 0]); const t = $('p-tekst'); if (t.children.length === 2) { t.children[0].textContent = n.vol.slice(0, k); t.children[1].textContent = n.vol.slice(k); } if (k >= n.vol.length) { n.fase = 'wacht'; if (n.mens) n.mens.mond = null; if (n.mens && !n.spreekt) n.mens.praat = 0; $('p-verder').hidden = false; n.getypt(); } }
   if (n.kop) { // kijk de ander aan; het gezicht staat iets boven het midden omdat de balk onderin staat
-    const dx = n.kop.x - P.x, dz = n.kop.z - P.z, d = Math.max(.8, Math.hypot(dx, dz)), k = 1 - Math.exp(-dt * 5), e = Math.atan2(-dx, -dz) - P.yaw; P.yaw += Math.atan2(Math.sin(e), Math.cos(e)) * k; P.pitch += (Math.atan2(n.kop.y - P.y, d) - (innerHeight > innerWidth ? .2 : .13) - P.pitch) * k;
+    const dx = n.kop.x - P.x, dz = n.kop.z - P.z, d = Math.max(.8, Math.hypot(dx, dz)), k = 1 - Math.exp(-dt * 5), e = Math.atan2(-dx, -dz) - P.yaw; P.yaw += Math.atan2(Math.sin(e), Math.cos(e)) * k; P.pitch += (Math.atan2(n.kop.y - P.y, d) - (innerHeight > innerWidth ? .2 : G.TOUCH ? .13 : .068) - P.pitch) * k;
   }
 }
 export function tik() { const n = nu; if (!n || performance.now() < n.dicht) return; if (n.fase === 'typt') n.n = 1e4; else if (n.fase === 'wacht' && n.door) { const f = n.door; n.door = null; f(); } }
 export function toets(e, code = e.code) { const n = nu; if (!n) return; const k = +e.key; if (k > 0 && n.fase === 'kies') $('p-kies').children[k - 1]?.click(); else if (['Space', 'Enter', 'KeyE'].includes(code)) { if (n.fase === 'kies' && e.target.closest?.('#p-kies')) return; e.preventDefault(); tik(); } else if (e.code === 'Escape') stop(); else if (n.fase === 'kies' && /^Arrow(Up|Down)$/.test(e.code)) { e.preventDefault(); const L = [...$('p-kies').children], i = L.indexOf(document.activeElement); L[(i + (e.code === 'ArrowDown' ? 1 : -1) + L.length) % L.length]?.focus(); } }
 // o: { naam, mens (Mens), kop (Vector3), scene(z), klaar() }
 export function start(o) {
-  if (nu) stop(); const id = ++beurt, n = nu = { ...o, fase: '', dicht: performance.now() + 250, na: [] }; spel.praat = true; G.meld('praat', true); P.naar = null; P.vx = P.vz = 0; if (G.uit.g !== 'oog') G.pak('oog'); document.body.classList.add('inpraat'); $('praat').hidden = false; $('p-jij').hidden = true; $('p-beeld').hidden = true; $('p-tekst').innerHTML = ''; $('p-kies').innerHTML = '';
+  if (nu) stop(); const id = ++beurt, n = nu = { ...o, fase: '', dicht: performance.now() + 250, na: [] }; spel.praat = true; spel.praatKop = o.kop?.isVector3 ? o.kop : null; G.meld('praat', true); P.naar = null; P.vx = P.vz = 0; if (G.uit.g !== 'oog') G.pak('oog'); document.body.classList.add('inpraat'); $('praat').hidden = false; $('p-jij').hidden = true; $('p-beeld').hidden = true; $('p-tekst').innerHTML = ''; $('p-kies').innerHTML = '';
   const door = async () => { if (nu !== n) throw STOP; if (n.open) { await wacht(); n.open = 0; $('p-jij').hidden = true; } if (nu !== n) throw STOP; };
   const z = {
     zeg: async t => { await door(); await typ(t, 'ander'); }, vertel: async t => { await door(); await typ(t, 'zelf'); },

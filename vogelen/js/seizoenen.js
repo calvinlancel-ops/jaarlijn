@@ -1,15 +1,11 @@
-// Wat bij het seizoen hoort: vallende bladeren, schaatsers op Het Wijde Meer met een kraam vol warme chocolademelk, en trillende lucht boven een heet landschap.
+// Wat bij het seizoen hoort: schaatsers op Het Wijde Meer met een kraam vol warme chocolademelk.
 import * as THREE from '../vendor/three.module.min.js';
 import * as G from './game.js';
 import { grond, zone, opIjs, ijs } from './world.js';
 import { Mens } from './mens.js';
-import { deeltje } from './stof.js';
 import { bouw } from './modellen.js';
 import * as geluid from './audio.js';
 const { P, scene, meld } = G, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), kies = L => L[Math.random() * L.length | 0], af = (a, b, c, d) => Math.hypot(a - c, b - d), hoek = a => Math.atan2(Math.sin(a), Math.cos(a));
-// ───── vallende bladeren ─────
-const BLAD = { beuk: [[.55, .27, .1], [.64, .36, .14]], berk: [[.78, .6, .14], [.7, .52, .12]], populier: [[.76, .62, .16]], loof: [[.62, .42, .13], [.5, .33, .12], [.7, .46, .12]], els: [[.42, .38, .16]], wilg: [[.7, .62, .24]] }; let bT = 0;
-function bladeren(dt) { const m = G.maand(); if (m < 10 || m === 12 && Math.random() > .3 || m > 12 || G.uit.g === 'warmte') return; if ((bT -= dt) > 0) return; bT = (m === 11 ? .07 : .13) / (.5 + G.weer.wind * 1.8); const L = G.W.bomenBij(P.x - Math.sin(P.yaw) * 9, P.z - Math.cos(P.yaw) * 9, 17).filter(b => BLAD[b.t]); if (!L.length) return; const b = kies(L), h = rnd(6.28), r = rnd(.6, 3.4) * b.s, y0 = grond(b.x, b.z); deeltje(b.x + Math.cos(h) * r, b.y + rnd(3, 7) * b.s, b.z + Math.sin(h) * r, rnd(-.4, .4) + G.weer.wind * 1.3, -rnd(.5, 1), rnd(-.4, .4) + G.weer.wind * .6, { k: kies(BLAD[b.t]), d: 9, m0: .075, m1: .075, a: 2.5, g: 0, y0, spin: rnd(.3, .9) }); }
 // ───── schaatsen ─────
 const box = new THREE.BoxGeometry(1, 1, 1), cil = new THREE.CylinderGeometry(1, 1, 1, 14), D = (k, x, y, z, a, b, c, r) => [box, k, [x, y, z], r, [a, b, c]], C = (k, x, y, z, r, h, rot) => [cil, k, [x, y, z], rot, [r, h, r]];
 export const KRAAM = [1521, -1497, Math.PI]; let baan = null, kraamG = null;
@@ -32,5 +28,5 @@ function schaatsen(dt) {
     if (stop && dp < 14 && Math.random() < dt * 1.3) geluid.zing?.('n2600:.12', .05 * (1 - dp / 14)); }
 }
 export function actie() { if (!kraamG?.visible || G.weer.wit < .5) return null; const x = KRAAM[0] + Math.sin(KRAAM[2]) * 1.9, z = KRAAM[1] + Math.cos(KRAAM[2]) * 1.9; if (af(x, z, P.x, P.z) > 2.3) return null; return { t: 'verhaal', tekst: 'Koop chocolademelk (€ 2)', f: () => { if (G.S.geld < 2) { meld('toast', '<b>Te weinig geld</b>Help iemand met een klus, dan heb je zo weer wat.'); return; } G.S.geld -= 2; meld('geld', -2, 'chocolademelk'); geluid.tik.kassa(); G.verstrijk(.25); meld('toast', `<b>Warme handen</b>${kies(['‘Hou het wak in de gaten,’ zegt de man van de kraam. ‘Daar zitten alle eenden op een kluitje.’', '‘Vanochtend liep er een roerdomp gewoon over het ijs,’ hoor je naast je.', '‘Vroeger reden we hier de Meerronde. Tien keer om het wak, en dan snert.’'])}`, '', 8000); G.bewaar(); } }; }
-let T = 0; export function stap(dt) { T += dt; bladeren(dt); schaatsen(dt); }
+let T = 0; export function stap(dt) { T += dt; schaatsen(dt); }
 export const test = { get baan() { return baan; } };
