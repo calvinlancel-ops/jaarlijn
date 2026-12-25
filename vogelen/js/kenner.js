@@ -34,6 +34,8 @@ export function kenner(V, KIJK) {
   { const L = KIJK('boerenzwaluw'); V('boerenzwaluw', { b: '121c3a', w: '121c3a', m: L.m.replaceAll('172750', '121c3a'), fly: L.fly.replace('172750', '121c3a') }); }
   // blauwe reiger: een zwarte schoudervlek die onder de borstpluimen doorloopt, geen losse vlek midden op de vleugel; zwarte streepjes in rijtjes langs de voorhals
   V('blauwe-reiger', { m: 'r 0 3.4 0 1 f6f6f4;l 1.4 .76 3.6 .82 .2 151515;l 3 .05 3.5 .06 .05 222;l 3.6 .08 4 .07 .05 222;l 4.05 .06 4.45 .08 .06 222;l 4.5 .08 5.1 .09 .07 222;e 4.75 .5 .32 .15 1b1c20', wm: 'r .72 1 0 1 2b3036' });
+  // duiven: de groene halsvlek is een dof glansje, geen verf
+  wissel('houtduif', 'e 3.5 .62 .28 .22 4c9c7c', 'e 3.45 .6 .24 .2 6b8f86'); wissel('holenduif', 'e 3.6 .5 .5 .3 3f9a78', 'e 3.55 .52 .4 .24 588a7c');
   // roofvogels: een smalle wenkbrauw bij de havik, een druppelvormige baard zonder haakje bij de torenvalk
   wissel('havik', 'l .35 0.72 3.4 0.715 0.095 fff', 'l .8 .7 3.2 .705 .06 eeeeea');
   wissel('torenvalk', 'l 1.5 .5 1.7 .16 .09 333', 'l 1.35 .46 1.5 .2 .1 3a3c42');
