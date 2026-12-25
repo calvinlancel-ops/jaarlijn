@@ -310,7 +310,7 @@ const N = (id, bouw, look, info = {}) => {
   if (bouw[0] === '=') { const [b, a] = bouw.slice(1).split(':'), B = BY_ID[b]; if (!B) throw Error('geen basis: ' + b + ' voor ' + id); arch = a ?? B.arch; basis = { ...B.look }; for (const k of DAAROM) if (B[k] !== undefined) s[k] = B[k]; if (B.look.vorm) basis.vorm = { ...B.look.vorm }; if (look.m !== undefined || look.b) for (const k of ['v', 'wi', 'zo', 'j']) delete basis[k]; }
   Object.assign(s, info, { arch, look: zet(basis, look) }); SPECIES.push(s); BY_ID[id] = s;
 };
-nieuw(N, V);
+nieuw(N, V, id => BY_ID[id].look);
 
 // ───── gegevens en kansen uit de telling en de quiz ─────
 const ROEP = { eend: 'w500>420:.16 _.12 w480>400:.16', gans: 'w520>640:.14 _.08 w560>480:.16', strandl: '3200>3600:.1 _.08 3200>3600:.1', steltl: '(2600>2300:.1 _.07)*3', ral: '(2400:.05 _.3)*4', roof: '(2800>2200:.24 _.1)*3', reiger: 'w420>300:.3', meeuw: 'w900>700:.2 _.1 w850>650:.2', fuut: 'w700>500:.3', hoen: '(n900:.1 _.1)*3', tapuit: 'n3000:.04 _.1 2800:.08', zanger: '4200>4800:.12' };
