@@ -28,6 +28,15 @@ export function kenner(V, KIJK) {
   const onder = (id, c, boven, pen) => { const L = KIJK(id), f = (L.fly ?? `${boven ?? L.w} ${c} ${pen ?? '2a2a2c'}`).split(' '); f[1] = c; V(id, { fly: f.join(' ') }); };
   onder('grote-gele-kwikstaart', 'd6d6d0', '3a3c40'); onder('gele-kwikstaart', 'dcd8c8', '4a4630', '2e2a22'); onder('koolmees', 'dcdcc4', '6f8594', '2f3c48'); onder('pimpelmees', 'e4e4cc', '5a86b8', '3a5068'); onder('dodaars', 'd2cbbf');
   V('wielewaal', { schr: 2 }); // de zwarte vleugel ligt bijna helemaal vrij van de gele schouderveren
+  // boerenzwaluw: donker staalblauw, alleen in de zon een diepe glans
+  { const L = KIJK('boerenzwaluw'); V('boerenzwaluw', { b: '121c3a', w: '121c3a', m: L.m.replaceAll('172750', '121c3a'), fly: L.fly.replace('172750', '121c3a') }); }
+  // blauwe reiger: een zwarte schoudervlek die onder de borstpluimen doorloopt, geen losse vlek midden op de vleugel; zwarte streepjes in rijtjes langs de voorhals
+  V('blauwe-reiger', { m: 'r 0 3.4 0 1 f6f6f4;l 1.4 .76 3.6 .82 .2 151515;l 3 .05 3.5 .06 .05 222;l 3.6 .08 4 .07 .05 222;l 4.05 .06 4.45 .08 .06 222;l 4.5 .08 5.1 .09 .07 222;e 4.75 .5 .32 .15 1b1c20', wm: 'r .72 1 0 1 2b3036' });
+  // roofvogels: een smalle wenkbrauw bij de havik, een druppelvormige baard zonder haakje bij de torenvalk
+  wissel('havik', 'l .35 0.72 3.4 0.715 0.095 fff', 'l .8 .7 3.2 .705 .06 eeeeea');
+  wissel('torenvalk', 'l 1.5 .5 1.7 .16 .09 333', 'l 1.35 .46 1.5 .2 .1 3a3c42');
+  // grote bonte specht: het rood blijft onder de staart, de buik zelf is vuilwit
+  for (const k of ['', 'v']) { const L = k ? KIJK('grote-bonte-specht').v : KIJK('grote-bonte-specht'), m = L.m.replace('r 6.6 8 0 .55 dc2c24', 'r 7 8 0 .5 d42a22'); V('grote-bonte-specht', k ? { v: { ...L, m } } : { m }); }
   // rallen: een stompe, dikke snavel die zonder knik in de bles overgaat
   V('meerkoet', { bill: [.046, .05, 'f6f0ea'], u: '26282b' });
   // waterhoen: het staartje staat omhoog, op de flank een rij losse witte streepjes
