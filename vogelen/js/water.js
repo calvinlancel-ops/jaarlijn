@@ -3,22 +3,26 @@ import * as THREE from '../vendor/three.module.min.js';
 import { wind, licht } from './groen.js';
 import { GLSL as ZEE, uGetij, getij } from './getij.js';
 import { LAPTOP } from './stand.js';
+import { MEER, meerD } from './gewest.js';
+// het zoete meer achter de lange dijk: afstand tot de kruin (onder nul is binnen), en de kant uit de wind. uLuw: waar de wind heen waait (x, z) en hoe hard
+const uLuw = { value: new THREE.Vector3(1, 0, .4) }, MEERGL = `uniform vec3 uLuw; float meerD(vec2 p){ vec2 m = abs(p - vec2(${MEER.x.toFixed(1)}, ${MEER.z.toFixed(1)})) - vec2(${(MEER.a - MEER.r).toFixed(1)}, ${(MEER.b - MEER.r).toFixed(1)}); return length(max(m, 0.)) + min(max(m.x, m.y), 0.) - ${MEER.r.toFixed(1)}; }
+float luwte(vec2 p, float d){ if (abs(d) > 420. || p.x > 700.) return 0.; vec2 q = p - vec2(${MEER.x.toFixed(1)}, ${MEER.z.toFixed(1)}), m = abs(q) - vec2(${(MEER.a - MEER.r).toFixed(1)}, ${(MEER.b - MEER.r).toFixed(1)}), g = max(m.x, m.y) < 0. ? (m.x > m.y ? vec2(1., 0.) : vec2(0., 1.)) : normalize(max(m, 0.)); return dot(g * sign(q) * sign(d), uLuw.xy) * exp(-abs(d) / 110.) * smoothstep(700., 600., p.x); }\n`; // 1 = vlak achter de dijk, uit de wind; -1 = de wind staat er vol op
 // golven met echte hoogte rond de kijker: vier lopende golven, hoog op zee en laag op een plas. x, z: richting, daarna golflengte, hoogte en snelheid
 const GOLF = [[.94, .34, 23, .42, 4.6], [.80, -.6, 13.5, .26, 3.7], [.99, .12, 7.3, .13, 2.8], [.55, .83, 4.1, .06, 2.1]], KRING = 175;
 const uHoog = { value: .4 }, uMd = { value: new THREE.Vector2() };
-const GOLFGL = `uniform float uHoog; uniform vec2 uMd; float zeeDl(vec2 p){ return max(smoothstep(-820., -980., p.x), smoothstep(-1150., -1300., p.y) * step(p.x, 700.) * .6); }
+const GOLFGL = MEERGL + `uniform float uHoog; uniform vec2 uMd; float zeeDl(vec2 p){ return max(smoothstep(-820., -980., p.x), smoothstep(-1150., -1300., p.y) * step(p.x, 700.) * .6) * smoothstep(-20., 20., meerD(p)); }
 vec3 golven(vec2 p, float t, float grof, float diepte){ float zd = zeeDl(p), a = uHoog * mix(.10, 1., zd) * smoothstep(.05, mix(.6, 2.2, zd), diepte) * smoothstep(${KRING}., ${(KRING * .55).toFixed(1)}, distance(p, uMd)); vec3 s = vec3(0.); if (a < .004) return s; float gr = .72 + .5 * sin(dot(p, vec2(.021, .013)) + t * .21) * sin(dot(p, vec2(-.012, .027)) - t * .13);
 ${GOLF.map(([x, z, l, h, v]) => `{ float k = ${(6.28318 / l).toFixed(5)}, f = dot(p, vec2(${x.toFixed(2)}, ${z.toFixed(2)})) * k - t * ${(v * 6.28318 / l).toFixed(4)}, w = ${h.toFixed(3)} * smoothstep(${l.toFixed(1)}, ${(l * .4).toFixed(1)}, grof) * a * gr, q = sin(f), c = cos(f); s += vec3(w * (q - .28 * cos(2. * f)), vec2(${x.toFixed(2)}, ${z.toFixed(2)}) * w * k * (c + .56 * sin(2. * f))); }`).join('\n')} return s; }\n`;
 let bodem = null; const sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export function golfH(x, z) { // dezelfde golf voor vogels en boten. 0 als er geen golven getekend worden
-  if (!LAPTOP || !bodem) return 0; const zd = Math.max(sst(-820, -980, x), x < 700 ? sst(-1150, -1300, z) * .6 : 0), t = wind.value, a = uHoog.value * (.1 + .9 * zd) * sst(.05, .6 + 1.6 * zd, getij.stand * (zd > 0 ? 1 : 0) - bodem(x, z)) * sst(KRING, KRING * .55, Math.hypot(x - uMd.value.x, z - uMd.value.y)); if (a < .004) return 0; const gr = .72 + .5 * Math.sin(x * .021 + z * .013 + t * .21) * Math.sin(-x * .012 + z * .027 - t * .13); let s = 0; for (const [dx, dz, l, h, v] of GOLF) { const f = ((x * dx + z * dz) - t * v) * 6.28318 / l; s += h * a * gr * (Math.sin(f) - .28 * Math.cos(2 * f)); /* naar het strand toe, met scherpe toppen en platte dalen */ } return s;
+  if (!LAPTOP || !bodem) return 0; const zd = Math.max(sst(-820, -980, x), x < 700 ? sst(-1150, -1300, z) * .6 : 0) * sst(-20, 20, meerD(x, z)), t = wind.value, a = uHoog.value * (.1 + .9 * zd) * sst(.05, .6 + 1.6 * zd, getij.stand * (zd > 0 ? 1 : 0) - bodem(x, z)) * sst(KRING, KRING * .55, Math.hypot(x - uMd.value.x, z - uMd.value.y)); if (a < .004) return 0; const gr = .72 + .5 * Math.sin(x * .021 + z * .013 + t * .21) * Math.sin(-x * .012 + z * .027 - t * .13); let s = 0; for (const [dx, dz, l, h, v] of GOLF) { const f = ((x * dx + z * dz) - t * v) * 6.28318 / l; s += h * a * gr * (Math.sin(f) - .28 * Math.cos(2 * f)); /* naar het strand toe, met scherpe toppen en platte dalen */ } return s;
 }
 export function golfStap(x, z, w, grond) { bodem = grond; uMd.value.set(x, z); uHoog.value = .22 + w * 1.25; if (W0) { W0.position.set(x, 0, z); } }
 let W0 = null;
 export function golfVeld(mat) { // rooster van kringen, fijn bij de kijker en grover verderop
   const p = [], ix = [], n = 120, R = [0]; for (let r = .5; r < KRING; r *= 1.052) R.push(r); R.push(KRING + 1); R.forEach((r, j) => { for (let i = 0; i <= n; i++) { const a = i / n * 6.28318; p.push(Math.cos(a) * r, 0, Math.sin(a) * r); if (i && j) { const q = j * (n + 1) + i; ix.push(q - n - 2, q - n - 1, q - 1, q - 1, q - n - 1, q); } } }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); W0 = new THREE.Mesh(g, mat); W0.frustumCulled = false; return W0;
 }
-const U = { uHoog, uMd, uT: wind, tN: { value: null }, uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uZon: { value: new THREE.Vector3(0, 1, 0) }, uZonK: { value: new THREE.Color() }, uDiep: { value: new THREE.Color() }, uOndiep: { value: new THREE.Color() }, uRg: { value: 0 }, uIjs: { value: 0 }, uGetij, tSp: licht.tSp, uSpM: licht.uSpM, uDroog: licht.uDroog, uSp: { value: 0 }, uSpY: { value: 0 }, uOn: { value: [new THREE.Vector4(0, 0, 1, 0), new THREE.Vector4(0, 0, 1, 0)] }, uOb: { value: [new THREE.Vector2(), new THREE.Vector2()] } }; export { U as waterU }; export const waterWeer = (r, ijs) => { U.uRg.value = r; U.uIjs.value = ijs; };
+const U = { uLuw, uHoog, uMd, uT: wind, tN: { value: null }, uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uZon: { value: new THREE.Vector3(0, 1, 0) }, uZonK: { value: new THREE.Color() }, uDiep: { value: new THREE.Color() }, uOndiep: { value: new THREE.Color() }, uRg: { value: 0 }, uIjs: { value: 0 }, uGetij, tSp: licht.tSp, uSpM: licht.uSpM, uDroog: licht.uDroog, uSp: { value: 0 }, uSpY: { value: 0 }, uOn: { value: [new THREE.Vector4(0, 0, 1, 0), new THREE.Vector4(0, 0, 1, 0)] }, uOb: { value: [new THREE.Vector2(), new THREE.Vector2()] } }; export { U as waterU }; export const waterWeer = (r, ijs) => { U.uRg.value = r; U.uIjs.value = ijs; };
 export function waterLicht(l) { if (!l) { U.uTop.value.set('#050505'); U.uHor.value.set('#151515'); U.uZonK.value.set(0); U.uDiep.value.set('#0c0c0c'); U.uOndiep.value.set('#141414'); return; } U.uTop.value.copy(l.top); U.uHor.value.copy(l.hor); U.uZon.value.copy(l.zon); U.uZonK.value.copy(l.zonk); U.uDiep.value.copy(l.diep); U.uOndiep.value.copy(l.ondiep); }
 function golf() { // naadloze golfhellingen, uit veel kleine sinussen
   const n = 256, d = new Uint8Array(n * n * 4), G = []; let s = 11; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 46; i++) { const k = 2 + r() * r() * 26, h = r() * 6.283, a = Math.round(Math.cos(h) * k), b = Math.round(Math.sin(h) * k); if (a || b) G.push([a, b, r() * 6.283, 1 / (1 + Math.hypot(a, b) * .55)]); }
@@ -35,6 +39,8 @@ vec2 kring(vec2 p, float t){ vec2 c = floor(p), f = fract(p) - .5, s = vec2(0.);
 #include <fog_pars_fragment>
 #ifdef VELD1
 ${GOLFGL}
+#else
+${MEERGL}
 #endif
 #ifdef VELD2
 uniform vec2 uMd;
@@ -45,9 +51,9 @@ void main(){
   #endif
   vec3 V = cameraPosition - vW; float L = length(V); V /= L; vec2 p = vW.xz;
   #ifdef DIEP
-    float d = vW.y - texture2D(tH, ((p + ${HALF.toFixed(1)}) / ${(2 * HALF).toFixed(1)} * ${N.toFixed(1)} + .5) / ${(N + 1).toFixed(1)}).r; float zee = max(smoothstep(-820., -980., p.x), smoothstep(-1150., -1300., p.y) * step(p.x, 700.) * .6);
+    float d = vW.y - texture2D(tH, ((p + ${HALF.toFixed(1)}) / ${(2 * HALF).toFixed(1)} * ${N.toFixed(1)} + .5) / ${(N + 1).toFixed(1)}).r; float zee = max(smoothstep(-820., -980., p.x), smoothstep(-1150., -1300., p.y) * step(p.x, 700.) * .6); float md = meerD(p), luw = luwte(p, md); zee *= smoothstep(-20., 20., md);
   #else
-    float kx = abs(mod(p.x + 697.5 + 45., 90.) - 45.); float d = .62 * smoothstep(2.02, 1.2, kx + (texture2D(tN, p * .11).b - .5) * .5), zee = 0.;
+    float kx = abs(mod(p.x + 697.5 + 45., 90.) - 45.); float d = .62 * smoothstep(2.02, 1.2, kx + (texture2D(tN, p * .11).b - .5) * .5), zee = 0., luw = 0., md = 999.;
   #endif
   float bruin = 0., helder = 0., ven = 0.;
   #ifdef DIEP
@@ -58,7 +64,7 @@ void main(){
   #endif
   float rust = .55 + .9 * smoothstep(-.35, .35, texture2D(tN, p * .0045 + uT * .0012).b * 2. - 1.);
   vec3 a = texture2D(tN, p * .19 + uT * vec2(.021, .031)).rgb, b = texture2D(tN, p.yx * .53 - uT * vec2(.05, .034)).rgb, c = texture2D(tN, p * .037 - uT * vec2(.014, .004)).rgb;
-  vec2 n = ((a.xy - .5) * .9 + (b.xy - .5) * .55 + (c.xy - .5) * (.7 + zee * 2.2)) * rust * (.17 + zee * .34); n *= .22 + .78 * exp(-L / 70.); if (uRg > .02) n += (kring(p * 2.3, uT * 1.4) + kring(p * 3.7 + 9., uT * 1.7)) * .35 * exp(-L / 22.);
+  vec2 n = ((a.xy - .5) * .9 + (b.xy - .5) * .55 + (c.xy - .5) * (.7 + zee * 2.2)) * rust * (.17 + zee * .34); n *= 1. + uLuw.z * (luw > 0. ? -.95 * luw : -1.5 * luw); n *= .22 + .78 * exp(-L / 70.); if (uRg > .02) n += (kring(p * 2.3, uT * 1.4) + kring(p * 3.7 + 9., uT * 1.7)) * .35 * exp(-L / 22.);
   float wak = smoothstep(.40, .43, length((p - vec2(1500., -1800.)) / vec2(400., 300.)) + (texture2D(tN, p * .021).b - .5) * .08), hard = step(1.5, uIjs) * step(length((p - vec2(1500., -1800.)) / vec2(400., 300.)), 1.4); float ijs = min(1., uIjs) * (1. - zee) * mix(1., wak, hard) * max(hard, smoothstep(.62, .5, d * .55 + (texture2D(tN, p * .021).b - .5) * .7)); n *= 1. - ijs * .95;
   float top = 0.;
   #ifdef VELD1
@@ -72,9 +78,9 @@ void main(){
   lijf *= .85 + .5 * zee * (c.b - .3); float dek = 1. - exp(-max(d, 0.) * (mix(2.3, 4.5, zee) + bruin * 4.)); 
   float g = max(dot(R, uZon), 0.); vec3 glans = uZonK * (pow(g, 380.) * 2.2 + pow(g, 40.) * .06);
   vec3 k = mix(lijf, lucht, f) + glans; float al = mix(dek * .96 * (1. - raam * .74), 1., f);
-  float sch = zee * smoothstep(.62, .9, c.b * .6 + a.b * .55) * .35 * exp(-L / 260.) + smoothstep(.16, .0, d + (a.b - .5) * .16) * (.12 + .75 * zee) * smoothstep(.38, .62, b.b * .5 + a.b * .5); sch = max(sch, top * smoothstep(.42, .75, b.b * .6 + a.b * .5) * .9); k += lijf * vec3(.5, .9, .8) * max(0., vK) * zee * .9; k = mix(k, (uHor + uTop * .3 + uZonK * .12) * .8, clamp(sch, 0., .9)); al = max(al, sch);
+  float sch = zee * smoothstep(.62, .9, c.b * .6 + a.b * .55) * .35 * exp(-L / 260.) + smoothstep(.16, .0, d + (a.b - .5) * .16) * (.12 + .75 * zee) * smoothstep(.38, .62, b.b * .5 + a.b * .5); if (luw < -.05) { float kr = abs(md) - 20.5 + (a.b - .5) * 3., slag = fract(uT * .17 + c.b * 1.4 - kr * .055); sch = max(sch, -luw * uLuw.z * 1.5 * smoothstep(11., 1.5, kr) * smoothstep(-2., .5, kr) * smoothstep(.42, .66, b.b * .5 + a.b * .5 + slag * .16)); } sch = max(sch, top * (1. - .8 * max(luw, 0.)) * smoothstep(.42, .75, b.b * .6 + a.b * .5) * .9); k += lijf * vec3(.5, .9, .8) * max(0., vK) * zee * .9; k = mix(k, (uHor + uTop * .3 + uZonK * .12) * .8, clamp(sch, 0., .9)); al = max(al, sch);
   #ifdef DIEP
-  if (zee > .05) { float nk = texture2D(tN, p * vec2(.006, .011) + 3.).b, gf = d * .62 + uT * .085 + (nk - .5) * 1.1, fr = fract(gf), kam = smoothstep(.80, .97, fr) * smoothstep(1., .985, fr), na = smoothstep(.42, .0, fr); float zone_ = smoothstep(2.6, 1.5, d) * smoothstep(.02, .22, d) * zee, vl = smoothstep(.3, .62, a.b * .5 + b.b * .55); float br = zone_ * (kam * (.55 + .6 * vl) + na * .5 * smoothstep(.46, .7, a.b * .55 + b.b * .5)); k *= 1. - zone_ * smoothstep(.55, .85, fr) * (1. - kam) * .22; k = mix(k, (uHor * 1.05 + uTop * .2 + uZonK * .16) * .95, clamp(br, 0., .95) * exp(-L / 420.)); al = max(al, br); }
+  if (zee > .05) { float nk = texture2D(tN, p * vec2(.006, .011) + 3.).b, gf = d * .62 + uT * .085 + (nk - .5) * 1.1, fr = fract(gf), kam = smoothstep(.80, .97, fr) * smoothstep(1., .985, fr), na = smoothstep(.42, .0, fr); float zone_ = smoothstep(2.6, 1.5, d) * smoothstep(.02, .22, d) * zee, vl = smoothstep(.3, .62, a.b * .5 + b.b * .55); float br = zone_ * (1. - .85 * max(luw, 0.)) * (kam * (.55 + .6 * vl) + na * .5 * smoothstep(.46, .7, a.b * .55 + b.b * .5)); k *= 1. - zone_ * smoothstep(.55, .85, fr) * (1. - kam) * .22; k = mix(k, (uHor * 1.05 + uTop * .2 + uZonK * .16) * .95, clamp(br, 0., .95) * exp(-L / 420.)); al = max(al, br); }
   #endif
   if (ijs > .01) { float kr = smoothstep(mix(.09, .012, hard), .0, abs(texture2D(tN, p * mix(.07, .031, hard) + .3).b - .5)) * .25; if (hard > .5) { vec2 kq = p * .09; for (int i = 0; i < 3; i++) { float fi = float(i); vec2 cc = (floor(kq + fi * .37) + .5 - fi * .37) / .09 + (vec2(hw(floor(kq + fi * .37) + fi), hw(floor(kq + fi * .37) + 4.)) - .5) * 9., v = p - cc; float rr = 3. + 9. * hw(floor(kq) + fi * 3.); kr += smoothstep(.035, .0, abs(length(v) - rr)) * smoothstep(.1, .7, sin(atan(v.y, v.x) + fi * 2.)) * .22 * exp(-L / 30.); } } k = mix(k, mix((uHor + uTop) * .42 + uZonK * .1, lucht, f * .6) * mix(vec3(1.), mix(vec3(.36, .47, .54), vec3(.78, .84, .9), smoothstep(.45, .62, texture2D(tN, p * .013).b * .6 + texture2D(tN, p * .09).b * .4)), hard) * (1. + kr * (1. + hard * 1.6)), ijs * mix(.85, .96, hard)); al = max(al, ijs * .94); }
   gl_FragColor = vec4(k, al);
