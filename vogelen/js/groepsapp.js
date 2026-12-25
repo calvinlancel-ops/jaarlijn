@@ -3,6 +3,7 @@ import * as G from './game.js';
 import { inZin } from './world.js';
 import { inMaand } from './species.js';
 import { klein } from './dagboek.js';
+import * as winters from './winters.js';
 const { P, SPECIES, PLEKKEN, BY_ID, haak } = G, rnd = (a, b) => a + Math.random() * (b - a), kies = L => L[Math.random() * L.length | 0], af = (a, b, c, d) => Math.hypot(a - c, b - d), hf = t => t.startsWith('ij') ? 'IJ' + t.slice(2) : t[0].toUpperCase() + t.slice(1);
 export const LEDEN = { riet: ['Riet', '#b4583a'], bram: ['Bram', '#c8501e'], samira: ['Samira', '#2f7a55'], harm: ['Harm', '#7a6a2a'], wies: ['Wies', '#a83a7a'], joris: ['Joris', '#2a6fb0'], noor: ['Noor', '#5a4aa8'], sjoerd: ['Sjoerd', '#5c6a70'], tomas: ['Tomas', '#1f8a94'] };
 export const app = () => { const a = G.S.app; return a && Array.isArray(a.l) ? a : G.S.app = { l: [], n: 0, dag: {}, gs: [] }; };
@@ -33,7 +34,7 @@ const ZIN = { riet: ['Koffie in de hand en een {n} in de tuin. Meer heb ik niet 
 function vondst() { const m = G.maand(), L = SPECIES.filter(s => (s.z === 2 || s.z === 3) && inMaand(s, m)); for (let i = 0; i < 12; i++) { const s = kies(L); if (!s) return false; const pp = PLEKKEN.filter(p => haak.open?.(p.id) !== false && s.plekken.some(q => p.zones.includes(q[0]) && q[1] !== 'lucht')); if (!pp.length || app().gs?.includes(s.id)) continue; const p = kies(pp); let w = kies(Object.keys(ZIN)); if (w === 'harm' && p.id !== 'polder') w = 'tomas'; const n = klein(s.naam), t = kies(ZIN[w]).replace('{N}', s.naam.toUpperCase()).replace('{H}', hf(n)).replaceAll('{n}', n).replaceAll('{p}', inZin(p)), b = { w, t: hf(t), f: s.id, ...(w === 'tomas' ? { wazig: 1 } : {}) }; (app().gs ??= []).push(s.id); while (app().gs.length > 14) app().gs.shift();
     if (s.z === 3 && !G.gezien(s.id) && !G.meldingen.some(q => q.sp === s) && Math.random() < .55) { const q = G.maakMelding(s, p); if (q) { q.bekend = 1; q.wie = LEDEN[w][0]; b.m = s.id; G.meld('meldingen'); } } plaats(b); if (w === 'wies' && t.includes('?')) gesprek([['noor', kies(['Klopt! Goed gezien.', `Ja. ${s.d.dia?.[0]?.[0] ? hf(s.d.dia[0][0]) + ', dus dat kan niet missen.' : 'Mooie waarneming.'}`])]], 7); else if (w === 'tomas') gesprek([[kies(['joris', 'bram']), kies(['Is dat de vogel of je duim?', 'Ik zie een wolk. Mooie wolk.', 'Was je aan het rennen?'])]], 6); else if (w === 'bram') gesprek([['sjoerd', kies(['Vroeger hadden we een verrekijker. Geen kanaal.', '900 likes. En hoeveel vogels?'])]], 8); return true; } return false; }
 // ───── kletsen: [voorwaarde, gesprek, antwoorden voor jou] ─────
-const mnd = (...L) => () => L.includes(G.maand()), vh = () => G.S.verhaal?.h ?? 1, vk = () => G.S.verhaal?.k ?? {};
+const mnd = (...L) => () => L.includes(G.maand()), wint = w => () => winters.nu() === w, vh = () => G.S.verhaal?.h ?? 1, vk = () => G.S.verhaal?.k ?? {};
 const KLETS = [
   [null, [['joris', 'Wat zegt een meeuw als je hem een frietje geeft?'], ['wies', 'Nou?'], ['joris', 'Niks. Hij is al weg. Met de bak.']]],
   [null, [['joris', 'Waarom staan reigers op één poot?'], ['sjoerd', 'Omdat ze omvallen als ze die ook intrekken. Die kennen we.'], ['joris', 'Sjoerd.'], ['joris', 'Je verpest alles.']]],
@@ -55,7 +56,13 @@ const KLETS = [
   [null, [['wies', 'Half vijf op. Voor een vogel. Wat is er met mij gebeurd'], ['noor', 'Welkom.']], null, mnd(4, 5, 6)],
   [null, [['sjoerd', 'Het is stil in het bos. Augustus. Alles is in de rui en schaamt zich.']], null, mnd(8)],
   [null, [['noor', 'Morgen oostenwind. Wie staat er op de telpost?'], ['bram', 'Ik. Met camera.'], ['sjoerd', 'Ik. Met soep.'], ['joris', 'Ik kom voor de soep.']], [['Ik kom ook', [['sjoerd', 'Neem een eigen kom mee.']]], ['Bewaar een kom voor me', [['sjoerd', 'Soep is er voor wie telt.']]]], mnd(9, 10)],
-  [null, [['wies', 'Er zit een pestvogel in de boom bij de supermarkt en niemand kijkt omhoog!!'], ['joris', 'Mensen kijken naar de bonuskaart.']], null, mnd(11, 12, 1)],
+  [null, [['wies', 'Er zit een pestvogel in de boom bij de supermarkt en niemand kijkt omhoog!!'], ['joris', 'Mensen kijken naar de bonuskaart.']], null, wint('pest')],
+  [null, [['noor', 'Dit wordt een pestvogelwinter. Kijk in elke boom met rode bessen, ook midden in het dorp.'], ['bram', 'Ik sta al bij de lijsterbes. Met drie accu’s.'], ['riet', 'Kees noemde ze altijd ‘de nette heren’.']], [['Ik ga in Elzerdorp kijken', [['noor', 'Goed plan. Ze zijn niet schuw.']]], ['In de winter? Bah, koud', [['sjoerd', 'Daar is soep voor.']]]], wint('pest')],
+  [null, [['sjoerd', 'Kruisbekken in de dennen. Je hoort eerst ‘kip kip’ en dan valt er een dennenappel op je hoofd.'], ['joris', 'Is dat een waarneming of een klacht?'], ['sjoerd', 'Allebei.']], null, wint('kruis')],
+  [null, [['samira', 'Het zit vol kepen onder de beuken. Let op de witte stuit als ze opvliegen.'], ['wies', 'Ik dacht dat het rare vinken waren!!'], ['noor', 'Het zijn ook een beetje rare vinken.']], null, wint('keep')],
+  [null, [['tomas', 'Barmsijzen in de berken! Vijftig foto’s, allemaal van berken.'], ['joris', 'Mooie berken wel.']], null, wint('barm')],
+  [null, [['wies', 'Er liep een bruine vogel met witte stippen over het pad en hij keek mij aan??'], ['noor', 'Wies. Dat is een notenkraker. Waar?'], ['bram', 'WAAR'], ['wies', 'O. In het bos. Hij at uit mijn hand bijna.']], null, wint('noot')],
+  [null, [['sjoerd', 'Stille winter dit jaar. Geen gasten uit het noorden.'], ['riet', 'Dan heb je tijd voor de vogels die er altijd zijn.']], null, wint('stil')],
   [null, [['riet', 'Denken jullie aan water voor de tuinvogels? Bij vorst is dat belangrijker dan zaad.'], ['joris', 'Mijn mezen willen een sauna.']], null, mnd(12, 1, 2)],
   [null, [['joris', 'Gelukkig nieuwjaar! Alle lijstjes weer op nul.'], ['bram', 'Zeven soorten. Het is 00.40.'], ['noor', 'Bram. Ga slapen.']], null, mnd(1)],
   [null, [['sjoerd', 'Ze zeggen dat het licht brandt in de oude hut.'], ['riet', 'Dat klopt. En dat is goed zo.']], null, () => vh() < 3],
