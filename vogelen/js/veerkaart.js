@@ -105,7 +105,7 @@ export const KAART_BEELD = `
   vec3 gem = pow(vKl, vec3(2.2)), kv = mix(gem, diffuseColor.rgb, vKp.z); float rr = max(ka / max(vorm, .02), smoothstep(.55, 1., ku)), lk = dot(kv, vec3(.3, .59, .11)), bleek = smoothstep(.12, .5, lk); kv *= 1. - .1 * bleek * pen; float sterk = dicht * (1. - .72 * zt) * (1. - .6 * bleek); // lichte en kleine veren tekenen zich nauwelijks af
   kv *= mix(1., mix(.6, 1.36, smoothstep(.45, .97, rr + (rf - .5) * .05)), mix(.62, 1., gr) * (vMapUv.x > .625 && vMapUv.y < .625 ? .38 : 1.) * pen * dicht * mix(1., .28, bleek) * (1. - wit) * step(vKp.x, .01) * step(vKp.y, .01)); // vleugelveren: donker hart, lichte zoom
   if (vKp.x > .01) kv = mix(kv, pow(vKc, vec3(2.2)), .72 * smoothstep(vKp.x * 1. + .1, vKp.x * .6, ka / max(vorm, .05) + max(0., ku - .8) * 3. + (rf - .5) * .1));
-  if (vKp.y > .01) kv = mix(kv, pow(vKr, vec3(2.2)), min(1., vKp.y) * (wit > .5 ? smoothstep(.72, .86, ku + ka * ka * .05 - .09 * (hk(kz * 53.) - .5) + (rf - .5) * .13) * (1. - .22 * smoothstep(.7, 1., ka / max(vorm, .02))) : mix(.55, .68, pen) * smoothstep(.76, .94, rr + (rf - .5) * .06)));
+  if (vKp.y > .01) kv = mix(kv, pow(vKr, vec3(2.2)), min(1., vKp.y) * (wit > .5 ? smoothstep(.76, .92, ku + ka * ka * .07 - .1 * (hk(kz * 53.) - .5) + (rf - .5) * .05) * (.9 - .22 * smoothstep(.7, 1., ka / max(vorm, .02))) : mix(.55, .68, pen) * smoothstep(.76, .94, rr + (rf - .5) * .06)));
   kv *= mix(1., mix(.52, 1.04, smoothstep(.14, mix(.55, .68, pen), ku + ka * .1)), max(sterk, pen * dicht * (1. - .55 * bleek))); // de volgende veer werpt schaduw op de wortel
   kv *= 1. + (hk(kz * 77.) - .5) * .2 * sterk;
   kv *= 1. + scherp * mix(1., .55, max(zt, bleek)) * (.12 * (smoothstep(.0, .5, bf) - smoothstep(.5, 1., bf) - .5) + (rf - .5) * .09);
