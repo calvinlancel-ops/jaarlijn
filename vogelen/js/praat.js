@@ -5,20 +5,21 @@ const $ = id => document.getElementById(id), { P, spel } = G, esc = s => String(
 const rustig = matchMedia('(prefers-reduced-motion:reduce)').matches; let nu = null, beurt = 0;
 export const bezig = () => nu;
 const STOP = Symbol('stop');
-// de mond volgt de letters, het lijf volgt de zin: wijzen, schouders ophalen, lachen, wegkijken bij twijfel
-const MOND = { a: [.72, 0], e: [.42, 0], i: [.26, 0], o: [.5, .75], u: [.24, .95], y: [.26, 0], m: [0, 0], b: [0, 0], p: [0, 0], f: [.06, .15], v: [.06, .15], w: [.12, .5] };
+// de mond volgt de klanken van de stem (lippen.js), het lijf volgt de zin: wijzen, schouders ophalen, lachen, wegkijken bij twijfel
 const GEBAAR = [[/\bha(ha)+\b|\blach|grap|\bha!/i, 'lach'], [/geen idee|weet (ik )?(het )?niet|wie weet|geen flauw|tja|joost/i, 'schouder'], [/\b(daar|ginds|die kant|verderop|noord|zuid|oost|west|achter de|langs de|bij de|richting)/i, 'wijs'], [/misschien|eigenlijk|eh+\b|\.\.\.|…|liever niet|laat maar|vergeet/i, 'weg'], [/\b(nee|nooit|niet meer)\b/i, 'nee'], [/\b(ja|goed|precies|zeker|mooi|dank)/i, 'knik'], [/\?$/, 'denk']];
 function gebaarBij(m, zin) { if (!m?.gebaar) return; m.stil = 1; const g = GEBAAR.find(q => q[0].test(zin))?.[1] ?? (zin.length > 40 ? 'open' : null); if (g) { m.geb = null; const w = zin.length % 2 ? 1 : -1; m.gebaar(g, g === 'open' ? Math.min(4, zin.length * .035) : g === 'wijs' ? 2.4 : 2, g === 'wijs' ? w * .7 : w); } }
 function wacht() { const n = nu; return new Promise((ja, nee) => { n.door = ja; n.weg = nee; }); }
 function typ(tekst, soort) {
   const n = nu, t = $('p-tekst'); if (!n) throw STOP; /* net afgebroken */ n.soort = soort; n.vol = tekst; n.n = 0; n.fase = 'typt'; n.open = 1; $('p-kies').innerHTML = ''; $('p-verder').hidden = true; $('praat').className = soort; $('p-naam').textContent = soort === 'zelf' ? '' : n.naam; $('p-naam').hidden = soort === 'zelf';
   // de hele zin staat er meteen (onzichtbaar), zodat er tijdens het praten niets verspringt
-  t.innerHTML = `<span></span><i>${esc(tekst)}</i>`; if (soort === 'ander') { if (n.mens) { n.mens.praat = 1; gebaarBij(n.mens, tekst); } n.spreekt = true; const b = n.zin = {}; stem.zeg(tekst, n.naam, n.mens?.nr ?? 0, () => { if (n.zin !== b) return; n.spreekt = false; if (n.fase !== 'typt' && n.mens) n.mens.praat = 0; }); } else { n.zin = null; stem.zwijg(); if (n.mens) n.mens.praat = 0; } if (rustig) n.n = 1e4;
+  t.innerHTML = `<span></span><i>${esc(tekst)}</i>`; if (soort === 'ander') { if (n.mens) { n.mens.praat = 1; gebaarBij(n.mens, tekst); } n.spreekt = true; const b = n.zin = {}; stem.zeg(tekst, n.naam, n.mens?.nr ?? 0, () => { if (n.zin !== b) return; n.spreekt = false; if (n.fase !== 'typt' && n.mens && uitgepraat(n)) n.mens.praat = 0; }); if (n.mens) n.mens.lip = stem.lip; } else { n.zin = null; stem.zwijg(); if (n.mens) n.mens.praat = 0; } if (rustig) n.n = 1e4;
   return new Promise((ja, nee) => { n.getypt = ja; n.weg = nee; });
 }
+const uitgepraat = n => !n.mens.lip || n.mens.lip.klaar();
 export function stap(dt) {
   const n = nu; if (!n) return;
-  if (n.fase === 'typt') { const vorig = n.vol[n.n | 0]; n.n += dt * (/[.!?…]/.test(vorig ?? '') ? 9 : 52); const k = Math.min(n.vol.length, n.n | 0); if (n.mens && n.soort === 'ander') n.mens.mond = MOND[n.vol[k]?.toLowerCase()] ?? (/[a-z]/i.test(n.vol[k] ?? '') ? [.16, .05] : [0, 0]); const t = $('p-tekst'); if (t.children.length === 2) { t.children[0].textContent = n.vol.slice(0, k); t.children[1].textContent = n.vol.slice(k); } if (k >= n.vol.length) { n.fase = 'wacht'; if (n.mens) n.mens.mond = null; if (n.mens && !n.spreekt) n.mens.praat = 0; $('p-verder').hidden = false; n.getypt(); } }
+  if (n.fase === 'typt') { const vorig = n.vol[n.n | 0]; n.n += dt * (/[.!?…]/.test(vorig ?? '') ? 9 : 52); const k = Math.min(n.vol.length, n.n | 0); const t = $('p-tekst'); if (t.children.length === 2) { t.children[0].textContent = n.vol.slice(0, k); t.children[1].textContent = n.vol.slice(k); } if (k >= n.vol.length) { n.fase = 'wacht'; if (n.mens && !n.spreekt && uitgepraat(n)) n.mens.praat = 0; $('p-verder').hidden = false; n.getypt(); } }
+  else if (n.mens?.praat && !n.spreekt && uitgepraat(n)) n.mens.praat = 0;
   if (n.kop) { // kijk de ander aan; het gezicht staat iets boven het midden omdat de balk onderin staat
     const dx = n.kop.x - P.x, dz = n.kop.z - P.z, d = Math.max(.8, Math.hypot(dx, dz)), k = 1 - Math.exp(-dt * 5), e = Math.atan2(-dx, -dz) - P.yaw; P.yaw += Math.atan2(Math.sin(e), Math.cos(e)) * k; P.pitch += (Math.atan2(n.kop.y - P.y, d) - (innerHeight > innerWidth ? .2 : G.TOUCH ? .13 : .068) - P.pitch) * k;
   }
@@ -36,6 +37,6 @@ export function start(o) {
   };
   (async () => { try { await o.scene(z); await door(); } catch (e) { if (e !== STOP) { console.error(e); if (nu === n) stop(); } return; } if (id !== beurt) return; const na = n.na; sluit(); for (const f of na) f(); o.klaar?.(); })();
 }
-function sluit() { const n = nu; if (!n) return; nu = null; stem.zwijg(); if (n.mens) { n.mens.praat = 0; n.mens.mond = null; n.mens.stil = 0; } spel.praat = false; document.body.classList.remove('inpraat'); $('praat').hidden = true; G.meld('praat', false); }
+function sluit() { const n = nu; if (!n) return; nu = null; stem.zwijg(); if (n.mens) { n.mens.praat = 0; n.mens.lip = null; n.mens.stil = 0; } spel.praat = false; document.body.classList.remove('inpraat'); $('praat').hidden = true; G.meld('praat', false); }
 export function stop() { const n = nu; if (!n) return; sluit(); n.weg?.(STOP); n.uit?.(); }
 $('praat').addEventListener('click', e => { if (e.target.closest('#p-weg')) stop(); else if (!e.target.closest('#p-kies button')) tik(); });

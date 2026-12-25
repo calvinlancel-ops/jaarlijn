@@ -8,7 +8,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // ───── insecten en kikkers, zelf berekend ─────
 const puls = (t, a, d) => { const u = (t - a) / d; return u > 0 && u < 1 ? Math.sin(u * Math.PI) ** .7 : 0; };
-const MAAK = {
+export const MAAK = {
   // veldkrekel: vier tjirpjes op 4,6 kHz, twee tot drie keer per seconde
   krekel: () => geluid.klankje('krekel', 4, () => { const S = []; let t = .05, i = 0; while (t < 3.8) { for (let k = 0; k < 4; k++) S.push(t + k * .036); t += .36 + h2(i++, 3) * .07; } return t => { let e = 0; for (const a of S) if (t >= a && t < a + .022) e = puls(t, a, .022); return e * Math.sin(T2 * 4620 * t) * .7 + e * Math.sin(T2 * 9240 * t) * .08; }; }),
   // grote groene sabelsprinkhaan: scherp geratel dat maar doorgaat

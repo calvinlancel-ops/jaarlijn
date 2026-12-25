@@ -3,12 +3,15 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { LAPTOP } from './stand.js';
 import { FIJN, fijnU } from './fijn.js';
-export const U = { uPr: { value: new THREE.Vector4(1e6, 1e6, 6.5, 0) }, uMi: { value: new THREE.Vector4() }, tFn: fijnU.tFn, uFn: fijnU.uFn }, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+import { LIPTEKST, uLip } from './lippen.js';
+uLip.value = new THREE.Vector4();
+export const U = { uPr: { value: new THREE.Vector4(1e6, 1e6, 6.5, 0) }, uMi: { value: new THREE.Vector4() }, uLip, tFn: fijnU.tFn, uFn: fijnU.uFn }, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 // vPr: hoeveel detail iemand krijgt. Wie praat altijd, een ander zodra die binnen een paar meter staat (uPr.z: hoe ver, verder als je inzoomt)
 export const MIMIEK = `uniform vec4 uPr, uMi;
+  ${LIPTEKST}
   float dichtbij() { vec2 m = modelMatrix[3].xz; return max(uPr.w * step(distance(m, uPr.xy), .5), smoothstep(uPr.z, uPr.z * .7, distance(m, cameraPosition.xz))); }
   vec3 mimiek(vec3 p) { if (uPr.w < .01 || p.y < uGez.z - .03 || p.z < 0. || distance(modelMatrix[3].xz, uPr.xy) > .5) return vec3(0.); float zd = p.x > 0. ? uMi.x : uMi.y; vec2 h = vec2(abs(p.x) - .026, p.y - uGez.y), w = vec2(abs(p.x) - .042, p.y - uGez.x + .038), b = vec2(abs(p.x) - .03, p.y - uGez.x - .021);
-    return uPr.w * (exp(-dot(h, h) / .00014) * zd * vec3(sign(p.x) * .0006, .0009, -.0004) + exp(-dot(w, w) / .0005) * max(0., zd) * vec3(0., .0013, .0014) + exp(-dot(b, b) / .00026) * (p.x > 0. ? uMi.z : uMi.w) * vec3(0., .0022, .0004)); }\n`;
+    return uPr.w * (lipstand(p) + exp(-dot(h, h) / .00014) * zd * vec3(sign(p.x) * .0006, .0009, -.0004) + exp(-dot(w, w) / .0005) * max(0., zd) * vec3(0., .0013, .0014) + exp(-dot(b, b) / .00026) * (p.x > 0. ? uMi.z : uMi.w) * vec3(0., .0022, .0004)); }\n`;
 export function gelaat(s) { // haakt in het materiaal van mens.js
   if (!LAPTOP) return; Object.assign(s.uniforms, U);
   s.vertexShader = 'varying float vPr;\n' + s.vertexShader.replace('void main() {', MIMIEK + 'void main() {').replace('#include <skinning_vertex>', `vPr = dichtbij(); if (aX.x < .5) transformed += mimiek(position);
@@ -28,6 +31,6 @@ const mi = [0, 0, 0, 0], doel = [0, 0, 0, 0]; let mT = 0, k0 = 0, wie = null;
 export function stap(dt, mens) { // mens: wie er nu tegen je praat
   if (!LAPTOP) return; if (mens && !mens.vel) mens = null; if (mens !== wie) { if (mens) { wie = mens; k0 = 0; } else if ((k0 -= dt * 2.5) <= 0) { wie = null; k0 = 0; U.uPr.value.set(1e6, 1e6, U.uPr.value.z, 0); return; } } else if (mens) k0 = Math.min(1, k0 + dt * 2.5);
   if (!wie) return; const e = wie.matrixWorld.elements; U.uPr.value.set(e[12], e[14], U.uPr.value.z, cl(k0)); if ((mT -= dt) < 0) { mT = .25 + Math.random() * 1.5; const pr = wie.praat ? 1 : .55; doel[0] = (Math.random() * 1.7 - .5) * pr; doel[1] = Math.random() < .7 ? doel[0] * (.6 + Math.random() * .7) : (Math.random() * 1.6 - .5) * pr; doel[2] = Math.random() < .4 ? (Math.random() * 2 - .7) * pr : 0; doel[3] = Math.random() < .75 ? doel[2] : 0; }
-  for (let i = 0; i < 4; i++) mi[i] += (doel[i] - mi[i]) * Math.min(1, dt * (i < 2 ? 7 : 9)); U.uMi.value.set(...mi);
+  for (let i = 0; i < 4; i++) mi[i] += (doel[i] - mi[i]) * Math.min(1, dt * (i < 2 ? 7 : 9)); U.uMi.value.set(...mi); const l = wie.lipv; if (l) uLip.value.set(l[3], l[4], l[5], l[2]); else uLip.value.multiplyScalar(.8);
 }
 export const test = { U, nu(m) { m.updateMatrixWorld(true); stap(.01, m); k0 = 1; stap(.01, m); } };
