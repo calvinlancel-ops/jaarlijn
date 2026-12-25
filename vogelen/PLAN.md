@@ -83,4 +83,13 @@ Zwak: hoogste stand telt 6 tot 8 miljoen driehoeken (de standen schalen het gras
 - KLAAR **Haar**: geen haarresten op het voorhoofd, geen kier boven het oor, randen lopen uit in losse haren, rustiger glans.
 Gecontroleerd: verhaallijnen 0, 1 en 2 tot het eind, 33 plekken gelopen, 49 mensen op acht plekken (geen enkele erdoorheen), alle schermen op laptop en telefoon, oude opslag, geheugen 1442 MB. Nooit op een echte laptop gemeten.
 
-**Zevende formulier:** gemaakt op 25-12, wacht op antwoord (50 ideeën, id sj-ideeen-7).
+**Zevende formulier:** gemaakt en beantwoord op 25-12, zie plan 7.
+
+# Plan 7: laptop, ronde 7 (nee: 10, 11, 14, 16, 22, 23, 24, 25, 33, 35, 36, 38, 39, 41, 42, 44, 45, 47, 48, 49)
+Vier sporen naast elkaar, elk in een eigen worktree, met nieuwe modules en kleine haken in de gedeelde bestanden. Oude opslag blijft werken, telefoon krijgt een lichtere versie, het spel mag niet zwaarder worden in dorp, polder en bos.
+A. **Vogels** (vogel-agent): slankere koppen bij kleine vogels (1), om huizen heen vliegen (2), koekoeksjong (3), winters die elk jaar anders zijn (4), cirkelen op warme lucht (5), kraaien tegen buizerd (6), schuilen voor regen (7)
+B. **Nieuwe plekken** (wereld-agent): kassengebied (15), veerpont (17), lange dijk (18), wijk in aanbouw (19), kerkhof (20), volkstuinen (21)
+C. **Mensen, dieren en voertuigen** (mensen-agent): mensen die reageren (8), veel meer gezichten (9), meer om in te rijden (12), wolven (13), muziek op straat (46)
+D. **Beeld en spel** (hoofdspoor): heggen van heel dichtbij (26), testje voor de laptop (27), berm die vervaagt (28), riet (29), macrolens (30), nachtkijker (31), zonlicht binnen (32), groepsapp (34), vogel geheimhouden (37), plek markeren (40), van bovenaf inzoomen (43), bewijzen wat je zag (50)
+E. **Samenvoegen en controle**
+Op verzoek in elk spoor: "maak weer een slag op realistischere vogels en wereld door meer pixels, details etc toe te voegen en animaties"
