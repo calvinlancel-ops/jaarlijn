@@ -60,11 +60,11 @@ float veld(vec2 p) { return textureLod(tW, p / ${RONDE}., 0.).b; }
 float romp(vec3 p, float h, float dek) { return veld(p.xz) - dek - .02 - .36 * h * h - .05 * h - .16 * smoothstep(.1, 0., h); }
 float dicht(vec3 p, float h, float dek) { float q = romp(p, h, dek); if (q < -.3) return q; vec3 n = p * vec3(1., 1.15, 1.); return q + (textureLod(tR, n / 1050., 0.).r - .52) * .62 + (textureLod(tR, n / 330. + .37, 0.).g - .5) * (.16 + .1 * h); }
 vec4 stapel(vec3 r, vec3 zr, float dek, vec3 licht, vec3 schaduw, vec2 cp, float ru) {
-  if (uFr < .5) ru = mix(.5, ru, .1); /* geen beelden over elkaar: dan liever een gladde rand dan korrel */
+  ru = mix(.5, ru, uFr < .5 ? .1 : .6); /* geen beelden over elkaar: dan liever een gladde rand dan korrel */
   float dikte = mix(620., 170., smoothstep(.32, .1, dek)), ry = r.y + .055, t0 = ${HOOG}. / ry, lang = dikte / (r.y + .1), ds = lang / ${LAPTOP ? '12.' : '8.'}, fijn = max(ds * .28, 16.), t = ru * ds, al = 0., diep = 0.; vec3 kl = vec3(0.), o = vec3(cp.x + uSch, 0., cp.y) + vec3(r.x, 0., r.z) * t0; vec2 rv = r.xz; bool in_ = false; float gw = 1.; // gw: een rand die de grove stap maar net raakt, komt zacht op in plaats van in stippen
   float mu = max(0., dot(r, zr)), rand = pow(mu, 9.) * smoothstep(.1, .35, dek), vol = smoothstep(.12, .42, dek);
   for (int i = 0; i < ${LAPTOP ? 26 : 16}; i++) { float h = t / lang; if (h > 1.) break; vec3 p = o + vec3(rv.x * t, h * dikte, rv.y * t);
-    if (!in_) { float q0 = dicht(p, h, dek); if (q0 > 0.) { in_ = true; if (uFr < .5) gw = max(al, smoothstep(0., .07, q0)); t = max(0., t - ds + fijn * (.3 + ru * .7)); } else t += ds; continue; }
+    if (!in_) { float q0 = dicht(p, h, dek); if (q0 > 0.) { in_ = true; gw = max(al, smoothstep(0., .07, q0)); t = max(0., t - ds + fijn * (.3 + ru * .7)); } else t += ds; continue; }
     float d = dicht(p, h, dek); if (d < 0.) { diep += 1.; if (diep > 3.) { in_ = false; diep = 0.; t += ds * .6; } else t += fijn; continue; } diep = 0.;
     float dn = smoothstep(0., .11, d), a; if (gw < 1.) gw = max(gw, smoothstep(.02, .15, d)); a = gw * (1. - exp(-dn * fijn * ${LAPTOP ? '.036' : '.044'})); vec3 q1 = p + zr * vec3(70.), q2 = p + zr * vec3(190.); float h1 = clamp(h + zr.y * 70. / dikte, 0., 1.), dk = max(0., romp(q1, h1, dek) + (textureLod(tR, q1 / 1050., 0.).r - .52) * .62) * 4.6 + max(0., romp(q2, clamp(h + zr.y * 190. / dikte, 0., 1.), dek)) * 3.;
     float zon = exp(-dk * 2.3) * (.5 + .5 * smoothstep(0., .2, d)) * (.55 + .45 * smoothstep(.02, .3, h)) + smoothstep(.1, .8, h) * .14; zon = mix(clamp(.42 + (veld(p.xz) - .5) * 1.1 + d * .3, 0., 1.), clamp(zon, 0., 1.), vol);
