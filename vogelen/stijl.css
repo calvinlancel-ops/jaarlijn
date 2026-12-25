@@ -116,7 +116,7 @@ button.plek{width:100%;text-align:left}.plek.kies{background:#fff1c4;box-shadow:
 #rechts{display:grid;grid-template-columns:auto auto;gap:0 9px;align-items:baseline;justify-items:end}#geld{grid-column:2;grid-row:1}#geldlog{grid-column:1;grid-row:1}#geldlog i:not(:last-child){display:none}#sterren{grid-column:1/-1}
 body:not(.optisch) #meldbalk{left:calc(132px + var(--l));right:calc(10px + var(--r));width:auto;transform:none;top:calc(122px + var(--t))}body:not(.optisch) #meldbalk button{padding:9px 12px 7px;font-size:15px;line-height:1.35}body:not(.optisch) #meldbalk .goed b{font-size:18px}
 #doelregel{max-width:140px;font-size:13.5px}.optisch #meldbalk{left:calc(10px + var(--l));right:calc(58px + var(--r));width:auto;transform:none;top:calc(98px + var(--t))}}
-@media(max-width:480px){#boog{display:none}#bord{grid-template-columns:auto auto}#wanneer i{display:none}.gids button{font-size:13px;letter-spacing:-.01em}}
+@media(max-width:480px){#boog{display:none}#bord{grid-template-columns:auto auto;max-width:calc(100vw - 251px);column-gap:6px;padding-left:7px;padding-right:6px}#bord #klok{font-size:18px}#bord span{font-size:13px;letter-spacing:-.025em}#wanneer i{display:none}.gids button{font-size:13px;letter-spacing:-.01em}}
 @media(max-height:480px){#links{flex-direction:column}#doelregel{max-width:128px;font-size:14px}.beloning{width:min(84vw,300px);padding:10px 18px 12px}.beloning img{height:min(42vh,150px);aspect-ratio:auto}.beloning>b{font-size:24px}#ontdekt b{font-size:40px}}
 
 /* gesprek: de wereld blijft in beeld, de balk staat onderin */
