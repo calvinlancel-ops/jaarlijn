@@ -24,7 +24,7 @@ export const fortHoek = (x, z) => { const a = Math.atan2(z - FORT.z, x - FORT.x)
 export const fortD = (x, z) => Math.hypot(x - FORT.x, z - FORT.z) / fortHoek(x, z);
 export const zandD = (x, z, ruis) => x < 3400 || z < -800 || z > 160 ? 9 : Math.hypot((x - ZANDV.x) / ZANDV.a, (z - ZANDV.z) / ZANDV.b) * (1 + (ruis(x / 70, z / 70) - .5) * .5);
 export const kaalZand = (x, z, ruis) => { const d = zandD(x, z, ruis); return d > 1.05 ? 0 : ss(1.02, .86, d) * (1 - .9 * ss(.6, .72, ruis(x / 31 + 4, z / 31))); };
-const kust = z => 640 - ss(-2400, -2700, z) * (150 + 90 * Math.sin(z / 260 + 1) + 45 * Math.sin(z / 97)); // de noordkust van de grote polder
+export const kust = z => 640 - ss(-2400, -2700, z) * (150 + 90 * Math.sin(z / 260 + 1) + 45 * Math.sin(z / 97)); // de noordkust van de grote polder
 export function wijdZone(x, z, ruis) { // naam van het gebied, of niets: dan geldt de gewone regel
   if (x < -770) return null; const f = Math.hypot(x - FORT.x, z - FORT.z); if (f < 190) { const d = fortD(x, z); return d < FORT.r ? 'park' : d < FORT.w ? 'plas' : 'weiland'; }
   const p = wielD(x, z); if (p < 1) return 'plas'; if (p < 1.36) return 'riet';
