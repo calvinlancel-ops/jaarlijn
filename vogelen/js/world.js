@@ -162,7 +162,7 @@ for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) if (!fijn(i, j) && (i 
 const HARD = new Set(['haven', 'stad', 'zee', 'strand', 'wad', 'plas']), WEI = ['weiland'], ENK = {}; function overgang(i, j) {
   const z = ZV[j * (N + 1) + i]; if (HARD.has(z)) return ENK[z] ??= [z]; let l = null; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]) { const e = ZV[cl(j + b, 0, N) * (N + 1) + cl(i + a, 0, N)]; if (e !== z && !HARD.has(e)) (l ??= []).push(e); } if (!l) return ENK[z] ??= [z]; while (l.length < 9) l.push(z); return l;
 }
-function vlak(x, z) { // hoogte van het raster
+export function vlak(x, z) { // hoogte van het raster
   const a = cl((x + HALF) / CEL, 0, N - .001), b = cl((z + HALF) / CEL, 0, N - .001), i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, k = j * (N + 1) + i;
   const h00 = H[k], h10 = H[k + 1], h01 = H[k + N + 1], h11 = H[k + N + 2]; return u + v < 1 ? h00 + (h10 - h00) * u + (h01 - h00) * v : h11 + (h01 - h11) * (1 - u) + (h10 - h11) * (1 - v);
 }

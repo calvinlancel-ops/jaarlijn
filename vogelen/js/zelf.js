@@ -32,7 +32,7 @@ function rijden(m, dt, soort, stuur, o) { // achter het stuur, op de scooter of 
   m.gezicht(0, 0); m.klaarmaken(); kijkerPlek(m, 0); }
 // ───── jij in de wereld ─────
 let m = null, vers = false, bh = 0, zichtbaar = false, pas = null, wisselT = 0; export const lijf = () => m;
-function nieuw() { const oud = m; if (oud) { oud.removeFromParent(); oud.vel.skeleton?.dispose?.(); } m = maak(); m.rotation.y = bh; scene.add(m); m.visible = false; vers = false; }
+function nieuw() { const oud = m; if (oud) { oud.removeFromParent(); oud.vel.skeleton?.dispose?.(); } m = maak(); m.rotation.y = bh; m.position.set(P.x, P.gy ?? 0, P.z); scene.add(m); m.updateMatrixWorld(true); /* anders is hij het eerste beeld grof */ m.visible = false; vers = false; }
 const hut = () => !!G.W.binnen.nu || Math.abs(P.x - 150) < 3.2 && Math.abs(P.z + 262) < 2.4; // binnen is er geen plek voor een camera achter je
 export const buiten = () => G.S.opties.buiten && uit.g === 'oog' && !spel.film && !spel.titel && !P.voertuig && !P.zit && !P.boekOpen && !hut() && !haak.lijfFilm?.();
 export const afstand = () => P.laag === 2 ? 2.7 : P.laag ? 2.5 : P.fiets ? 4.1 : 3; // hoe ver de camera achter je hangt
