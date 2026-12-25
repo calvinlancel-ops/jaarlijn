@@ -250,7 +250,7 @@ kbd{font:700 .82em/1 Overpass,Arial,sans-serif;display:inline-grid;place-items:c
 .krant button.link{min-height:40px}
 /* de paskamer: jij staat links in beeld, de keuzes rechts (op een telefoon onderaan) */
 .paskamer #paneel{background:none;place-items:stretch end;padding:20px;touch-action:none;cursor:grab}.paskamer #hud{visibility:hidden}
-#inhoud.pas{width:min(430px,46vw);max-height:none;height:100%;cursor:auto;touch-action:pan-y}
+#inhoud.pas{opacity:.999;/* niet helemaal dekkend: anders slaat Chrome het beeld erachter soms over */width:min(430px,46vw);max-height:none;height:100%;cursor:auto;touch-action:pan-y}
 .kies{margin:0 0 14px}.kies h3{margin:0 0 7px;font-size:15px}.kies>div{display:flex;flex-wrap:wrap;gap:7px}
 .stip{width:36px;height:36px;border-radius:50%;background:var(--k);border:1px solid #0003;display:grid;place-items:center;padding:0}.stip svg{width:16px;height:16px;opacity:.6}.stip[aria-pressed=true],.keusje[aria-pressed=true]{outline:3px solid var(--rood);outline-offset:2px}
 .keusje{min-height:36px;padding:4px 12px;border-radius:7px;background:#e9e6dc;color:inherit;font-size:15px}
