@@ -15,6 +15,19 @@ export function kenner(V, KIJK) {
   V('kuifeend', { k: ['lint', .17, '131316', 12, 1.25, .11] });
   // kapmeeuw: twee witte halve maantjes strak om het oog
   wissel('kokmeeuw', ';l 1.55 .73 2 .5 .05 fff', '', { oogring: 'f4f0ec' });
+  // meeuwen en sterns: in de zon bleekte de mantel uit tot wit. Een tint donkerder, dan blijft het grijs tegen het witte lijf afsteken
+  const donker = (c, f) => [0, 2, 4].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
+  for (const id of ['kokmeeuw', 'zilvermeeuw', 'stormmeeuw', 'dwergmeeuw', 'visdief', 'noordse-stern', 'grote-stern', 'dwergstern', 'drieteenmeeuw', 'pontische-meeuw', 'geelpootmeeuw', 'noordse-stormvogel']) { const L = KIJK(id); if (!L?.b || L.b.length !== 6) continue; const f = .87, o = { b: donker(L.b, f), w: L.w?.length === 6 ? donker(L.w, f) : L.w }; if (L.fly) o.fly = L.fly.split(' ').map(c => c === L.b || c === L.w ? donker(c, f) : c).join(' '); V(id, o); }
+  // vink: een grote witte schouder en een brede tweede streep; de buik loopt naar achteren licht uit
+  wissel('vink', 'r 7 8 0 .4 eee', 'r 6.1 7 0 .24 e6cfc4;r 6.6 8 0 .4 f0eeec', { wm: 'l .11 .1 .19 .98 .34 fff;l .42 .06 .47 .92 .1 f4f0dc;f .5 .72 0 .6 c9c98a .5' });
+  // spreeuw: smalle, matte randjes in plaats van goudgele
+  V('spreeuw', { wm: 'f 0 .72 0 1 8c7a5e .45;r .72 1 0 .4 2a221c' });
+  // winterkleed: de vleugel van boven kleurt in vlucht mee met het grijze kleed
+  for (const id of ['grutto', 'rosse-grutto', 'tureluur', 'bonte-strandloper', 'steenloper', 'amerikaanse-goudplevier', 'kanoet', 'grote-kanoet', 'kleine-strandloper', 'breedbekstrandloper', 'bonapartes-strandloper', 'steltstrandloper', 'poelruiter', 'zwarte-ruiter', 'grauwe-franjepoot', 'rosse-franjepoot', 'grote-grijze-snip']) { const L = KIJK(id); if (L?.wi?.w && L.fly && !L.wi.fly) V(id, { wi: { ...L.wi, fly: [donker(L.wi.w, .92), ...L.fly.split(' ').slice(1)].join(' ') } }); }
+  // ondervleugels: niet de kleur van de buik, maar vuilwit tot lichtgrijs
+  const onder = (id, c, boven, pen) => { const L = KIJK(id), f = (L.fly ?? `${boven ?? L.w} ${c} ${pen ?? '2a2a2c'}`).split(' '); f[1] = c; V(id, { fly: f.join(' ') }); };
+  onder('grote-gele-kwikstaart', 'd6d6d0', '3a3c40'); onder('gele-kwikstaart', 'dcd8c8', '4a4630', '2e2a22'); onder('koolmees', 'dcdcc4', '6f8594', '2f3c48'); onder('pimpelmees', 'e4e4cc', '5a86b8', '3a5068'); onder('dodaars', 'd2cbbf');
+  V('wielewaal', { schr: 2 }); // de zwarte vleugel ligt bijna helemaal vrij van de gele schouderveren
   // rallen: een stompe, dikke snavel die zonder knik in de bles overgaat
   V('meerkoet', { bill: [.046, .05, 'f6f0ea'], u: '26282b' });
   // waterhoen: het staartje staat omhoog, op de flank een rij losse witte streepjes

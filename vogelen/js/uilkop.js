@@ -7,10 +7,10 @@ export const uilmaat = (L, hb) => ({ ez: .5, ey: .06, b: .68, o: .72, i: .58, u:
 // hoe ver een punt van het hart van de schotel ligt: 1 is de krans
 export const schotel = (M, y, z) => Math.hypot((z - M.ez * .98) / (z > M.ez ? M.u : M.i), (y - M.ey + .03) / (y > M.ey ? M.b : M.o));
 export function kopvlak(P, s, v, side, f = 1) {
-  const M = P.uk, h = v * Math.PI, t = zw(0, 1, v), eind = M.vl ? 2.42 + (.8 - 2.42) * t : 2.4 + (1.92 - 2.4) * t, th = eind * Math.min(s, 3.3) / 3, sn = Math.sin(th), n = 2.2;
+  const M = P.uk, h = v * Math.PI, t = zw(0, 1, v), eind = M.vl ? 2.42 + (.8 - 2.42) * t : 2.4 + (1.92 - 2.4) * t, th = eind * (s < 2 ? s : 3.3 - Math.log(1 + Math.exp((3.3 - s) * 5)) / 5) / 3, /* zacht begrensd, anders loopt er een vouw dwars over de nek */ sn = Math.sin(th), n = 2.2;
   let x = Math.cos(h) * sn, y = Math.cos(th), z = Math.sin(h) * sn; const l = (Math.abs(x) ** n + Math.abs(y) ** n + Math.abs(z) ** n) ** (1 / n) || 1; x /= l; y /= l; z /= l;
   y *= y > 0 ? .98 - M.plat * (1 - z * z) * .6 : .96; x *= x > 0 ? .9 : .98; z *= M.hb * .98; if (M.vl && x < 0) x *= .9;
-  if (v < .62) { const q = schotel(M, y, z), w = (1 - zw(.86, 1.3, q)) * (1 - zw(.5, .62, v)); if (w > 0) { const dy = y - M.ey, ho = .93 - .1 * z - .33 * z * z - .24 * Math.max(0, dy) ** 2 - .1 * Math.max(0, -dy) ** 2 - M.diep * (1 - Math.min(1, q) ** 2) * zw(.02, .3, z) + .05 * Math.exp(-((z / .15) ** 2)) * zw(-.75, -.2, dy) * (1 - zw(.2, .6, dy)); x += (ho - x) * w; }
+  if (v < .62) { const q = schotel(M, y, z), w = (1 - zw(.86, 1.3, q)) * (1 - zw(.5, .62, v)); if (w > 0) { const dy = y - M.ey, ho = .93 + (M.vl ? .05 : 0) - .1 * z - (M.vl ? .4 : .33) * z * z - (M.vl ? .5 : .24) * Math.max(0, dy) ** 2 - (M.vl ? .2 : .1) * Math.max(0, -dy) ** 2 - M.diep * (1 - Math.min(1, q) ** 2) * zw(.02, .3, z) + .05 * Math.exp(-((z / .15) ** 2)) * zw(-.75, -.2, dy) * (1 - zw(.2, .6, dy)); x += (ho - x) * w; }
     const kr = Math.exp(-(((q - 1.04) / .13) ** 2)) * M.ruim * (1 - zw(.42, .56, v)); x += kr * .5; z += kr * zw(.1, .6, z); y += kr * (y > M.ey ? .6 : -.6) * (1 - zw(.7, 1.1, z)); }
   return [M.x + x * M.hr * f, M.y + y * M.hr * f, z * M.hr * f * side];
 }
