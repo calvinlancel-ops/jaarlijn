@@ -14,6 +14,7 @@ function damp() {
   doek.style.filter = G.dag < .8 ? `brightness(${(.16 + .84 * G.dag).toFixed(2)})` : ''; return doek; }
 // doel: { x, z } waar je heen gaat. wissel() zet je echt neer, terwijl de wolk voor het beeld hangt. e is het naambord, klaar() komt als je er staat
 export function vlieg(doel, e, wissel, klaar) {
+  G.vooruitNaar(doel.x, doel.z);
   const x0 = P.x, z0 = P.z, dx = doel.x - x0, dz = doel.z - z0, D = Math.hypot(dx, dz) || 1, top = cl(D * .5, 230, 900), mid = Math.min(150, top * .4), rx = dx / D, rz = dz / D, vlak = Math.min(D * .5, top * .95), g0 = Math.max(0, grond(x0, z0)), scheef = G.cam.aspect < 1 ? 1.25 : 1;
   const L = [ // [duur, beeld(u), geluid]
     [.5, u => zet(x0, g0 + mix(17, 23, sm(u)), z0, NEER, 0, 56), 1], [.5, u => zet(x0, g0 + mix(mid, mid * 1.16, sm(u)), z0, NEER, 0, 50), 1],

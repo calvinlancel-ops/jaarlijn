@@ -47,10 +47,10 @@ const eigen = (sp, L, wat, velden) => { const t = wat[sp.id]; if (!t) return nul
 
 // k: { sp, L, ar } · W en R: de pennen van vleugel en staart (zie slagpennen.js) · ruw: het vel zonder veren erin · fijn: 1 = van dichtbij, anders half zo scherp
 export const boekVleugel = (sp, L) => eigen(sp, L, VLEUGEL, ['fly', 'fm', 'fu', 'w']), inBoek = (sp, L) => !!boekVleugel(sp, L);
-export function vel(sp, L, ar, W, R, ruw, fijn = 1) {
+export function* vel(sp, L, ar, W, R, ruw, fijn = 1) {
   const B = fijn ? 16 : 8, H = fijn ? 128 : 48, n = W.length + R.length, c = document.createElement('canvas'); c.width = n * B; c.height = H * 2; const x = c.getContext('2d'), I = x.createImageData(c.width, c.height), D = I.data, NU = 14, tw = eigen(sp, L, VLEUGEL, ['fly', 'fm', 'fu', 'w']), ts = eigen(sp, L, STAART, ['t', 'tm', 'tt', 'to', 'tb']);
   const [fb, fo, fp] = (L.fly ?? `${L.w ?? L.b} ${L.u} 3a3632`).split(' ').map(kl6), dek = !tw && lichtBanden(L, ar, fo, fp), roof = ar.broek && !ar.uil, zoom = L.penr === null ? 0 : .5;
-  for (let s = 0; s < n; s++) { const st = s >= W.length, P = st ? R[s - W.length] : W[s], M = (st ? ts : tw)?.filter(m => (st || m.s === P.s) && P.nr >= m.a && P.nr <= m.b) ?? [], eigenG = M.length > 0, grijs = M.some(m => m.on === 1) ? 0 : 1; /* geen eigen onderkant in het boek: dan is die doffer en grijzer */
+  let t9 = performance.now(); for (let s = 0; s < n; s++) { if (performance.now() - t9 > 2.5) { yield; t9 = performance.now(); } const st = s >= W.length, P = st ? R[s - W.length] : W[s], M = (st ? ts : tw)?.filter(m => (st || m.s === P.s) && P.nr >= m.a && P.nr <= m.b) ?? [], eigenG = M.length > 0, grijs = M.some(m => m.on === 1) ? 0 : 1; /* geen eigen onderkant in het boek: dan is die doffer en grijzer */
     for (const on of [0, 1]) { const bron = st ? ruw.staart : on ? ruw.onder : ruw.boven, G = new Float32Array((NU + 1) * 9), Mo = M.filter(m => m.on < 0 || m.on === on), Bd = st || eigenG || !dek ? [] : dek[on].filter(b => P.s === 'P' || P.s === 'S');
       for (let i = 0; i <= NU; i++) for (let j = 0; j < 3; j++) { const [a, b] = P.plek(i / NU, j - 1), X = cl(a * bron.w | 0, 0, bron.w - 1), Y = cl((st ? b : b) * bron.h | 0, 0, bron.h - 1); let r = 0, g = 0, l = 0; for (const e of [-1, 0, 1]) { const o = (cl(Y + e, 0, bron.h - 1) * bron.w + X) * 3; r += bron.o[o]; g += bron.o[o + 1]; l += bron.o[o + 2]; } G[(i * 3 + j) * 3] = r / 3; G[(i * 3 + j) * 3 + 1] = g / 3; G[(i * 3 + j) * 3 + 2] = l / 3; }
       const zaad = s * 31 + on * 7, jit = Array.from({ length: 20 }, (_, i) => (hsh(zaad, i) - .5));

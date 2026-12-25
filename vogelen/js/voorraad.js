@@ -1,0 +1,32 @@
+// Vogels op voorraad: het lijf van een soort (vel, veren, geraamte) wordt in stapjes van een paar milliseconden gemaakt, tussen twee beelden door, zodat er nooit iets hapert.
+// Een vogel van wie het lijf nog niet klaar is krijgt zolang een onzichtbare plaatsvervanger: hij doet al mee, maar je ziet hem pas als hij helemaal af is.
+// Wie op weg is naar een andere plek krijgt de soorten van die plek alvast klaargezet. Van soorten die weg zijn blijven er een paar bewaard, de rest wordt opgeruimd.
+import { BirdMesh, birdKit, bouwBegin, bouwStap, klaarKit, kitVan, kitSleutel, dropKit, bergKit, overKit } from './birdmodel.js';
+const wacht = [], straks = [], over = []; let T = null, schok = 0, dT = 0, reisT = 0; const LEVEN = 75; // seconden dat een ongebruikte soort bewaard blijft
+export const test = { wacht, straks, over, langste: 0 };
+export function start(ctx) { T = ctx; overKit.f = k => { bergKit(k); over.push([k, T.nu()]); ruim(); }; }
+const ruim = () => { const max = (T.TOUCH ? 3 : 7) + (reisT > 0 ? 6 : 0), nu = T.nu(); for (let i = over.length; i--;) { const [k, t] = over[i]; if (k.n > 0 || k.weg) over.splice(i, 1); else if (nu - t > LEVEN || nu < t) { over.splice(i, 1); dropKit(k); } } while (over.length > max) dropKit(over.shift()[0]); };
+export const opReis = () => { reisT = 6; }; // onderweg door de lucht mag er meer tegelijk: het nieuwe land komt er al aan
+export const gereed = (sp, kleed = '') => klaarKit(sp, kleed);
+export function vraag(sp, kleed = '') { const key = kitSleutel(sp, kleed); if (kitVan(key)) return true; if (!straks.includes(key)) { bouwBegin(sp, kleed); straks.push(key); if (straks.length > (reisT > 0 ? 12 : 6) && !wacht.some(w => w.key === straks[0])) straks.shift(); } return false; }
+// ───── het lijf van een nieuwe vogel ─────
+const stand = sp => { let b = null; for (const v of T.vogels) { const k = v.m?.kit; if (!k || k.weg || v.m.leeg) continue; if (k.sp.arch === sp.arch) return k; b ??= k; } for (const [k] of over) if (!k.weg) { if (k.sp.arch === sp.arch) return k; b ??= k; } return b; };
+const nooit = { get: () => false, set() { }, configurable: true };
+export function lijf(v, sp, kleed) { // geeft een BirdMesh, of een onzichtbare plaatsvervanger zolang het echte lijf er nog niet is
+  const k = klaarKit(sp, kleed) || !T ? null : stand(sp); if (!k) return new BirdMesh(sp, kleed); const m = new BirdMesh(k.sp, k.kleed); Object.defineProperty(m, 'visible', nooit); m.leeg = 1; const key = bouwBegin(sp, kleed); wacht.push({ v, m, sp, kleed, key }); return m;
+}
+const MEE = ['draai', 'draaiDoel', 'op', 'opDoel', 'slaap', 'slaapDoel', 'slaapkant', 'nek', 'nekDoel', 'scheef', 'scheefDoel', 'eenpoot', 'achterpoot', 'om', 'keel', 'stwip', 'vlwip', 'buk'];
+function wissel(w) { const { v, m: o } = w; if (v.m !== o || v.heen) return; const m = new BirdMesh(w.sp, w.kleed); if (T.heet()) m.heet(true); m.om = o.om; m.houding(o.h); if (o.kring) { m.dobber(); m.kring.visible = o.kring.visible; } for (const q of MEE) if (o[q] !== undefined) m[q] = o[q]; m.scale.copy(o.scale); m.lijf.rotation.copy(o.lijf.rotation); for (const c of [...o.children]) if (c.userData.mee) m.add(c); v.m = m; o.weg(); T.scene.add(m); v.duw(); }
+const oudeWacht = () => { for (let i = wacht.length; i--;) { const w = wacht[i]; if (w.v.m !== w.m || w.v.heen) wacht.splice(i, 1); else if (kitVan(w.key)) { wacht.splice(i, 1); wissel(w); return 1; } } return 0; }; // één tegelijk: zijn vel moet ook nog naar de videokaart
+function werk() { // één stapje; geeft onwaar als er niets te doen is
+  let key = null, b = 1e9; for (const w of wacht) { const p = w.v.pos ?? w.v.plek?.pos, d = p ? Math.hypot(p.x - T.P.x, p.z - T.P.z) : 0; if (d < b) { b = d; key = w.key; } } key ??= straks[0]; if (!key) return false;
+  const t = performance.now(); if (bouwStap(key)) { const i = straks.indexOf(key), k = kitVan(key); if (i >= 0) straks.splice(i, 1); if (k) { T.ren.initTexture(k.tex); if (!k.n) { over.push([k, T.nu()]); ruim(); } } schok = 1; } test.langste = Math.max(test.langste, performance.now() - t); return true;
+}
+let vrij = 0; const inVrij = d => { vrij = 0; while (d.timeRemaining() > 4 && !schok && werk()); }; // heeft de browser nog tijd over in dit beeld, dan gaat het vanzelf sneller
+export function stap(dt) {
+  if (!T) return; reisT -= dt; if ((dT -= dt) < 0) { dT = 1; ruim(); } schok = 0; if (oudeWacht()) return; if (!wacht.length && !straks.length) return;
+  const t = performance.now(), ms = (reisT > 0 ? 10 : wacht.length > 2 ? 7 : wacht.length ? 5 : 3) * (T.TOUCH ? .7 : 1); do if (!werk()) return; while (!schok && performance.now() - t < ms); if (!vrij && globalThis.requestIdleCallback) vrij = requestIdleCallback(inVrij, { timeout: 200 });
+}
+// bij een sprong naar een andere plek: maak de dichtstbijzijnde alvast af, zolang het mag duren. De rest volgt terwijl het beeld opengaat
+export function meteen(ms = 450) { const t = performance.now(); while (wacht.length && performance.now() - t < ms) { werk(); while (oudeWacht()); } }
+export const alles = () => meteen(1e9);
