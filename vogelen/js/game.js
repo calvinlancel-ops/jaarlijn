@@ -279,7 +279,7 @@ class Vogel {
       if (a === 'aalscholver' && ['paal', 'rots', 'dak'].includes(p) || a === 'aalscholver' && this.vast) { if (this.droog === undefined) this.droog = Math.random() < .55 ? rnd(12, 60) : -rnd(10, 40); this.droog -= Math.sign(this.droog) * dt; if (Math.abs(this.droog) < .1) this.droog = this.droog > 0 ? -rnd(15, 50) : rnd(15, 60); this.openDoel = this.droog > 0 ? 1 : 0; }
     }
   }
-  bodem(x = this.pos.x, z = this.pos.z) { return Math.max(vloer(x, z), peil(x, z) - Math.min(.1, this.m.kit.been * this.m.kit.schaal * .55)); } // waden tot halverwege de poten, nooit dieper
+  bodem(x = this.pos.x, z = this.pos.z) { return Math.max(this.plek?.onder ? grond(x, z) : vloer(x, z), peil(x, z) - Math.min(.1, this.m.kit.been * this.m.kit.schaal * .55)); } // waden tot halverwege de poten, nooit dieper
   scharrelen(dt, p) { // ieder zoekt zijn eten op zijn eigen manier
     if (p === 'vloedlijn' && this.sp.id === 'drieteenstrandloper') branding.renner(this, dt); // rennen met de golf mee, ervoor uit en er weer achteraan
     const s = this.sp, m = this.m, g = ETEN[s.arch] ?? ETEN[s.fam] ?? (s.cm < 24 ? ETEN.hup : ETEN.loop), hip = s.cm < 24 && !s.rent && !['kwik', 'pieper', 'strandl', 'steltl'].includes(s.fam) && !['plevier', 'strand', 'ruiter'].includes(s.arch);
