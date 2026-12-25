@@ -7,7 +7,7 @@ import { Aankleding } from './aankleding.js';
 import * as pad from './pad.js';
 import * as flora from './flora.js';
 import * as land from './land.js';
-import * as V from './gewest.js';
+import * as V from './nieuwegrond.js';
 import { KERN, buiten, wijdZone, wijdHoogte, WEGEN4, HOEVEN2, BRUG, GEHUCHT, kaalZand, FORT, KOOI } from './wijd.js';
 import { oordZone, oordHoogte, holte, PLANK, bolVak, moerasD, VERGETEN, GEHEIM, STEEN, BOOTHUIS, BRON } from './oord.js';
 import { bouwMolen, bouwOorden, oordBomen, bolBloei, zetDek, molen } from './oorden.js';
@@ -525,7 +525,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); huisFijn(this, g, fijn, k, w, d, h); fijn
     for (const a of [-1, 1]) { this.doos(h, .12, .16, k0 - 2, a * .9, HUT.y - .13, k0 / 2 + 1, don); for (let q = 3; q <= k0 + .1; q += 2.9) this.doos(h, .11, 3.2, .11, a * 1.08, .65, q, don); const st = a > 0 ? [[2.4, k0]] : [[2.4, 5.9], [5.9, 8.8], [8.8, k0]]; /* links is een stuk dat opengaat als de steiger er ligt */ for (const [q0, q1] of st) { const los = a < 0 && q0 === 5.9; if (!los) for (const y of [.5, 1]) this.doos(h, .06, .09, q1 - q0, a * 1.06, HUT.y + y, (q0 + q1) / 2, hout); this.rail(HUT.x + a * 1.1, HUT.z + (q0 + q1) / 2, .05, (q1 - q0) / 2, .6, 2.4); if (los) this.hutHek = this.dicht.at(-1); } } this.g.add(h);
     this.stad(); this.havens();
     // bruggen
-    for (const b of BRUGGEN) { const q = new THREE.Group(), z = rivierZ(b); q.position.set(b, 0, z); this.doos(q, 8, .4, 94, 0, 2.24, 0, 0x77787a); for (const a of [-3.9, 3.9]) this.doos(q, .12, .1, 94, a, 3.4, 0, 0xf0f0ea); for (let w = -45; w <= 45; w += 6) for (const a of [-3.9, 3.9]) this.doos(q, .12, 1.1, .12, a, 2.9, w, 0xf0f0ea); for (const w of [-14, 14]) this.doos(q, 6.6, 5, 1.2, 0, 0, w, 0x8a8478); for (const a of [-3.9, 3.9]) this.rail(b + a, z, .1, 47, 2, 3.6); this.g.add(q); }
+    for (const b of BRUGGEN) if (!V.KLAP.includes(b)) { const q = new THREE.Group(), z = rivierZ(b); q.position.set(b, 0, z); this.doos(q, 8, .4, 94, 0, 2.24, 0, 0x77787a); for (const a of [-3.9, 3.9]) this.doos(q, .12, .1, 94, a, 3.4, 0, 0xf0f0ea); for (let w = -45; w <= 45; w += 6) for (const a of [-3.9, 3.9]) this.doos(q, .12, 1.1, .12, a, 2.9, w, 0xf0f0ea); for (const w of [-14, 14]) this.doos(q, 6.6, 5, 1.2, 0, 0, w, 0x8a8478); for (const a of [-3.9, 3.9]) this.rail(b + a, z, .1, 47, 2, 3.6); this.g.add(q); }
     // wegwijzers bij de kijkplekken
     for (const p of PLEKKEN) { if (p.id === 'hut' || p.id === 'meer') continue; const wh = p.id === 'wad' ? -2.3 : 2.3, x = p.x + Math.sin(p.kijk + wh) * 7, z = p.z + Math.cos(p.kijk + wh) * 7, g = new THREE.Group(); g.position.set(x, grond(x, z), z); g.rotation.y = Math.atan2(p.x - x, p.z - z); this.doos(g, .1, 1.7, .1, 0, .85, 0, 0xf4f2ec); const t = tex(512, 96, c => { c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, 512, 96); c.fillStyle = '#c4142c'; c.font = '700 46px Overpass, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.naam, 256, 52, 480); }, false); const b = new THREE.Mesh(new THREE.PlaneGeometry(2.1, .4), new THREE.MeshLambertMaterial({ map: t })), b2 = b.clone(); b.position.set(0, 1.6, .07); b2.position.set(0, 1.6, -.07); b2.rotation.y = Math.PI; g.add(b, b2); this.g.add(g); }
   }

@@ -3,7 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { waterU } from './water.js';
 import { getij } from './getij.js';
-import * as V from './gewest.js';
+import * as V from './nieuwegrond.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, HELL = .062, REST = .2, KW = .1066, NG = 5, TD = 7.2;
 export const golf = { t: 0, T: 6.4, h: .6, aan: 0 }; // t telt golven, T is de tijd ertussen, h de hoogte buiten de branding
 // ───── de sommen: vertraging, hoogte en oploop van golf k op plek a langs de kust ─────
