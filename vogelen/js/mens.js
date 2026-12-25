@@ -26,7 +26,13 @@ const VERF = `float dl = vX.x; bool onder = dl < .5 && vP.y > uGez.z - .64 && vA
       #ifdef EFFEN
         true ||
       #endif
-        uSt > .5 || max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)) < .06)) diffuseColor.rgb = uTint.rgb * min(1.6, lum / uTint.a); if (br && uBro.a > 0.) diffuseColor.rgb = uBro.rgb * min(1.8, lum / uBro.a);
+        uSt > .5 || max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)) < .06)) diffuseColor.rgb = uTint.rgb *
+      #ifdef EFFEN
+        pow(min(1.6, lum / uTint.a), .4);
+      #else
+        min(1.6, lum / uTint.a);
+      #endif
+      if (br && uBro.a > 0.) diffuseColor.rgb = uBro.rgb * min(1.8, lum / uBro.a);
  if (haar && uHr.a > 0.) diffuseColor.rgb = mix(diffuseColor.rgb, uHr.rgb * min(2.2, .35 + lum * uHr.a), .85); else if (huid) { diffuseColor.rgb = mix(vec3(lum), diffuseColor.rgb, .84) * uHd; if (vP.y > uGez.z - .01) { vec2 g = vec2(abs(vP.x), vP.y - uGez.x); float voor = smoothstep(.02, .07, vP.z), wang = exp(-dot((g - vec2(.044, -.05)) * vec2(1., 1.3), (g - vec2(.044, -.05)) * vec2(1., 1.3)) / .0005), neus = exp(-dot(g - vec2(0., -.045), g - vec2(0., -.045)) / .00022), lip = exp(-pow(abs(vP.x) / .025, 4.) - pow((vP.y - uGez.y + .003) / .0085, 4.)) * voor, oor = smoothstep(.066, .076, g.x);
     diffuseColor.rgb *= mix(vec3(1.), vec3(1.05, .9, .88), min(1., (wang * .7 + neus * .4 + oor * .4) * voor + oor * .3)); diffuseColor.rgb *= mix(vec3(1.), vec3(1.02, .78, .78), lip * .55); float kas = exp(-dot((g - vec2(uGez.w, .004)) * vec2(1., 1.5), (g - vec2(uGez.w, .004)) * vec2(1., 1.5)) / .00026); diffuseColor.rgb *= 1. - kas * .2 * voor;
     float kaak = smoothstep(-.052, -.072, g.y) * smoothstep(uGez.z - .012, uGez.z + .008, vP.y) * (1. - exp(-pow(abs(vP.x) / .024, 4.) - pow((vP.y - uGez.y + .002) / .009, 4.))) * smoothstep(-.02, .03, vP.z); diffuseColor.rgb *= mix(vec3(1.), vec3(.62, .64, .68), kaak * uBaard); } }
