@@ -109,3 +109,5 @@ Nog zwak na ronde zeven:
 - Basismodel van een vogelsoort wordt in één keer gebouwd (gemiddeld 0,2 s zonder videokaart), kan een korte hapering geven
 - Kroos ziet er van heel dichtbij uit als platte vlekjes
 - Gezichten (25-12): losse haren, wenkbrauwen, wimpers en baard per hoofd uit media/mens/h*.json, scherpe huid uit g*.webp, alleen op de laptop en binnen 5 meter; kost 72 MB als alle acht hoofden geladen zijn
+
+**Achtste formulier:** gemaakt op 25-12, 50 ideeën, nog niet beantwoord.
