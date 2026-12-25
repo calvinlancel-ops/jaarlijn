@@ -40,11 +40,17 @@ export function meeuwjong(V, kijk) {
   maten('dwergmeeuw', { j: { m: 'r 0 5 0 1 fff;r 7 8 0 1 fff;e 2.5 .56 .28 .16 2e2c2c;r 1 2.8 .84 1 4a4640', wm: 'l .04 .8 .66 .5 .17 2a2624;r .7 1 0 .4 1e1c1c', fly: 'b4bec6 fff 1e1c1c', fm: 'l 0 .5 .62 .78 .16 2a2624;r .62 1 .5 1 1e1c1c', fu: null, vp: W('1e1c1c'), stp: 'fff * 0-1;1e1c1c * .8-.97', tm: 'r .8 .97 0 1 1e1c1c', bill: '1a1614', leg: [undefined, 'c08a80'] } });
 }
 // Welk kleed heeft een meeuw die nu opduikt? In de nazomer lopen er de meeste jongen; oudere jongen zijn er het hele jaar
-export function meeuwkleed(sp, m, vogels = []) {
+export function meeuwkleed(sp, m, vogels = [], max = 3) {
   const L = sp.look; if (sp.fam !== 'meeuw' || !L.j) return null; let r = Math.random(), uit = null; const laat = m >= 7 || m <= 2, lente = m >= 3 && m <= 6;
   const lijst = L.j3 ? [['j', laat ? .24 : .13], ['j2', .14], ['j3', .11]] : sp.id === 'kokmeeuw' ? [[lente ? 'j2' : 'j', lente ? .2 : .27]] : [['j', m >= 8 || m <= 4 ? .24 : .1], ['j2', L.j2 ? .13 : 0]];
   for (const [k, w] of lijst) if ((r -= w) < 0) { uit = k; break; }
-  if (uit) { const er = new Set(); for (const v of vogels) if (isJong(v.kleed) && v.sp.fam === 'meeuw') er.add(v.sp.id + v.kleed); if (er.size > 6 && !er.has(sp.id + uit)) return ['j', 'j2', 'j3'].find(k => er.has(sp.id + k)) ?? null; } // niet meer dan een stuk of zeven verschillende jonge kleden tegelijk in het geheugen
+  if (uit) { const er = new Set(); for (const v of vogels) if (isJong(v.kleed) && v.sp.fam === 'meeuw') er.add(v.sp.id + v.kleed); if (er.size >= max && !er.has(sp.id + uit)) return ['j', 'j2', 'j3'].find(k => er.has(sp.id + k)) ?? null; } // elk kleed kost ruim vijf megabyte: niet meer dan een paar jonge kleden tegelijk
   return uit;
+}
+// wat je aan zo'n jonge meeuw ziet, voor het notitieboek
+export function jongNoten(sp, k) {
+  if (sp.fam !== 'meeuw' || !isJong(k) || !sp.look[k]?.vp) return null; const rug = { 'kleine-mantelmeeuw': 'Donkergrijze', 'grote-mantelmeeuw': 'Zwarte' }[sp.id] ?? 'Grijze', groot = !!sp.look.j3;
+  if (groot) return k === 'j' ? ['Rug en vleugels bruin geschubd', 'Donkere snavel', 'Zwarte band op de staart'] : k === 'j2' ? [`${rug} rug, vleugels nog bruin`, 'Bleke snavel met zwarte punt'] : [`${rug} vleugels met weinig wit in de punt`, 'Zwart bandje om de snavel'];
+  return { stormmeeuw: { j: ['Grijze rug, vleugels nog bruin', 'Bleke snavel met zwarte punt'], j2: ['Grijze vleugels met weinig wit in de punt', 'Groenige snavel'] }, kokmeeuw: { j: ['Bruine baan over de vleugel', 'Donkere vlek achter het oog', 'Oranje snavel met zwarte punt'], j2: ['Bruine kap met witte vlekjes', 'Bruine baan over de vleugel'] }, zwartkopmeeuw: { j: ['Donkere vlek achter het oog', 'Bruin en grijs in de vleugel'], j2: ['Zwarte puntjes in witte vleugels'] } }[sp.id]?.[k] ?? ['Zwarte zigzag over de vleugels', 'Donkere vlek achter het oog'];
 }
 export const isJong = k => /^j\d?$/.test(k ?? '');

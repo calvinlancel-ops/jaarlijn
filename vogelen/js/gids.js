@@ -4,7 +4,7 @@ import * as G from './game.js';
 import { plaatje } from './birdmodel.js';
 import { GEBIED } from './world.js';
 import { PUNTEN, ZELDZAAM } from './species.js';
-import { isJong } from './meeuwjong.js';
+import { isJong, jongNoten } from './meeuwjong.js';
 const { SPECIES, BY_ID, uit, P } = G;
 
 export const GROEPEN = [
@@ -30,7 +30,8 @@ const GELUID = /roep|zang|lied|geroep|ratel|tsjilp|naaimachine|'/i;
 const snavel = s => { const b = s.look.bill ?? [.06, .03], v = b[4], f = s.fam; if (f === 'roof' || f === 'uil' || v === 'haak') return 'Korte haaksnavel'; if (v === 'plat') return 'Platte, brede snavel'; if (f === 'zwaan' || f === 'gans' || f === 'eend') return b[0] > .1 ? 'Lange, brede snavel' : 'Brede snavel'; if (v === 'lepel') return 'Snavel als een lepel'; const l = b[0], k = (b[3] ?? 0); const krom = k < -.12 ? ', omlaag gebogen' : k > .12 ? ', omhoog gebogen' : ''; return (l > .2 ? 'Heel lange snavel' : l > .13 ? 'Lange snavel' : b[1] / l > .6 ? 'Korte, dikke snavel' : l > .075 ? 'Spitse snavel' : 'Kort, fijn snaveltje') + krom; };
 export function noten(v) { // alle kenmerken die je aan deze ene vogel kunt zien, in de volgorde waarin ze opvallen
   if (v.noten) return v.noten; const s = v.sp, naam = s.naam.toLowerCase(), l = [[MATEN.find(m => s.cm <= m[0])[1]], [v.st !== 'zit' ? WAAR.lucht : WAAR[v.plek.soort] ?? WAAR.grond]], jong = isJong(v.kleed), anders = v.kleed === 'v' || jong;
-  for (const o of s.d.opv) { const t = o.toLowerCase(), man = /\(man|man met|\(adult/.test(t); if (t.includes(naam)) continue; if (/\(winter/.test(t) && v.kleed !== 'wi' || /\((zomer|voorjaar|broed)/.test(t) && (v.kleed === 'wi' || anders) || man && anders || /\(vrouw/.test(t) && v.kleed !== 'v' || /\(jong/.test(t) && !jong) continue; if (GELUID.test(o)) { l.push([o.replace(/\s*\(.*\)/, ''), 'geluid']); continue; } if (anders && s.look[v.kleed]?.b && /zwart|wit|rood|oranje|geel|blauw|groen|roest|roze|kap|kop/.test(t)) continue; l.push([o.replace(/\s*\((man|zomer|winter|voorjaar|adult|vrouw|jong).*?\)/, '')]); }
+  const jm = jongNoten(s, v.kleed); if (jm) l.push(...jm.map(q => [q])); // een jonge meeuw lijkt niet op de plaat in het boek
+  for (const o of s.d.opv) { const t = o.toLowerCase(), man = /\(man|man met|\(adult/.test(t); if (t.includes(naam) || jm && !GELUID.test(o)) continue; if (/\(winter/.test(t) && v.kleed !== 'wi' || /\((zomer|voorjaar|broed)/.test(t) && (v.kleed === 'wi' || anders) || man && anders || /\(vrouw/.test(t) && v.kleed !== 'v' || /\(jong/.test(t) && !jong) continue; if (GELUID.test(o)) { l.push([o.replace(/\s*\(.*\)/, ''), 'geluid']); continue; } if (anders && s.look[v.kleed]?.b && /zwart|wit|rood|oranje|geel|blauw|groen|roest|roze|kap|kop/.test(t)) continue; l.push([o.replace(/\s*\((man|zomer|winter|voorjaar|adult|vrouw|jong).*?\)/, '')]); }
   if (anders) l.push([v.kleed === 'r' ? (s.fam === 'eend' ? 'Bruin als een vrouwtje, maar met de snavel van een man: in de rui' : 'Gaten in vleugels en staart: deze vogel ruit') : v.kleed === 'v' ? 'Onopvallend kleed, misschien een vrouwtje' : v.kleed === 'j2' ? 'Half bruin, half grijs: een vogel in zijn tweede jaar' : v.kleed === 'j3' ? 'Bijna volwassen, met nog wat bruin en zwart' : 'Rommelig kleed, vast een jonge vogel']); l.splice(2, 0, [snavel(s)]);
   return v.noten = l.slice(0, 7);
 }
