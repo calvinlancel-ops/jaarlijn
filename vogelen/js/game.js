@@ -20,7 +20,7 @@ import { fijnU } from './fijn.js';
 import { krimp, krimpStap, luiStap } from './krimp.js';
 import { ruimFijn } from './huizen.js';
 import * as omvliegen from './omvliegen.js';
-import * as lichaam from './lichaam.js';
+import * as lichaam from './lichaam.js'; import * as gebaren from './gebaren.js';
 import { maakNabewerk, SFEER, TRAP, kan as kanNa } from './nabewerk.js';
 import { laadMensen, oog, weerZet } from './mens.js';
 import * as Zacht from './zacht.js';
@@ -288,11 +288,11 @@ class Vogel {
     if (g[6] === 'zeef' && (loopt || this.pikt > 0)) { m.pik(.9); m.draaiDoel = Math.sin(this.t * 4.2) * .75; this.pikt -= dt; } // kluut en lepelaar maaien met de snavel
     else if (g[6] === 'loert') { if (this.pikt > 0) { this.pikt -= dt; const u = 1 - this.pikt / this.piktT; m.pik(u < .75 ? ss(0, .4, u) * .35 : u < .82 ? 1 : ss(1, .84, u)); m.steek = u > .74 && u < .9 ? 1 : 0; if (this.pikt <= 0) gedrag.gewoonte.gepikt(this); } else m.pik(0); } // reiger: loeren en toeslaan
     else if (this.pikt > 0 && (!loopt || g[6] === 'naai')) { this.pikt -= dt; m.pik(ss(-.35, .6, Math.sin(this.t * g[4]))); } else m.pik(0);
-    if (['kwik'].includes(s.fam) || s.id === 'oeverloper') m.lijf.rotation.z = Math.sin(this.t * 13) * .06 * (loopt ? .5 : 1);
+    if (['kwik'].includes(s.fam) || s.id === 'oeverloper') m.lijf.rotation.z = Math.sin(this.t * 13) * (s.id === 'oeverloper' ? .13 : .06) * (loopt ? .5 : 1);
   }
   gedrag(dt) { // poetsen, zingen, grondelen, strekken, wippen
     const m = this.m, s = this.sp, rustig = !this.naar && !(this.pikt > 0) && !this.duik && !(this.gr0 > 0) && !(this.openT > 0) && !this.onrust && !(this.dut > 0) && !this.eet;
-    if (this.poets > 0) { this.poets -= dt; const k = Math.min(1, this.poets * 2, (this.poetsT - this.poets) * 2); m.draaiDoel = this.poetsK * 1.25 * k; m.pik(k * (.32 + .1 * Math.sin(this.t * 14))); if (this.poets <= 0) { m.pik(0); m.draaiDoel = 0; } } else if (rustig && this.afst < 90 && Math.random() < dt * .035) { this.poets = this.poetsT = rnd(3, 7); this.poetsK = Math.random() < .5 ? 1 : -1; }
+    if (this.poets > 0) { this.poets -= dt; const k = Math.min(1, this.poets * 2, (this.poetsT - this.poets) * 2); gebaren.poets(this, dt, k); if (this.poets <= 0) { m.pik(0); m.draaiDoel = 0; gebaren.gepoetst(this); } } else if (rustig && this.afst < 90 && Math.random() < dt * .035) { this.poets = this.poetsT = rnd(4, 11); this.poetsK = Math.random() < .5 ? 1 : -1; }
     if (tijd < (this.zingtTot ?? -1) && !(this.poets > 0)) { m.steek = .15; const zg = this.zingtZang, kr = geluid.kracht(this) ?? (zg ? Math.abs(Math.sin(this.t * 13)) * (.6 + .4 * Math.sin(this.t * 31)) : .5 + .5 * Math.sin(this.t * 22)); this.kr = (this.kr ?? 0) + (kr - (this.kr ?? 0)) * Math.min(1, dt * (kr > (this.kr ?? 0) ? 38 : 20)); m.bek = .12 + .95 * this.kr; m.keel = (zg ? .45 : .2) + .75 * this.kr; m.opDoel = zg ? .3 + .16 * this.kr : .08; m.lijf.rotation.z += (zg ? .1 : .03) + .03 * this.kr; m.stwip = -(zg ? .22 : .08) * this.kr * (s.cm < 30 ? 1 : .5); m.vlwip = zg && s.cm < 26 ? .5 * this.kr : 0; m.draaiDoel = 0; this.zong_ = 1; } else if (this.zong_) { this.zong_ = 0; m.keel = m.stwip = m.vlwip = this.kr = 0; }
     if (this.gr0 > 0) { this.gr0 -= dt; const k = Math.min(1, this.gr0 * 1.6, (this.grT - this.gr0) * 1.6); if (s.arch === 'eend' && s.cm < 65) { this.pitch = -1.3 * k + Math.sin(this.t * 7) * .05 * k; m.lijf.position.y = -.05 * k * m.kit.schaal; } else m.pik(k); if (this.gr0 <= 0) { this.pitch = 0; m.lijf.position.y = 0; m.pik(0); } } else if (GRONDEL.has(s.arch) && !s.duik && this.plek.soort === 'water' && !(this.dut > 0) && !this.eet && Math.random() < dt * .05) { this.gr0 = this.grT = rnd(3, 6); this.naar = null; this.poets = 0; }
     if (['tapuit', 'roodb', 'winterk'].includes(s.arch) && this.t % 3.1 < .35) m.lijf.rotation.z += Math.sin(this.t * 26) * .06; if (s.fam === 'ral' && this.t % 1.7 < .25) m.lijf.rotation.z += Math.sin(this.t * 24) * .035;

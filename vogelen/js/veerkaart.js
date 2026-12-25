@@ -3,6 +3,8 @@
 // van het verenkleed op zijn eigen plek over. Lichte randen en donkere veercentra volgen de veer zelf. Alleen gemaakt voor een vogel die groot in beeld komt.
 import * as THREE from '../vendor/three.module.min.js';
 import { nekwegen } from './skelet.js'; import { schotel, uiloog, plekop } from './uilkop.js';
+export const buikschaduw = (s, ny) => 1 - .4 * glijd(.1, .95, -ny) * glijd(3.2, 4.8, s); // wie op de grond staat, heeft zijn buik in de eigen schaduw
+function glijd(a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), zw = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const TW = 1024, TH = 512, LIJF = [0, 0, 640, 320], VL = [640, 0, 384, 192], N = 96, M = 36; // zelfde maten als het vel en het lijf in birdmodel.js
 const uvR = ([x, y, w, h], u, v) => [(x + 1 + cl(u) * (w - 2)) / TW, 1 - (y + 5 + (1 - cl(v)) * (h - 10)) / TH];
@@ -10,7 +12,7 @@ const hsh = (a, b) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 6
 const kl6 = c => { c = c.length === 3 ? c.replace(/./g, '$&$&') : c; return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
 const gem = S => [0, 1, 2].map(q => S.reduce((a, c) => a + c[q], 0) / S.length);
 // f en c uit het tekentaaltje: randen en centra per veer; d, v en s: vlekjes die het vel zelf precies tekent
-const lees = marks => { const R = []; for (const m of (marks ?? '').split(';')) { const t = m.trim().split(/\s+/); if (t.length < 5) continue; const n = t.slice(1).map(Number); if (t[0] === 'f' || t[0] === 'c') R.push({ s: t[0], a: n[0], b: n[1], c: n[2], d: n[3], k: kl6(t[5]), w: n[5] || (t[0] === 'f' ? .8 : .5) }); else if ('dvsb'.includes(t[0])) R.push({ s: 'x', a: n[0], b: n[1], c: n[2], d: n[3] }); } return R; };
+const lees = marks => { const R = []; for (const m of (marks ?? '').split(';')) { const t = m.trim().split(/\s+/); if (t.length < 5) continue; const n = t.slice(1).map(Number); if (t[0] === 'f' || t[0] === 'c') R.push({ s: t[0], a: n[0], b: n[1], c: n[2], d: n[3], k: kl6(t[5]), w: n[5] || (t[0] === 'f' ? .8 : .5) }); else if ('dvsbg'.includes(t[0])) R.push({ s: 'x', a: n[0], b: n[1], c: n[2], d: n[3] }); } return R; };
 
 // k: kit · w: zit, dob of vl · g: het lijf waar de veren op komen (de eerste punten zijn het rooster van het lijf) · P: stations · dik: 1 = laptop, minder = lichter
 export function* kaarten(k, w, g, P, dik = 1) {
@@ -28,7 +30,7 @@ export function* kaarten(k, w, g, P, dik = 1) {
   // één veer: plek(t, q) geeft het punt in vlakcoördinaten [i, j] voor langs t (0…1) en dwars q (-1…1)
   const veer = (pt, reg, U, plek, lang, half, hoog, soort, zaad, F, C, meng, d, si, bol = .3, zacht = 0, NL = 3, smal = 0) => { // smal: een klein lijfveertje, met maar vier hoekpunten
     const o = pos.length / 3, J = smal ? [-1, 1] : [-1, 0, 1], nJ = J.length, nP = (NL + 1) * nJ, [uk, vk] = plek(.62, 0), K0 = kleur(reg, uk / U, vk, 2.4, 0), jx = smal ? (zaad - .5) * half * .5 : 0; for (let i = 0; i <= NL; i++) { const t = i / NL, [ua, va] = plek(t, 0), K1 = meng >= 1 ? K0 : kleur(reg, ua / U, va, 2.4, 0), K = [0, 1, 2].map(q => K0[q] * .4 + K1[q] * .6); for (const j of J) { const [a, b] = plek(t, j), q = pt(a, b), h = hoog * (.1 + .9 * Math.sin(Math.min(1, t * 1.15) * 1.5708)) - half * bol * j * j * (.35 + .65 * t);
-      pos.push(q[0] + q[3] * h, q[1] + q[4] * h, q[2] + q[5] * h); nor.push(q[3], q[4], q[5]); aO.push(.35 + .65 * q[6]); const e = uvR(reg, a / U, (b > 1 ? 2 - b : Math.abs(b)) + jx); uv.push(e[0], e[1]); aV.push(j, t, zaad); kl.push(K[0], K[1], K[2], zacht * 255); kp.push(C ? C.w * 255 : 0, F ? F.w * 255 : 0, meng * 255, soort * 127); kr.push(...(F ? F.k : [0, 0, 0]), 0); kc.push(...(C ? C.k : [0, 0, 0]), 0); st.push(d ? 9 : a); deel.push(d); } }
+      pos.push(q[0] + q[3] * h, q[1] + q[4] * h, q[2] + q[5] * h); nor.push(q[3], q[4], q[5]); aO.push((.35 + .65 * q[6]) * (zit && U === 8 ? buikschaduw(a, q[4]) : 1)); const e = uvR(reg, a / U, (b > 1 ? 2 - b : Math.abs(b)) + jx); uv.push(e[0], e[1]); aV.push(j, t, zaad); kl.push(K[0], K[1], K[2], zacht * 255); kp.push(C ? C.w * 255 : 0, F ? F.w * 255 : 0, meng * 255, soort * 127); kr.push(...(F ? F.k : [0, 0, 0]), 0); kc.push(...(C ? C.k : [0, 0, 0]), 0); st.push(d ? 9 : a); deel.push(d); } }
     for (let i = 0; i < NL; i++) for (let j = 0; j < nJ - 1; j++) { const a = o + i * nJ + j; si > 0 ? ix.push(a, a + nJ, a + 1, a + 1, a + nJ, a + nJ + 1) : ix.push(a, a + 1, a + nJ, a + 1, a + nJ + 1, a + nJ); }
     if (smal) return; const mi = (NL + 1 >> 1) * 3;
     // de veer staat iets bol: de normaal draait mee over de breedte en aan de punt
@@ -113,7 +115,7 @@ export const KAART_BEELD = `
   if (vKp.x > .01) kv = mix(kv, pow(vKc, vec3(2.2)), .72 * smoothstep(vKp.x * 1. + .1, vKp.x * .6, ka / max(vorm, .05) + max(0., ku - .8) * 3. + (rf - .5) * .1));
   if (vKp.y > .01) kv = mix(kv, pow(vKr, vec3(2.2)), min(1., vKp.y) * (wit > .5 ? smoothstep(.76, .9, ku + ka * ka * .02 - .03 * (hk(kz * 53.) - .5) + (rf - .5) * .06) * (.92 - .16 * smoothstep(.8, 1., ka / max(vorm, .02))) : mix(.55, .68, pen) * smoothstep(.76, .94, rr + (rf - .5) * .06)));
   kv *= mix(1., mix(.52, 1.04, smoothstep(.14, mix(.55, .68, pen), ku + ka * .1)), max(sterk, pen * dicht * (1. - .55 * bleek))); // de volgende veer werpt schaduw op de wortel
-  float ct = (1. - pen) * smoothstep(.95, .55, vZt) * dicht; kv *= mix(1., mix(.6, 1.06, smoothstep(.46, .86, ku - ka * ka * .16 + (rf - .5) * .05)), ct * (1. - .42 * bleek) * (1. - .62 * licht)); kv *= mix(vec3(1.), vec3(.965, .99, 1.03), licht * ct * smoothstep(.9, .5, ku)); kv *= 1. + ct * ((hk(kz * 131.) - .5) * .16 * (1. - .5 * bleek) * (1. - .7 * licht) + (.1 * (1. - bleek) + .03) * smoothstep(.8, .98, ku + ka * .1)); // elke dekveer van het lijf: donker onder de vorige, een lichte punt en een eigen tint
+  float ct = (1. - pen) * smoothstep(.95, .55, vZt) * dicht; kv *= mix(1., mix(.6, 1.06, smoothstep(.46, .86, ku - ka * ka * .16 + (rf - .5) * .05)), ct * (1. - .42 * bleek) * (1. - .84 * licht)); kv *= mix(vec3(1.), vec3(.965, .99, 1.03), licht * ct * smoothstep(.9, .5, ku)); kv *= 1. + ct * ((hk(kz * 131.) - .5) * .16 * (1. - .5 * bleek) * (1. - .7 * licht) + (.1 * (1. - bleek) + .03) * smoothstep(.8, .98, ku + ka * .1)); // elke dekveer van het lijf: donker onder de vorige, een lichte punt en een eigen tint
   kv *= 1. + (hk(kz * 77.) - .5) * .2 * sterk * (1. - .75 * licht);
   kv *= 1. + scherp * mix(1., .55, max(zt, bleek)) * (1. - .55 * licht) * (.12 * (smoothstep(.0, .5, bf) - smoothstep(.5, 1., bf) - .5) + (rf - .5) * .09);
   float schk = 1. - smoothstep(.02, .02 + max(.035, kp2), ka); kv = mix(kv, kv * mix(1.35, mix(.72, .9, smoothstep(.3, .6, lk)), smoothstep(.05, .3, lk)) + .006, schk * (1. - smoothstep(.8, .95, ku)) * mix(.35 * (1. - zt), .8, pen) * dicht);
