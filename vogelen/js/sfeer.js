@@ -9,8 +9,8 @@ import * as storm from './storm.js';
 import * as gelaat from './gelaat.js';
 import * as praat from './praat.js';
 import { LAPTOP } from './stand.js';
-let zode = null, bodem = null; if (LAPTOP) { import('./zode.js').then(m => { zode = m; }); import('./bodem.js').then(m => { bodem = m; }); } // gras spriet voor spriet, en wat er op de grond ligt
+let zode = null, bodem = null, loof = null; if (LAPTOP) { import('./zode.js').then(m => { zode = m; }); import('./bodem.js').then(m => { bodem = m; }); import('./loof.js').then(m => { loof = m; }); } // gras spriet voor spriet, en wat er op de grond ligt
 G.haak.prent = prenten.vogel; if (LAPTOP && G.nabeeld) G.nabeeld.tussen.push(mist.pas); if (G.nabeeld) ruit.koppel(G.nabeeld);
-export function stap(dt, verkeer, volk) { blad.stap(dt, verkeer); prenten.stap(dt, verkeer, volk); ruit.stap(dt); storm.stap(dt); gelaat.stap(dt, praat.bezig()?.mens); if (LAPTOP) { mist.stap(dt); weerkaats.stap(dt); zode?.stap(); bodem?.stap(dt); } }
+export function stap(dt, verkeer, volk) { blad.stap(dt, verkeer); prenten.stap(dt, verkeer, volk); ruit.stap(dt); storm.stap(dt); gelaat.stap(dt, praat.bezig()?.mens); if (LAPTOP) { mist.stap(dt); weerkaats.stap(dt); zode?.stap(); bodem?.stap(dt); loof?.stap(); } }
 export const actie = () => storm.actie();
-export const test = { storm: storm.test, blad: blad.test, prenten: prenten.test, mist: mist.test, ruit: ruit.test, weerkaats: weerkaats.test, get zode() { return zode?.test; }, get bodem() { return bodem?.test; } };
+export const test = { storm: storm.test, blad: blad.test, prenten: prenten.test, mist: mist.test, ruit: ruit.test, weerkaats: weerkaats.test, get zode() { return zode?.test; }, get bodem() { return bodem?.test; }, get loof() { return loof?.test; } };
