@@ -66,7 +66,3 @@ export function dwars(x, [X, Y, W, H], [u0, u1, v0, v1], n, c, a, Q) {
 export function polsvlek(x, [X, Y, W, H], k, u, Q) {
   const c = hx(k); x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip(); for (let i = 0; i < 90; i++) { const t = Q(), uu = u + .015 + .115 * t ** 1.2 + (Q() - .5) * .022 * (1 - t * .5), v = .93 - .16 * t - .3 * (1 - t) ** 2 * Q() + (Q() - .5) * .05, l = .02 + Q() * .035; x.strokeStyle = rgba(c, .85 + Q() * .4, .5 + Q() * .4); x.lineWidth = 1.6 + Q() * 2.6 * (1 - t); x.beginPath(); x.moveTo(X + uu * W, Y + (1 - v) * H); x.lineTo(X + (uu + l * .4) * W, Y + (1 - v + l * 1.8) * H); x.stroke(); } x.restore();
 }
-// Lichte rand langs de buitenvlag van elke slagpen (zelfde indeling als de getekende pennen: 21 op een rij)
-export function penrand(x, [X, Y, W, H], k, st) {
-  const im = x.getImageData(X, Y, W, H), d = im.data, c = hx(k); for (let py = H * .46 | 0, o; py < H; py++) for (let px = 0; px < W; px++) { const u = px / W, v = 1 - py / H, V = u * 21 + (.56 - v) * (u > .5 ? 1.5 : .8), f = V - Math.floor(V), e = Math.exp(-(((f - .1) / .06) ** 2)) * zw(.56, .5, v) * (u > .5 ? 1 - .75 * zw(.3, .12, v) : 1), p = Math.exp(-(((v - .02) / .014) ** 2)) * (u < .5 ? .6 : .25), a = Math.max(e, p) * st; if (a < .02) continue; o = (py * W + px) * 4; for (let q = 0; q < 3; q++) d[o + q] += (c[q] - d[o + q]) * a; } x.putImageData(im, X, Y);
-}

@@ -95,7 +95,7 @@ E. KLAAR **Samenvoegen en controle**
 F. KLAAR **Kruisingen** (tussendoor gevraagd 25-12: "Die wegen lopen niet in elkaar over? Misschien rotondes als oplossing?"): rotondes op de grote kruisingen, zijwegen met een ronde mond, fietspad loopt eromheen (kruising.js)
 G. KLAAR **Insectenogen** (tussendoor gevraagd 25-12): ogen in de macrolens op echte maat
 H. KLAAR **Minder tekens boven hoofden** (gevraagd 25-12): over de hele kaart hebben zo'n vijf vogelaars per dag een bijzondere vondst, minstens 650 m uit elkaar; de rest vertelt wat er gewoon zit (tips.js)
-I. **Vogels in vlucht** (gevraagd 25-12: "Ik wil zowat alle veren kunnen tellen"): staart met losse pennen die open en dicht gaan, handpennen, armpennen en dekveren los te zien, lijf in vlucht (vogel-agent, volgt als tweede bijwerking)
+I. **Vogels in vlucht** KLAAR (gevraagd 25-12: "Ik wil zowat alle veren kunnen tellen"): staart met losse pennen die open en dicht gaan, handpennen, armpennen en dekveren los te zien, lijf in vlucht (vogel-agent, volgt als tweede bijwerking)
 J. KLAAR **Mist zonder blokjes** en scherpstellen op dieren met de kijker (gevonden bij het nalopen)
 Op verzoek in elk spoor: "maak weer een slag op realistischere vogels en wereld door meer pixels, details etc toe te voegen en animaties"
 
@@ -105,5 +105,7 @@ Nog zwak na ronde zeven:
 - Nooit op een echte laptop gemeten; de laptoptest in de instellingen is ervoor gemaakt om dat zelf te doen
 - Geluiden (carillon, gitaar, draaiorgel, motoren, wolven) zijn gemeten, niet beluisterd
 - Zaadpluis en herfstdraden vallen nauwelijks op
-- Ekster heeft van dichtbij een paar donkere veren in de witte band, kerkuil iets te schuine ogen, kuif van de hop staat altijd open
+- Uilen van opzij in vlucht: naad achter het gezicht; zittende vogel die een vleugel strekt houdt soms een stukje dichte vleugel; fazant in vlucht te effen
+- Basismodel van een vogelsoort wordt in één keer gebouwd (gemiddeld 0,2 s zonder videokaart), kan een korte hapering geven
 - Kroos ziet er van heel dichtbij uit als platte vlekjes
+- Gezichten (25-12): losse haren, wenkbrauwen, wimpers en baard per hoofd uit media/mens/h*.json, scherpe huid uit g*.webp, alleen op de laptop en binnen 5 meter; kost 72 MB als alle acht hoofden geladen zijn
