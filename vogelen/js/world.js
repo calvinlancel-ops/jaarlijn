@@ -415,7 +415,7 @@ export class World {
       const X0 = x + (hash(z * 3, x) - .5) * 5, Z0 = z + (hash(x * 3 + 5, z) - .5) * 5, g = zone(X0, Z0); if (g !== 'bos' && g !== 'naald') continue; const a = hash(x * 5 + 1, z * 3), n = noise(X0 / 45, Z0 / 45), o = noise(X0 / 17 + 9, Z0 / 17), s = .75 + hash(x, z * 7) * .55; if (n < .22 || opWeg(X0, Z0) || grond(X0, Z0) < .12 || pad.padBij(X0, Z0) < 1.6 || vrij.some(p => Math.hypot(p[0] - X0, p[1] - Z0) < 13)) continue;
       if (g === 'bos') { if (a < .2 + o * .28) zet(a < .09 ? 'berk' : a < .24 ? 'beuk' : 'loof', X0, Z0, s * (.42 + hash(z, x * 9) * .38)); else if (a > .97 - o * .24) zet('struik', X0, Z0, s * 1.15); }
       else if (a < .12 + o * .3) zet(a < .25 ? 'spar' : 'den', X0, Z0, s * (.34 + hash(z, x * 9) * .42)); else if (a > .97) zet('struik', X0, Z0, s * .8); }
-      for (const [t, x, z, s, kern] of EIGENBOOM) if (!wijd === !!kern && x >= x0 && x < x1 && z >= z0 && z < z1 && !opWeg(x, z)) zet(t, x, z, s);
+      for (const [t, x, z, s, kern] of EIGENBOOM) if (!wijd === !!(kern & 1) && x >= x0 && x < x1 && z >= z0 && z < z1 && (kern & 2 ? wegAf(x, z) > .4 : !opWeg(x, z))) zet(t, x, z, s);
     }; this.plant(-KERN, -KERN, KERN, KERN); this.zetBoom = zet;
     this.sloot.forEach((s, i) => { if (i % 2) return; for (let k = 3; k < s.length - 2; k += 3) if (hash(i, k) < .55) zet('wilg', s[k][0] + 4.2, s[k][1], .85 + hash(k, i) * .3); });
     for (const [x, z] of LAAN) zet('loof', x, z, 1.5 + hash(z, x) * .25); // de oude eiken van de oprijlaan
