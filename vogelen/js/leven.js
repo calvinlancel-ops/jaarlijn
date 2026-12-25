@@ -107,6 +107,7 @@ export function stapUit(dwing) {
 haak.uitstap = () => { stapUit(true); };
 export function haalIn() { const v = P.voertuig; if (!v) return; if (v.inhaal > 0) { v.inhaal = 0; return; } if (v.kanHaal && v.haalE) v.inhaal = 9; }
 export function claxon() { if (!P.voertuig) { geluid.tik.bel(); return; } geluid.tik.claxon(); for (const v of vogels) if (v.st === 'zit' && v.afst < 45) v.wachtop = rnd(.05, .6); for (const m of volk) if (af(m.x, m.z, P.x, P.z) < 14) m.schrik = 1; }
+haak.autoBij = () => { let q = null, m = 40; for (const v of voertuigen) if (v.type === 'auto' || v.type === 'jeep') { const d = Math.hypot(v.x - P.x, v.z - P.z); if (d < m) { m = d; q = v; } } return q; };
 export function roepJeep() { let v = voertuigen.find(v => v.type === 'jeep'); const n = dichtstbij(P.x, P.z, 2.5); if (n < 0) return; const [x, z, w] = NET.p[n], b = NET.p[NET.b[n][0]], h = Math.atan2(-(b[0] - x), -(b[1] - z)), p = [x + Math.cos(h) * (w - .9), z - Math.sin(h) * (w - .9)]; if (!v) v = nieuw('jeep', p[0], p[1], h, 1); else { v.x = p[0]; v.z = p[1]; v.h = h; v.v = 0; vlak(v, 1); zetNeer(v); } v.kx = v.kz = 0; doel(v.x, v.z, 'Je terreinwagen'); }
 
 // ───── verkeer ─────
