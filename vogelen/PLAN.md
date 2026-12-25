@@ -82,3 +82,5 @@ Zwak: hoogste stand telt 6 tot 8 miljoen driehoeken (de standen schalen het gras
 - KLAAR **Heggen en boomkronen** (`gebladerte.js`): kronen van trossen kleine twijgen die naar je toe draaien, met licht door het blad; heg is een dicht vlak van blad met losse takjes erop. Sneeuw ligt bovenop de heg.
 - KLAAR **Haar**: geen haarresten op het voorhoofd, geen kier boven het oor, randen lopen uit in losse haren, rustiger glans.
 Gecontroleerd: verhaallijnen 0, 1 en 2 tot het eind, 33 plekken gelopen, 49 mensen op acht plekken (geen enkele erdoorheen), alle schermen op laptop en telefoon, oude opslag, geheugen 1442 MB. Nooit op een echte laptop gemeten.
+
+**Zevende formulier:** gemaakt op 25-12, wacht op antwoord (50 ideeën, id sj-ideeen-7).
