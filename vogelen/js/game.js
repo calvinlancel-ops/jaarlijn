@@ -508,7 +508,7 @@ export function stap(dt) {
 }
 let zbT = 0, vulT = 60;
 // de lampen die nu het dichtst bij je branden: lantaarns, ramen en koplampen
-let laT = 0; function lampStap(dt) { if (!na || TOUCH) return; const k = uit.g === 'warmte' ? 0 : cl((.42 - dag) * 3.2); na.lampK = k; if (k <= .01) return; na.nat = Math.max(weer.nat ?? 0, weer.regen); na.mist = .006 + weer.mist * .09 + weer.regen * .018; na.amb = Math.max(.02, (lucht.color.g * .6 + lucht.groundColor.g * .4) * lucht.intensity / Math.PI * 1.05 + zon.intensity * zon.color.g * .06); if ((laT -= dt) < 0) { laT = .4; na.lampen = [...(haak.koplampen?.() ?? []), ...bronnen(cam.position, S.uur)].sort((a, b) => a.a - b.a).slice(0, 24); } }
+let laT = 0; function lampStap(dt) { if (!na || TOUCH) return; const k = uit.g === 'warmte' ? 0 : cl((.42 - dag) * 3.2); na.lampK = k; if (k <= .01) return; na.nat = Math.max(weer.nat ?? 0, weer.regen); na.mist = .006 + weer.mist * .09 + weer.regen * .018; na.amb = Math.max(.02, (lucht.color.g * .6 + lucht.groundColor.g * .4) * lucht.intensity / Math.PI * 1.05 + zon.intensity * zon.color.g * .06); { const t = q => lucht.color[q] * .6 + lucht.groundColor[q] * .4, g = Math.max(.001, t('g')); na.tint = [t('r') / g, t('b') / g]; } if ((laT -= dt) < 0) { laT = .4; na.lampen = [...(haak.koplampen?.() ?? []), ...bronnen(cam.position, S.uur)].sort((a, b) => a.a - b.a).slice(0, 24); } }
 const spoor = (x, z, kop, g, kant) => haak.prent?.(x, z, kop, g, kant); // vogelpoten in de sneeuw, zie prenten.js
 // neerslag, bliksem en scherptediepte
 let natB = 0; const droogHut = () => Math.abs(P.x - 150) < 3.2 && Math.abs(P.z + 262) < 2.4 || !!W?.binnen.nu; let bui = null, scherpF = 30; export { weer, weerNaam, gedrag };
