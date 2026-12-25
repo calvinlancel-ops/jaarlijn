@@ -31,8 +31,8 @@ function slaap(v, dt, d, stoort) {
 // ───── strekken: één vleugel met de poot mee naar achteren, of beide vleugels boven de rug ─────
 const EEN = { op: 0, neer: 0, arm: -.5, hand: -.25, vouw: 0, pijl: .3, draai: 0 }, BEI = { op: 0, neer: 0, arm: .95, hand: -.35, vouw: 0, pijl: .75, draai: 0 };
 function strek(v, dt, rustig) {
-  const m = v.m; if (v.rek > 0) { v.rek -= dt; const u = 1 - v.rek / v.rekT, k = ss(0, .28, u) * ss(1, .72, u); if (v.rek <= 0) { m.open(0); m.vlkant = 0; m.achterpoot = 0; m.opDoel = 0; v.rek = 0; for (const w of m.vleugels) w[0].scale.setScalar(1); return false; }
-    m.vlkant = v.rekK; m.open(Math.max(.05, k)); vleugelstand(m, v.rekK ? EEN : BEI, 0, 0, 1 - k, 0, 0); m.vleugels.forEach(([s, , side]) => { if (v.rekK && side !== v.rekK) s.scale.setScalar(.001); else s.scale.set(k ** .5 + .01, k ** .5 + .01, s.scale.z * (.25 + .75 * k)); }); m.achterpoot = v.rekK ? v.rekK * k : 0; m.stwip = -.12 * k; m.lijf.rotation.z = v.rekK ? -.06 * k : -.22 * k; m.lijf.rotation.x = v.rekK ? v.rekK * .1 * k : 0; m.opDoel = v.rekK ? 0 : .25; m.draaiDoel = 0; return true; }
+  const m = v.m; if (v.rek > 0) { v.rek -= dt; const u = 1 - v.rek / v.rekT, k = ss(0, .28, u) * ss(1, .72, u); if (v.rek <= 0) { m.open(0); m.vlkant = 0; m.achterpoot = 0; m.opDoel = 0; v.rek = 0; return false; }
+    m.vlkant = v.rekK; m.open(Math.max(.021, k)); vleugelstand(m, v.rekK ? EEN : BEI, 0, 0, 1 - k, 0, 0); m.achterpoot = v.rekK ? v.rekK * k : 0; m.stwip = -.12 * k; m.lijf.rotation.z = v.rekK ? -.06 * k : -.22 * k; m.lijf.rotation.x = v.rekK ? v.rekK * .1 * k : 0; m.opDoel = v.rekK ? 0 : .25; m.draaiDoel = 0; return true; }
   if (rustig && v.afst < 70 && v.plek.soort !== 'stam' && !(v.dut > 0) && !v.open && Math.random() < dt * .014) { v.rekT = v.rek = rnd(2.2, 3.2); v.rekK = Math.random() < .68 && v.plek.soort !== 'water' ? (Math.random() < .5 ? 1 : -1) : 0; return true; } return false;
 }
 
