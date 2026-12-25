@@ -7,7 +7,7 @@ const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => {
 const vakD = (x, z, x0, z0, x1, z1) => { const a = Math.max(x0 - x, x - x1), b = Math.max(z0 - z, z - z1); return a > 0 && b > 0 ? Math.hypot(a, b) : Math.max(a, b); };
 export const rz = x => 640 + 70 * Math.sin(x / 260) + 25 * Math.sin(x / 97);
 // ───── de dijk: een afgeronde rechthoek. Binnen ligt zoet water, buiten de zee; de oostkant is land ─────
-export const MEER = { x: 300, z: -3220, a: 1000, b: 740, r: 240, west: -700, noord: -3960, zuid: -2480, h: 5.4 }, SLUIS = { z0: -3256, z1: -3184, n: 6 };
+export const MEER = { x: 300, z: -3220, a: 1000, b: 740, r: 240, west: -700, noord: -3960, zuid: -2480, h: 5.4 }, SLUIS = { z0: -3256, z1: -3184, n: 6, a: -3263.5, b: -3179 } /* a en b: einde van het dek, net voorbij de punten van het hoogteraster (om de 7,5 m) waar de dijk nog vol is */;
 export const meerD = (x, z) => { const a = Math.abs(x - MEER.x) - MEER.a + MEER.r, b = Math.abs(z - MEER.z) - MEER.b + MEER.r; return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - MEER.r; }; // onder nul: in het zoete meer
 export const zoet = (x, z) => z > -2400 || z < -4040 || x > 800 || x < -760 ? 0 : ss(24, -24, Math.max(Math.abs(x - MEER.x) - MEER.a, Math.abs(z - MEER.z) - MEER.b)); // 1 = geen getij
 export const opDijk = (x, z) => z < -2380 && z > -4060 && x < 660 && x > -770 && Math.abs(meerD(x, z)) < 30;
@@ -22,7 +22,7 @@ export const KAS = { x0: 2722.5, x1: 3892.5, z0: 3300, z1: 4480, rij: [[3318, 34
 export const BASSIN = [[2872 - 14, 3930, 58, 96], [3307.5, 3524, 66, 110], [3667.5, 4166, 66, 104]]; // regenwater: [midden x, z0, breed, lang]
 // ───── de wijk, het kerkhof en de tuinen ─────
 export const WIJK = { x0: -752, x1: -500, z0: 1792, z1: 2062, straat: [-560, -660], laan: 1880, hoop: [-528, 2012] }, KERK = { x: -470, z: 258, r: 27 }, TUINV = { x0: 224, x1: 350, z0: 1746, z1: 1862, pad: 287 };
-export const DEK6 = [[MEER.west - 7.4, SLUIS.z0 - 1, MEER.west + 7.4, SLUIS.z1 + 1, MEER.h, MEER.h], [PONT.x - 4.4, PONT.z - 52, PONT.x + 4.4, PONT.z - PONT.kade, .84, .2], [PONT.x - 4.4, PONT.z + PONT.kade, PONT.x + 4.4, PONT.z + 52, .2, .84]]; for (const d of DEK6) d.kaal = 1;
+export const DEK6 = [[MEER.west - 7.4, SLUIS.a, MEER.west + 7.4, SLUIS.b, MEER.h, MEER.h], [PONT.x - 4.4, PONT.z - 52, PONT.x + 4.4, PONT.z - PONT.kade, .84, .2], [PONT.x - 4.4, PONT.z + PONT.kade, PONT.x + 4.4, PONT.z + 52, .2, .84]]; for (const d of DEK6) d.kaal = 1;
 const DW = DIJK.filter((_, i) => i % 3 === 0 || i === DIJK.length - 1).map(p => [p[0], p[1]]), K = KAS;
 const WEGEN6 = [[2.9, [[956, -3850], [900, -3862], [800, -3893], [690, -3934], [600, -3956], ...DW, [640, -2478], [720, -2462], [800, -2418], [845.8, -2380]]],
   [2.9, [[1420, 50], [1408, 130], [1372, 250], [1336, 370], [1321, 460], [PONT.x, 510], [PONT.x, PONT.z - 43]]], [2.9, [[PONT.x, PONT.z + 43], [PONT.x, 700], [1322, 780], [1350, 920], [1420, 1070], [1500, 1200]]],
@@ -49,7 +49,7 @@ export function zone(x, z, ruis) {
 export function hoogte(x, z, h, ruis) {
   h = V.hoogte(x, z, h, ruis);
   if (z < -2380 && z > -4080 && x < 760 && x > -790) { const d = meerD(x, z), a = Math.abs(d), land = ss(kust(z) - 8, kust(z) + 60, x); if (d < -20 && x < kust(z) && h < -2.6 && V.kreekIn(x, z, ruis) <= 0) h = -2.6;
-    if (a < 60) { const k = MEER.h - Math.max(0, a - 7.6) / 2.7, w = 1 - land, sl = Math.abs(x - MEER.west) < 60 ? ss(SLUIS.z0 - 7, SLUIS.z0 + 1, z) * ss(SLUIS.z1 + 7, SLUIS.z1 - 1, z) : 0; h = mix(Math.max(h, k * w + h * (1 - w)), Math.min(h, -3), sl); } }
+    if (a < 60) { const k = MEER.h - Math.max(0, a - 7.6) / 2.7, w = 1 - land, sl = Math.abs(x - MEER.west) < 60 ? ss(-3262.4, -3255.1, z) * ss(-3180.1, -3187.4, z) : 0; h = mix(Math.max(h, k * w + h * (1 - w)), Math.min(h, -3), sl); } }
   { const d = kerkD(x, z); if (d < KERK.r + 22) h = mix(h, 2.35, ss(KERK.r + 20, KERK.r + 1, d)); }
   { const d = vakD(x, z, WIJK.x0, WIJK.z0, WIJK.x1, WIJK.z1); if (d < 26) h = mix(h, 1.4, ss(26, 0, d)); } { const d = vakD(x, z, TUINV.x0 - 6, TUINV.z0 - 6, TUINV.x1 + 6, TUINV.z1 + 8); if (d < 26) h = mix(h, 1.35, ss(26, 0, d)); }
   if (kasIn(x, z, 60)) { h = mix(h, .92, ss(60, 6, vakD(x, z, KAS.x0, KAS.z0, KAS.x1, KAS.z1))); for (const [a, b, w, l] of BASSIN) { const d = vakD(x, z, a - w / 2, b, a + w / 2, b + l); if (d < 8) h = mix(mix(h, 2.3, ss(8, 1, d)), -1.7, ss(-3, -11, d)); } }
@@ -58,8 +58,8 @@ export function hoogte(x, z, h, ruis) {
 }
 export const fijn = (x, z) => V.fijn(x, z) || z < -2380 && z > -4080 && x < 760 && x > -790 && Math.abs(meerD(x, z)) < 62 || BASSIN.some(([a, b, w, l]) => vakD(x, z, a - w / 2, b, a + w / 2, b + l) < 24);
 export const kaal = (x, z) => z < -2380 && x < 700 && x > -780 && meerD(x, z) < 60 && x < 660 && Math.abs(meerD(x, z)) < 60 || kerkD(x, z) < KERK.r + 9 || wijkIn(x, z) || tuinIn(x, z) || kasIn(x, z, 14) || Math.abs(x - PONT.x) < 15 && Math.abs(z - PONT.z) < 72 || V.kaal(x, z);
-export const stil = (x, z) => V.stil(x, z), opDek = (x, z) => V.opDek(x, z) || Math.abs(x - MEER.west) < 5 && z > SLUIS.z0 - .5 && z < SLUIS.z1 + .5 || Math.abs(x - PONT.x) < 5 && Math.abs(z - PONT.z) < 51.5;
-export const brugAf = (x, z) => { const a = V.brugAf(x, z); if (a < 999) return a; if (Math.abs(x - MEER.west) < 8 && z < -3000 && z > -3440) { const d = Math.max(SLUIS.z0 - z, z - SLUIS.z1, 0); return d < 2 ? 0 : 46 + d; } if (Math.abs(x - PONT.x) < 6 && Math.abs(z - PONT.z) < 64) return 0; return 999; };
+export const stil = (x, z) => V.stil(x, z), opDek = (x, z) => V.opDek(x, z) || Math.abs(x - MEER.west) < 5 && z > SLUIS.a + 1 && z < SLUIS.b - 1 || Math.abs(x - PONT.x) < 5 && Math.abs(z - PONT.z) < 51.5;
+export const brugAf = (x, z) => { const a = V.brugAf(x, z); if (a < 999) return a; if (Math.abs(x - MEER.west) < 8 && z < -3000 && z > -3440) { return Math.max(SLUIS.a - z, z - SLUIS.b, 0); } if (Math.abs(x - PONT.x) < 6 && Math.abs(z - PONT.z) < 64) return 0; return 999; };
 // geen hagen, bosjes en vee op deze plekken
 export const leeg = (x, z) => kasIn(x, z, 20) || wijkIn(x, z) || tuinIn(x, z) || kerkD(x, z) < 40 || z < -2380 && opDijk(x, z);
 const hs = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }, noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = ss(0, 1, x - i), v = ss(0, 1, y - j), a = hs(i, j), b = hs(i, j + 1); return a + (hs(i + 1, j) - a) * u + (b + (hs(i + 1, j + 1) - b) * u - a - (hs(i + 1, j) - a) * u) * v; };
