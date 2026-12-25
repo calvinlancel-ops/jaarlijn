@@ -119,3 +119,37 @@ B. **Nieuwe plekken** (wereld-agent): pier (24), moderne stad (25), bruggen die 
 C. **Mensen en dieren** (mensen-agent): kleren (14), krullen, vlechten en knotjes (15), lippen (16), verschillende lijven (17), adem in de kou (18), kikkers, adders en hagedissen (19), otter (20), bruinvissen (21)
 D. **Beeld, geheugen en spel** (hoofdspoor): niets dat opeens opduikt (36), minder geheugen (37), alles wat nog hoekig is (38), het leven na het einde (42), tijd die voorbijvliegt (46), reservekopie (47), fluiten als een uil (50)
 E. **Samenvoegen en controle**
+
+## Ronde 9: bekeken als natuurkenner
+
+Rondgang langs twaalf gebieden, elk in zijn beste maand. Wat niet klopt of mist, en wie het doet. Alles binnen het budget van ronde acht: niet meer driehoeken per beeld, niet meer geheugen bij de start.
+
+**N1. Bomen, struiken en bosvloer**
+- Beuk, els en appel dragen eikenblad, de populier berkenblad en de spar dennennaalden. Elke soort zijn eigen bladplaat: beuk ovaal en glanzend, els rond met een deuk, populier driehoekig en ratelend, spar korte naalden rondom de twijg, vlier, hazelaar, hulst, meidoorn.
+- Kronen zijn dichte klonten met harde randen. Echte kronen hebben gaten, een lichte en een donkere kant, licht dat door het blad valt, dode takken onderin.
+- Grove den: hoge kale stam die boven oranje wordt, takstompen, platte kroon. Fijnspar: hangende takken tot de grond, alleen aan de bosrand.
+- Bomen aan de kust groeien scheef van de wind af. In een rij staan ze nooit precies even hoog.
+- Blad op tijd: berk begin april, beuk eind april, eik half mei. In de herfst verkleurt de berk eerst en houdt de jonge beuk zijn bruine blad.
+- Voet van de boom: wortelaanlopen, mos aan de natte kant, klimop, spechtengaten, zwammen.
+- Meidoorn in bloei is van dichtbij uitgesmeerd: echte schermpjes met blad ertussen.
+- Bosvloer: in april bosanemoon en speenkruid, in mei lelietje-van-dalen, dalkruid, salomonszegel en klaverzuring. Wilde hyacint alleen op het landgoed, met hangende klokjes in plaats van blauwe stokjes. Braam, hulst en lijsterbes als onderlaag.
+- Naaldbos: naalden op de grond, kussens mos, blauwe bosbes en bochtige smele. Adelaarsvaren staat met losse veren op een steel, niet in rozetten.
+- Verre bosranden: geen donkere klonten, maar toppen met verschil in hoogte en kleur, blauwer met de afstand.
+
+**N2. Wegen, bermen, sloten en akkers**
+- Asfalt: reparatievakken, met teer gevulde scheuren, gladde rijsporen, remsporen, putten, versleten strepen, een rand die afbrokkelt met grasbetontegels.
+- Berm in zones: kort gemaaide strook, dan hoog gras met schermbloemen, dan de sloot. Reflectorpaaltjes, hectometerbordjes, faunaspiegels, modder van trekkers bij een dam.
+- Zandpaden met karrensporen, plassen, gras in het midden en losse stenen.
+- Slootkant: gele lis, zwanenbloem, kattenstaart, egelskop, watermunt, pitrus, en een kale kant na het schonen.
+- Akker: spuitsporen, ruggen met aardappels, bieten, mais op rij, stoppels na de oogst, kopakker.
+
+**N3. Gras, heide, duin, schor en water**
+- Gras lijkt op stro. Grond vol sprieten die omhoog wijzen, frisgroen in mei, hooikleurig pas in juli en alleen waar niet gemaaid is. Weiland met zuring, pinksterbloem, molshopen, pitrus en koeienpaden.
+- Heide: te roze en met strakke randen. Struikheide is grijspaars, in pollen van verschillende leeftijd, met kale stengels onderin, dophei op natte plekken, rendiermos, jeneverbes en berkenopslag.
+- Duin: helm alleen vooraan. Daarachter mosduin, duinroosje, kruipwilg en duindoorn met bessen, natte valleien, konijnenholen.
+- Schor: groen in de zomer en pas rood in de herfst, met zeekraal, lamsoor, zoutmelde langs de kreek en steile kreekranden. Lamsoor heeft nu vierkante blokken als blad.
+- Wad: ribbels, glans, wormhoopjes, darmwier en mosselbanken in plaats van bruine aarde.
+- Water: de weerspiegeling van wolken geeft harde witte vlekken. Hollands water is bruingroen en weerspiegelt zacht.
+
+**N4. Vogels, bekeken als vogelkenner**
+- Per familie houding, verhoudingen, stand van poten en tenen, snavel, oog en kleed nalopen naast de beschrijving in de gids. Veren met glans en slijtage, gedrag dat past bij de plek.
