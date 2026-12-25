@@ -8,7 +8,7 @@ export function gelaat(s) { // haakt in het materiaal van mens.js
   if (!LAPTOP) return; Object.assign(s.uniforms, U);
   s.vertexShader = 'uniform vec4 uPr, uMi; varying float vPr;\n' + s.vertexShader.replace('#include <skinning_vertex>', `vPr = uPr.w * step(distance((modelMatrix * vec4(0., 0., 0., 1.)).xz, uPr.xy), .5);
     if (vPr > .01 && aX.x < .5 && position.y > uGez.z - .03 && position.z > 0.) { float zd = position.x > 0. ? uMi.x : uMi.y; vec2 h = vec2(abs(position.x) - .026, position.y - uGez.y), w = vec2(abs(position.x) - .042, position.y - uGez.x + .038), b = vec2(abs(position.x) - .03, position.y - uGez.x - .021);
-      transformed += vPr * (exp(-dot(h, h) / .00014) * zd * vec3(sign(position.x) * .0014, .0026, -.0008) + exp(-dot(w, w) / .0005) * max(0., zd) * vec3(0., .0013, .0014) + exp(-dot(b, b) / .00026) * (position.x > 0. ? uMi.z : uMi.w) * vec3(0., .0022, .0004)); }
+      transformed += vPr * (exp(-dot(h, h) / .00014) * zd * vec3(sign(position.x) * .0006, .0009, -.0004) + exp(-dot(w, w) / .0005) * max(0., zd) * vec3(0., .0013, .0014) + exp(-dot(b, b) / .00026) * (position.x > 0. ? uMi.z : uMi.w) * vec3(0., .0022, .0004)); }
     #include <skinning_vertex>`);
   s.fragmentShader = 'varying float vPr;\n' + FIJN + s.fragmentShader.replace('normal = relief(-vViewPosition, normal, gH);', `normal = relief(-vViewPosition, normal, gH);
     if (vPr > .01 && (huid || oogw) && vP.y > uGez.z - .02 && vP.z > -.01) { vec2 g = vec2(abs(vP.x), vP.y - uGez.x); float pm = length(fwidth(vP)) * .6;
