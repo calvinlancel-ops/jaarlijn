@@ -20,6 +20,7 @@ import { getij, zeepeil } from './getij.js';
 import { VELD, veldHoogte, veldPeil, veldZone, kaalVeld, binnenVeld } from './akkervorm.js';
 import { BEEK, VIJVER, beekBij, beekPeil as beekPeil0, inDal, dalHoogte, bouwDal } from './limburg.js';
 import { waterMat, golfVeld } from './water.js';
+import * as branding from './branding.js';
 import { fijnheid } from './stand.js';
 import { punt as taart, PUNT } from './blik.js';
 import { Vastspul } from './vastspul.js';
@@ -350,6 +351,7 @@ export class World {
   water() {
     this.mWater = waterMat(H, N, HALF, this.laag ? 0 : 2); if (!this.laag) { this.golfM = golfVeld(waterMat(H, N, HALF, 1)); this.g.add(this.golfM); } this.mSloot = waterMat(null, N, HALF);
     const X = [-9000, -4800, -2400, -1000, -960, -920, -880, -840, -800, -760, -724, -712, -700, -688, -676, -640, 0, 640, 670, 700, 730, 760, 2400, 4800, 9000], Z = [-9000, -4800, -3984, -3972, -3960, -3948, -3936, -2504, -2492, -2480, -2468, -2456, -2400, -1005, -995, -985, 0, 2400, 4800, 9000], wp = [], wi = []; Z.forEach((z, j) => X.forEach((x, i) => { wp.push(x, 0, z); if (i && j) { const a = j * X.length + i; wi.push(a - X.length - 1, a - 1, a - X.length, a - X.length, a - 1, a); } })); const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); wg.setIndex(wi); const m = new THREE.Mesh(wg, this.mWater); m.frustumCulled = false; this.g.add(m); this.waterMesh = m;
+    if (this.schuim = branding.maak(this, grond)) return; /* rollers met een krul; de telefoon houdt de eenvoudige schuimlijnen */
     const s = this.schuim = []; const t = tex(256, 32, (x) => { for (let i = 0; i < 420; i++) { x.fillStyle = `rgba(255,255,255,${R() * .7})`; x.beginPath(); x.arc(R() * 256, 16 + (R() - .5) * 22 * R(), 1 + R() * 3, 0, 7); x.fill(); } }); t.repeat.set(60, 1);
     for (let i = 0; i < 4; i++) { const p = [], u = [], ix = []; for (let k = 0; k <= 398; k++) { const z = -1170 + k * 15; let x = -1100; while (grond(x, z) < 0 && x < -900) x += 2; for (const o of [-2.2, 2.2]) { p.push(x + o, z > 380 && z < 600 || V.stil(x, z) ? -9 : 0, z); u.push(k / 200, (o + 2.2) / 4.4); } if (k) { const a = k * 2; ix.push(a - 2, a, a - 1, a - 1, a, a + 1); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals(); const q = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide })); q.position.y = .16; q.frustumCulled = false; this.g.add(q); s.push(q); }
   }
@@ -634,7 +636,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); huisFijn(this, g, fijn, k, w, d, h); fijn
   zichtbaar(x, z) { for (const [m, a, b, r1, r0] of this.afstand) { const d = Math.hypot(a - x, b - z); m.visible = d < r1 * (this.verder ?? 1) + (r0 ? 0 : 130) && d >= (r0 ? r0 + 130 : 0); } }
   update(t, dt) {
     wind.value = t; this.wieken.rotation.z = -t * .5; if (molenDraai.length) for (const [o, k] of molenDraai) o.rotation.y = t * .5 * k;
-    this.schuim.forEach((s, i) => { const f = (t * .09 + i / 4) % 1; s.position.x = -26 + f * 30 + getij.stand * (getij.stand > 0 ? 34 : 16); s.material.opacity = Math.sin(f * Math.PI) * .85; s.position.y = getij.stand + .1 + Math.max(0, f - .8) * .6; });
+    if (!branding.golf.aan) this.schuim.forEach((s, i) => { const f = (t * .09 + i / 4) % 1; s.position.x = -26 + f * 30 + getij.stand * (getij.stand > 0 ? 34 : 16); s.material.opacity = Math.sin(f * Math.PI) * .85; s.position.y = getij.stand + .1 + Math.max(0, f - .8) * .6; });
   }
 }
 // ───── wegennet: knopen elke 5 m, voor route en verkeer ─────
