@@ -58,7 +58,7 @@ export function maakNabewerk(ren) {
   const v4s = () => ({ value: Array.from({ length: LN }, () => new THREE.Vector4()) });
   const mLamp = M(`uniform sampler2D tK; uniform highp sampler2D tD; uniform vec4 uP, uA[${LN}], uB[${LN}], uC[${LN}]; uniform vec2 px; uniform int uN; uniform float uAmb, uMist, uNat, uF;
     float ld(vec2 q){ return uP.w / (texture2D(tD, q).r * 2. - 1. + uP.z); } vec3 pos(vec2 q){ float z = ld(q); return vec3((q * 2. - 1.) / uP.xy * z, -z); }
-    void main(){ vec3 k = texture2D(tK, u).rgb, p = pos(u); float z = -p.z, T = min(length(p), 400.); vec3 d = p / length(p), alb = min(k / uAmb, vec3(.24)), li = vec3(0.), gl = vec3(0.), sp = vec3(0.);
+    void main(){ vec3 k = texture2D(tK, u).rgb, p = pos(u); float z = -p.z, T = min(length(p), 400.); vec3 d = p / length(p), alb = k / uAmb, li = vec3(0.), gl = vec3(0.), sp = vec3(0.); alb *= min(1., .24 / max(.001, max(alb.r, max(alb.g, alb.b)))); /* begrenzen zonder de kleur te verliezen: gras onder een lamp blijft groen */
       vec3 a = pos(u + vec2(px.x, 0.)) - p, b = p - pos(u - vec2(px.x, 0.)), c = pos(u + vec2(0., px.y)) - p, e = p - pos(u - vec2(0., px.y)), n = normalize(cross(abs(a.z) < abs(b.z) ? a : b, abs(c.z) < abs(e.z) ? c : e)); float ru = fract(52.9829189 * fract(dot(gl_FragCoord.xy + uF * 5.588, vec2(.06711056, .00583715))));
       for (int i = 0; i < ${LN}; i++) { if (i >= uN) break; vec3 L = uA[i].xyz; float R = uA[i].w, bb = dot(d, L), cc = max(.02, dot(L, L) - bb * bb), sc = sqrt(cc);
         if (sc < R && uMist > 0.) { float kg = uC[i].w > -1. ? pow(max(0., dot(normalize(-L), uC[i].xyz)), 6.) * .5 : 1.; gl += uB[i].rgb * uB[i].w * kg * (atan((T - bb) / sc) + atan(bb / sc)) / sc * smoothstep(R, R * .2, sc); }

@@ -8,6 +8,7 @@ import { V, af, rnd, kies, cl, hoek, hash, stapLoop, loop } from './vertegerei.j
 import { PLEKKEN5, SPORT, STORT, DELTA, GEMAAL, KADE, KREEK, TANK, VIA, baan, schor, kreekIn } from './verte.js';
 import { klink } from './dorpsleven.js';
 import { stapLui } from './lui.js';
+import { bouwStad } from './stadsdetail.js';
 import { bouwSnelweg, stapVerkeer, blokken } from './snelweg.js';
 import { bouwIndustriehaven, stapSchepen, zangpost } from './industriehaven.js';
 import { bouwStort, RAAR, raarPlek } from './stort.js';
@@ -16,7 +17,7 @@ import { bouwDelta } from './delta.js';
 import { bouwGemaal, actieGemaal } from './gemaal.js';
 import { bouwSportpark, actieSport, speelt } from './sportpark.js';
 const { P } = G, OP = Object.fromEntries(PLEKKEN5.map(p => [p.id, p]));
-export function bouwVerte(W) { for (const f of BOUW) f(W); }
+export function bouwVerte(W) { for (const f of BOUW) f(W); bouwStad(W); }
 const BOUW = [bouwSnelweg, bouwIndustriehaven, bouwStort, bouwKreken, bouwDelta, bouwGemaal, bouwSportpark], STAP = [stapVerkeer, stapSchepen], DOE = [actieGemaal, actieSport];
 export function stap(dt) { stapLui(P); stapLoop(dt); for (const f of STAP) f(dt); blokken(G.W.los); vastStap(dt); roep(dt); }
 export function actie() { for (const f of DOE) { const a = f(); if (a) return a; } return null; }
