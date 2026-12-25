@@ -1,6 +1,7 @@
 // Uiterlijk en gedrag van de soorten die uit Calvins Vogeltelling en de quiz "Welke vogel?" komen. Namen, maten, maanden en zeldzaamheid staan in data.js.
 //   N(id, bouw, uiterlijk, gedrag)   bouw = vogeltype, of '=soort' / '=soort:type' om van een andere soort uit te gaan
 //   uiterlijk.v = vrouw, .wi = winterkleed, .j = jong; + mm = tekens bovenop die van de basissoort
+import { kenner } from './kenner.js';
 import { meeuwjong } from './meeuwjong.js';
 export default function (N, V, KIJK) {
   const wb = (c = 'fff', n = 2, d = .06) => `l .27 .12 .31 .92 ${d} ${c}` + (n > 1 ? `;l .45 .12 .48 .9 ${d} ${c}` : ''), wenk = (c, d = .07, e = 3.1, h = .735) => `l .35 ${h - .015} ${e} ${h - .02} ${+(d * .86).toFixed(3)} ${c}`, oogs = (c, d = .06, e = 3) => `l .15 .6 ${e} .62 ${d} ${c}`, rug = (c, k = .45) => `c 4.5 8 .5 1 ${c} ${k}`, borst = (c, n = 13, a = 3.6, b = 6) => `s ${a} ${b} .03 .46 ${c} ${n}`, W = (c, k = .4) => `c 0 .72 0 1 ${c} ${k}`, F = (c, k = .8) => `f 0 .72 0 1 ${c} ${k}`, rf = (c, k = .8) => `f 4.5 8 .5 1 ${c} ${k}`, kap = (c, e = 3.3, h = .7) => `r 0 ${e} ${h} 1 ${c}`, keel = (c, e = 3.6, h = .28) => `r .2 ${e} 0 ${h} ${c}`, buik = c => `r 6.9 8 0 .5 ${c}`, sp = (c, a = .42, b = .6) => `r ${a} ${b} .1 .3 ${c}`;
@@ -372,5 +373,5 @@ export default function (N, V, KIJK) {
     V('mandarijneend', { fly: '564c42 6a635a 2e2a28', fm: 'r 0 .6 .4 1 5c5044;f 0 .6 .4 1 7a6c5c .5', vp: 'B:3c3733 P* 0-1;B:c8ccce P* .1-.95 r;B:4a4038 S* 0-1;B:2c6a78 S1-8 .25-.88 ~;fff S* .93-1;O:6e6860 P* 0-1;O:625a50 S* 0-1;O:f0f0ee S* .93-1' });
     V('ijseend', { fly: '241a16 4a3a30 1a1210', fu: 'f 0 .8 .3 1 6a564a .5' }); V('brilduiker', { fu: 'r 0 1 .3 1 4e5054;f 0 .7 .3 1 6e7074 .5' }); V('buffelkopeend', { fu: 'r 0 1 .3 1 6a6c70;f 0 .7 .3 1 8a8c90 .5' });
     V('witoogeend', { m: 'r 0 5.2 0 1 742f18;r 5.2 6.9 .2 .5 6a2f1a;r 5 6.8 0 .2 f4f0ea;r 6.9 8 0 .55 fff;r 7.6 8 .5 1 2a1a14' }); V('vink', { m: KIJK('vink').m.replace('r 7 8 .78 1 7a9050', 'r 6.3 7.7 .6 1 7a9050;f 6.3 7.7 .6 1 94a868 .5') }); }
-  meeuwjong(V, KIJK);
+  kenner(V, KIJK); meeuwjong(V, KIJK);
 }
