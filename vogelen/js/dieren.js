@@ -1,10 +1,11 @@
 // Koeien, schapen, koniks, reeën, hazen, konijnen en honden: één huid met botten per dier. Grazen, lopen, liggen, opkijken en vluchten worden uitgerekend.
 import * as THREE from '../vendor/three.module.min.js';
 import { LIJF, maakVee } from './vee.js';
+import { delenU, DELEN, OPHUID, MERK } from './dierfijn.js';
 import { oog } from './mens.js';
 import { LAPTOP } from './stand.js';
 import { RELIEF, RELIEF_N, licht } from './groen.js';
-import { vachtlaag } from './vacht.js';
+import { vachtlaag, vachtgloed } from './vacht.js';
 import { BOUW_WILD } from './wilddier.js';
 THREE.MeshLambertMaterial.prototype.defines ??= null; // zo mag een materiaal GEENWIT meekrijgen: geen sneeuwlaag
 const V = (x, y, z) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), hoek = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -66,28 +67,30 @@ vachtMat.onBeforeCompile = s => { // haren: fijne streepjes langs het lijf, dich
 };
 // koe, schaap, paard, ree en hond: scherpe vlekken, haarrichting, krulwol, natte neus en glanzende ogen
 // glad = koe, paard en herten: kort haar dat plat ligt, met een zachte glans dwars op de haarrichting en vlekken die in elkaar overlopen
-const maakVeeMat = glad => { const m = new THREE.MeshLambertMaterial({ defines: { GEENWIT: '' }, vertexColors: true, side: THREE.DoubleSide }); m.onBeforeCompile = s => { s.uniforms.uNat = licht.uNat;
+const maakVeeMat = (glad, soort) => { const m = new THREE.MeshLambertMaterial({ defines: { GEENWIT: '' }, vertexColors: true, side: THREE.DoubleSide }); m.onBeforeCompile = s => { s.uniforms.uNat = licht.uNat; Object.assign(s.uniforms, delenU(soort, LIJF[soort]));
   s.vertexShader = 'attribute vec4 aV; attribute float aG; varying vec4 vV; varying float vG; varying vec3 vLP, vKam;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLP = position; vV = aV; vG = aG; vKam = normalMatrix * (aG < -.5 ? vec3(0., -1., .1) : vec3(0., -.4, .92));');
   s.fragmentShader = `uniform float uNat; varying vec3 vLP, vKam; varying vec4 vV; varying float vG; float hG = 0.; float hH(vec3 p) { p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-    float hN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(hH(i), hH(i + vec3(1, 0, 0)), f.x), mix(hH(i + vec3(0, 1, 0)), hH(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(hH(i + vec3(0, 0, 1)), hH(i + vec3(1, 0, 1)), f.x), mix(hH(i + vec3(0, 1, 1)), hH(i + vec3(1, 1, 1)), f.x), f.y), f.z); }\n` + RELIEF + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    float hN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(hH(i), hH(i + vec3(1, 0, 0)), f.x), mix(hH(i + vec3(0, 1, 0)), hH(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(hH(i + vec3(0, 0, 1)), hH(i + vec3(1, 0, 1)), f.x), mix(hH(i + vec3(0, 1, 1)), hH(i + vec3(1, 1, 1)), f.x), f.y), f.z); }\n` + RELIEF + DELEN + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
     { float fw = length(fwidth(vLP)), d1 = 1. - smoothstep(.0009, .003, fw), d2 = 1. - smoothstep(.004, .016, fw); ${glad ? `vec3 kr = vec3(0., -.4, .92); float langs = dot(vLP, kr); vec3 dw = vLP - kr * langs, hp = dw * 340. + kr * langs * 34.; float hel = min(fwidth(vV.a) / max(fw, 1e-5), 6.), rafel = ((hN(hp * .4 + 3.) - .5) * .022 * d2 + (hN(hp) - .5) * .012 * d1) * hel, ww = max(fwidth(vV.a), .009 * hel);` : `float rafel = (hN(vLP * vec3(150., 150., 60.)) - .5) * .05 * d1, ww = max(fwidth(vV.a), .012);`} diffuseColor.rgb = mix(diffuseColor.rgb, vV.rgb, smoothstep(.5 - ww, .5 + ww, vV.a + rafel)); if (vG < .3 && uNat > .02) diffuseColor.rgb *= 1. - uNat * (.24 + .14 * hN(vLP * 7. + 2.)); // natte vacht
       if (vG < -.5) { float lk = vLP.z * 330. + vLP.x * mix(40., 330., step(.6, vLP.z)), a = hN(vec3(lk, vLP.y * 9., 1.)), b = hN(vec3(lk * .24, vLP.y * 4., 5.)); diffuseColor.rgb *= .45 + .75 * a * d2 + .375 * (1. - d2) + .5 * b; gH += (a * .0008 + b * .005) * d2; }
       ${glad ? `else { float a = hN(hp), b = hN(vLP * vec3(9., 9., 6.) + 7.), c = hN(hp * .3 + 9.), n = smoothstep(.0, .3, vG), k = hN(vLP * 260.); diffuseColor.rgb *= mix(1. + (a - .5) * .14 * d1 + (c - .5) * .045 * d2 + (b - .5) * .12, .85 + .3 * k, n); gH += mix(a * .00016 * d1 + c * .0002 * d2, k * .0004 * d1 * step(vG, 1.2), n) + b * .006; }` : ''}
-      ${glad ? '' : `else if (vG < .05) { float a = hN(vLP * vec3(520., 300., 75.) + vec3(0., vLP.z * 260., 0.)), b = hN(vLP * vec3(46., 46., 18.) + 7.); diffuseColor.rgb *= 1. + (a - .5) * .5 * d1 + (b - .5) * .22 * d2; gH += a * .0011 * d1 + b * .003 * d2; } else { float k = hN(vLP * 260.); gH += k * .0004 * d1 * step(vG, 1.2); diffuseColor.rgb *= .85 + .3 * k; }`} hG = max(vG, 0.); }`)
+      ${glad ? '' : `else { float a = hN(vLP * vec3(520., 300., 75.) + vec3(0., vLP.z * 260., 0.)), b = hN(vLP * vec3(46., 46., 18.) + 7.), k = hN(vLP * 260.), n = smoothstep(.0, .22, vG); diffuseColor.rgb *= mix(1. + (a - .5) * .5 * d1 + (b - .5) * .22 * d2, .85 + .3 * k, n); gH += mix(a * .0011 * d1 + b * .003 * d2, k * .0004 * d1 * step(vG, 1.2), n); }`} hG = max(vG, 0.); ${MERK} else { ${OPHUID} } }`)
     .replace('#include <normal_fragment_maps>', RELIEF_N).replace('#include <opaque_fragment>', `{ vec3 V = normalize(vViewPosition); float rnd = pow(1. - max(dot(normal, V), 0.), 3.);
     #if NUM_DIR_LIGHTS > 0
       { vec3 l = directionalLights[0].direction, lk = directionalLights[0].color; float g = max(dot(normal, normalize(V + l)), 0.); outgoingLight += lk * (.012 * pow(g, 14.) + uNat * .05 * pow(g, 26.) * step(vG, .3) + hG * (pow(g, 30.) * .1 + pow(g, 220.) * (hG > 1.3 ? .9 : .12))); }
     #endif
+      if (vG > 1.5 && vG < 2.5) outgoingLight += vec3(.42, .52, .62) * (.025 + .1 * rnd) * smoothstep(-.15, .7, normal.y); // de lucht spiegelt in het oog
       outgoingLight += (diffuseColor.rgb * ${glad ? '.14' : '.28'} + hG * vec3(.05, .06, .07)) * rnd;
       #if NUM_DIR_LIGHTS > 0
         if (${glad ? 'vG < .3' : 'vG < -.5'}) { vec3 T = normalize(vKam - normal * dot(vKam, normal)), H = normalize(V + directionalLights[0].direction); float th = dot(T, H), gl2 = pow(max(1. - th * th, 0.), 14.) * (vG < -.5 ? .1 : .035) + pow(max(1. - th * th, 0.), 60.) * (vG < -.5 ? .12 : .035); outgoingLight += reflectedLight.directDiffuse / max(diffuseColor.rgb, vec3(.012)) * (gl2 + gl2 * diffuseColor.rgb * 2.5); }
       #endif
     }
     #include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'vee' + glad; return m; };
-export const veeMat = maakVeeMat(0), gladMat = maakVeeMat(1), GLAD = new Set(['koe', 'paard', 'ree', 'hert', 'hinde']);
+const GLAD = new Set(['koe', 'paard', 'ree', 'hert', 'hinde']), VM = {}; let gloed = '#000'; const veeVan = soort => VM[soort] ??= Object.assign(maakVeeMat(GLAD.has(soort) ? 1 : 0, soort), { emissive: new THREE.Color(gloed) }); // zelfde programma, eigen maten per soort
+export const veeMat = { emissive: { set(c) { gloed = c; for (const q in VM) VM[q].emissive.set(c); vachtgloed(c); } } }; // warmtekijker: alle dieren tegelijk, ook wie er later bij komt
 export class Dier extends THREE.Group {
   constructor(soort, zaad = 0, schaal = 1) {
-    super(); const m = this.d = maak(soort, zaad); this.soort = soort; this.rotation.order = 'YXZ'; this.bot = m.piv.map(() => new THREE.Bone()); m.ouder.forEach((o, i) => { const p = m.piv[i]; this.bot[i].position.copy(p); if (o >= 0) { this.bot[i].position.sub(m.piv[o]); this.bot[o].add(this.bot[i]); } }); this.vel = new THREE.SkinnedMesh(m.g, m.vee ? GLAD.has(soort) ? gladMat : veeMat : vachtMat); this.vel.add(this.bot[0]); this.vel.bind(new THREE.Skeleton(this.bot, m.inv), new THREE.Matrix4()); this.vel.castShadow = true; this.add(this.vel); this.scale.setScalar(schaal); this.rotation.order = 'YXZ'; this.f = rnd(); this.t = rnd(99); this.zd = rnd(9); this.gr = 0; this.lg = 0; this.kijkH = 0; this.kh = 0; this.sn = 0; this.pose();
+    super(); const m = this.d = maak(soort, zaad); this.soort = soort; this.rotation.order = 'YXZ'; this.bot = m.piv.map(() => new THREE.Bone()); m.ouder.forEach((o, i) => { const p = m.piv[i]; this.bot[i].position.copy(p); if (o >= 0) { this.bot[i].position.sub(m.piv[o]); this.bot[o].add(this.bot[i]); } }); this.vel = new THREE.SkinnedMesh(m.g, m.vee ? veeVan(soort) : vachtMat); this.vel.add(this.bot[0]); this.vel.bind(new THREE.Skeleton(this.bot, m.inv), new THREE.Matrix4()); this.vel.castShadow = true; this.vel.receiveShadow = LAPTOP; this.add(this.vel); this.scale.setScalar(schaal); this.rotation.order = 'YXZ'; this.f = rnd(); this.t = rnd(99); this.zd = rnd(9); this.gr = 0; this.lg = 0; this.kijkH = 0; this.kh = 0; this.sn = 0; this.pose();
   }
   // v snelheid, graas 0/1, lig 0/1, kijk: draai van de kop
   haren() { // vachtlagen aan of uit; het model wordt pas gemaakt als je er voor het eerst dichtbij staat

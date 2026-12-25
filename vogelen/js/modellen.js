@@ -23,7 +23,7 @@ export function bouw(delen) {
 }
 export const doos = new THREE.BoxGeometry(1, 1, 1), bol = new THREE.SphereGeometry(1, 12, 9), cil = new THREE.CylinderGeometry(1, 1, 1, 14), pijp = new THREE.CylinderGeometry(1, 1, 1, 6), ring = new THREE.TorusGeometry(.33, .025, 5, 20), caps = new THREE.CapsuleGeometry(.5, 1, 4, 10), ico = new THREE.IcosahedronGeometry(1, 0);
 export const flank = (pts, w, b = .05) => new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(q => new THREE.Vector2(...q))), { depth: w - b * 2, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 4 }).translate(0, 0, -w / 2 + b).rotateY(Math.PI / 2);
-export const mesh = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = m !== licht; return o; }, memo = new Map(), eens = (k, f) => memo.get(k) ?? memo.set(k, f()).get(k);
+export const mesh = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = m !== licht; return o; }, memo = new Map(), eens = (k, f) => { let q = memo.get(k); if (q === undefined) { q = f(); for (const g of [].concat(q)) if (g?.isBufferGeometry) g.userData.bewaar = 1; /* sjablonen worden later nog gelezen */ memo.set(k, q); } return q; };
 
 // ───── lak, glas en spiegeling ─────
 // Lak en glas spiegelen de echte lucht van dit moment: hemel, wolken, boomrand, wegdek en de zon. Schuin gezien spiegelt het meer
