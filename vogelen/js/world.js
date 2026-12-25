@@ -260,12 +260,18 @@ export const HOEVEN = [[880, -1480, .4], [2180, -1650, 1.1], [1080, -2230, .2], 
 const molenDraai = molen.draai;
 export const EDEL = [[965, -735, 6], [3420, -905, 7], [3150, -560, 5]]; // roedels edelherten: [x, z, hindes]
 export const EXTRA = [], OPEN = [], EIGENBOOM = []; // EIGENBOOM: [soort, x, z, maat], bomen die bij een plek in het wijde land horen
+// honderdduizenden vakjes van een halve meter als losse bits: een gewone verzameling kost tien keer zoveel geheugen. Sleutel: Math.round(x * 2) * 16384 + Math.round(z * 2)
+class Vakjes {
+  constructor(L) { this.waar = new Int32Array(640 * 512); this.b = new Uint32Array(32 * 1024); this.n = 1; for (const k of L ?? []) this.add(k); }
+  add(k) { const i = Math.floor((k + 8192) / 16384), j = k - i * 16384 + 8192, a = i + 10240; if (a < 0 || a >= 20480) return this; const w = (a >> 5) * 512 + (j >> 5); let p = this.waar[w]; if (!p) { p = this.waar[w] = this.n++; if (this.n * 32 > this.b.length) { const q = new Uint32Array(this.b.length * 2); q.set(this.b); this.b = q; } } this.b[p * 32 + (a & 31)] |= 1 << (j & 31); return this; }
+  has(k) { const i = Math.floor((k + 8192) / 16384), j = k - i * 16384 + 8192, a = i + 10240; if (!(a >= 0 && a < 20480)) return false; const p = this.waar[(a >> 5) * 512 + (j >> 5)]; return p > 0 && (this.b[p * 32 + (a & 31)] >>> (j & 31) & 1) === 1; }
+}
 export { rivierZ as rz_ }; // aanbouw uit andere bestanden, en plekken waar geen boom mag staan
 export class World {
   constructor(scene, laag, ren) {
     this.ren = ren; this.scene = scene; this.laag = laag; this.bomen = []; this.vak = new Map(); this.daken = []; this.palen = []; this.struiken = []; this.obst = []; this.muren = []; this.straal = new THREE.Raycaster();
     this.g = new THREE.Group(); scene.add(this.g);
-    this.maakTexturen(); this.terrein(); this.water(); this.sloten(); this.begroeiing(); this.wegen(); this.gebouwen(); this.gehuchten(); this.bermen(); this.paaltjes(); this.dieren(); this.nabij(); pad.bouwPaden(this, grond, (x, z) => nat(x, z) || opWeg(x, z) || slootDip(x, z) > .02 || dekHoogte(x, z) > grond(x, z)); this.kaal = new Set(this.kruisKaal); this.binnen = new Binnen(this); for (const e of this.binnen.L) for (let a = -e.hw - .4; a <= e.hw + .4; a += .4) for (let b = -e.hd - .4; b <= e.hd + 2.4; b += .4) { const [x, z] = e.W(a, b); this.kaal.add(Math.round(x * 2) * 16384 + Math.round(z * 2)); } this.aankleding = new Aankleding(this); for (const f of EXTRA) f(this); this.botsvakken(); this.bundel(); this.vastspul();
+    this.maakTexturen(); this.terrein(); this.water(); this.sloten(); this.begroeiing(); this.wegen(); this.gebouwen(); this.gehuchten(); this.bermen(); this.paaltjes(); this.dieren(); this.nabij(); pad.bouwPaden(this, grond, (x, z) => nat(x, z) || opWeg(x, z) || slootDip(x, z) > .02 || dekHoogte(x, z) > grond(x, z)); this.kaal = new Vakjes(this.kruisKaal); this.binnen = new Binnen(this); for (const e of this.binnen.L) for (let a = -e.hw - .4; a <= e.hw + .4; a += .4) for (let b = -e.hd - .4; b <= e.hd + 2.4; b += .4) { const [x, z] = e.W(a, b); this.kaal.add(Math.round(x * 2) * 16384 + Math.round(z * 2)); } this.aankleding = new Aankleding(this); for (const f of EXTRA) f(this); this.botsvakken(); this.bundel(); this.vastspul();
   }
   maakTexturen() {
     const grijs = l => `rgb(${l},${l},${l * .92 | 0})`;
