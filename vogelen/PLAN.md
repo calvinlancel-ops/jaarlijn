@@ -74,3 +74,10 @@ E. KLAAR **Samenvoegen en controle**
 KLAAR: vogels en dieren (vogelfijn, dierfijn, kleinwild) / mensen, planten en ondergrond (weefsel, bodem, naden, zode, loof) / gebouwen, straten en voertuigen (cabine, delen, gevelwerk, straatdetail, stadsdetail, schoolplein, plekdetail).
 Gecontroleerd: verhaallijn 0 en 1 tot het eind, 42 plekken gelopen, alle schermen op laptop en telefoon, oude opslag, geheugen (laptop 1419 MB, ronde zes 1575).
 Zwak: hoogste stand telt 6 tot 8 miljoen driehoeken (de standen schalen het gras mee), je loopt door de nieuwe bankjes en fietsen langs de stadsgevels, vacht van haas, konijn en das is van heel dichtbij zacht, de rand van het nachtveld bij de lichtmasten is te fel. Nooit op een echte laptop gemeten.
+
+## Daarna: wat nog zwak stond (gevraagd 25-12)
+"Fix de dingen die nog op zwak staan. Niet door dingen heen kunnen lopen of fietsen, zwaarder ook fixen, en heggen en boom kronen echt verbeteren!"
+- KLAAR **Niets meer waar je doorheen loopt** (`vastspul.js`): bij het bouwen worden alle losse spullen en vaste vormen omgezet in punten tussen knie en hoofd; `duw()` houdt je daar 13 cm vandaan. Mensen houden je ook tegen (`lijven` in `mens.js`). Zacht spul (gras, riet, bloemen) niet.
+- KLAAR **Lichter** (`blik.js`): gras en bloemen in acht taartpunten, alleen wat in beeld valt wordt getekend; zo ook aankleding achter je rug, wielen, tienduizend weidepaaltjes per vak. Dorp en polder nu lichter dan ronde zes.
+- KLAAR **Heggen en boomkronen** (`gebladerte.js`): kronen van trossen kleine twijgen die naar je toe draaien, met licht door het blad; heg is een dicht vlak van blad met losse takjes erop. Sneeuw ligt bovenop de heg.
+- KLAAR **Haar**: geen haarresten op het voorhoofd, geen kier boven het oor, randen lopen uit in losse haren, rustiger glans.
