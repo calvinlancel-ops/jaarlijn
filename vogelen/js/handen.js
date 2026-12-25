@@ -6,8 +6,8 @@ import { bouw, buis, doos, cil } from './modellen.js';
 const { P, uit, cam } = G, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = x => { x = cl(x); return x * x * (3 - 2 * x); }, eens = new Map(), een = (k, f) => eens.get(k) ?? eens.set(k, f()).get(k);
 const vel = new THREE.MeshPhongMaterial({ defines: { GEENWIT: '' }, vertexColors: true, shininess: 40, specular: 0x333333 });
 const ding = (L, m = vel) => { const q = new THREE.Mesh(Array.isArray(L) ? bouw(L) : L, m); q.frustumCulled = false; return q; };
-const zet = (g, k, o, p, r) => { const a = arm(k, o); a.position.set(...p); a.rotation.set(r[0], r[1], r[2], 'YXZ'); g.add(a); return a; };
-const paar = (g, o, [x, y, z], [rx, ry, rz]) => [zet(g, 'l', o, [-x, y, z], [rx, ry, rz]), zet(g, 'r', o, [x, y, z], [rx, -ry, -rz])];
+export const zet = (g, k, o, p, r) => { const a = arm(k, o); a.position.set(...p); a.rotation.set(r[0], r[1], r[2], 'YXZ'); g.add(a); return a; };
+export const paar = (g, o, [x, y, z], [rx, ry, rz]) => [zet(g, 'l', o, [-x, y, z], [rx, ry, rz]), zet(g, 'r', o, [x, y, z], [rx, -ry, -rz])];
 // aan stuur en handvatten: per voertuig één stel, om in het voertuig te hangen
 export function aanStuur(type) { const g = new THREE.Group(), o = { krom: 2.1, duim: .9 }; if (type === 'fiets') paar(g, { ...o, pols: [-.12, .02, 1], boven: [.25, .75, .8] }, [.255, 1.135, -.255], [-.12, .22, .05]); else if (type === 'scooter') paar(g, { ...o, pols: [-.3, -.45, 1], boven: [.1, .1, 1] }, [.315, 1.1, -.255], [-.1, .18, .05]); return g; }
 export function aanWiel() { const g = new THREE.Group(); paar(g, { krom: 2, duim: .7, pols: [-.35, -.75, 1], boven: [-.6, .17, .8] }, [.215, .02, .075], [.12, -.1, 1.25]); return g; }
