@@ -9,6 +9,8 @@ export function kenner(V, KIJK) {
   wissel('wulp', /^s [^;]*/, 'r 1 5 0 .5 ddcdb0;s .8 6 .04 .62 5a4630 40');
   // spechten: het zwarte masker van de groene specht is klein en het oog erin is bijna wit
   for (const k of ['', 'v']) { const L = k ? KIJK('groene-specht').v : KIJK('groene-specht'), m = L.m.replace('e 1.6 .56 .8 .22 141414', 'e 1.25 .56 .62 .17 1a1a18').replace('l 1 .32 2.8 .28 .12', 'l 1 .33 2.5 .27 .085'); V('groene-specht', k ? { v: { ...L, m } } : { m }); }
+  // krakeend: grijs en fijn gegolfd, de borst een schubbenpatroon van zwarte halve maantjes met een lichte rand
+  V('krakeend', { b: '7c7a75', u: 'a4a19a', w: '84807a', fly: '7c7871 f6f4f0 5a544a', m: 'r 0 3.9 0 1 97836a;s 0 3.9 .4 1 6b5842 16;r 4 5.2 0 .72 57534d;f 4 5.3 0 .74 cfcac0 .55;c 4 5.3 0 .74 2a2724 .3;b 5.3 7 .06 .8 9b978f 46;r 7 8 0 1 121212' });
   // grijze ganzen: de halsveren staan in schuine ribbels, met donkere groeven ertussen
   for (const [id, c] of [['grauwe-gans', '5e564b'], ['kolgans', '554b40'], ['toendrarietgans', '3a3029'], ['taigarietgans', '3c322a'], ['kleine-rietgans', '4a3e36'], ['dwerggans', '4c4238']]) erbij(id, `g 2.35 4.1 .2 .86 ${c} 11`);
   // kuifeend: een dunne, slappe kuif die langs de nek naar beneden hangt
