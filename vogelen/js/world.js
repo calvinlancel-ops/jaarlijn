@@ -13,7 +13,7 @@ import { bouwMolen, bouwOorden, oordBomen, bolBloei, zetDek, molen } from './oor
 import { streek, relief, VLONDER, STEIGER, WEGEN2, oogBij } from './oog.js';
 import { huisGevel, kerkGevel, torenGevel } from './modellen.js';
 import { Bomen, KROON, groen, halm, halmKleur, grondMat, steenMat, wegMat, bermMat, plaat, wind, licht, gevelStad, RELIEF, RELIEF_N } from './groen.js';
-import { stolp, rijtjes, grachten } from './huizen.js';
+import { stolp, rijtjes, grachten, huisFijn } from './huizen.js';
 import { getij, zeepeil } from './getij.js';
 import { VELD, veldHoogte, veldPeil, veldZone, kaalVeld, binnenVeld } from './akkervorm.js';
 import { BEEK, VIJVER, beekBij, beekPeil as beekPeil0, inDal, dalHoogte, bouwDal } from './limburg.js';
@@ -487,7 +487,7 @@ export class World {
     const g = new THREE.Group(), w = 7 * groot, d = 9.5 * groot, h = (groot > 1.2 ? 2.6 : 3.2); g.position.set(x, grond(x, z), z); g.rotation.y = ry; const muur = [0x94705c, 0x9c7864, 0x7c6052, 0xe4ddcc][k % 4], dakk = [0xa4745a, 0x5a5c60, 0x946a54][k % 3];
     this.doos(g, w, h + .4, d, 0, h / 2 - .2, 0, muur); this.dak(g, w + .9, w * .72, d + .02, h, dakk, muur); this.doos(g, .7, 1.8, .7, 0, h + w * .72, d * .28, muur);
     const fijn = new THREE.Group(); g.add(fijn); (this.fijn ??= []).push(fijn); (this.afstand ??= []).push([g, x, z, 1700, 0]);
-fijn.add(huisGevel(k, w, d, h, muur)); fijn.traverse(o => { o.castShadow = false; });
+fijn.add(huisGevel(k, w, d, h, muur)); huisFijn(this, g, fijn, k, w, d, h); fijn.traverse(o => { o.castShadow = false; });
     this.g.add(g); g.updateMatrixWorld(); for (const q of [-.4, -.15, .1, .45]) this.daken.push(new THREE.Vector3(0, h + w * .72 * ((w) / (w + .9)) + .32 * groot, d * q).applyMatrix4(g.matrixWorld));
   }
   gebouwen() {
@@ -534,7 +534,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); fijn.traverse(o => { o.castShadow = false
     // stadstoren op de markt, met richels voor een slechtvalk
     const t = new THREE.Group(), tx = STAD.x - 20, tz = STAD.z - 28, ty = grond(tx, tz); t.position.set(tx, ty, tz); this.doos(t, 11, 34, 11, 0, 17, 0, 0xa08070); this.doos(t, 12, 1, 12, 0, 34.4, 0, 0xe4dcc8); this.doos(t, 8, 11, 8, 0, 40, 0, 0xac9080); this.doos(t, 9, .8, 9, 0, 45.8, 0, 0xe4dcc8); const sp = new THREE.Mesh(new THREE.ConeGeometry(6.2, 16, 4), new THREE.MeshLambertMaterial({ color: 0x50545a })); sp.position.y = 54; sp.rotation.y = Math.PI / 4; sp.castShadow = true; t.add(sp); t.add(torenGevel()); { const dk = this.dak(t, 9.8, 5, 22.4, 9.2, 0x50545a, 0xa08070); t.children.at(-1).position.z = 5; } this.doos(t, 9, 9, 22, 0, 4.5, 16, 0xa08070); this.g.add(t); for (const [a, b] of [[5.5, 5.5], [-5.5, 5.5], [5.5, -5.5], [-5.5, -5.5]]) this.daken.push(new THREE.Vector3(tx + a, ty + 34.9, tz + b));
     // weekmarkt: twee rijen kramen met de voorkanten naar elkaar toe
-    this.kramen = []; for (let i = 0; i < 16; i++) { const rij = i / 4 | 0, op = rij % 2 === 0, x = STAD.x + 12 + (i % 4) * 8.5, z = STAD.z - 14 + [0, 11, 18, 29][rij], g = kraam(i + rij), r = op ? 0 : Math.PI; g.position.set(x, grond(x, z), z); g.rotation.y = r; this.g.add(g); this.ver(g, 420); this.rail(x, z + (op ? .45 : -.45), 2.1, .62, 0, 4); this.kramen.push({ x, z, r }); this.obst.push([x, z, 2.4]); }
+    this.kramen = []; for (let i = 0; i < 16; i++) { const rij = i / 4 | 0, op = rij % 2 === 0, x = STAD.x + 12 + (i % 4) * 8.5, z = STAD.z - 14 + [0, 11, 18, 29][rij], g = kraam(i + rij), r = op ? 0 : Math.PI; g.position.set(x, grond(x, z), z); g.rotation.y = r; this.g.add(g); this.ver(g, 420); for (const m of g.userData.dichtbij) this.afstand.push([m, x, z, -20, 0]); this.afstand.push([g.userData.ver, x, z, 560, -20]); this.rail(x, z + (op ? .45 : -.45), 2.1, .62, 0, 4); this.kramen.push({ x, z, r }); this.obst.push([x, z, 2.4]); }
     this.winkelG = winkels(this.winkelL); this.g.add(this.winkelG); this.tramX = STAD.x - 80; this.g.add(rails(this.tramX, STAD.z - 330, STAD.z + 330, (x, z) => loopHoogte(x, z))); this.haltes = [-205, 0, 205].map(q => { const x = this.tramX - 5.4, z = STAD.z + q, g = halte(); g.position.set(x, grond(x, z) - .02, z); this.g.add(g); this.ver(g, 500); this.obst.push([x, z, 2.5]); this.rail(x - .75, z, .06, 2.3, 0, 9); return { x, z }; });
     // lantaarns in stad en dorp
     const L = []; for (const w of WEGEN) if (w.w === 3.4) w.forEach(([x, z], i) => { if (i % 7 === 3) { const v = w[0][0] === w[1][0]; L.push(v ? [x + 4.4, z, 0] : [x, z + 4.4, 1]); } }); WEGEN[0].forEach(([x, z], i) => { if (i % 7 === 0 && Math.abs(x - DORP.x) < 130) L.push([x, z + 4.6, 1]); }); for (let a = 0; a < 4; a++) L.push([-900, 415 + a * 42, 0]); for (let i = L.length; i--;) for (const e of [0, 1.5, 3, -9, -10.5, 99]) { if (e === 99) { L.splice(i, 1); break; } const q = [L[i][0] + (L[i][2] ? 0 : e), L[i][1] + (L[i][2] ? e : 0)]; if (!opWeg(...q)) { L[i][0] = q[0]; L[i][1] = q[1]; break; } }
