@@ -1,14 +1,13 @@
 // De Zeeuwse delta: een stormvloedkering met zestien schuiven, een zeedijk, schorren met geulen, oesterbanken op het slik en een schelpenbank vol dwergsterns.
 import * as G from './game.js';
 import { THREE, D, C, C8, B, S, M, V, rij, toon, buis, bouw, veel, vlakMat, vast, vel, schrijf, plak, zicht, loop, hash, noise, grond, kaalvlak, steenMat, gevelMat, box, cil, bol, kei, D90, T2, cl, af, rnd, kies, ss, mix } from './vertegerei.js';
-import { DELTA, schor, schorGeul } from './verte.js';
+import { DELTA } from './verte.js';
 import { getij, volgende, klokTijd, zeepeil } from './getij.js';
 import { bordje } from './plaatsen.js';
 import { klink } from './dorpsleven.js';
 import { deeltje } from './stof.js';
 import { Mens } from './mens.js';
 import * as mo from './modellen.js';
-import { schorMat, schorVorm, maand as schorMaand } from './schorplant.js';
 const { P } = G, [KW, KO] = DELTA.kering, H = DELTA.h, N = 16, VAK = (KO - KW) / N, DZ = DELTA.dam, beton = () => steenMat('asfalt', 6, { color: new THREE.Color(1.3, 1.28, 1.2) });
 const schuif = []; let storm = 0, stand = 0;
 function kering(W) { const bt = beton(), L = [], P1 = [], pijler = (() => { const s = new THREE.Shape(); s.moveTo(-1.9, -15); s.lineTo(-1.2, -19); s.lineTo(0, -21); s.lineTo(1.2, -19); s.lineTo(1.9, -15); s.lineTo(1.9, 15); s.lineTo(1.2, 19); s.lineTo(0, 21); s.lineTo(-1.2, 19); s.lineTo(-1.9, 15); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); g.rotateX(-D90); return g; })();
@@ -28,8 +27,8 @@ function eiland(W) { const L = [], x = -2262, z = 3548, y = grond(x, z); W.doos(
 // ───── schor: slijkgras, zeekraal en lamsoor; oesterbanken; schelpenbank ─────
 // planten met weinig driehoeken: een sprietje is een kegel met drie zijden, een blad twee driehoeken
 const okt = new THREE.OctahedronGeometry(1, 0), ico0 = new THREE.IcosahedronGeometry(1, 0);
-function planten(W) { const vak = new Map(), stap = G.TOUCH ? 3 : 1.4, op = (s, x, z, e) => { const k = s + Math.floor(x / 90) + ',' + Math.floor(z / 90); (vak.get(k) ?? vak.set(k, []).get(k)).push(e); }; for (let x = -1520; x < -952; x += stap) for (let z = 3524; z < 4530; z += stap) { const X = x + (hash(x, z) - .5) * 2, Z = z + (hash(z, x) - .5) * 2, s = schor(X, Z, noise); if (s < .25) { if (s > .02 && hash(x * 3, z) < .3) op('g', X, Z, [X, grond(X, Z) - .02, Z, hash(z, x) * 6, .7 + hash(x, 5) * .5, .6 + hash(x, z * 3) * .5, .8, '#e4eecc']); continue; } const g = schorGeul(X, Z), n = noise(X / 21, Z / 21), a = hash(x * 5, z * 3), y = grond(X, Z) - .02; if (g < 5 ? a < .3 : a < .05) op('m', X, Z, [X, y, Z, a * 60, .8 + hash(x, 7) * .7, .7 + hash(z, 7) * .5]); else if (n > .52 && a > .3) op('l', X, Z, [X, y, Z, a * 60, .8 + hash(x, 7) * .6]); else if (n < .45 && a > .3) op('z', X, Z, [X, y, Z, a * 60, .8 + hash(x, 7) * .7, .7 + hash(x, 9) * .7, .9, ['#f4ffe4', '#dff0cc', '#fff0d2', '#ffe2c0', '#e6f0c4'][hash(x, z) * 5 | 0]]); else if (a > .5) op('g', X, Z, [X, y, Z, a * 60, .9, .6 + hash(x, 9) * .5]); }
-  const geo = { g: schorVorm(3, 1.25, .56), m: schorVorm(2, 1.25, .52, 4), l: schorVorm(0, .72, .46, 4), z: schorVorm(1, 1.15, .32) }, mt = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); mt.userData.zacht = 1; for (const [k, L] of vak) veel(W, geo[k[0]], schorMat(), L, k[0] === 'm' ? 170 : 130, { schaduw: false }); loop.push([-1230, 4020, 900, () => schorMaand(G.W.maand)]);
+function planten(W) { // de planten zelf groeien rond de speler (world.js, maakVak)
+  const mt = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); mt.userData.zacht = 1;
   // oesters: ruige platen op het slik, bij eb droog
   const oe = [], os = bouw([...rij(26, i => { const a = i * 2.4, r = Math.sqrt(i / 26) * .62; return [[bol, ['#8a8a82', '#a8a498', '#6c6e6a', '#c4c0b2'][i % 4], [Math.cos(a) * r, .07 + hash(i, 2) * .1, Math.sin(a) * r], [hash(i, 3) * 2.4, a, hash(i, 4) * 2.4], [.12, .022, .075]]]; }), [ico0, '#5a5c56', [0, .02, 0], , [.66, .09, .6]], ...rij(5, i => [[okt, '#4a5230', [Math.cos(i * 1.4) * .4, .1, Math.sin(i * 1.4) * .4], , [.16, .04, .12]]])].map(([g, ...r]) => [g === bol ? okt : g, ...r])); for (const [bx, bz, n] of [[-1496, 3790, 240], [-1470, 3880, 200], [-1516, 4110, 260], [-1452, 4190, 160], [-1140, 3700, 0], [-1310, 4004, 60]]) for (let i = 0; i < n * (G.TOUCH ? .4 : 1); i++) { const a = hash(i, bx) * T2, r = Math.sqrt(hash(i, bz)), x = bx + Math.cos(a) * r * 22, z = bz + Math.sin(a) * r * 34, y = grond(x, z); if (y < -1 || noise(x / 6, z / 6) < .4) continue; oe.push([x, y, z, a * 9, .8 + hash(i, 5) * .8]); } veel(W, os, mt, oe, 220, { schaduw: false }); oesters.push(...oe.slice(0, 200));
   const [sx, sz, sa, sb] = DELTA.bank, sc = []; for (let i = 0; i < (G.TOUCH ? 700 : 2600); i++) { const a = hash(i, 1) * T2, r = Math.sqrt(hash(i, 2)) * 1.05, x = sx + Math.cos(a) * r * sa, z = sz + Math.sin(a) * r * sb, y = grond(x, z); if (y < .3) continue; sc.push([x, y + .008, z, hash(i, 3) * 6, .025 + hash(i, 4) * .035, .012, .025 + hash(i, 5) * .03, ['#f0ece0', '#e4dcc8', '#c8c4ba', '#d8b8a0', '#8a8e94'][i % 5], hash(i, 6) * .5]); } veel(W, new THREE.SphereGeometry(1, 6, 4), new THREE.MeshLambertMaterial(), sc, 70, { schaduw: false });
