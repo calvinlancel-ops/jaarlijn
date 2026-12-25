@@ -90,8 +90,8 @@ Vier sporen naast elkaar, elk in een eigen worktree, met nieuwe modules en klein
 A. **Vogels** (vogel-agent): slankere koppen bij kleine vogels (1), om huizen heen vliegen (2), koekoeksjong (3), winters die elk jaar anders zijn (4), cirkelen op warme lucht (5), kraaien tegen buizerd (6), schuilen voor regen (7)
 B. **Nieuwe plekken** (wereld-agent): kassengebied (15), veerpont (17), lange dijk (18), wijk in aanbouw (19), kerkhof (20), volkstuinen (21)
 C. **Mensen, dieren en voertuigen** (mensen-agent): mensen die reageren (8), veel meer gezichten (9), meer om in te rijden (12), wolven (13), muziek op straat (46)
-D. **Beeld en spel** (hoofdspoor): heggen van heel dichtbij (26), testje voor de laptop (27), berm die vervaagt (28), riet (29), macrolens (30), nachtkijker (31), zonlicht binnen (32), groepsapp (34), vogel geheimhouden (37), plek markeren (40), van bovenaf inzoomen (43), bewijzen wat je zag (50)
+D. KLAAR **Beeld en spel** (hoofdspoor): heggen van heel dichtbij (26), testje voor de laptop (27), berm die vervaagt (28), riet (29), macrolens (30), nachtkijker (31), zonlicht binnen (32), groepsapp (34), vogel geheimhouden (37), plek markeren (40), van bovenaf inzoomen (43), bewijzen wat je zag (50). Modules: loof, meetlat, oogpas, rietveld, macro, zonstof + zonbinnen, telefoon + groepsapp, geheim + toeloop, markeer, reisvlucht, commissie. Extra voor het echte: zweef (zaadpluis, libellen, schaatsenrijders, herfstdraden)
 E. **Samenvoegen en controle**
-F. **Kruisingen** (tussendoor gevraagd 25-12: "Die wegen lopen niet in elkaar over? Misschien rotondes als oplossing?"): rotondes op de grote kruisingen, zijwegen met een ronde mond, fietspad loopt eromheen (kruising.js)
-G. **Insectenogen** (tussendoor gevraagd 25-12): ogen in de macrolens op echte maat
+F. KLAAR **Kruisingen** (tussendoor gevraagd 25-12: "Die wegen lopen niet in elkaar over? Misschien rotondes als oplossing?"): rotondes op de grote kruisingen, zijwegen met een ronde mond, fietspad loopt eromheen (kruising.js)
+G. KLAAR **Insectenogen** (tussendoor gevraagd 25-12): ogen in de macrolens op echte maat
 Op verzoek in elk spoor: "maak weer een slag op realistischere vogels en wereld door meer pixels, details etc toe te voegen en animaties"
