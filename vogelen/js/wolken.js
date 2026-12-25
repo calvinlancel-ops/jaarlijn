@@ -60,7 +60,7 @@ float veld(vec2 p) { return textureLod(tW, p / ${RONDE}., 0.).b; }
 float romp(vec3 p, float h, float dek) { return veld(p.xz) - dek - .02 - .36 * h * h - .05 * h - .16 * smoothstep(.1, 0., h); }
 float dicht(vec3 p, float h, float dek) { float q = romp(p, h, dek); if (q < -.3) return q; vec3 n = p * vec3(1., 1.15, 1.); return q + (textureLod(tR, n / 1050., 0.).r - .52) * .62 + (textureLod(tR, n / 330. + .37, 0.).g - .5) * (.16 + .1 * h); }
 vec4 stapel(vec3 r, vec3 zr, float dek, vec3 licht, vec3 schaduw, vec2 cp, float ru) {
-  ru = mix(.5, ru, uFr < .5 ? .1 : .6); /* geen beelden over elkaar: dan liever een gladde rand dan korrel */
+  if (uFr < .5) ru = mix(.5, ru, .1); /* geen beelden over elkaar: dan liever een gladde rand dan korrel */
   float dikte = mix(620., 170., smoothstep(.32, .1, dek)), ry = r.y + .055, t0 = ${HOOG}. / ry, lang = dikte / (r.y + .1), ds = lang / ${LAPTOP ? '12.' : '8.'}, fijn = max(ds * .28, 16.), t = ru * ds, al = 0., diep = 0.; vec3 kl = vec3(0.), o = vec3(cp.x + uSch, 0., cp.y) + vec3(r.x, 0., r.z) * t0; vec2 rv = r.xz; bool in_ = false; float gw = 1.; // gw: een rand die de grove stap maar net raakt, komt zacht op in plaats van in stippen
   float mu = max(0., dot(r, zr)), rand = pow(mu, 9.) * smoothstep(.1, .35, dek), vol = smoothstep(.12, .42, dek);
   for (int i = 0; i < ${LAPTOP ? 26 : 16}; i++) { float h = t / lang; if (h > 1.) break; vec3 p = o + vec3(rv.x * t, h * dikte, rv.y * t);
