@@ -71,4 +71,6 @@ E. KLAAR **Samenvoegen en controle**
 
 ## Daarna: detailronde (gevraagd tijdens ronde zes)
 "Als je klaar bent met deze runs dan graag nog 1x extra details toevoegen aan alles, gebouwen, vogels etc, gewoon meer pixels en details die ze nu nog niet hebben." Dus na ronde zes: vogels, gebouwen, mensen, dieren, voertuigen en landschap, met fijnere texturen en kleine onderdelen die er nog niet zijn.
-Loopt (drie subagents): vogels en dieren / mensen, planten en ondergrond / gebouwen, straten en voertuigen.
+KLAAR: vogels en dieren (vogelfijn, dierfijn, kleinwild) / mensen, planten en ondergrond (weefsel, bodem, naden, zode, loof) / gebouwen, straten en voertuigen (cabine, delen, gevelwerk, straatdetail, stadsdetail, schoolplein, plekdetail).
+Gecontroleerd: verhaallijn 0 en 1 tot het eind, 42 plekken gelopen, alle schermen op laptop en telefoon, oude opslag, geheugen (laptop 1419 MB, ronde zes 1575).
+Zwak: hoogste stand telt 6 tot 8 miljoen driehoeken (de standen schalen het gras mee), je loopt door de nieuwe bankjes en fietsen langs de stadsgevels, vacht van haas, konijn en das is van heel dichtbij zacht, de rand van het nachtveld bij de lichtmasten is te fel. Nooit op een echte laptop gemeten.
