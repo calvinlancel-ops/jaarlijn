@@ -16,7 +16,7 @@ const zet = (D, X, Z) => { D.hx = X; D.hz = Z; const H = D.hond; H.position.set(
 function ga(D, x, z, v, dt, stop = .3, kijk = 0) { // rennen met een bocht erin en afremmen voor het doel; waar: hij is er
   const H = D.hond, d = af(D.hx, D.hz, x, z); if (d < stop) { D.hv = (D.hv ?? 0) * Math.max(0, 1 - dt * 7); H.loop(dt, D.hv < .15 ? 0 : D.hv, H.snuf > 0 ? 1 : 0, 0, kijk); zet(D, D.hx, D.hz); return true; }
   const w = hoek(naar(D.hx, D.hz, x, z) - D.hh); D.hh += w * Math.min(1, dt * (v > 4 ? 5.5 : 4)); const wil = Math.min(v, d * 2.6 + .4) * Math.max(.12, Math.cos(w)); D.hv = (D.hv ?? 0) + (wil - (D.hv ?? 0)) * Math.min(1, dt * (wil > (D.hv ?? 0) ? 3.2 : 7)); const X = D.hx - Math.sin(D.hh) * D.hv * dt, Z = D.hz - Math.cos(D.hh) * D.hv * dt; H.loop(dt, D.hv, H.snuf > 0 ? 1 : 0, 0, kijk); if (vrij(X, Z)) { zet(D, X, Z); D.vast = 0; } else { D.hh += dt * 4 * (D.kant ??= Math.random() < .5 ? 1 : -1); D.hv *= .8; zet(D, D.hx, D.hz); if ((D.vast = (D.vast ?? 0) + dt) > 1.2) { D.vast = 0; return true; } }
-  if (D.hv > 5 && (D.stT = (D.stT ?? 0) - dt) < 0 && G.weer.nat < .3) { D.stT = .16; stofje(D.hx, H.position.y + .04, D.hz, '#a8987a'); } return false;
+  if (D.hv > 5 && (D.stT = (D.stT ?? 0) - dt) < 0 && G.weer.nat < .3) { D.stT = .16; stofje(D.hx, H.position.y + .04, D.hz, .6, 0xa8987a); } return false;
 }
 const doet = (H, k) => { H.zit = k === 'zit' || k === 'krab'; H.krab = k === 'krab' ? 1 : H.krab === undefined ? undefined : 0; H.buig = k === 'buig' ? 1 : 0; H.snuf = k === 'snuf' ? 1 : 0; };
 function prooi(D) { // vogels op de grond waar een hond op afgaat, het liefst die waar jij naar kijkt

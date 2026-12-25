@@ -1,4 +1,5 @@
 // Wilde bloemen: echte plantjes met stelen, blad en bloemhoofdjes die naar het licht kijken. Welke er staan hangt af van het gebied, de maand en de plek.
+import { eenmalig } from './krimp.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { groen } from './groen.js';
 import { LAPTOP } from './stand.js';
@@ -32,7 +33,7 @@ const TEK = [
   x => { x.fillStyle = '#fff'; x.fillRect(0, 0, V, V); for (let i = 0; i < 26; i++) { x.fillStyle = i % 2 ? 'rgba(0,0,0,.05)' : 'rgba(255,255,255,.3)'; x.fillRect(i * 10, 0, 4, V); } }, // 15 blad en steel
 ];
 function blaadjeOp(x, X, Y, h, l, b, k0, k1) { x.save(); x.translate(X - 128, Y - 128); blaadje(x, h, 0, l, b, k0, k1); x.restore(); }
-function atlas() { const c = document.createElement('canvas'); c.width = c.height = V * 4; const x = c.getContext('2d'); TEK.forEach((f, i) => { x.save(); x.translate(i % 4 * V, (i / 4 | 0) * V); x.beginPath(); x.rect(1, 1, V - 2, V - 2); x.clip(); f(x); x.restore(); }); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; return t; }
+function atlas() { const c = document.createElement('canvas'); c.width = c.height = V * 4; const x = c.getContext('2d'); TEK.forEach((f, i) => { x.save(); x.translate(i % 4 * V, (i / 4 | 0) * V); x.beginPath(); x.rect(1, 1, V - 2, V - 2); x.clip(); f(x); x.restore(); }); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; return eenmalig(t); }
 // ───── plantvormen ─────
 // n stelen, h hoogte, m maat van het hoofdje, cel, sp spreiding, blad: breedte van het grondblad, t tint van de bloem, aar: staande bloeiwijze, los: hoe schuin de hoofdjes kijken
 export const SOORT = {

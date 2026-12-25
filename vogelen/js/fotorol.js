@@ -8,7 +8,9 @@ export function neem(r) { // meteen bij het afdrukken: straks is de vogel weg
 export const kan = () => gevraagd ??= (async () => { if (self === top && !self.claude?.use) return true; for (let i = 0; i < 20 && !self.claude?.use; i++) await new Promise(k => setTimeout(k, 200)); try { api = await self.claude?.use?.('downloads'); } catch { api = null; } return !!api; })();
 const uitUrl = u => { const [k, d] = u.split(','), s = atob(d), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: k.slice(5, k.indexOf(';')) }); };
 export async function bewaar(f) { // geeft terug wat je de speler vertelt
-  const blob = f.blob ?? (f.url ? uitUrl(f.url) : await f.klaar), filename = `Soortenjager ${f.naam}${f.dag ? ' ' + f.dag : ''}.jpg`.replace(/[^\p{L}\p{N} .-]/gu, ''); if (!blob) return 'mis'; if (!await kan()) return 'kanniet';
+  const blob = f.blob ?? (f.url ? uitUrl(f.url) : await f.klaar), filename = `Soortenjager ${f.naam}${f.dag ? ' ' + f.dag : ''}.jpg`.replace(/[^\p{L}\p{N} .-]/gu, ''); return blob ? sla(blob, filename) : 'mis'; }
+// elk bestand: een foto of een reservekopie
+export async function sla(blob, filename) { if (!await kan()) return 'kanniet';
   if (api) { try { await api.save({ filename, data: blob }); return 'goed'; } catch (e) { const c = e?.code; return c === 'declined' ? 'nee' : c === 'rate_limited' ? 'straks' : c === 'host_unavailable' || c === 'unavailable' || c === 'not_granted' || c === 'capability_disabled' ? 'kanniet' : 'mis'; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); return 'goed'; }
 const ZIN = { goed: 'Foto bewaard. Je vindt hem bij je downloads.', nee: 'Niet bewaard.', straks: 'Even wachten, er staat nog een vraag open.', kanniet: 'Bewaren kan op deze plek niet. Open het spel in een browser op je laptop.', mis: 'Bewaren lukte niet. Maak een nieuwe foto en probeer het nog eens.' };

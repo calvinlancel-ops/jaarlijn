@@ -1,5 +1,6 @@
 // Leesbare borden: plaatsnamen bij de dorpsgrens en wegwijzers op de kruisingen, met de echte richting en afstand over de weg
 import * as THREE from '../vendor/three.module.min.js';
+import { eenmalig } from './krimp.js';
 import { bouw, buis, gevelMat, doos } from './modellen.js';
 import { NET, PLEKKEN, DORP, STAD, grond, dichtstbij, wegAf } from './world.js';
 const PLAATS = [['Elzerdorp', DORP.x, DORP.z, 168], ['Merelstad', STAD.x, STAD.z, 345], ['Zilt', -905, 470, 78], ['Eikerade', 1880, 1500, 120]];
@@ -23,5 +24,5 @@ export function bouwBorden(W) {
       vlak(T(0), px + cz * .03, Y, pz - sx * .03, h + Math.PI / 2 + Math.PI, 1.62, .3); vlak(T(1), px - cz * .03, Y, pz + sx * .03, h + Math.PI / 2, 1.62, .3); }
     if (e) stok(pl[0], pl[1], y, 3, .05, '#d8dad6'); }
   // paaltjes in het bos met een gekleurde kop staan bij de wandelroutes; hier alleen de borden
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(X); g.computeBoundingSphere(); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t, alphaTest: .5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .12 })); W.g.add(m); const q = new THREE.Mesh(bouw(paal), gevelMat); q.castShadow = true; W.g.add(q); W.borden = { kruis, n: cel.length };
+  const t = eenmalig(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(X); g.computeBoundingSphere(); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t, alphaTest: .5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .12 })); W.g.add(m); const q = new THREE.Mesh(bouw(paal), gevelMat); q.castShadow = true; W.g.add(q); W.borden = { kruis, n: cel.length };
 }

@@ -1,4 +1,5 @@
 // Gereedschap voor de plekken in de verte: bouwdelen, honderden dingen in één keer tekenen, vloeren, zwevende meeuwen en vrachtwagens.
+import { luiDoek } from './krimp.js';
 import * as THREE from '../vendor/three.module.min.js';
 import * as G from './game.js';
 import { bouw, buis, mat, gevelMat, lak } from './modellen.js';
@@ -30,7 +31,7 @@ export function vloerplaat(W, x0, z0, x1, z1, m, dy = .035, st = 7.5) { if (type
 export const kaalvlak = (W, x0, z0, x1, z1) => { for (let x = x0; x <= x1; x += .5) for (let z = z0; z <= z1; z += .5) W.kaal.add(Math.round(x * 2) * 16384 + Math.round(z * 2)); };
 export const vast = (W, x, z, ry, lx, lz, hx, hz, y0, y1, r = 0) => { const c = Math.cos(ry), s = Math.sin(ry); W.rail(x + lx * c + lz * s, z - lx * s + lz * c, hx, hz, y0, y1, ry + r); };
 // verf op een vel: canvas → materiaal
-export function vel(b, h, f, o = {}) { const c = document.createElement('canvas'); c.width = b; c.height = h; f(c.getContext('2d'), b, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (o.rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return o.tex ? t : new THREE.MeshLambertMaterial({ map: t, side: o.dubbel ? THREE.DoubleSide : THREE.FrontSide, transparent: !!o.door, alphaTest: o.door ? .5 : 0 }); }
+export function vel(b, h, f, o = {}) { const t = luiDoek(b, h, f); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (o.rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return o.tex ? t : new THREE.MeshLambertMaterial({ map: t, side: o.dubbel ? THREE.DoubleSide : THREE.FrontSide, transparent: !!o.door, alphaTest: o.door ? .5 : 0 }); }
 export const schrijf = (x, t, X, Y, s, k = '#fff', w = 9999, g = 800, uit = 'center') => { x.fillStyle = k; x.font = `${g} ${s}px Overpass, Arial, sans-serif`; x.textAlign = uit; x.textBaseline = 'middle'; x.fillText(t, X, Y, w); };
 export const plak = (w, h, m, x, y, z, ry = 0) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); q.position.set(x, y, z); q.rotation.y = ry; return q; };
 // ───── vrachtwagens: neus naar -z, wielen op 0. Wit wordt straks de eigen kleur ─────

@@ -1,15 +1,44 @@
-// Vormen inpakken: richting en kleur van elk hoekpunt in kleine getallen, en het werkgeheugen vrijgeven zodra de videokaart zijn eigen kopie heeft.
+// Vormen inpakken: richting en kleur van elk hoekpunt in kleine getallen, gelijke hoekpunten maar één keer, en het werkgeheugen vrijgeven zodra de videokaart zijn eigen kopie heeft.
 // Zo kost de wereld honderden megabytes minder. Alleen voor vaste, samengevoegde vormen (punt, richting en kleur); de rest blijft zoals het is.
 import * as THREE from '../vendor/three.module.min.js';
-const klaar = new WeakSet(), LEEG = new Float32Array(0), los = function () { this.array = LEEG; };
-const vast = g => { const a = g.attributes, k = Object.keys(a); return k.length === 3 && a.position && a.normal && a.color && !g.index && !g.morphAttributes.position && ['position', 'normal', 'color'].every(n => a[n].isBufferAttribute && !a[n].isInstancedBufferAttribute && a[n].itemSize === 3 && a[n].array instanceof Float32Array && a[n].usage === THREE.StaticDrawUsage && !a[n].version); };
-export function krimp(scene, W) {
-  const nieuw = new Map(); scene.traverse(o => { const g = o.geometry; if (g && !klaar.has(g)) { klaar.add(g); if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !o.userData.v && !g.userData.v && vast(g)) nieuw.set(g, o); } }); if (!nieuw.size) return 0;
-  const straal = new Set(W?.muren.map(m => m.geometry)); let winst = 0; for (const [g, o] of nieuw) {
-    const p = g.attributes.position, n = g.attributes.normal.array, c = g.attributes.color.array, N = p.count; if (N < 300) continue; let goed = true; for (let i = 0; i < c.length; i++) if (!(c[i] >= 0 && c[i] <= 1)) { goed = false; break; }
-    // lak spiegelt: daar zou je een grove richting zien
-    const fijn = (o.material?.shininess ?? 0) > 50, D = fijn ? new Int16Array(N * 4) : new Int8Array(N * 4), m = fijn ? 32767 : 127; for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) D[i * 4 + k] = Math.round(Math.max(-1, Math.min(1, n[i * 3 + k])) * m); g.setAttribute('normal', new THREE.BufferAttribute(D, 4, true)); winst += N * (fijn ? 4 : 8);
-    if (goed) { const K = new Uint16Array(N * 4); for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) K[i * 4 + k] = c[i * 3 + k] * 65535 + .5; g.setAttribute('color', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(K, 4), 3, 0, true)); winst += N * 4; }
-    if (N > 7000 && !straal.has(g) && !g.userData.bewaar) { g.boundingSphere ?? g.computeBoundingSphere(); g.boundingBox ?? g.computeBoundingBox(); for (const q of [p, g.attributes.normal, goed ? g.attributes.color.data : g.attributes.color]) q.onUploadCallback = los; winst += N * 12; }
-  } return winst;
+const klaar = new WeakSet(), LEEG = { a: globalThis.leegbak ?? new Float32Array(0) }, los = function () { this.array = LEEG.a; }, HAP = 6000;
+const DEEL = { position: 3, normal: 3, color: 3, uv: 2 }, vast = g => { const a = g.attributes, k = Object.keys(a); return a.position && a.normal && !g.groups.length && g.drawRange.count === Infinity && !g.morphAttributes.position && k.every(n => a[n].isBufferAttribute && !a[n].isInstancedBufferAttribute && a[n].itemSize === DEEL[n] && a[n].array instanceof Float32Array && a[n].usage === THREE.StaticDrawUsage && !a[n].version); };
+let tab = new Int32Array(1 << 16);
+/** pakt één vorm in, in hapjes: na elk hapje mag er iets anders tussendoor. o: { fijn: lak spiegelt, dus een fijnere richting; houd: de vorm wordt later nog gelezen } */
+export function* pak(g, { fijn = false, houd = false } = {}) {
+  if (klaar.has(g)) return; klaar.add(g); if (!vast(g)) return; const p = g.attributes.position, N = p.count, n = g.attributes.normal.array, c = g.attributes.color?.array; if (N < 300) return;
+  let goed = !!c; if (c) for (let i = 0; i < c.length; i++) if (!(c[i] >= 0 && c[i] <= 1)) { goed = false; break; }
+  const D = fijn ? new Int16Array(N * 4) : new Int8Array(N * 4), m = fijn ? 32767 : 127, K = goed ? new Uint16Array(N * 4) : null, P = p.array;
+  for (let i = 0; i < N; i++) { const a = i * 3, b = i * 4; for (let k = 0; k < 3; k++) { const v = n[a + k] * m; D[b + k] = v > m ? m : v < -m ? -m : v < 0 ? v - .5 : v + .5; if (K) K[b + k] = c[a + k] * 65535 + .5; } if (i % HAP === HAP - 1) yield; }
+  let d = D, kl = K, pp = P, V = N;
+  if (K && !g.index && !g.attributes.uv) { // gelijke hoekpunten samen
+    const U = new Uint32Array(P.buffer, P.byteOffset, N * 3), H = new Int32Array(D.buffer), C = new Uint32Array(K.buffer), h2 = fijn ? 2 : 1, ix = new Uint32Array(N), eerst = new Uint32Array(N); let S = 1 << 12; while (S < N * 1.6) S <<= 1; let T = tab.length >= S && !bezet ? tab : new Int32Array(S); if (T !== tab && !bezet) tab = T; const eigen = T === tab; if (eigen) bezet = true; T.fill(0, 0, S); const M = S - 1; let u = 0;
+    for (let i = 0; i < N; i++) { const a = i * 3, q = i * h2; let h = Math.imul(U[a], 73856093) ^ Math.imul(U[a + 1], 19349663) ^ Math.imul(U[a + 2], 83492791) ^ Math.imul(H[q], 2654435761) ^ Math.imul(C[i * 2], 1597334677); h = (h ^ h >>> 15) & M;
+      for (;;) { const e = T[h]; if (!e) { T[h] = u + 1; eerst[u] = i; ix[i] = u++; break; } const j = eerst[e - 1], b = j * 3, r = j * h2; if (U[a] === U[b] && U[a + 1] === U[b + 1] && U[a + 2] === U[b + 2] && H[q] === H[r] && (h2 === 1 || H[q + 1] === H[r + 1]) && C[i * 2] === C[j * 2] && C[i * 2 + 1] === C[j * 2 + 1]) { ix[i] = e - 1; break; } h = h + 1 & M; } if (i % HAP === HAP - 1) yield; }
+    if (eigen) bezet = false; if (u < N * .85) { V = u; pp = new Float32Array(u * 3); d = new D.constructor(u * 4); kl = new Uint16Array(u * 4); const H1 = new Int32Array(d.buffer), C1 = new Uint32Array(kl.buffer); for (let i = 0; i < u; i++) { const j = eerst[i]; pp[i * 3] = P[j * 3]; pp[i * 3 + 1] = P[j * 3 + 1]; pp[i * 3 + 2] = P[j * 3 + 2]; for (let k = 0; k < h2; k++) H1[i * h2 + k] = H[j * h2 + k]; C1[i * 2] = C[j * 2]; C1[i * 2 + 1] = C[j * 2 + 1]; } g.setIndex(new THREE.BufferAttribute(u < 65536 ? Uint16Array.from(ix) : ix, 1)); g.setAttribute('position', new THREE.BufferAttribute(pp, 3)); }
+  }
+  g.boundingSphere ?? g.computeBoundingSphere(); g.boundingBox ?? g.computeBoundingBox(); g.setAttribute('normal', new THREE.BufferAttribute(d, 4, true)); if (K) g.setAttribute('color', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(kl, 4), 3, 0, true));
+  if (N > 900 && !houd && !g.userData.bewaar) for (const q of [g.attributes.position, g.attributes.normal, K ? g.attributes.color.data : g.attributes.color, g.attributes.uv, g.index]) if (q) q.onUploadCallback = los;
 }
+let bezet = false; const alles = f => { while (!f.next().done); };
+export const nu = (g, o) => { alles(pak(g, o)); return g; };
+// nieuwe vormen in de wereld opzoeken: bij het begin meteen allemaal, daarna in een rij die tussen de beelden door wordt weggewerkt
+const RIJ = []; let werk = null, gezien = new WeakSet(); const wens = (o, straal) => ({ fijn: (o.material?.shininess ?? 0) > 50, houd: straal.has(o.geometry) });
+export function krimp(scene, W, direct = true, P = null) { const straal = new Set(W?.muren.map(m => m.geometry)); for (const c of W?.chunks ?? []) gezien.add(c.geometry); /* de grond verandert nog */ scene.traverse(o => { const g = o.geometry; if (P && LUI.size && g && o.material) luiKijk(o, P.x, P.z); if (!g || gezien.has(g)) return; gezien.add(g); if (!o.isMesh || o.isSkinnedMesh || o.userData.v || g.userData.v || klaar.has(g) || !vast(g)) return; if (direct) nu(g, wens(o, straal)); else RIJ.push([g, wens(o, straal)]); }); }
+export function krimpStap(ms = 1.2) { if (!werk) { const q = RIJ.shift(); if (!q) return; werk = pak(...q); } const t0 = performance.now(); do { if (werk.next().done) { werk = null; return; } } while (performance.now() - t0 < ms); }
+/** een plaat die één keer getekend wordt en daarna nooit meer verandert: het doek leegmaken zodra de videokaart hem heeft */
+export function eenmalig(t) { t.onUpdate = () => { const v = t.version; setTimeout(() => { if (t.version !== v || t.houd) return; t.onUpdate = null; const c = t.image; if (c?.getContext) c.width = c.height = 1; else if (c?.data) t.source.data = { data: null, width: c.width, height: c.height, depth: c.depth }; }, 900); }; return t; }
+/** een plaat die pas getekend wordt als hij nodig is: vlak voor je er bent, of anders bij het eerste beeld waar hij in staat. Zo kost een plek waar je nooit komt niets */
+const LUI = new Set(), ZO = []; let om = 0;
+export function luiDoek(b, h, f) {
+  const t = new THREE.CanvasTexture(null), bron = t.source, zet = v => Object.defineProperty(bron, 'data', { value: v, writable: true, configurable: true, enumerable: true });
+  const teken = () => { LUI.delete(t); const c = document.createElement('canvas'); c.width = b; c.height = h; zet(c); f(c.getContext('2d'), b, h); return c; };
+  if (globalThis.velproef) globalThis.velproef(t, b, h, f);
+  Object.defineProperty(bron, 'data', { get: teken, set: v => { LUI.delete(t); zet(v); }, configurable: true, enumerable: true }); LUI.add(t); return eenmalig(t);
+}
+const PP = new THREE.Vector3(); function luiKijk(o, x, z) { // komt deze plaat eraan?
+  for (const m of o.material.length ? o.material : [o.material]) for (const t of [m.map, m.emissiveMap, m.alphaMap]) if (t && LUI.has(t) && !ZO.includes(t)) { const b = o.boundingSphere ?? o.geometry.boundingSphere; if (b) PP.copy(b.center).applyMatrix4(o.matrixWorld); else o.getWorldPosition(PP); if (Math.hypot(PP.x - x, PP.z - z) - (b?.radius ?? 0) < 420) ZO.push(t); }
+}
+/** af en toe eentje klaarzetten op de videokaart, liefst als je stilstaat */
+export function luiStap(ren, stil) { if (!ZO.length || ++om % (stil ? 8 : 40)) return; const t = ZO.shift(); if (LUI.has(t)) ren.initTexture(t); }
+export const test = { RIJ, klaar, LEEG, LUI, ZO };

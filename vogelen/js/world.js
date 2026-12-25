@@ -1,5 +1,7 @@
 // Het landschap: Nederland in het klein, van de zee in het westen tot de heuvels in het zuidoosten.
 // x: west → oost, z: noord → zuid, in meters. Waterpeil = 0.
+import * as Zacht from './zacht.js';
+import { eenmalig } from './krimp.js';
 import { zonStof } from './zonstof.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { Kudde, vachtMat, veeMat } from './dieren.js';
@@ -247,10 +249,10 @@ function gevelPlaat() {
   raam(V + 70, o + 126, 372, 270, wit, [[.24, 3], [.76, 1]], 1, { plant: 1, gordijn: 1 });
   { const a = V * 2, b = o; R(x, '#26302f', a + 14, b + 58, V - 28, 454); R(y, '#f00', a + 40, b + 150, V - 80, 362); R(x, '#26302f', a + 40, b + 150, V - 80, 362); glas(a + 52, b + 162, 236, 270, 1); for (let i = 0; i < 15; i++) R(x, ['#c8583c', '#e0b050', '#5a8a9c', '#d8d2c0', '#7a9a58'][i % 5], a + 66 + (i % 8) * 27, b + 300 + (i / 8 | 0) * 62 + i % 3 * 7, 20, 40 - i % 3 * 7); R(x, '#8a6a48', a + 52, b + 341, 236, 6); R(x, '#8a6a48', a + 52, b + 402, 236, 6); R(x, '#26302f', a + 52, b + 432, 236, 80); glas(a + 306, b + 162, 154, 300, 1); R(x, '#d8d4c8', a + 318, b + 300, 8, 60); R(x, '#a8322c', a + 14, b + 58, V - 28, 82); R(x, '#f2ead6', a + 14, b + 134, V - 28, 6); x.fillStyle = '#f6efdc'; x.font = '800 50px Overpass, Arial, sans-serif'; x.textAlign = 'center'; x.fillText('Boeken & Zo', a + V / 2, b + 117); }
   deur(V * 3 + 44, o + 92, 150, 420, '#7c2420', '#591712'); raam(V * 3 + 258, o + 126, 200, 270, wit, [[.24, 2], [.76, 1]], 0, { rol: .55 });
-  const T = (c, s) => { const t = new THREE.CanvasTexture(c); if (s) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; }; return [T(k, 1), T(m)];
+  const T = (c, s) => { const t = new THREE.CanvasTexture(c); if (s) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return eenmalig(t); }; return [T(k, 1), T(m)];
 }
 const gevelZij = () => { const m = new THREE.MeshLambertMaterial({ map: plaat('baksteen'), vertexColors: true, side: THREE.DoubleSide, color: new THREE.Color(1.5, 1.5, 1.5) }); m.onBeforeCompile = s => { Object.assign(s.uniforms, fijnU); s.fragmentShader = RELIEF + FIJN + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n gH = dot(sampledDiffuseColor.rgb, vec3(.33)) * .03;' + (FIJN ? ' vec2 fm = vMapUv * 1.7; vec3 fj = fijnH(fm, vec4(.13, .87, 0., 0.), vec2(1.), .0021); diffuseColor.rgb *= max(.3, 1. + fj.z * .85);' : '')).replace('#include <normal_fragment_maps>', RELIEF_N + (FIJN ? ' normal = fijnN(fj, fm, -vViewPosition, normal);' : '')); }; m.customProgramCacheKey = () => 'gevelzij'; return m; };
-function tex(w, h, f, rep = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
+function tex(w, h, f, rep = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return eenmalig(t); }
 let sd = 7; const R = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
 
 export { licht };
@@ -611,7 +613,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); huisFijn(this, g, fijn, k, w, d, h); fijn
     const L = HALF * 2 / STUK, sx = Math.round(x / 40), sz = Math.round(z / 40), k = sx * 4096 + sz, V = this.verder ?? 1; if (k !== this.stK || V !== this.stV) { if (this.stK === undefined || Math.hypot(sx - this.stX, sz - this.stZ) > 8) this.stNu = 760; this.stX = sx; this.stZ = sz; this.stK = k; this.stV = V; const D = 2080 * V, T = this.stTodo = [], w = this.wijdB ??= new Set();
       for (let j = 0; j < STUK; j++) for (let i = 0; i < STUK; i++) { const d = Math.hypot((i + .5) * L - HALF - x, (j + .5) * L - HALF - z), q = this.stuk.get(j * STUK + i); if (!q && d < D) T.push([d, 0, i, j]); else if (q && d > D + 700) { this.stuk.delete(j * STUK + i); q.removeFromParent(); q.geometry.dispose(); this.chunks.splice(this.chunks.indexOf(q), 1); this.afstand.splice(this.afstand.findIndex(a => a[0] === q), 1); } }
       for (let j = -6; j < 18; j++) for (let i = -6; i < 18; i++) { const a = i * 420 - KERN, b = j * 420 - KERN, d = Math.hypot(a + 210 - x, b + 210 - z); if (d > 1950 * V || w.has(j * 64 + i) || !(buiten(a + 1, b + 1) || buiten(a + 419, b + 419)) || a > HALF || b > HALF || a < -1500 && b > -2400) continue; T.push([d, 1, i, j]); } T.sort((a, b) => a[0] - b[0]); }
-    const T = this.stTodo, t0 = performance.now(); while (T.length && (performance.now() - t0 < ms || T[0][0] < (this.stNu ?? 420))) { const [, s, i, j] = T.shift(); if (!s) this.stuk.set(j * STUK + i, this.grondStuk(i, j)); else { this.wijdB.add(j * 64 + i); const n = this.bomen.length, a = i * 420 - KERN, b = j * 420 - KERN; this.plant(Math.max(a, -HALF + 7), Math.max(b, -HALF + 7), Math.min(a + 420, HALF - 7), Math.min(b + 420, HALF - 7), 1); const L = this.bomen.slice(n); if (L.length) { this.bomenG.ver(L, hash, m => this.ver(m, 1900), 1); this.bomenG.sleutel = null; } } } this.stNu = 420; }
+    const T = this.stTodo, t0 = performance.now(); while (T.length && (performance.now() - t0 < ms || T[0][0] < (this.stNu ?? 420))) { const [af, s, i, j] = T.shift(); if (!s) { const q = this.grondStuk(i, j); q.userData.vlot = af < 900; /* grond vlakbij staat er meteen */ this.stuk.set(j * STUK + i, q); } else { this.wijdB.add(j * 64 + i); const n = this.bomen.length, a = i * 420 - KERN, b = j * 420 - KERN; this.plant(Math.max(a, -HALF + 7), Math.max(b, -HALF + 7), Math.min(a + 420, HALF - 7), Math.min(b + 420, HALF - 7), 1); const L = this.bomen.slice(n); if (L.length) { this.bomenG.ver(L, hash, m => this.ver(m, 1900), 1); this.bomenG.sleutel = null; } } } this.stNu = 420; }
   nabijUpdate(x, z) { this.stroom(this.oogX ?? x, this.oogZ ?? z); this.aankleding.update(x, z, wind.value);
     this.bomenG.bij(x, z, (a, b, r) => this.bomenBij(a, b, r)); const alles = this.nabijKey === null; this.nabijKey = 1; for (const r of this.ringen) this.vulRing(r, x, z, alles);
   }
@@ -631,7 +633,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); huisFijn(this, g, fijn, k, w, d, h); fijn
   }
   lampjes(x, z, k) { // de twee dichtstbijzijnde lantaarns geven echt licht
     const n = k ? this.lantaarns.map(l => [Math.hypot(l[0] - x, l[1] - z), l]).filter(l => l[0] < 60).sort((a, b) => a[0] - b[0]) : []; const e = this.binnen?.bij(x, z, 3); this.winkelG?.avond(k); this.lampen.forEach((p, i) => { if (e && !i) { p.position.set(e.x, e.y + 2.4, e.z); p.intensity = 9 + 9 * k; return; } p.intensity = n[i] ? 60 * k : 0; if (n[i]) p.position.set(n[i][1][0], grond(n[i][1][0], n[i][1][1]) + 4.7, n[i][1][1]); }); this.mGevel.emissiveIntensity = k * .9; }
-  zichtbaar(x, z) { for (const [m, a, b, r1, r0] of this.afstand) { const d = Math.hypot(a - x, b - z); m.visible = d < r1 * (this.verder ?? 1) + (r0 ? 0 : 130) && d >= (r0 ? r0 + 130 : 0); } }
+  zichtbaar(x, z) { for (const [m, a, b, r1, r0] of this.afstand) { const d = Math.hypot(a - x, b - z); Zacht.zet(m, d < r1 * (this.verder ?? 1) + (r0 ? 0 : 130) && d >= (r0 ? r0 + 130 : 0)); } }
   update(t, dt) {
     wind.value = t; this.wieken.rotation.z = -t * .5; if (molenDraai.length) for (const [o, k] of molenDraai) o.rotation.y = t * .5 * k;
     this.schuim.forEach((s, i) => { const f = (t * .09 + i / 4) % 1; s.position.x = -26 + f * 30 + getij.stand * (getij.stand > 0 ? 34 : 16); s.material.opacity = Math.sin(f * Math.PI) * .85; s.position.y = getij.stand + .1 + Math.max(0, f - .8) * .6; });
