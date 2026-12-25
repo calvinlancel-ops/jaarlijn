@@ -5,7 +5,7 @@ import * as G from './game.js';
 import { bouw, bol, gevelMat } from './modellen.js';
 import { hash, DORP, vloer } from './world.js';
 const { P, BY_ID } = G, V = (x, y, z) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), cl = (x, a, b) => Math.min(b, Math.max(a, x)), T2 = Math.PI * 2, rond = a => Math.atan2(Math.sin(a), Math.cos(a));
-let boom = null, zit = [], grp = null, uilen = [], weg = 0, dagNr = -1, gezien = 0, t = 0;
+let boom = null, zit = [], grp = null, uilen = [], weg = 0, dagNr = -1, gezien = 0, t = 0, sT = 0;
 const seizoen = () => [12, 1, 2].includes(G.maand()), wakker = () => G.dag < .3;
 function kies() { // de dikste boom vlak bij de kerk
   let b = 0; for (const q of G.W.bomenBij(DORP.x, DORP.z, 48)) { if (q.t !== 'loof' && q.t !== 'beuk') continue; const w = q.s - Math.hypot(q.x - DORP.x, q.z - DORP.z) * .004; if (w > b) { b = w; boom = q; } }
@@ -42,6 +42,7 @@ export function stap(dt) {
   uilen = uilen.filter(v => !v.klaar); if (wakker()) { if (uilen.length && (weg -= dt) < 0) { weg = rnd(2.5, 9); const v = uilen.pop(), h = rnd(0, T2); v.m.kantel?.scale.set(1, 1, 1); if (d < 60) G.roepVan(v); v.vlucht(V(v.pos.x + Math.cos(h) * 330, v.pos.y + 16, v.pos.z + Math.sin(h) * 330), 'weg'); } return; }
   if (d > 70) return; let kijkt = 0; for (const v of uilen) if (v.st === 'zit') { houding(v, v.q, dt, Math.hypot(v.pos.x - P.x, v.pos.z - P.z)); kijkt ||= v.q.kijk && d < 17; } else v.m.kantel?.scale.set(1, 1, 1);
   for (const v of uilen) v.m.lodderig = kijkt ? .4 : .6; // half dicht
+  if ((sT -= dt) < 0) { sT = .4; uilen.map(v => [v, v.pos.distanceTo(P)]).sort((a, b) => a[1] - b[1]).forEach(([v], i) => v.m.traverse(o => { if (o.isMesh && (o.castShadow || o.userData.schaduw)) { o.userData.schaduw = 1; o.castShadow = i < 3; } })); } // alleen de dichtste drie werpen schaduw, anders tekent de zon ze allemaal nog twee keer
   if (!gezien && d < 12 && P.pitch > .3 && uilen.length > 3) { gezien = 1; G.meld('gedrag', 'ransuilen', uilen[0]); }
 }
 G.op('reis', () => { dagNr = -1; });
