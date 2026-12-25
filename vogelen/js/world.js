@@ -23,6 +23,7 @@ import { waterMat, golfVeld } from './water.js';
 import { fijnheid } from './stand.js';
 import { punt as taart, PUNT } from './blik.js';
 import { Vastspul } from './vastspul.js';
+import { Luchtruim } from './omvliegen.js';
 import { FIJN, fijnU } from './fijn.js';
 import { Binnen } from './binnen.js';
 import { kraam, winkels, rails, halte } from './markt.js';
@@ -425,6 +426,7 @@ export class World {
     rz(-240, 530, -780, -200, (x, z, h) => { const p = plasD(x, z); if (moerasD(x, z) < 1.05 && (noise(x / 9, z / 9) < .62 || h > .15 || [0, 1.4, -1.4].some(q => dekHoogte(x + q, z) > -9 || dekHoogte(x, z + q) > -9))) return false; if (Math.abs(x - HUT.x) < 26 - (z + 330) * .2 && z > -330 && Math.abs(x - HUT.x) < 34 || opWeg(x, z)) return z > -290 && Math.abs(x - HUT.x) > 7 && !opWeg(x, z) && z > -262; const o = p > .93 && p < 1.33 && noise(x / 22, z / 22) > (p < 1.02 ? .42 : .3); if (o && p < 1.06 && hash(x * 3, z * 3) < .25) this.rietrand.push([x, z]); return o; });
     for (const s of this.sloot) for (const [x, z0] of s) for (let q = 0; q < 5; q++) for (const e of [-1, 1]) { const z = z0 + q * 1.5 + hash(z0 + q, x + e) * 1.2, n = noise(x / 7 + e * 5, z / 26); if (n < .56 || slootDip(x, z) < .5) continue; const X = x + e * (1.5 + hash(z, x) * .5), k = Math.floor(X / 130) + ',' + Math.floor(z / 130); (rp.get(k) ?? rp.set(k, []).get(k)).push([X, grond(X, z) - .25, z, .42 + (n - .56) * 1.1]); }
     for (let x = -700; x < 2380; x += 3) for (const s of [-1, 1]) if (noise(x / 40, s * 9) > .55 && !BRUGGEN.some(b => Math.abs(x - b) < 14)) { const z = rivierZ(x) + s * (32 + hash(x, s) * 3), k = Math.floor(x / 130) + ',' + Math.floor(z / 130), h = grond(x, z); if (h < .6) (rp.get(k) ?? rp.set(k, []).get(k)).push([x, h, z]); }
+    this.rietXZ = Float32Array.from([...rp.values()].flat().flatMap(q => [q[0], q[2]])); // waar elke pol staat, voor het nest van koekoeksjong.js
     for (const L of rp.values()) { const im = new THREE.InstancedMesh(rg, M.riet, L.length); L.forEach(([x, y, z, kl = 1], i) => { d.position.set(x, y - .1, z); d.rotation.set(0, hash(x * 5, z * 5) * 7, 0); d.scale.set(kl < 1 ? .6 : 1, (.75 + hash(z * 5, x) * .5) * kl, kl < 1 ? .6 : 1); d.updateMatrix(); im.setMatrixAt(i, d.matrix); { const q = Math.floor(x / 4) * 8192 + Math.floor(z / 4), e = [x, y - .1, z, 2.6 * d.scale.y]; const u = this.rietV.get(q); u ? u.push(e) : this.rietV.set(q, [e]); } const v = .78 + hash(x, z * 2) * .35; im.setColorAt(i, c.setRGB(v, v, v)); }); im.computeBoundingSphere(); this.ver(im, this.laag ? 800 : 1100); this.g.add(im); this.im.push(im); }
   }
   ver(m, r1, r0 = 0) { const b = m.boundingSphere ?? m.geometry?.boundingSphere, c = b ? b.center : m.position; (this.afstand ??= []).push([m, c.x, c.z, r1, r0]); return m; } // zichtbaar tussen r0 en r1 meter
@@ -452,7 +454,7 @@ export class World {
     for (const [x, z, r] of this.obst) L.push({ x, z, r, y0: -9, y1: 99 }); for (const [x, z] of this.lantaarns) L.push({ x, z, r: .1, y0: -9, y1: 99 });
     for (const b of L) { const h = b.r ?? Math.hypot(b.hx, b.hz); for (let i = Math.floor((b.x - h) / 16); i <= (b.x + h) / 16; i++) for (let j = Math.floor((b.z - h) / 16); j <= (b.z + h) / 16; j++) { const k = i * 1024 + j; (this.bv.get(k) ?? this.bv.set(k, []).get(k)).push(b); } }
   }
-  vastspul() { const t0 = performance.now(), v = new Vastspul(this, grond, loopHoogte); this.g.updateMatrixWorld(true); this.g.traverse(o => { if (o.isMesh) v.lees(o); }); v.spullen(this.aankleding); this.vast = v.klaar(); v.duur = performance.now() - t0; }
+  vastspul() { const t0 = performance.now(), v = new Vastspul(this, grond, loopHoogte); this.g.updateMatrixWorld(true); this.g.traverse(o => { if (o.isMesh) v.lees(o); }); v.spullen(this.aankleding); this.vast = v.klaar(); v.duur = performance.now() - t0; this.lucht = new Luchtruim(grond).bouw(this); }
   // Duwt een cirkel uit alles waar hij in zit. p: {x, z}, y: voethoogte. Geeft terug of er contact was
   duw(p, r, y, los = true) {
     let raak = false; for (let keer = 0; keer < 3; keer++) { let nu = false; const bij = []; for (let i = Math.floor((p.x - r) / 16); i <= Math.floor((p.x + r) / 16); i++) for (let j = Math.floor((p.z - r) / 16); j <= Math.floor((p.z + r) / 16); j++) bij.push(this.bv.get(i * 1024 + j) ?? []); if (los) bij.push(this.los);
