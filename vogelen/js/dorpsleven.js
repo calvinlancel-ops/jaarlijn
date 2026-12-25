@@ -19,16 +19,7 @@ function bouwLicht(W) {
 }
 const LK = [[new THREE.Color('#ff2a1c'), new THREE.Color('#3a0c0a')], [new THREE.Color('#ffb020'), new THREE.Color('#3a2808')], [new THREE.Color('#2cf07a'), new THREE.Color('#08301a')]];
 const rood = (x, z, h, v) => { const s = Math.sin(h), c = Math.cos(h); for (const k of KR) { const dx = k.x - x, dz = k.z - z, f = -dx * s - dz * c, zij = Math.abs(dx * c - dz * s); if (zij < 4.2 && f > 5.4 && f < 6.6 + v * 1.25) { const q = fase(k, Math.abs(c) > .7); if (q === 0 || q === 1 && f > 5 + v * .55) return f; } } return 0; };
-// ───── rotonde ─────
-export const ROT = { x: -180, z: 900, r: 8.4 }; OPEN.push([-180, 900]);
-export function omRotonde(X, Z, o) { const dx = X - ROT.x, dz = Z - ROT.z, d = Math.hypot(dx, dz); if (d > ROT.r || d < .01) return null; const r = ROT.r + (o < 1 ? 3 : 0); return [ROT.x + dx / d * r, ROT.z + dz / d * r]; }
-function bouwRotonde(W) {
-  const { x, z } = ROT, vlak = (r0, r1, hg, m, n = 40) => { const g = new THREE.RingGeometry(r0, r1, n, 3).rotateX(-D90), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Z = p.getZ(i); uv.setXY(i, X / 4, Z / 4); p.setY(i, grond(x + X, z + Z) + hg); } g.computeVertexNormals(); const q = new THREE.Mesh(g, m); q.position.set(x, 0, z); q.receiveShadow = true; W.ver(q, 600); W.g.add(q); return q; };
-  const po = (m, f) => { m = m.clone(); m.polygonOffset = true; m.polygonOffsetFactor = f; m.polygonOffsetUnits = f; return m; }; vlak(4.6, 11.4, .1, po(W.stof(0x77787a), -9)); vlak(11.3, 13.2, .1, new THREE.MeshLambertMaterial({ color: 0x9a5148, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 })); vlak(3.6, 4.7, .16, po(W.stof(0x9a7061), -10)); vlak(0, 3.6, .3, new THREE.MeshLambertMaterial({ map: W.stof(0x9a7061).map ? null : null, color: 0x4f7a34 }), 24);
-  // op het midden een stalen kievit op een paal
-  const y = grond(x, z) + .3, L = [K2('#8a8478', 0, .3, 0, 1.1, .5, 1), buis([0, .5, 0], [0, 3.1, 0], .06, '#7a4a30')], r = '#8a4a2c'; L.push([bol, r, [0, 3.5, 0], [0, 0, .2], [.75, .4, .3]], [bol, r, [.72, 4.0, 0], , [.27, .26, .22]], buis([.9, 4.0, 0], [1.2, 3.95, 0], .035, r), buis([.6, 4.2, 0], [.1, 4.85, 0], .03, r), buis([.6, 4.2, 0], [.3, 4.75, 0], .025, r), [doos, r, [-.85, 3.35, 0], [0, 0, .3], [.7, .06, .3]]); for (const s of [-1, 1]) L.push([doos, r, [-.2, 4.15, s * .95], [s * -.75, 0, .1], [.85, .04, 1.7]]); const m = new THREE.Mesh(bouw(L), gevelMat); m.position.set(x, y, z); m.rotation.y = .6; m.castShadow = true; W.ver(m, 500); W.g.add(m); W.obst.push([x, z, 1.1]);
-  for (let a = -13; a <= 13; a += .5) for (let b = -13; b <= 13; b += .5) if (a * a + b * b < 172) W.kaal.add(Math.round((x + a) * 2) * 16384 + Math.round((z + b) * 2));
-}
+OPEN.push([-180, 900]); // bij de rotonde blijft het zicht vrij
 const K2 = (k, x, y, z, a, b, c) => [new THREE.DodecahedronGeometry(1, 0), k, [x, y, z], , [a, b, c]];
 // ───── haltes en bussen ─────
 const HALTE = [['Elzerdorp, Dorpsplein', -118, 70], ['Merelstad, Markt', STAD.x + 80, STAD.z + 30], ['Zilt, Haven', -780, 437], ['Hollebos', 700, 150], ['Mergelberg', 960, 1062], ['Eikerade', 1916, 1390], ['Wierdijk', -180, -964], ['Het Wijde Meer', 1440, -1276]], halte = [];
@@ -38,8 +29,7 @@ function bouwHaltes(W) {
 }
 // ───── een extra regel per weggebruiker: hoe hard mag die nu? ─────
 export function regel(e, wil, s, c, dt) {
-  if (rood(e.x, e.z, e.h, e.v)) return 0; if (e.soort === 'auto' && af(e.x, e.z, ROT.x, ROT.z) < 24) wil = Math.min(wil, 5.2);
-  if (e.bus) { if (e.staat > 0) { e.staat -= dt; if (e.staat <= 0) { e.laatst = e.bij; klink('n900:.35 n400:.2', e.x, e.z, .35, 14); } return 0; } for (const h of halte) if (h !== e.laatst) { const dx = h.rx - e.x, dz = h.rz - e.z, f = -dx * s - dz * c; if (Math.abs(dx * c - dz * s) < 3.5 && -s * h.ux - c * h.uz > .8 && f > -3 && f < 16) { if (f < 1.2) { e.staat = 7 + Math.random() * 4; e.bij = h; klink('n1800:.3', e.x, e.z, .3, 14); return 0; } wil = Math.min(wil, 1 + f * .55); } } if (e.laatst && af(e.laatst.x, e.laatst.z, e.x, e.z) > 60) e.laatst = null; }
+  if (rood(e.x, e.z, e.h, e.v)) return 0; if (e.bus) { if (e.staat > 0) { e.staat -= dt; if (e.staat <= 0) { e.laatst = e.bij; klink('n900:.35 n400:.2', e.x, e.z, .35, 14); } return 0; } for (const h of halte) if (h !== e.laatst) { const dx = h.rx - e.x, dz = h.rz - e.z, f = -dx * s - dz * c; if (Math.abs(dx * c - dz * s) < 3.5 && -s * h.ux - c * h.uz > .8 && f > -3 && f < 16) { if (f < 1.2) { e.staat = 7 + Math.random() * 4; e.bij = h; klink('n1800:.3', e.x, e.z, .3, 14); return 0; } wil = Math.min(wil, 1 + f * .55); } } if (e.laatst && af(e.laatst.x, e.laatst.z, e.x, e.z) > 60) e.laatst = null; }
   return wil;
 }
 export function extra(verkeer, startpunt, inStad, uur) { // bussen, trekkers en schoolkinderen erbij
@@ -88,7 +78,7 @@ const poes = []; function poezen() { const L = G.W.aankleding.L.schutting ?? [];
 function slingers(W) { const L = W.lichtjes ??= [], D2 = [], K3 = [[.42, .28, .13], [.42, .2, .08], [.42, .33, .2]]; const lijn = (x0, z0, x1, z1, h, n) => { let v = null; const kant = (x, z) => Math.max(...[-3, 0, 3].map(q => vloer(x, z + q))), y0 = kant(x0, z0), y1 = kant(x1, z1); for (let i = 0; i <= n; i++) { const u = i / n, q = [x0 + (x1 - x0) * u, Math.max(y0, y1) + h - Math.sin(u * Math.PI) * .7, z0 + (z1 - z0) * u]; if (v) D2.push(...v, ...q); v = q; if (i % 2) L.push([q[0], q[1] - .06, q[2], 2.05, ...K3[(i >> 1) % 3]]); } };
   for (const s of [-1, 1]) for (let x = STAD.x - 226; x < STAD.x + 316; x += 14) if (!opWeg(x + 7, GRACHTZ + s * 10.5)) lijn(x, GRACHTZ + s * 10.5, x + 14, GRACHTZ + s * 10.5, 3.6, 10); for (let z = STAD.z - 60; z < STAD.z + 70; z += 18) lijn(STAD.x - 86.4, z, STAD.x - 73.6, z, 5.4, 12);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(D2, 3)); const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x24282a })); g.computeBoundingSphere(); W.ver(m, 420); W.g.add(m); }
-export function bouwDorpsleven(W) { slingers(W); bouwLicht(W); bouwRotonde(W); bouwHaltes(W); bouwDorp(W); }
+export function bouwDorpsleven(W) { slingers(W); bouwLicht(W); bouwHaltes(W); bouwDorp(W); }
 let sT = 0, vR = 0; export function stap(dt, overtreding) {
   T += dt; if ((sT -= dt) < 0) { sT = .5; if (lampen && af(P.x, P.z, STAD.x + 160, STAD.z) < 520) { lampen.M.forEach(([, , , , k, ns, q], i) => lampen.setColorAt(i, LK[q][fase(k, ns) === q ? 0 : 1])); lampen.instanceColor.needsUpdate = true; } if (open) open.material.opacity = G.S.uur > 5 && G.S.uur < 18 ? .1 + .5 * (1 - G.dag) : 0; if (brood) brood.visible = bakOpen(); HOEVEN.forEach(([x, z], i) => { const d = af(x, z, P.x, P.z), e = erven.get(i); if (d < 120 && !e) erven.set(i, maakErf(i)); else if (d > 160 && e) { weg(e); erven.delete(i); } }); poezen(); }
   for (const e of erven.values()) erfStap(e, dt); for (const { k } of poes) katStap(k, dt, af(k.position.x, k.position.z, P.x, P.z));

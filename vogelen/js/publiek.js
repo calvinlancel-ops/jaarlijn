@@ -46,3 +46,5 @@ export function stap(dt) {
   blokT = n;
 }
 let blokT = 0; export function blokken(B) { if (!groep?.visible) return; for (let i = 0; i < blokT; i++) { const e = L[i]; if (e.d < 4) B.push({ x: e.x, z: e.z, r: .2, y0: -9, y1: 99 }); } }
+// dezelfde honderd mensen, maar dan ergens anders: bij een zeldzame vogel, zie toeloop.js
+export const leen = () => { if (!klaar()) return null; if (!groep) begin(); return bakStap() ? { groep, zak, VAK } : null; };

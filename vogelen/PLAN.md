@@ -92,4 +92,6 @@ B. **Nieuwe plekken** (wereld-agent): kassengebied (15), veerpont (17), lange di
 C. **Mensen, dieren en voertuigen** (mensen-agent): mensen die reageren (8), veel meer gezichten (9), meer om in te rijden (12), wolven (13), muziek op straat (46)
 D. **Beeld en spel** (hoofdspoor): heggen van heel dichtbij (26), testje voor de laptop (27), berm die vervaagt (28), riet (29), macrolens (30), nachtkijker (31), zonlicht binnen (32), groepsapp (34), vogel geheimhouden (37), plek markeren (40), van bovenaf inzoomen (43), bewijzen wat je zag (50)
 E. **Samenvoegen en controle**
+F. **Kruisingen** (tussendoor gevraagd 25-12: "Die wegen lopen niet in elkaar over? Misschien rotondes als oplossing?"): rotondes op de grote kruisingen, zijwegen met een ronde mond, fietspad loopt eromheen (kruising.js)
+G. **Insectenogen** (tussendoor gevraagd 25-12): ogen in de macrolens op echte maat
 Op verzoek in elk spoor: "maak weer een slag op realistischere vogels en wereld door meer pixels, details etc toe te voegen en animaties"
