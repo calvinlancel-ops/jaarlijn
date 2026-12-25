@@ -11,7 +11,7 @@ import { Aankleding } from './aankleding.js';
 import * as pad from './pad.js';
 import * as flora from './flora.js';
 import * as land from './land.js';
-import * as V from './gewest.js';
+import * as V from './nieuwegrond.js';
 import { KERN, buiten, wijdZone, wijdHoogte, WEGEN4, HOEVEN2, BRUG, GEHUCHT, kaalZand, FORT, KOOI } from './wijd.js';
 import { oordZone, oordHoogte, holte, PLANK, bolVak, moerasD, VERGETEN, GEHEIM, STEEN, BOOTHUIS, BRON } from './oord.js';
 import { bouwMolen, bouwOorden, oordBomen, bolBloei, zetDek, molen } from './oorden.js';
@@ -24,6 +24,7 @@ import { getij, zeepeil } from './getij.js';
 import { VELD, veldHoogte, veldPeil, veldZone, kaalVeld, binnenVeld } from './akkervorm.js';
 import { BEEK, VIJVER, beekBij, beekPeil as beekPeil0, inDal, dalHoogte, bouwDal } from './limburg.js';
 import { waterMat, golfVeld } from './water.js';
+import * as branding from './branding.js';
 import { fijnheid } from './stand.js';
 import { punt as taart, PUNT } from './blik.js';
 import { Vastspul } from './vastspul.js';
@@ -228,7 +229,7 @@ export const PLEKKEN = [
 ];
 PLEKKEN[9].z = rivierZ(300) - 62;
 // de naam van een plek midden in een zin: 'bij de Gruttopolder', 'bij het Wijde Meer'
-export const inZin = p => { const n = p.naam.replace(/^(De|Het|Kijkhut|Uiterwaard|Groeve|Haven|Eiland|Beekdal|Landgoed|Hunebedden|Eendenkooi|Camping|Tankstation|Industriehaven|Vuilstort|Gemaal|Sportpark|Veerpont|Kassengebied|Volkstuinen) /, m => m.toLowerCase()), l = { wad: 'de', polder: 'de', heide: 'de', bos: 'het', haven: 'de', hunebed: 'de', eiland: 'het', oog: 'het', snelweg: 'het', zeehaven: 'de', stort: 'de', gemaal: 'het', sport: 'het', pont: 'de', kassen: 'het', tuinen: 'de' }[p.id]; return l ? l + ' ' + n : n; };
+export const inZin = p => { const n = p.naam.replace(/^(De|Het|Kijkhut|Uiterwaard|Groeve|Haven|Eiland|Beekdal|Landgoed|Hunebedden|Eendenkooi|Camping|Tankstation|Industriehaven|Vuilstort|Gemaal|Sportpark|Veerpont|Kassengebied|Volkstuinen|Startpunt) /, m => m.toLowerCase()), l = { wad: 'de', polder: 'de', heide: 'de', bos: 'het', haven: 'de', hunebed: 'de', eiland: 'het', oog: 'het', snelweg: 'het', zeehaven: 'de', stort: 'de', gemaal: 'het', sport: 'het', pont: 'de', kassen: 'het', tuinen: 'de', pier: 'de', wadloop: 'het' }[p.id]; return l ? l + ' ' + n : n; };
 // ───── kleuren per seizoen ─────
 const C = h => new THREE.Color(h);
 const KL = {
@@ -360,6 +361,7 @@ export class World {
   water() {
     this.mWater = waterMat(H, N, HALF, this.laag ? 0 : 2); if (!this.laag) { this.golfM = golfVeld(waterMat(H, N, HALF, 1)); this.g.add(this.golfM); } this.mSloot = waterMat(null, N, HALF);
     const X = [-9000, -4800, -2400, -1000, -960, -920, -880, -840, -800, -760, -724, -712, -700, -688, -676, -640, 0, 640, 670, 700, 730, 760, 2400, 4800, 9000], Z = [-9000, -4800, -3984, -3972, -3960, -3948, -3936, -2504, -2492, -2480, -2468, -2456, -2400, -1005, -995, -985, 0, 2400, 4800, 9000], wp = [], wi = []; Z.forEach((z, j) => X.forEach((x, i) => { wp.push(x, 0, z); if (i && j) { const a = j * X.length + i; wi.push(a - X.length - 1, a - 1, a - X.length, a - X.length, a - 1, a); } })); const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); wg.setIndex(wi); const m = new THREE.Mesh(wg, this.mWater); m.frustumCulled = false; this.g.add(m); this.waterMesh = m;
+    if (this.schuim = branding.maak(this, grond)) return; /* rollers met een krul; de telefoon houdt de eenvoudige schuimlijnen */
     const s = this.schuim = []; const t = tex(256, 32, (x) => { for (let i = 0; i < 420; i++) { x.fillStyle = `rgba(255,255,255,${R() * .7})`; x.beginPath(); x.arc(R() * 256, 16 + (R() - .5) * 22 * R(), 1 + R() * 3, 0, 7); x.fill(); } }); t.repeat.set(60, 1);
     for (let i = 0; i < 4; i++) { const p = [], u = [], ix = []; for (let k = 0; k <= 398; k++) { const z = -1170 + k * 15; let x = -1100; while (grond(x, z) < 0 && x < -900) x += 2; for (const o of [-2.2, 2.2]) { p.push(x + o, z > 380 && z < 600 || V.stil(x, z) ? -9 : 0, z); u.push(k / 200, (o + 2.2) / 4.4); } if (k) { const a = k * 2; ix.push(a - 2, a, a - 1, a - 1, a, a + 1); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals(); const q = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide })); q.position.y = .16; q.frustumCulled = false; this.g.add(q); s.push(q); }
   }
@@ -423,7 +425,7 @@ export class World {
       const X0 = x + (hash(z * 3, x) - .5) * 5, Z0 = z + (hash(x * 3 + 5, z) - .5) * 5, g = zone(X0, Z0); if (g !== 'bos' && g !== 'naald') continue; const a = hash(x * 5 + 1, z * 3), n = noise(X0 / 45, Z0 / 45), o = noise(X0 / 17 + 9, Z0 / 17), s = .75 + hash(x, z * 7) * .55; if (n < .22 || opWeg(X0, Z0) || grond(X0, Z0) < .12 || pad.padBij(X0, Z0) < 1.6 || vrij.some(p => Math.hypot(p[0] - X0, p[1] - Z0) < 13)) continue;
       if (g === 'bos') { if (a < .2 + o * .28) zet(a < .09 ? 'berk' : a < .24 ? 'beuk' : 'loof', X0, Z0, s * (.42 + hash(z, x * 9) * .38)); else if (a > .97 - o * .24) zet('struik', X0, Z0, s * 1.15); }
       else if (a < .12 + o * .3) zet(a < .25 ? 'spar' : 'den', X0, Z0, s * (.34 + hash(z, x * 9) * .42)); else if (a > .97) zet('struik', X0, Z0, s * .8); }
-      for (const [t, x, z, s, kern] of EIGENBOOM) if (!wijd === !!kern && x >= x0 && x < x1 && z >= z0 && z < z1 && !opWeg(x, z)) zet(t, x, z, s);
+      for (const [t, x, z, s, kern] of EIGENBOOM) if (!wijd === !!(kern & 1) && x >= x0 && x < x1 && z >= z0 && z < z1 && (kern & 2 ? wegAf(x, z) > .4 : !opWeg(x, z))) zet(t, x, z, s);
     }; this.plant(-KERN, -KERN, KERN, KERN); this.zetBoom = zet;
     this.sloot.forEach((s, i) => { if (i % 2) return; for (let k = 3; k < s.length - 2; k += 3) if (hash(i, k) < .55) zet('wilg', s[k][0] + 4.2, s[k][1], .85 + hash(k, i) * .3); });
     for (const [x, z] of LAAN) zet('loof', x, z, 1.5 + hash(z, x) * .25); // de oude eiken van de oprijlaan
@@ -533,7 +535,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); huisFijn(this, g, fijn, k, w, d, h); fijn
     for (const a of [-1, 1]) { this.doos(h, .12, .16, k0 - 2, a * .9, HUT.y - .13, k0 / 2 + 1, don); for (let q = 3; q <= k0 + .1; q += 2.9) this.doos(h, .11, 3.2, .11, a * 1.08, .65, q, don); const st = a > 0 ? [[2.4, k0]] : [[2.4, 5.9], [5.9, 8.8], [8.8, k0]]; /* links is een stuk dat opengaat als de steiger er ligt */ for (const [q0, q1] of st) { const los = a < 0 && q0 === 5.9; if (!los) for (const y of [.5, 1]) this.doos(h, .06, .09, q1 - q0, a * 1.06, HUT.y + y, (q0 + q1) / 2, hout); this.rail(HUT.x + a * 1.1, HUT.z + (q0 + q1) / 2, .05, (q1 - q0) / 2, .6, 2.4); if (los) this.hutHek = this.dicht.at(-1); } } this.g.add(h);
     this.stad(); this.havens();
     // bruggen
-    for (const b of BRUGGEN) { const q = new THREE.Group(), z = rivierZ(b); q.position.set(b, 0, z); this.doos(q, 8, .4, 94, 0, 2.24, 0, 0x77787a); for (const a of [-3.9, 3.9]) this.doos(q, .12, .1, 94, a, 3.4, 0, 0xf0f0ea); for (let w = -45; w <= 45; w += 6) for (const a of [-3.9, 3.9]) this.doos(q, .12, 1.1, .12, a, 2.9, w, 0xf0f0ea); for (const w of [-14, 14]) this.doos(q, 6.6, 5, 1.2, 0, 0, w, 0x8a8478); for (const a of [-3.9, 3.9]) this.rail(b + a, z, .1, 47, 2, 3.6); this.g.add(q); }
+    for (const b of BRUGGEN) if (!V.KLAP.includes(b)) { const q = new THREE.Group(), z = rivierZ(b); q.position.set(b, 0, z); this.doos(q, 8, .4, 94, 0, 2.24, 0, 0x77787a); for (const a of [-3.9, 3.9]) this.doos(q, .12, .1, 94, a, 3.4, 0, 0xf0f0ea); for (let w = -45; w <= 45; w += 6) for (const a of [-3.9, 3.9]) this.doos(q, .12, 1.1, .12, a, 2.9, w, 0xf0f0ea); for (const w of [-14, 14]) this.doos(q, 6.6, 5, 1.2, 0, 0, w, 0x8a8478); for (const a of [-3.9, 3.9]) this.rail(b + a, z, .1, 47, 2, 3.6); this.g.add(q); }
     // wegwijzers bij de kijkplekken
     for (const p of PLEKKEN) { if (p.id === 'hut' || p.id === 'meer') continue; const wh = p.id === 'wad' ? -2.3 : 2.3, x = p.x + Math.sin(p.kijk + wh) * 7, z = p.z + Math.cos(p.kijk + wh) * 7, g = new THREE.Group(); g.position.set(x, grond(x, z), z); g.rotation.y = Math.atan2(p.x - x, p.z - z); this.doos(g, .1, 1.7, .1, 0, .85, 0, 0xf4f2ec); const t = tex(512, 96, c => { c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, 512, 96); c.fillStyle = '#c4142c'; c.font = '700 46px Overpass, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.naam, 256, 52, 480); }, false); const b = new THREE.Mesh(new THREE.PlaneGeometry(2.1, .4), new THREE.MeshLambertMaterial({ map: t })), b2 = b.clone(); b.position.set(0, 1.6, .07); b2.position.set(0, 1.6, -.07); b2.rotation.y = Math.PI; g.add(b, b2); this.g.add(g); }
   }
@@ -648,7 +650,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); huisFijn(this, g, fijn, k, w, d, h); fijn
   zichtbaar(x, z) { for (const [m, a, b, r1, r0] of this.afstand) { const d = Math.hypot(a - x, b - z); Zacht.zet(m, d < (r1 < 0 ? r1 : r1 * (this.verder ?? 1)) + (r0 ? 0 : 130) && d >= (r0 ? r0 + 130 : 0)); } }
   update(t, dt) {
     wind.value = t; this.wieken.rotation.z = -t * .5; if (molenDraai.length) for (const [o, k] of molenDraai) o.rotation.y = t * .5 * k;
-    this.schuim.forEach((s, i) => { const f = (t * .09 + i / 4) % 1; s.position.x = -26 + f * 30 + getij.stand * (getij.stand > 0 ? 34 : 16); s.material.opacity = Math.sin(f * Math.PI) * .85; s.position.y = getij.stand + .1 + Math.max(0, f - .8) * .6; });
+    if (!branding.golf.aan) this.schuim.forEach((s, i) => { const f = (t * .09 + i / 4) % 1; s.position.x = -26 + f * 30 + getij.stand * (getij.stand > 0 ? 34 : 16); s.material.opacity = Math.sin(f * Math.PI) * .85; s.position.y = getij.stand + .1 + Math.max(0, f - .8) * .6; });
   }
 }
 // ───── wegennet: knopen elke 5 m, voor route en verkeer ─────
@@ -676,6 +678,7 @@ export function kaart(px, erven = []) {
   for (const [a, b, w, d] of [[10, 1615.5, 57, 11], [10, 1669.5, 57, 11], [LAND.x + 1, LAND.z - 13, 27, 11], [LAND.x - 17, LAND.z + 1, 10, 19], [LAND.x + 16, LAND.z - 5, 9, 9]]) { const [p, q] = P([a - w / 2, b - d / 2]); x.fillRect(p, q, w * s, d * s); x.strokeRect(p, q, w * s, d * s); }
   for (const [b, k] of [[8.4, '#6d5540'], [6.6, '#e88a4e'], [1, '#fff0d0']]) { x.lineWidth = b * u; x.strokeStyle = k; x.beginPath(); V.BAAN[0].forEach((p, i) => { const q = P([p[0], p[1] + V.HART]); i ? x.lineTo(...q) : x.moveTo(...q); }); x.stroke(); } // de snelweg
   for (const laag of [0, 1]) for (const g of WEGEN) { const f = g.w < 2; x.setLineDash(f && laag ? [5 * u, 3.2 * u] : []); x.lineWidth = f ? laag ? 1.7 * u : 4 * u : (g.w > 2.5 ? 5 : 3.8) * u + (laag ? 0 : 2 * u); x.strokeStyle = laag ? f ? '#a34a34' : g.w > 2.5 ? '#f2cf78' : '#fffaf0' : f ? 'rgba(252,246,226,.75)' : '#6d5540'; x.beginPath(); g.forEach((p, i) => i ? x.lineTo(...P(p)) : x.moveTo(...P(p))); x.stroke(); } x.setLineDash([]); for (const q of RINGEN) for (const laag of [0, 1]) { const [a, b] = P([q[0][0] - q.w, q[0][1]]); x.beginPath(); x.arc(a, b, 5.4 * u, 0, 7); x.lineWidth = laag ? 3.4 * u : 5.6 * u; x.strokeStyle = laag ? '#f2cf78' : '#6d5540'; if (!laag) { x.fillStyle = '#dfe3ac'; x.fill(); } x.stroke(); } // rotondes
+  V.opKaart(x, P, u, s);
   x.fillStyle = '#5c2f28'; for (const e of erven) { const [a, b] = P([e.x, e.z]), w = Math.max(3.4 * u, e.w * s * 1.25), h = Math.max(4.4 * u, e.d * s * 1.25); x.save(); x.translate(a, b); x.rotate(-e.ry); x.fillRect(-w / 2, -h / 2, w, h); x.restore(); }
   { const X = 520 * u, Y = 2200 * u, R = 116 * u; x.strokeStyle = x.fillStyle = 'rgba(74,56,40,.85)'; x.lineWidth = 1.2 * u; for (const r of [1, .9]) { x.beginPath(); x.arc(X, Y, R * r, 0, 7); x.stroke(); } for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = R * (i % 2 ? .6 : 1.12), w = R * .16; for (const q of [-1, 1]) { x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.sin(a + q * Math.PI / 8) * w * 1.6, Y - Math.cos(a + q * Math.PI / 8) * w * 1.6); x.lineTo(X + Math.sin(a) * r, Y - Math.cos(a) * r); x.closePath(); q > 0 ? x.fill() : x.stroke(); } } x.font = `italic 700 ${48 * u}px Georgia, "Times New Roman", serif`; x.textAlign = 'center'; x.fillText('N', X, Y - R * 1.2); }
   x.globalCompositeOperation = 'multiply'; for (const [a, b, v] of [[1 / 3, 0, 1], [2 / 3, 0, 1], [0, .5, 0]]) { const p = (v ? a : b) * px, g = v ? x.createLinearGradient(p - 26 * u, 0, p + 26 * u, 0) : x.createLinearGradient(0, p - 26 * u, 0, p + 26 * u); g.addColorStop(0, '#fff'); g.addColorStop(.48, '#efe6d0'); g.addColorStop(.5, '#cfc1a2'); g.addColorStop(.52, '#f7f1e2'); g.addColorStop(1, '#fff'); x.fillStyle = g; v ? x.fillRect(p - 26 * u, 0, 52 * u, px) : x.fillRect(0, p - 26 * u, px, 52 * u); } const g = x.createRadialGradient(px / 2, px / 2, px * .45, px / 2, px / 2, px * .74); g.addColorStop(0, '#fff'); g.addColorStop(1, '#dcc79a'); x.fillStyle = g; x.fillRect(0, 0, px, px); x.globalCompositeOperation = 'source-over'; return c;

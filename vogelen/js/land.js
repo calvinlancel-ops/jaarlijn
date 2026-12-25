@@ -1,5 +1,5 @@
 // Het gezicht van elk gebied: kleur van het gras per perceel, heggen, houtwallen, bosranden en bomenrijen, en kleine dingen die ergens zijn blijven liggen.
-import { tint as verteTint, leeg } from './gewest.js';
+import { tint as verteTint, leeg } from './nieuwegrond.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { VORM } from './aankleding.js';
 import { buis, bouw, keisteen } from './modellen.js';
