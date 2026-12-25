@@ -21,6 +21,7 @@ import { waterMat, golfVeld } from './water.js';
 import { fijnheid } from './stand.js';
 import { punt as taart, PUNT } from './blik.js';
 import { Vastspul } from './vastspul.js';
+import { Luchtruim } from './omvliegen.js';
 import { FIJN, fijnU } from './fijn.js';
 import { Binnen } from './binnen.js';
 import { kraam, winkels, rails, halte } from './markt.js';
@@ -449,7 +450,7 @@ export class World {
     for (const [x, z, r] of this.obst) L.push({ x, z, r, y0: -9, y1: 99 }); for (const [x, z] of this.lantaarns) L.push({ x, z, r: .1, y0: -9, y1: 99 });
     for (const b of L) { const h = b.r ?? Math.hypot(b.hx, b.hz); for (let i = Math.floor((b.x - h) / 16); i <= (b.x + h) / 16; i++) for (let j = Math.floor((b.z - h) / 16); j <= (b.z + h) / 16; j++) { const k = i * 1024 + j; (this.bv.get(k) ?? this.bv.set(k, []).get(k)).push(b); } }
   }
-  vastspul() { const t0 = performance.now(), v = new Vastspul(this, grond, loopHoogte); this.g.updateMatrixWorld(true); this.g.traverse(o => { if (o.isMesh) v.lees(o); }); v.spullen(this.aankleding); this.vast = v.klaar(); v.duur = performance.now() - t0; }
+  vastspul() { const t0 = performance.now(), v = new Vastspul(this, grond, loopHoogte); this.g.updateMatrixWorld(true); this.g.traverse(o => { if (o.isMesh) v.lees(o); }); v.spullen(this.aankleding); this.vast = v.klaar(); v.duur = performance.now() - t0; this.lucht = new Luchtruim(grond).bouw(this); }
   // Duwt een cirkel uit alles waar hij in zit. p: {x, z}, y: voethoogte. Geeft terug of er contact was
   duw(p, r, y, los = true) {
     let raak = false; for (let keer = 0; keer < 3; keer++) { let nu = false; const bij = []; for (let i = Math.floor((p.x - r) / 16); i <= Math.floor((p.x + r) / 16); i++) for (let j = Math.floor((p.z - r) / 16); j <= Math.floor((p.z + r) / 16); j++) bij.push(this.bv.get(i * 1024 + j) ?? []); if (los) bij.push(this.los);
