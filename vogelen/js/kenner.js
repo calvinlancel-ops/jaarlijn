@@ -36,6 +36,9 @@ export function kenner(V, KIJK) {
   V('blauwe-reiger', { m: 'r 0 3.4 0 1 f6f6f4;l 1.4 .76 3.6 .82 .2 151515;l 3 .05 3.5 .06 .05 222;l 3.6 .08 4 .07 .05 222;l 4.05 .06 4.45 .08 .06 222;l 4.5 .08 5.1 .09 .07 222;e 4.75 .5 .32 .15 1b1c20', wm: 'r .72 1 0 1 2b3036' });
   // staartmees: een brede zwarte band van boven het oog tot op de mantel
   wissel('staartmees', 'l 1.8 .8 4 .8 .13 1c1a1c', 'l 1.25 .8 4 .8 .19 1c1a1c');
+  // boomvalk: de rode broek; drieteenstrandloper: een donkere veeg op de vleugelboeg; houtsnip zonder lichte bril; nonnetje: het masker loopt van het oog tot de snavel
+  wissel('boomvalk', 'r 6.8 8 0 .55 b0432a', 'r 6.45 8 0 .5 96503a', { dij: '96503a' }); V('drieteenstrandloper', { wm: 'e .02 .34 .085 .3 34363a;f 0 .72 0 1 fff .8;r .72 1 0 .4 2a2a2c' });
+  wissel('houtsnip', ';e 1.42 .65 .34 .12 e8d4b0', ''); wissel('nonnetje', 'e 1.6 .56 .7 .2 121212', 'e 1.08 .56 .66 .16 121212');
   // duiven: de groene halsvlek is een dof glansje, geen verf
   wissel('houtduif', 'e 3.5 .62 .28 .22 4c9c7c', 'e 3.45 .6 .24 .2 6b8f86'); wissel('holenduif', 'e 3.6 .5 .5 .3 3f9a78', 'e 3.55 .52 .4 .24 588a7c');
   // roofvogels: een smalle wenkbrauw bij de havik, een druppelvormige baard zonder haakje bij de torenvalk
