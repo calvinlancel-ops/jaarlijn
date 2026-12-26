@@ -1,5 +1,6 @@
 // Bekeken als vogelkenner: per soort de kenmerken die een vogelaar als eerste zou missen of verkeerd zou vinden. Draait als laatste over de verenkleden heen.
 import { marmeren } from './uilmarmer.js';
+import { fijnzang } from './fijnzang.js'; import { fijnvink } from './fijnvink.js'; import { fijneend } from './fijneend.js'; import { fijnwad } from './fijnwad.js'; import { fijnmeeuw } from './fijnmeeuw.js';
 export function kenner(V, KIJK) {
   const erbij = (id, m, o = {}) => V(id, { m: `${KIJK(id).m ?? ''};${m}`, ...o }), wissel = (id, van, naar, o = {}) => { const L = KIJK(id), m = L.m.replace(van, naar); V(id, { m, ...o }); };
   // eenden: de wintertaling heeft een roomkleurige, fijn gestippelde borst en een geel driehoekje in een zwarte rand
@@ -57,5 +58,6 @@ export function kenner(V, KIJK) {
   V('veldleeuwerik', { k: ['op', .026, '8a744f'] });
   // ijsvogel: een lichtblauwe streep over de hele rug, tot op de staart
   wissel('ijsvogel', 'r 5 8 .82 1 38d3f0', 'r 4.3 8 .74 1 46dcf4');
+  for (const f of [fijnzang, fijnvink, fijneend, fijnwad, fijnmeeuw]) f(V, KIJK); // per groep, naast de foto nagelopen
   marmeren(V, KIJK); // uilen: een gemarmerde rug in plaats van effen bruin
 }
