@@ -9,7 +9,7 @@ export function groep(L) {
   while (vrij.length > 1) { const a = vrij.shift(), b = vrij.shift(); if (!eend || Math.random() < .8) bind(a, b); if (gezin && vrij.length && Math.random() < .55) for (let n = rnd(1, 4) | 0; n-- > 0 && vrij.length;) { const j = vrij.shift(); j.ouder = Math.random() < .5 ? a : b; if (j.sp.look.j && j.kleed !== 'j') T.kleed(j, 'j'); naast(j, j.ouder, 1.7); } }
 }
 function bind(a, b) {
-  a.maat = b; b.maat = a; const L = a.sp.look; if (L.v) { const r = v => v.kleed === 'r'; if (!r(a) && a.kleed === 'v') T.kleed(a, T.nu(a.sp)); if (!r(b) && b.kleed !== 'v') T.kleed(b, 'v'); } naast(b, a, 1);
+  a.maat = b; b.maat = a; const L = a.sp.look; if (L.v) { const r = v => v.kleed === 'r'; if (!r(a) && (a.kleed === 'v' || a.kleed === 'br')) T.kleed(a, T.nu(a.sp)); if (!r(b) && b.kleed !== 'v') T.kleed(b, 'v'); } naast(b, a, 1);
 }
 const ruimte = v => Math.max(.16, v.r * 2.3);
 function naast(b, a, k) { // op een tak pal naast elkaar, op de grond of het water een vogellengte ertussen
