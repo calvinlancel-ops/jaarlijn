@@ -149,9 +149,9 @@ export function naloop(P, st, a) {
   for (const i in N) { const q = P[i], d = N[i]; if (!q || !Array.isArray(d)) continue; const m = i < 4 ? a.hr : r; q[0] += (d[0] ?? 0) * m; q[1] += (d[1] ?? 0) * m; for (let k = 2; k < 5; k++) q[k] *= d[k] ?? 1; }
 }
 /** hoogte van het midden van de dichte vleugel op het lijf, a: 0 bij de boeg … 1 bij de punt van de tertials */
-export const vlerkmid = (ar, a) => { const v = ar.vlerk; return .615 + a * .2 - (v ? v[0] * (1 - .4 * a) + (v[2] ?? 0) * (1 - a) ** 2 : 0); };
+export const vlerkmid = (ar, a) => { const v = ar.vlerk; return (ar.vm ?? .615) + a * .2 - (v ? v[0] * (1 - .4 * a) + (v[2] ?? 0) * (1 - a) ** 2 : 0); };
 /** halve hoogte van de dichte vleugel */
-export const vlerkhalf = (ar, a, recht) => (.3 - .09 * a) * Math.sin(Math.PI * Math.min(.93, .07 + a * .92)) ** .42 * (a > .55 && !recht ? 1 - ((a - .55) / .45) ** 1.6 * .62 : 1) * (1 + (ar.vlerk?.[1] ?? 0));
+export const vlerkhalf = (ar, a, recht) => ((ar.vb ?? .3) - .09 * a) * Math.sin(Math.PI * Math.min(.93, .07 + a * .92)) ** .42 * (a > .55 && !recht ? 1 - ((a - .55) / .45) ** 1.6 * .62 : 1) * (1 + (ar.vlerk?.[1] ?? 0));
 // L.kt: vlakken op de kop, gemeten vanaf het oog in kophoogtes (x naar de snavel toe, y omhoog). Zo staat een kap, baardstreep of masker bij elke kopvorm op zijn plek.
 // e kleur x y rx ry [draai] [zacht] · b kleur x y straal van tot dik (boog, in graden, 0 is naar de snavel, 90 omhoog) · l kleur x0 y0 x1 y1 dik0 dik1 [zacht] · p kleur zacht x y x y … (veelhoek)
 const tk = new Map(), zc = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, hk = c => { c = c.length === 3 ? c.replace(/./g, '$&$&') : c; return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
