@@ -7,6 +7,7 @@ import { Mens, oog, vul, mode, lijven, klaar as mensKlaar } from './mens.js';
 import { wandelaar, mee } from './volk.js';
 import * as G from './game.js';
 import { SPECIES, BY_ID, gewicht, inMaand } from './species.js';
+import { zetGrond } from './voeten.js';
 import { EXTRA, OPEN, zone, grond, vloer as loopHoogte, nat as nattig, opWeg, PLEKKEN, NET, dichtstbij, route, GEUL, HALF, STAD, DORP, peil, dekHoogte, inZin } from './world.js';
 import { Dier } from './dieren.js';
 import * as mo from './modellen.js';
@@ -118,6 +119,7 @@ export function stapUit(dwing) {
   if (!b && !dwing) { meld('toast', '<b>Geen vaste grond</b>Vaar dichter naar de kant of de steiger.'); return false; } v.v = 0; P.voertuig = null; geluid.motor(null); rijtuigen.klank(null); if (rijtuigen.isEigen(v.type)) (S().rij ??= {})[v.type] = [+v.x.toFixed(1), +v.z.toFixed(1), +v.h.toFixed(2)]; geluid.tik.deur(); if (b) { P.x = b[0]; P.z = b[1]; } P.vx = P.vz = 0; P.gy = undefined; S().auto = v.vaart || rijtuigen.isEigen(v.type) ? S().auto : { type: v.type, x: v.x, z: v.z, h: v.h }; meld('gereedschap', uit.g); meld('voertuig', null); G.bewaar(); return true;
 }
 haak.uitstap = () => { stapUit(true); };
+zetGrond((x, z) => loopHoogte(x, z)); /* voeten van mensen en dieren volgen deze hoogte */
 export function haalIn() { const v = P.voertuig; if (!v) return; if (v.inhaal > 0) { v.inhaal = 0; return; } if (v.kanHaal && v.haalE) v.inhaal = 9; }
 export function claxon() { if (!P.voertuig) { geluid.tik.bel(); reacties.toeter(1); return; } geluid.tik.claxon(); reacties.toeter(); for (const v of vogels) if (v.st === 'zit' && v.afst < 45) v.wachtop = rnd(.05, .6); }
 haak.autoBij = () => { let q = null, m = 40; for (const v of voertuigen) if (v.type === 'auto' || v.type === 'jeep') { const d = Math.hypot(v.x - P.x, v.z - P.z); if (d < m) { m = d; q = v; } } return q; };
