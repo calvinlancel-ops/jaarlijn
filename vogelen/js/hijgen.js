@@ -1,0 +1,12 @@
+// Een hond die gerend heeft of het warm heeft hijgt: de tong hangt uit de bek, wiebelt mee en wordt weer binnengehaald als hij bijkomt.
+import * as THREE from '../vendor/three.module.min.js';
+import { nu } from './weerhuid.js';
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)); let vorm = null, stof = null;
+function tong() { // een lapje van zes stukjes met een gleuf in het midden, in maten van de kop
+  if (!vorm) { const L = [[.608, -.58, .008], [.6065, -.608, .0098], [.6035, -.6275, .0112], [.594, -.6345, .012], [.581, -.633, .012], [.568, -.6275, .0112], [.56, -.624, .0086], [.5565, -.6225, .004]], p = [], c = [], ix = [], n = 5; L.forEach(([y, z, b], i) => { for (let j = 0; j < n; j++) { const u = j / (n - 1) * 2 - 1, g = (1 - Math.abs(u)) ** 2 * .0016; const a = L[Math.max(0, i - 1)], e = L[Math.min(L.length - 1, i + 1)], dy = e[0] - a[0], dz = e[1] - a[1], l = Math.hypot(dy, dz); p.push(u * b, y - .645 - Math.abs(dz) / l * g, z + .42 + Math.abs(dy) / l * g); const k = .82 + .18 * Math.abs(u) + .1 * (i / L.length); c.push(.52 * k, .15 * k, .15 * k); if (i && j) { const q = i * n + j; ix.push(q, q - 1, q - n, q - n, q - 1, q - n - 1); } } }); vorm = new THREE.BufferGeometry(); vorm.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); vorm.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); vorm.setIndex(ix); vorm.computeVertexNormals(); stof = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, specular: 0x555555, shininess: 60 }); }
+  const m = new THREE.Mesh(vorm, stof); m.userData.zacht = 1; m.receiveShadow = true; return m; }
+export function hijg(D, dt) { // vlak na Dier.pose
+  if (D.soort !== 'hond' && D.soort !== 'collie') return; const warm = cl((nu.t - 21) / 6); D.moe = cl((D.moe ?? .3) + dt * (D.sn > 2.4 ? .16 : -.022)); const wil = D.snuf || D.blaf > 0 || D.lg > .9 && !warm ? 0 : D.moe > .35 || warm > .5 ? 1 : 0; D.hy = (D.hy ?? 0) + (wil - (D.hy ?? 0)) * Math.min(1, dt * 3);
+  const uit = D.hy > .04 && (D.vk2 ?? 1e9) < 500; if (!uit) { if (D.tong) D.tong.visible = false; return; } if (!D.tong) D.bot[2].add(D.tong = tong()); const T = D.tong, a = Math.sin(D.t * 21); T.visible = true; T.scale.set(1, .35 + .65 * D.hy + .06 * a * D.hy, .82 + .18 * D.hy + .02 * a); T.rotation.set(-.05 * a * D.hy, 0, .16 * Math.sin(D.zd * 5)); T.position.y = -.003 * (1 - D.hy);
+  D.bot[2].rotation.x += .012 * a * D.hy; D.bot[1].rotation.x += .006 * Math.sin(D.t * 21 - .6) * D.hy;
+}
