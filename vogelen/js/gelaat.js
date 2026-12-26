@@ -13,7 +13,7 @@ export const MIMIEK = `uniform vec4 uPr, uMi;
   vec3 mimiek(vec3 p) { if (uPr.w < .01 || p.y < uGez.z - .03 || p.z < 0. || distance(modelMatrix[3].xz, uPr.xy) > .5) return vec3(0.); float zd = p.x > 0. ? uMi.x : uMi.y; vec2 h = vec2(abs(p.x) - .026, p.y - uGez.y), w = vec2(abs(p.x) - .042, p.y - uGez.x + .038), b = vec2(abs(p.x) - .03, p.y - uGez.x - .021);
     return uPr.w * (lipstand(p) + exp(-dot(h, h) / .00014) * zd * vec3(sign(p.x) * .0006, .0009, -.0004) + exp(-dot(w, w) / .0005) * max(0., zd) * vec3(0., .0013, .0014) + exp(-dot(b, b) / .00026) * (p.x > 0. ? uMi.z : uMi.w) * vec3(0., .0022, .0004)); }\n`;
 export function gelaat(s) { // haakt in het materiaal van mens.js
-  if (!LAPTOP) return; Object.assign(s.uniforms, U);
+  if (!LAPTOP) { s.fragmentShader = "const float vPr = 0.;\n" + s.fragmentShader; return; } Object.assign(s.uniforms, U); /* de telefoon heeft geen fijn gezicht, maar mens.js leest vPr wel: zonder deze regel is iemand daar van dichtbij onzichtbaar */
   s.vertexShader = 'varying float vPr;\n' + s.vertexShader.replace('void main() {', MIMIEK + 'void main() {').replace('#include <skinning_vertex>', `vPr = dichtbij(); if (aX.x < .5) transformed += mimiek(position);
     #include <skinning_vertex>`);
   s.fragmentShader = 'varying float vPr;\n' + FIJN + s.fragmentShader.replace('normal = relief(-vViewPosition, normal, gH);', `normal = relief(-vViewPosition, normal, gH);
