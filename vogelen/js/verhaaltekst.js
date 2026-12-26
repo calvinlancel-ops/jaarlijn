@@ -46,6 +46,19 @@ const riet1 = async (z, v) => {
   const c = await z.kies(['Vijf? Dat lukt vanmiddag nog.', 'Ik ken er nog bijna geen.']);
   await z.zeg(c === 0 ? 'Ha! Die bravoure had hij ook.' : 'Des te beter. Dan kijk je tenminste nog echt.');
 };
+// wie het boekje in de hut liet liggen: Riet komt het onderweg zelf brengen
+const riet0 = async (z, v) => {
+  await z.zeg('Hé, wacht even! Jij bent toch van de kijkhut? Jij hebt de sleutel gekregen.');
+  const a = await z.kies(['Dat klopt.', 'Wie ben jij?', 'Ik was even vogels aan het kijken.']);
+  await z.zeg(['En dan laat je het belangrijkste liggen. Dit lag nog op de plank voor het raam.', 'Riet. Ik vang vogels op in Elzerdorp, die met een kapotte vleugel. En dit lag nog op de plank in de hut.', 'Dat zie ik, en dat had hij mooi gevonden. Maar je liet wel iets liggen.'][a]);
+  await z.vertel('Ze haalt een oud veldboekje onder haar jas vandaan. De hoeken zijn rond gesleten.');
+  await z.zeg('Het is van Kees Verhoef. Veertig jaar lang telde hij hier elke vogel. Weer of geen weer. Nu is het voor jou.');
+  if (a !== 1) await z.zeg('Ik ben Riet trouwens. Ik vang vogels op in Elzerdorp. Kees bracht ze altijd binnen in zijn jaszak.');
+  const b = await z.kies(['Waar is hij nu?', 'Er zijn bladzijden uit gescheurd.']);
+  if (b === 0) await z.zeg('Vorige winter hing hij zijn kijker aan de spijker en deed hij de deur dicht. Meer mag ik niet zeggen.');
+  await z.zeg(b === 0 ? 'Maar er missen bladzijden. Die verstopte hij in houten kistjes, op elke plek één. Met een witte uil erop.' : 'Gescheurd? Nee joh, verstopt. Zestien houten kistjes, op elke plek één. Met een witte uil erop geschilderd.');
+  await z.zeg('Kijken kun je al, zie ik. Het eerste kistje staat in de Gruttopolder. Volg de gele lijn maar.');
+};
 const harm1 = async (z, v) => {
   await z.zeg('Staan blijven. Je loopt zo het land in waar mijn grutto’s zitten.');
   const a = await z.kies(['Sorry, dat wist ik niet.', 'Ik zoek iets van Kees.', 'Het is toch gewoon gras?']);
@@ -289,6 +302,7 @@ const kees1 = async (z, v) => {
 };
 
 // ───── de stappen ─────
+export const JOU = [{ id: 'riet0', t: 'praat', wie: 'riet', bij: 'jou', lang: 'Riet heeft Kees’ boekje uit de hut meegenomen. Ze staat vlak bij je te zwaaien.', scene: riet0, geef: 1 }, { id: 'riet0b', t: 'praat', wie: 'riet', bij: 'jou', lang: 'Riet kende Kees. Ze staat vlak bij je te zwaaien.', scene: riet1 }];
 export const STAPPEN = [null, [
   { id: 'boek', t: 'boek', kort: 'Pak het boekje in de hut', lang: 'Op de plank voor het raam van de kijkhut ligt een oud veldboekje. Loop ernaartoe en pak het.' },
   { id: 'riet1', t: 'praat', wie: 'riet', bij: 'hut', lang: 'Achter de hut, aan het eind van het houten pad, staat iemand op je te wachten.', scene: riet1 },

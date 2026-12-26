@@ -1,7 +1,7 @@
 // Een visarend die een vis uit het meer haalt: hij bidt, stort zich met de poten vooruit in het water, werkt zich druipend omhoog, schudt zich in de lucht uit en vliegt zwaar weg met de vis, kop naar voren.
 // Soms gaat er een zilvermeeuw achteraan om hem de vis af te pakken. Dat lukt niet.
 import * as THREE from '../vendor/three.module.min.js';
-import * as G from './game.js';
+import { deeltje } from './stof.js'; import * as G from './game.js';
 import { bouw, bol } from './modellen.js';
 import { grond, peil, zone } from './world.js';
 const { P, BY_ID } = G, V = (x, y, z) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), cl = (x, a, b) => Math.min(b, Math.max(a, x)), wil = V(0, 0, 0), q0 = V(0, 0, 0), rond = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -27,7 +27,7 @@ export function begin(pl = waar()) {
   v.w = { st: 'kom', t: 0, x, z, w, dr: 0, n: Math.random() < .5 ? 2 : 1, weg: h + Math.PI + rnd(-.7, .7) }; v.regie = dt => stuur(v, dt); return v;
 }
 const naar = (w, st) => { w.st = st; w.t = 0; stand++; };
-function druip(v, dt, n, k) { const w = v.w; if ((w.dr -= dt) < 0) { w.dr = .055; q0.set(v.pos.x + rnd(-.45, .45), v.pos.y - rnd(0, .35), v.pos.z + rnd(-.45, .45)); G.spat(q0, n, k, v.vel); } }
+function druip(v, dt, n, k) { const w = v.w; if ((w.dr -= dt) < 0) { w.dr = .055; q0.set(v.pos.x + rnd(-.45, .45), v.pos.y - rnd(0, .35), v.pos.z + rnd(-.45, .45)); G.spat(q0, n, k, v.vel); const d = q0.distanceTo(G.cam.position); if (d < 160) for (let i = 0; i < 2; i++) deeltje(q0.x + rnd(-.2, .2), q0.y - .1, q0.z + rnd(-.2, .2), v.vel.x * .7 + rnd(-.3, .3), v.vel.y * .5 - rnd(.2, .8), v.vel.z * .7 + rnd(-.3, .3), { k: [.9, .95, 1], d: 1.3, m0: .035 + d * .0011, m1: .03 + d * .001, a: 1.4, g: 9.8, y0: w.w }); } } /* grote druppels die je ook van veraf ziet vallen */
 function stuur(v, dt) {
   const w = v.w, m = v.m, S = v.S; w.t += dt; v.zoekt = false; if (v.klaar) return true; const pr = v.vis; if (pr) { w.vt = (w.vt ?? 0) + dt; pr.rotation.set(0, Math.sin(w.vt * 21) * .1 * Math.max(0, Math.sin(w.vt * 1.7)), .06); }
   if (w.st === 'kom') { const dx = w.x - v.pos.x, dz = w.z - v.pos.z, l = Math.hypot(dx, dz); wil.set(dx, 0, dz).setLength(S.v * cl(l / 24, .35, .85)); wil.y = cl(w.w + 19 - v.pos.y, -1.6, 1.6); v.koers(dt, wil, 2.4); v.slag(dt, Math.sin(w.t * .8) > -.1 || l < 22 ? 1 : .03); if (l < 4.5) { naar(w, 'bid'); w.duur = rnd(2.6, 4.2); } return true; }
