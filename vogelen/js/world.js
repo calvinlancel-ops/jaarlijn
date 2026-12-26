@@ -32,7 +32,6 @@ import { getij, zeepeil } from './getij.js';
 import { VELD, veldHoogte, veldPeil, veldZone, kaalVeld, binnenVeld } from './akkervorm.js';
 import { BEEK, VIJVER, beekBij, beekPeil as beekPeil0, inDal, dalHoogte, bouwDal } from './limburg.js';
 import { waterMat, golfVeld } from './water.js';
-import { alvast } from './lui.js';
 import * as branding from './branding.js';
 import { fijnheid } from './stand.js';
 import { punt as taart, PUNT } from './blik.js';
@@ -292,7 +291,7 @@ export class World {
   constructor(scene, laag, ren) {
     this.ren = ren; this.scene = scene; this.laag = laag; this.bomen = []; this.vak = new Map(); this.daken = []; this.palen = []; this.struiken = []; this.obst = []; this.muren = []; this.straal = new THREE.Raycaster();
     this.g = new THREE.Group(); scene.add(this.g);
-    this.maakTexturen(); this.terrein(); this.water(); this.sloten(); this.begroeiing(); this.wegen(); this.gebouwen(); alvast(this.unit); this.gehuchten(); this.bermen(); this.paaltjes(); this.dieren(); this.nabij(); alvast(this.unit); pad.bouwPaden(this, grond, (x, z) => nat(x, z) || opWeg(x, z) || slootDip(x, z) > .02 || dekHoogte(x, z) > grond(x, z)); akker.bouw(this); this.kaal = new Vakjes(this.kruisKaal); slootkant.bouwSloten(this); this.binnen = new Binnen(this); for (const e of this.binnen.L) for (let a = -e.hw - .4; a <= e.hw + .4; a += .4) for (let b = -e.hd - .4; b <= e.hd + 2.4; b += .4) { const [x, z] = e.W(a, b); this.kaal.add(Math.round(x * 2) * 16384 + Math.round(z * 2)); } this.aankleding = new Aankleding(this); alvast(this.unit); for (const f of EXTRA) { f(this); alvast(this.unit); } this.aankleding.klaar(); this.botsvakken(); this.bundel(); this.vastspul(); alvast();
+    this.maakTexturen(); this.terrein(); this.water(); this.sloten(); this.begroeiing(); this.wegen(); this.gebouwen(); this.gehuchten(); this.bermen(); this.paaltjes(); this.dieren(); this.nabij(); pad.bouwPaden(this, grond, (x, z) => nat(x, z) || opWeg(x, z) || slootDip(x, z) > .02 || dekHoogte(x, z) > grond(x, z)); akker.bouw(this); this.kaal = new Vakjes(this.kruisKaal); slootkant.bouwSloten(this); this.binnen = new Binnen(this); for (const e of this.binnen.L) for (let a = -e.hw - .4; a <= e.hw + .4; a += .4) for (let b = -e.hd - .4; b <= e.hd + 2.4; b += .4) { const [x, z] = e.W(a, b); this.kaal.add(Math.round(x * 2) * 16384 + Math.round(z * 2)); } this.aankleding = new Aankleding(this); for (const f of EXTRA) f(this); this.aankleding.klaar(); this.botsvakken(); this.bundel(); this.vastspul();
   }
   maakTexturen() {
     const grijs = l => `rgb(${l},${l},${l * .92 | 0})`;
