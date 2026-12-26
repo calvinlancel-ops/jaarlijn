@@ -13,10 +13,11 @@ export const TEKEN = {
 };
 // Snavels. T en U: hoogte van boven- en ondersnavel · F en G: hun verloop · H: haak · W: halve breedte · O: tot waar de ondersnavel loopt · op en zij: gekruiste punten
 const pm = (x, p) => Math.max(0, x) ** p, rnd = (t, van) => t <= van ? 1 : Math.sqrt(Math.max(0, 1 - ((t - van) / (1.0001 - van)) ** 2)), bult = (t, m, b) => Math.exp(-(((t - m) / b) ** 2));
+const zacht = t => { const q = Math.min(1, Math.max(0, (t - .12) / .3)); return q * q * (3 - 2 * q); }; // de ondersnavel begint smal, zodat er geen hoek onder de kin uitsteekt
 export const SNAVEL = {
   vinkbek: { T: 1.02, U: .84, F: t => pm(1 - t ** 1.75, .98), G: t => 1 - t ** 1.55, W: t => .8 * (1 - t ** 1.4), kink: .1 }, // vink, groenling, mus: licht gebogen nok
   priem: { T: 1, U: .74, F: t => 1 - t ** 1.12, G: t => 1 - t ** 1.1, W: t => .7 * (1 - t ** 1.05), kink: .03 }, // putter, sijs, barmsijs: recht en naaldspits
-  stomp: { T: 1.2, U: 1.02, F: t => pm(1 - t ** 2.7, .82), G: t => pm(1 - t ** 2, .85), W: t => .84 * (1 - t ** 1.9), kink: .04, H: .3, van: .62 }, // goudvink: kort, bol en breed
+  stomp: { T: 1.2, U: 1.02, F: t => pm(1 - t ** 2.7, .82), G: t => pm(1 - t ** 2, .85) * (.68 + .32 * zacht(t)), W: t => .84 * (1 - t ** 1.9), kink: .04, H: .3, van: .62 }, // goudvink: kort, bol en breed
   noot: { T: 1.08, U: .98, F: t => pm(1 - t ** 2.1, .84), G: t => pm(1 - t ** 1.75, .9), W: t => .9 * (1 - t ** 1.8), kink: .12 }, // appelvink: een notenkraker
   gors: { T: .8, U: .92, F: t => 1 - t ** 1.45, G: t => pm(1 - t ** 1.7, .95), W: t => .82 * (1 - t ** 1.35), kink: .26 }, // gorzen: kleine bovensnavel, diepere ondersnavel, geknikte mondspleet
   kruis: { T: 1.12, U: .92, F: t => (1 - .5 * t) * rnd(t, .5), G: t => (1 - .5 * t) * rnd(t, .5), W: t => .8 * (1 - .62 * t) * rnd(t, .6), H: .74, van: .5, O: .93, op: .52, zij: .3 }, // kruisbekken: punten langs elkaar

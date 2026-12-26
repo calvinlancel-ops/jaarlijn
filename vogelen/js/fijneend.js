@@ -398,7 +398,7 @@ export function fijneend(V, KIJK) {
   SCH('aalscholver', { vorm: { h: [.235, .46], hl: .162, hr: .042, nr: .033, hb: .8, pp: -.05, S: .03, waterh: [.33, .36], kb: [['t', .75, .5, -.16], ['t', 2.75, .5, .1], ['b', 1.2, .8, .06]] },
     b: '1b1d20', u: '15181c', w: '55432e', t: '17181a', gl: '20384a',
     m: 'r 0 8 0 1 17191d;f 4 8 0 .8 2c4048 .5;r .1 1.85 0 .5 f3f0e8;u 1.5 2.35 0 .54 f3f0e8 1;u .3 1.9 .46 .6 f3f0e8 -2;e .45 .3 .62 .24 e6ab2e;e .7 .06 .5 .2 e6ab2e;l .35 .5 1.02 .5 .05 d8782a;e .98 .5 .18 .05 cf5a26;r 0 .8 .56 1 191b1f;f 1.6 4.1 .56 1 c9ccc6 .55;s 1.4 2.7 .74 1 a9ada9 10;s 2.4 4.1 .6 1 b4b8b3 16;e 6.95 .22 .34 .2 f4f4f0;u 6.45 7.5 .04 .46 f4f4f0 1',
-    wm: 'c 0 .74 0 1 5e4a32 .3;f 0 .74 0 1 0e0f10 1.3;r .78 1 0 1 131416', lans: schub('5a4730', '0d0e10'),
+    wm: 'c 0 .74 0 1 5e4a32 .3;f 0 .74 0 1 0e0f10 1.3;r .78 1 0 1 131416', lans: schub('4b4538', '0d0e10'),
     bill: [.1, .042, '8d8a78/a9a48e', -.02], bm: '.3 1 .8 .22 4a4a44;.18 .12 .26 .4 e2a838;.98 .5 .06 .6 c9c2a6', eye: '1fa08a' });
   // kuifaalscholver: slanker, met een dunne snavel, een steil voorhoofd waar de kuif naar voren krult, een gele mondhoek en een olieachtig groene glans over geschubde bovendelen
   SCH('kuifaalscholver', { k: null, pieken: [.042, .72, 1.8, 48, 1.7], wi: { pieken: null, k: null }, vorm: { h: [.22, .44], hl: .15, hr: .04, nr: .03, hb: .82, S: .026, kopop: .2, waterh: [.31, .34], kb: [['t', .95, .42, .2], ['t', 2.4, .6, -.05], ['w', 2, .8, .04]] },
