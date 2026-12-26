@@ -2,7 +2,8 @@
 import * as THREE from '../vendor/three.module.min.js';
 import * as G from './game.js';
 import { bouw, buis, mat, gevelMat } from './modellen.js';
-import { steenMat, plaat } from './groen.js';
+import { steenMat, plaat, RELIEF, RELIEF_N } from './groen.js';
+import { KORST } from './korst.js';
 import { grond, hash, noise, nat, opWeg, OPEN, EIGENBOOM, DEK, zone } from './world.js';
 import { FORT, FORTHUIS, KOOI, HUNEBED, ZANDV, CAMPING, WRAK, pijpen, pijpPunt, pijpBreed, fortD, kaalZand } from './wijd.js';
 import { BEEK } from './limburg.js';
@@ -16,7 +17,7 @@ const vast = (W, x, z, ry, lx, lz, hx, hz, y0, y1, r = 0) => { const c = Math.co
 const zicht = (W, m, d) => { m.updateWorldMatrix(true, false); if (!m.geometry) { W.ver(m, d); return; } m.geometry.computeBoundingSphere(); const c = m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); (W.afstand ??= []).push([m, c.x, c.z, d, 0]); };
 const loop = []; // [x, z, straal, functie(dt, t)]: beweegt alleen als je in de buurt bent
 // ───── zwerfsteen: graniet met mos bovenop ─────
-let keiM = null; const keiMat = () => { if (keiM) return keiM; const m = keiM = new THREE.MeshLambertMaterial({ map: plaat('rots'), vertexColors: true, color: new THREE.Color(2.5, 2.42, 2.35), emissive: 0x15140f }); return m; };
+let keiM = null; const keiMat = () => { if (keiM) return keiM; const m = keiM = new THREE.MeshLambertMaterial({ map: plaat('rots'), vertexColors: true, color: new THREE.Color(2.5, 2.42, 2.35), emissive: 0x15140f }); m.onBeforeCompile = s => { s.vertexShader = 'varying vec3 vKp, vKn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vKp = (modelMatrix * vec4(position, 1.)).xyz; vKn = mat3(modelMatrix) * normal;'); s.fragmentShader = 'varying vec3 vKp, vKn;\n' + KORST + RELIEF + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.33))) * vec3(1.06, 1., .93), .55) * 1.7;\n gH = dot(texture2D(map, vMapUv).rgb, vec3(.33)) * .05 + korst(vKp, normalize(vKn), diffuseColor.rgb, length(vViewPosition), 0.);').replace('#include <normal_fragment_maps>', RELIEF_N); }; m.customProgramCacheKey = () => 'keikorst'; return m; };
 function kei(zaad, a, b, c) { // hele, half afgeronde kei: van onder plat, met deuken
   const g = new THREE.SphereGeometry(1, 40, 26), p = g.attributes.position, u = g.attributes.uv, k = new Float32Array(p.count * 3), q = new THREE.Color(), v = V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const s = zaad * 7.3, x = v.x, y = v.y, z = v.z, e = Math.pow(Math.abs(x) ** 3.2 + Math.abs(y) ** 3.2 + Math.abs(z) ** 3.2, -1 / 3.2), n = .86 + noise(x * 1.5 + s, z * 1.5 + y * 1.2) * .26 + noise(x * 4 + s, y * 4 + z * 3) * .07; v.set(x * e * n * a, y * e * n * b, z * e * n * c); p.setXYZ(i, v.x, v.y, v.z); u.setXY(i, u.getX(i) * (a + c) * 1.1, u.getY(i) * b * 1.5); }
   g.computeVertexNormals(); const n = g.attributes.normal; { const W = 41; for (let j = 0; j < 27; j++) { const i0 = j * W, i1 = i0 + 40, x = n.getX(i0) + n.getX(i1), y = n.getY(i0) + n.getY(i1), z = n.getZ(i0) + n.getZ(i1), l = Math.hypot(x, y, z) || 1; n.setXYZ(i0, x / l, y / l, z / l); n.setXYZ(i1, x / l, y / l, z / l); } }
