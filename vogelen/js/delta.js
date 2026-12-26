@@ -1,5 +1,5 @@
 // De Zeeuwse delta: een stormvloedkering met zestien schuiven, een zeedijk, schorren met geulen, oesterbanken op het slik en een schelpenbank vol dwergsterns.
-import { glasVan, ruit } from './ruiten.js';
+import { glasVan } from './ruiten.js';
 import * as G from './game.js';
 import { THREE, D, C, C8, B, S, M, V, rij, toon, buis, bouw, veel, vlakMat, vast, vel, schrijf, plak, zicht, loop, hash, noise, grond, kaalvlak, steenMat, gevelMat, box, cil, bol, kei, D90, T2, cl, af, rnd, kies, ss, mix } from './vertegerei.js';
 import { DELTA } from './verte.js';

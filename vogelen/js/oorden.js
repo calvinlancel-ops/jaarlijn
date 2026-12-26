@@ -1,5 +1,5 @@
 // De nieuwe plekken: een molen waar je in kunt, de verlaten steenfabriek, het moerasbos, de bollenschuur, meer vakwerk met een bron, en de geheime plekken die niet op de kaart staan.
-import { glasVan, ruit } from './ruiten.js';
+import { glasVan } from './ruiten.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { bouw, buis, mat, gevelMat, keisteen } from './modellen.js';
 import { steenMat, plaat } from './groen.js';

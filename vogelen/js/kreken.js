@@ -1,5 +1,5 @@
 // De Verdronken Grienden: een doolhof van kreken tussen wilgenbossen die met het tij onderlopen. Alleen met de kano; diep in het doolhof broedt de zeearend.
-import { glasVan, ruit } from './ruiten.js';
+import { ruit } from './ruiten.js';
 import * as G from './game.js';
 import { THREE, D, C, C8, B, S, M, V, rij, toon, buis, bouw, veel, vloerplaat, vlakMat, vast, vel, schrijf, plak, zicht, loop, hash, noise, grond, gevelMat, box, cil, bol, kei, D90, T2, cl, af, rnd, kies, ss, mix } from './vertegerei.js';
 import { EIGENBOOM } from './world.js';

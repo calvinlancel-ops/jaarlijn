@@ -1,5 +1,5 @@
 // Plekken in het wijde land: hunebedden, Fort Sint-Joris, de eendenkooi, het scheepswrak, de watermolen, de camping en het stuifzand.
-import { glasVan, ruit } from './ruiten.js';
+import { glasVan } from './ruiten.js';
 import * as THREE from '../vendor/three.module.min.js';
 import * as G from './game.js';
 import { bouw, buis, mat, gevelMat } from './modellen.js';

@@ -1,5 +1,5 @@
 // Volkstuinen Eigen Teelt: twintig tuintjes met schuurtjes, bonenstaken en vogelverschrikkers. Putters op de zonnebloemen, en mensen die graag kletsen.
-import { glasVan, ruit } from './ruiten.js';
+import { ruit } from './ruiten.js';
 import * as G from './game.js';
 import { THREE, D, C, C8, B, S, M, V, toon, buis, bouw, veel, vel, schrijf, plak, zicht, loop, hash, noise, grond, gevelMat, steenMat, D90, T2, cl, af, rnd, kies, ss, mix } from './vertegerei.js';
 import { TUINV } from './gewest.js';
