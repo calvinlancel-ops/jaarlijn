@@ -273,3 +273,17 @@ F. **Samenvoegen en controle**
 
 **Vogels** (nieuw: `vloei`, `doorlicht`, `kuiken`, `flank`, `slijt`, `krulveer`)
 - Houdingen lopen in elkaar over, licht door slagpennen, dons bij kuikens, losse flankveren.
+
+**Mensen, dieren, voertuigen** (nieuw: `voeten`, `handvorm`, `weerhuid`, `lam`, `lammetjes`, `naastemens`, `liggen`, `hijgen`)
+- Voeten staan stil op de grond en volgen stoep, helling en trap (`zetGrond` in `leven.js`); handen met nagels en aderen binnen acht meter; huid reageert op kou, hitte, regen en zon; lammetjes in het voorjaar; volledige mensen vlak bij je op de markt; auto's met een echt interieur.
+- `gelaat.js` moet op de telefoon `const float vPr = 0.` meegeven, anders tekent de huid niet.
+
+**Nieuwe plekken** (nieuw: `uithoek`, `oudhout`, `oudbos`, `eigenwater`, `sternplaat`, `drom`, `meevaren`, `verdronken`, `zeekotter`, `kottertocht`, `zuidland`, `zuidbouw`, `zuiden`)
+- Het Oude Woud (4050, 2335), de Sternplaat (-1890, -134), het Verdronken Bos (1122, 3470), de kotter UK 88 (steiger -1235, 434) en het warme zuiden (bus vanaf het dorpsplein, april tot en met september). Het zuiden heeft een eigen soortenlijst (`ZUID.aan`).
+
+# Plan 10: ronde 14
+"Verbeter de graphics en looks van de vogels, mensen, gebouwen, bomen, en rest van natuur. Vul dingen aan die leeg lijken, add meer details, kijk bijv ook echt goed naar de mensen want het haar lijkt erop geplakt, gezicht heeft rare vorm etc. Kijk hiernaast ook nog naar mogelijke bugs of fouten over de gehele game."
+A. **Mensen**: haar groeit uit de huid (haarlijn, slapen, nek, dichtheid), schedel en gezicht naast foto's gelegd, kleding
+B. **Vogels**: look en details, dichtbij en in vlucht
+C. **Gebouwen, bomen, natuur**: rondgang langs alle plekken, lege stukken vullen, details
+D. **Fouten**: verhaal, schermen, voertuigen, plekken, bewaren, laptop en telefoon
