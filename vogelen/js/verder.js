@@ -11,12 +11,13 @@ import * as ijswal from './ijswal.js';
 import * as oudbos from './oudbos.js';
 import * as sternplaat from './sternplaat.js';
 import * as verdronken from './verdronken.js';
+import * as kotter9 from './kottertocht.js';
 import { hier6 } from './uithoek.js';
 import { grond, zone } from './world.js';
 import { zeepeil } from './getij.js';
 import { V, rnd } from './vertegerei.js';
 const { P, geluid } = G;
-const DEEL = [{ bouw: klapbrug.bouwKlap, stap: klapbrug.stap }, { bouw: toren.bouwAlles, actie: toren.actie, gast: toren.gast }, { bouw: pier.bouwPier, actie: pier.actie, gast: pier.gast }, { bouw: wad.bouwWad, actie: wad.actie }, { bouw: terp.bouwTerp, gast: terp.gast }, { bouw: spoor.bouwSpoor, gast: spoor.gast }, { bouw: ijswal.bouwIjswal }, oudbos, sternplaat, verdronken]; // { bouw(W), stap(dt), actie(), gast() }
+const DEEL = [{ bouw: klapbrug.bouwKlap, stap: klapbrug.stap }, { bouw: toren.bouwAlles, actie: toren.actie, gast: toren.gast }, { bouw: pier.bouwPier, actie: pier.actie, gast: pier.gast }, { bouw: wad.bouwWad, actie: wad.actie }, { bouw: terp.bouwTerp, gast: terp.gast }, { bouw: spoor.bouwSpoor, gast: spoor.gast }, { bouw: ijswal.bouwIjswal }, oudbos, sternplaat, verdronken, kotter9]; // { bouw(W), stap(dt), actie(), gast() }
 // wie er op elke plek zit: [soort, kans, waar, hoeveel, van maand, tot maand], en de eigen woorden voor 'waar'
 export const LIJST8 = { zuid: toren.LIJST, pier: pier.LIJST, wadloop: wad.LIJST, terp: terp.LIJST, spoor: spoor.LIJST, oudbos: oudbos.LIJST, sternplaat: sternplaat.LIJST, verdronken: verdronken.LIJST }, gast8 = DEEL.filter(d => d.gast).map(d => d.gast); const WOORD = { ...toren.woord, ...pier.woord, ...wad.woord, ...terp.woord, ...spoor.woord, ...oudbos.woord, ...sternplaat.woord, ...verdronken.woord };
 export function vind8(sp, waar, x, z, plek, r) { const f = WOORD[waar]; if (!f) return undefined; for (let i = 0; i < 30; i++) { const R = r + i * 2, X = x + rnd(-R, R), Z = z + rnd(-R, R), h = grond(X, Z); if (hier6(X, Z) !== plek) continue; const u = f(X, Z, h, zeepeil(X, Z), zone(X, Z)); if (!u || u[0] !== 'lucht' && G.W.botst(X, Z, .4, u[1])) continue; return { pos: V(u[3] ?? X, u[1], u[4] ?? Z), soort: u[0], gebied: u[2], onder: u[5], ...u[6] }; } return null; }
