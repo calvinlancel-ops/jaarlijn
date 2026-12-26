@@ -42,7 +42,7 @@ export function bomen(zet, vrij, { GROEVE, inDal }) {
 // ───── waar een fietspad ophoudt ligt een rond plein van schelpen ─────
 export function eindes(W, leg) {
   const m = W.mEinde ??= wegMat(1.9); m.polygonOffsetFactor = m.polygonOffsetUnits = -11; /* ligt over het eind van het fietspad heen */ for (const w of WEGEN) if (w.w < 2) for (const [x, z] of [w[0], w.at(-1)]) {
-    if (WEGEN.some(q => q !== w && q.some(p => Math.hypot(p[0] - x, p[1] - z) < 7)) || loopHoogte(x, z) > grond(x, z) + .1) continue; const p = [], u = [], ix = [], R = 4.6, N = 28; for (let r = 0; r <= 5; r++) for (let i = 0; i <= N; i++) { const a = i / N * 6.2832, d = R * r / 5, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; p.push(X, grond(X, Z) + .1, Z); u.push(.5 + r / 10, i * .2); if (r && i) { const e = r * (N + 1) + i; ix.push(e - N - 2, e - N - 1, e - 1, e - N - 1, e, e - 1); } }
+    if (WEGEN.some(q => q !== w && q.some(p => Math.hypot(p[0] - x, p[1] - z) < 7)) || loopHoogte(x, z) > grond(x, z) + .1) continue; const p = [], u = [], ix = [], R = 4.6, N = 28; for (let r = 0; r <= 5; r++) for (let i = 0; i <= N; i++) { const a = i / N * 6.2832, d = R * r / 5, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; p.push(X, grond(X, Z) + .1, Z); u.push(.5 + r / 10, -1 - i * .2); if (r && i) { const e = r * (N + 1) + i; ix.push(e - N - 2, e - N - 1, e - 1, e - N - 1, e, e - 1); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals(); g.computeBoundingSphere(); const q = new THREE.Mesh(g, m); q.receiveShadow = true; W.ver(q, 700); W.g.add(q); leg(q); }
 }
 // ───── kleine dingen ─────
