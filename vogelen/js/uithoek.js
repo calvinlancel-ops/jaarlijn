@@ -1,0 +1,52 @@
+// Ronde dertien: vorm en plek van vijf nieuwe plekken. Alles van nieuwegrond.js gaat hier doorheen.
+// Alleen getallen en vormen: deze module mag niets van het spel zelf ophalen, want de wereld vraagt hier hoe hoog de grond is.
+import * as V from './nieuwegrond.js';
+export * from './nieuwegrond.js';
+import { ZUID, ZM, inZuid, rivier9 } from './zuidland.js';
+export { ZUID, ZM, inZuid } from './zuidland.js';
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
+const hs = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }, golfje = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = ss(0, 1, x - i), v = ss(0, 1, y - j); return mix(mix(hs(i, j), hs(i + 1, j), u), mix(hs(i, j + 1), hs(i + 1, j + 1), u), v); };
+// een lijn door punten: [x, z, ...] om de stap meter, vloeiend
+const vloei = (P, st) => { const L = [], cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); for (let i = 0; i < P.length - 1; i++) { const q = [P[Math.max(0, i - 1)], P[i], P[i + 1], P[Math.min(P.length - 1, i + 2)]], n = Math.max(1, Math.round(Math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1]) / st)); for (let k = 0; k < n; k++) L.push(q[0].map((_, j) => cr(q[0][j], q[1][j], q[2][j], q[3][j], k / n))); } L.push([...P.at(-1)]); return L; };
+const naarLijn = (L, x, z) => { let b = [1e9, 0, 0]; for (let i = 1; i < L.length; i++) { const p = L[i - 1], q = L[i], dx = q[0] - p[0], dz = q[1] - p[1], t = cl(((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz || 1)), d = Math.hypot(x - p[0] - dx * t, z - p[1] - dz * t); if (d < b[0]) b = [d, i - 1 + t, Math.sign(dx * (z - p[1]) - dz * (x - p[0]))]; } return b; }; // [afstand, plek in de lijn, kant]
+// ───── het Oude Woud: reuzen van honderden jaren in het grote bos in het zuidoosten, met een beekje erdoor ─────
+export const WOUD = { x: 4050, z: 2335, r: 128 }, woudD = (x, z) => Math.hypot(x - WOUD.x, z - WOUD.z);
+export const WBEEK = vloei([[4240, 2236, 17.62], [4205, 2262, 17.55], [4172, 2282, 17.5], [4150, 2318, 17.42], [4124, 2340, 17.36], [4092, 2350, 17.3], [4062, 2372, 17.22], [4030, 2374, 17.15], [4004, 2360, 17.1], [3978, 2372, 17.03], [3962, 2402, 16.95], [3938, 2424, 16.88], [3904, 2434, 16.8], [3868, 2456, 16.72]], 4);
+export const wbeekBij = (x, z) => { if (woudD(x, z) > 230) return null; const [d, i] = naarLijn(WBEEK, x, z); if (d > 40) return null; const a = Math.floor(i), p = WBEEK[a], q = WBEEK[Math.min(WBEEK.length - 1, a + 1)]; return { d, y: mix(p[2], q[2], i - a), i }; };
+// het pad: van de Wielweg het woud in, een rondje langs de reuzen, twee keer over de beek
+export const WBRUG = { x: 4106, z0: 2337, z1: 2354.5, b: .95, y: 17.98 }, WSTAM = { x: 3990.4, z0: 2356, z1: 2375.5, y0: 17.72, y1: 17.8 };
+const PADW = [[3814, 2240], [3838, 2252], [3866, 2268], [3896, 2282], [3930, 2291], [3956, 2296], [3984, 2303], [4014, 2305], [4044, 2310], [4074, 2316], [4096, 2326], [WBRUG.x, WBRUG.z0 - 2]], PADZ = [[WBRUG.x, WBRUG.z1 + 2], [4104, 2368], [4088, 2392], [4060, 2404], [4030, 2402], [4006, 2394], [WSTAM.x + .6, WSTAM.z1 + 1.2]], PADT = [[WSTAM.x, WSTAM.z0 - 1.2], [3984, 2340], [3976, 2322], [3972, 2300.5]];
+// ───── de Sternplaat: een zandbank in zee waar alleen vogels wonen ─────
+export const PLAAT = { x: -1900, z: -120, a: 125, b: 74 }, plaatBij = (x, z) => x < -1640 && x > -2160 && z > -300 && z < 60, plaatE = (x, z) => plaatBij(x, z) ? Math.hypot((x - PLAAT.x) / PLAAT.a, (z - PLAAT.z) / PLAAT.b) * (1 + (golfje(x / 46, z / 46) - .5) * .32) : 9;
+const plaatH = (x, z, e) => (e < 1 ? .42 + 1.35 * ss(1, .52, e) : mix(.42, -3.5, ss(1, 1.75, e))) + (golfje(x / 23 + 7, z / 23) - .32) * 1.5 * ss(.62, .3, e) + (golfje(x / 7, z / 7 + 4) - .5) * .16 * ss(1.1, .7, e) - .35 * ss(.16, .02, Math.abs(golfje(x / 38 + 3, z / 38) - .5)) * ss(.6, .85, e) * ss(1.15, .95, e);
+// de lijn waar je op blijft: van het strandje waar de boot landt langs de kolonies naar de westpunt
+export const PLIJN = vloei([[-1801, -86], [-1818, -95], [-1838, -99], [-1858, -103], [-1878, -112], [-1896, -124], [-1916, -130], [-1938, -128], [-1956, -122]], 2);
+// ───── het Verdronken Bos: bevers hebben de beek dichtgebouwd, en het bos erachter staat al jaren dood in het water ─────
+export const PLAS9 = { x: 1122, z: 3470, a: 104, b: 80, y: 1.05 }, verdBij = (x, z) => x > 890 && x < 1350 && z > 3280 && z < 3660, verdE = (x, z) => verdBij(x, z) ? Math.hypot((x - PLAS9.x) / PLAS9.a, (z - PLAS9.z) / PLAS9.b) * (1 + (golfje(x / 38, z / 38) - .5) * .34) : 9;
+export const DAM = [[1012, 3494], [1020, 3508], [1027, 3521], [1036, 3533], [1048, 3543]], AFLOOP = vloei([[1034, 3516], [1020, 3524], [998, 3537], [964, 3543], [930, 3552], [896, 3559]], 4), STEEG = [[1036, 3410], [1036, 3446], [1092, 3446], [1092, 3492], [1148, 3492], [1148, 3452], [1190, 3452], [1190, 3398]], STEEGY = 1.46, UITKIJK = [1116, 3491, 1126, 3498];
+const verdH = (x, z, h) => { const e = verdE(x, z); if (e > 2.1) return h; const d = .22 + .75 * ss(.96, .62, e) * ss(.2, .62, golfje(x / 26 + 5, z / 26)) + .12 * golfje(x / 9, z / 9), oever = PLAS9.y + .34 + (golfje(x / 19, z / 19 + 8) - .5) * .3; let q = e < 1 ? mix(PLAS9.y - d, PLAS9.y - .06, ss(.9, 1, e)) : mix(PLAS9.y - .06, oever, ss(1, 1.12, e)); h = e < 1.25 ? q : mix(oever, h, ss(1.25, 2, e)); const [b, i] = naarLijn(AFLOOP, x, z); { const br = mix(23, 10, ss(1, 14, i)); if (i > .5 && b < br) h = Math.min(h, mix(mix(-.5, .14, ss(2.4, 4.6, b)), 1.28, ss(4.6, br, b))); } { const [w] = naarLijn(DAM, x, z); if (w < 8) h = Math.max(h, mix(1.2, h, ss(2.4, 6, w))); } for (const [ex, ez] of [[1036, 3404], [1190, 3391]]) h = Math.max(h, mix(1.45, h, ss(5, 13, Math.hypot(x - ex, z - ez)))); return Math.max(h, e < 1.1 && b > 6 ? .07 : -9); };
+// onverharde paden, zie pad.js: t 0 is een bospad
+export const PADEN9 = [{ t: 0, w: .95, p: PADW }, { t: 0, w: .85, p: PADZ }, { t: 0, w: .85, p: PADT }, { t: 0, w: .95, p: [[978, 3250], [988, 3284], [1002, 3324], [1018, 3362], [1030, 3392], [1036, 3407]] }, { t: 0, w: .85, p: [[1190, 3396], [1184, 3376], [1150, 3358], [1100, 3352], [1056, 3364], [1030, 3392]] }];
+// ───── wegen, dekken, plekken ─────
+export const WEGEN5 = [...V.WEGEN5];
+const dekZ = (q, z0, z1, a, b) => [q.x - (q.b ?? .42), z0, q.x + (q.b ?? .42), z1, a, b], B = WBRUG, DEK9 = [dekZ(B, B.z0 - 1.6, B.z0, 17.6, B.y), dekZ(B, B.z0, B.z1, B.y, B.y), dekZ(B, B.z1, B.z1 + 1.6, B.y, 17.84), dekZ(WSTAM, WSTAM.z0, WSTAM.z1, WSTAM.y0, WSTAM.y1), ...STEEG.slice(1).map((q, i) => { const p = STEEG[i], b = .8; return [Math.min(p[0], q[0]) - b, Math.min(p[1], q[1]) - (p[1] === q[1] ? b : i ? b : 0), Math.max(p[0], q[0]) + b, Math.max(p[1], q[1]) + (p[1] === q[1] ? b : 0), STEEGY, STEEGY]; }), [...UITKIJK, STEEGY, STEEGY], [-1262.1, 421.6, -1259.5, 437.2, 2.15, 1.3], [-1236.3, 421.6, -1233.7, 437.2, 2.15, 1.3]]; /* de laatste twee: de steigertjes van Samira en van de kotter aan de binnenkant van de noordpier */ for (const d of DEK9) d.kaal = 1;
+export const DEK5 = [...V.DEK5, ...DEK9];
+export const PLEKKEN5 = [...V.PLEKKEN5, { id: 'oudbos', naam: 'Het Oude Woud', x: 3951, z: 2295.4, kijk: -1.72, zones: ['bos'], wild: 1 }, { id: 'sternplaat', naam: 'De Sternplaat', x: -1806, z: -88, kijk: 1.1, zones: ['strand'], wild: 1, bord: 1 }, { id: 'verdronken', naam: 'Het Verdronken Bos', x: 1032, z: 3398, kijk: -2.25, zones: ['plas', 'bos'], wild: 1, bord: 1 }];
+export const hier6 = (x, z) => ZUID.aan && inZuid(x, z) ? 'zuiden' : x > 3900 && woudD(x, z) < WOUD.r + 12 ? 'oudbos' : plaatE(x, z) < 1.3 ? 'sternplaat' : verdE(x, z) < 1.4 ? 'verdronken' : V.hier6(x, z);
+export function zone(x, z, ruis) { if (ZUID.aan && inZuid(x, z)) return 'zuiden'; if (x > 3800 && woudD(x, z) < WOUD.r + 34 && z > 2080) return 'bos'; { const e = plaatE(x, z); if (e < 1.08) return e < .5 && golfje(x / 23 + 7, z / 23) > .54 && Math.hypot((x + 1890) / 19, (z + 134) / 14) > 1 ? 'duin' : 'strand'; } { const e = verdE(x, z); if (e < 1.7) return e < .98 ? 'plas' : 'bos'; } return V.zone(x, z, ruis); }
+export function hoogte(x, z, h, ruis) {
+  h = V.hoogte(x, z, h, ruis);
+  if (x > 3780 && z > 2080 && z < 2640) { const D = woudD(x, z); if (D < 220) { const w = ss(206, 120, D); h = mix(h, 18.05 + (golfje(x / 47, z / 47) - .5) * 1.5 + (golfje(x / 17 + 3, z / 17) - .5) * .55, w); const b = wbeekBij(x, z); if (b) { h = mix(b.y - .44 + 1.24 * ss(2.8, 8.6, b.d), h, ss(8, 25, b.d)); } } }
+  if (plaatBij(x, z)) { const e = plaatE(x, z); if (e < 1.75) return Math.max(h, plaatH(x, z, e)); }
+  if (verdBij(x, z)) h = verdH(x, z, h);
+  return h;
+}
+export const brugAf = (x, z) => x > 3800 && z > 2100 && woudD(x, z) < 190 || verdE(x, z) < 1.9 ? 0 : V.brugAf(x, z); // hier volgt het pad de grond, anders wordt de beek dichtgesmeerd
+export const fijn = (x, z) => V.fijn(x, z) || x > 3780 && z > 2080 && woudD(x, z) < 215 || plaatE(x, z) < 1.9 || verdE(x, z) < 2.1 || x > 880 && x < 1050 && z > 3500 && z < 3580;
+export const kaal = (x, z) => x > 3800 && woudD(x, z) < WOUD.r + 6 || plaatE(x, z) < 1.5 || verdE(x, z) < 1.04 || V.kaal(x, z);
+export const leeg = (x, z) => x > 3800 && woudD(x, z) < WOUD.r + 40 || plaatE(x, z) < 1.8 || verdE(x, z) < 1.1 || verdBij(x, z) && naarLijn(AFLOOP, x, z)[0] < 8 || V.leeg(x, z);
+export const peil9 = (x, z) => { if (ZUID.aan && inZuid(x, z)) return rivier9(x - ZM.x, z - ZM.z); if (x > 3780 && z > 2200 && z < 2500) { const b = wbeekBij(x, z); return b && b.d < 6.4 ? b.y : null; } if (verdBij(x, z) && verdE(x, z) < 1.12 && naarLijn(DAM, x, z)[0] > 1.5 && !(x < 1036 && naarLijn(AFLOOP, x, z)[0] < 8 && naarLijn(DAM, x, z)[2] * naarLijn(DAM, 990, 3540)[2] > 0)) return PLAS9.y; return null; }; // stil water met een eigen spiegel, los van het getij
+const T = { woud: [.82, .94, .7] }; export function tint(g, x, z) { const v = V.tint(g, x, z); if (v) return v; return g === 'bos' && x > 3800 && woudD(x, z) < WOUD.r + 20 ? T.woud : null; }
+// ───── op de wandelkaart ─────
+export function opKaart(x, P, u, s) { V.opKaart(x, P, u, s); const pad = (L, w, k, d = []) => { x.setLineDash(d.map(q => q * u)); x.lineWidth = w * u; x.strokeStyle = k; x.beginPath(); L.forEach((q, i) => i ? x.lineTo(...P(q)) : x.moveTo(...P(q))); x.stroke(); x.setLineDash([]); };
+  pad(WBEEK, 2.2, '#6d9fb0'); pad(AFLOOP, 2, '#6d9fb0'); for (const q of PADEN9) { pad(q.p, 4, 'rgba(252,246,226,.75)'); pad(q.p, 1.7, '#a34a34', [5, 3.2]); } pad(STEEG, 2.6, '#7d6648'); }

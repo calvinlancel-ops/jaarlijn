@@ -8,17 +8,17 @@ import { bouw, buis, doos, bol } from './modellen.js';
 import { burl, tik } from './audio.js';
 import * as wroeters from './wroeters.js';
 const P = G.P, TOUCH = matchMedia('(pointer: coarse)').matches, V = (x, y, z) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), af = (a, b, c, d) => Math.hypot(a - c, b - d), rnd = (a, b) => a + Math.random() * (b - a), hoek = a => Math.atan2(Math.sin(a), Math.cos(a)), D = new THREE.Object3D();
-export const BURCHT = [[470, rivierZ(470) - 34], [-420, rivierZ(-420) - 34]];
+export const BURCHT = [[470, rivierZ(470) - 34], [-420, rivierZ(-420) - 34], [1128, 3414, 1.05]]; /* de derde ligt in het Verdronken Bos, waar het water hoger staat */
 const mt = new THREE.MeshLambertMaterial({ vertexColors: true }); let t = 0; const L = [], vis = []; export const bevers = () => [...L, ...wroeters.lijst()];
 
 EXTRA.push(W => { // burcht: hoop takken en modder tegen de oever, met afgeknaagde stammen eromheen
-  for (const [n, [X, Z]] of BURCHT.entries()) {
+  for (const [n, [X, Z, Y = 0]] of BURCHT.entries()) {
     const T = [], r = i => hash(i * 7 + n * 911, 33), HOUT = ['#a2937e', '#85745f', '#b8aa96', '#6e5c49', '#cbbb9f'], S = 2.9, H = 1.55, top = (x, z) => H * Math.max(0, 1 - (x * x + z * z) / (S * S)) ** .7;
     T.push([bol, '#4a3e30', [0, -.25, 0], , [S * .93, H + .1, S * .93]]);
     for (let i = 0; i < 260; i++) { const a = r(i) * 6.283, q = Math.sqrt(r(i + 300)) * S * .97, x = Math.cos(a) * q, z = Math.sin(a) * q, l = .5 + r(i + 600) * 1.3, h = a + 1.57 + (r(i + 900) - .5) * 2.2, y = top(x, z) + .02 + r(i + 1200) * .1, k = -(q / S) * .55 * Math.cos(h - a), dx = Math.cos(h) * l / 2, dz = Math.sin(h) * l / 2; T.push(buis([x - dx, y - k * l / 2, z - dz], [x + dx, y + k * l / 2 + (r(i + 5) - .4) * .22, z + dz], .014 + r(i + 40) ** 2 * .05, HOUT[r(i + 77) * 5 | 0])); }
-    const m = new THREE.Mesh(bouw(T), mt); m.position.set(X, .05, Z); m.castShadow = m.receiveShadow = true; W.g.add(m); m.updateWorldMatrix(true, false); W.ver(m, 420); W.obst.push([X, Z, S * .86]);
+    const m = new THREE.Mesh(bouw(T), mt); m.position.set(X, Y + .05, Z); m.castShadow = m.receiveShadow = true; W.g.add(m); m.updateWorldMatrix(true, false); W.ver(m, 420); W.obst.push([X, Z, S * .86]);
     // afgeknaagde bomen op de oever: potloodpunt, lichte spaanders, stam ernaast
-    for (let i = 0, k = 0; i < 40 && k < 7; i++) { const x = X + (r(i + 50) - .5) * 34, z = Z - 9 - r(i + 80) * 15, y = grond(x, z); if (y < .25) continue; const d = .07 + r(i + 20) * .11, h = .38 + r(i) * .2, A = r(i + 9) * 6.28, B = [], bast = ['#6b6152', '#8a8478', '#5c4c3a'][i % 3], ligt = k % 3 < 2, l = 3.2 + r(i + 4) * 3; k++;
+    for (let i = 0, k = 0; i < 40 && k < 7; i++) { const x = X + (r(i + 50) - .5) * 34, z = Z - 9 - r(i + 80) * 15, y = grond(x, z); if (y < Y + .25) continue; const d = .07 + r(i + 20) * .11, h = .38 + r(i) * .2, A = r(i + 9) * 6.28, B = [], bast = ['#6b6152', '#8a8478', '#5c4c3a'][i % 3], ligt = k % 3 < 2, l = 3.2 + r(i + 4) * 3; k++;
       B.push([new THREE.CylinderGeometry(d * 1.02, d * 1.25, h * .62, 9), bast, [0, h * .31, 0]], [new THREE.CylinderGeometry(d * .16, d * 1.0, h * .55, 9, 4), '#dcc08a', [0, h * .87, 0]]);
       for (let j = 0; j < 26; j++) { const a = r(j + i * 40) * 6.28, q = d + r(j + i * 40 + 7) * .45; B.push([doos, j % 3 ? '#e2c896' : '#c8a870', [Math.cos(a) * q, .015, Math.sin(a) * q], [r(j) * .5, a, 0], [.05, .008, .022]]); }
       if (ligt) { const c = Math.cos(A), s = Math.sin(A), p = q => [c * (d + .15 + q), Math.max(.1, d * .9) + grond(x + c * (d + .15 + q), z + s * (d + .15 + q)) - y, s * (d + .15 + q)]; B.push(buis(p(.18), p(l), d * .92, bast), [new THREE.CylinderGeometry(d * .15, d * .92, .32, 9), '#dcc08a', p(.04), [0, -A, Math.PI / 2]]); for (let j = 0; j < 7; j++) { const q = p(l * (.45 + j * .08)), a = r(j + i) * 6.28, u = .5 + r(j + i + 60) * .7; B.push(buis(q, [q[0] + Math.cos(a) * u, q[1] + .25 + r(j) * .4, q[2] + Math.sin(a) * u], .018, bast)); } }

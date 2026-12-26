@@ -26,8 +26,9 @@ let jou = null, jouT = 0; // de plek waar Riet staat als ze je het boekje komt b
 export const stapNu = () => zijNu()?.stappen[v().zij.s] ?? (jou && v().h === 1 ? JOU[v().s] : null) ?? STAPPEN[v().h]?.[v().s] ?? null, klaar = () => v().h > 5, bladen = () => Object.keys(v().bl).length;
 const gebiedVan = id => GEBIEDEN.findIndex(g => g?.plekken.includes(id));
 export const gebied = i => i < 2 || v().vrij || klaar() || G.aantal() >= GEBIEDEN[i].n || GEBIEDEN[i].plekken.some(p => i > 2 && G.S.ontdekt[p]);
-export const open = id => { const i = gebiedVan(id); return i < 2 || gebied(i) || !!G.S.ontdekt[id]; };
-export const slot = id => { const i = gebiedVan(id), n = GEBIEDEN[i].n; return `Nog dicht. ${i === 2 ? 'Reizen kan' : i === 3 ? id === 'oog' ? 'De vaarroute gaat open' : 'De bruggen gaan open' : 'De boot vaart'} vanaf ${n} soorten, jij hebt er ${G.aantal()}.${i === 2 ? ' Te voet of op de fiets kom je er nu al.' : ''}`; };
+const DICHT = { sternplaat: 'Broedgebied, hier wonen alleen vogels. Je mag er één dag in het jaar heen: in juni, met boswachter Samira en haar boot, vanaf de haven.' }; // plekken waar je niet zomaar naartoe reist
+export const open = id => { if (DICHT[id]) return false; const i = gebiedVan(id); return i < 2 || gebied(i) || !!G.S.ontdekt[id]; };
+export const slot = id => { if (DICHT[id]) return DICHT[id]; const i = gebiedVan(id), n = GEBIEDEN[i].n; return `Nog dicht. ${i === 2 ? 'Reizen kan' : i === 3 ? id === 'oog' ? 'De vaarroute gaat open' : 'De bruggen gaan open' : 'De boot vaart'} vanaf ${n} soorten, jij hebt er ${G.aantal()}.${i === 2 ? ' Te voet of op de fiets kom je er nu al.' : ''}`; };
 haak.open = open; haak.uilvrij = () => klaar() || v().vrij && v().h < 5;
 
 // ───── verder in het verhaal ─────
