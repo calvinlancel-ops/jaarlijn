@@ -19,7 +19,7 @@ import * as pad from './pad.js';
 import * as flora from './flora.js';
 import * as bosvloer from './bosvloer.js';
 import * as land from './land.js';
-import * as V from './nieuwegrond.js';
+import * as V from './uithoek.js';
 import { KERN, buiten, wijdZone, wijdHoogte, WEGEN4, HOEVEN2, BRUG, GEHUCHT, kaalZand, FORT, KOOI } from './wijd.js';
 import { oordZone, oordHoogte, holte, PLANK, bolVak, moerasD, VERGETEN, GEHEIM, STEEN, BOOTHUIS, BRON } from './oord.js';
 import { bouwMolen, bouwOorden, oordBomen, bolBloei, zetDek, molen } from './oorden.js';
@@ -66,7 +66,7 @@ const warp = (x, z) => [(noise(x / 130, z / 130) - .5) * 90, (noise(x / 130 + 40
 /** 0 = zeereep vol helm, 1 = het luwe binnenduin met mos en struikjes */
 export const duinDeel = (x, z) => x > -800 && z < -1300 ? ss(-.34, -.02, (z - EIL.z) / EIL.b + (noise(x / 40, z / 40) - .5) * .3) : z > -1145 ? ss(-945, -875, x + (noise(x / 40, z / 40) - .5) * 70) : ss(.38, .62, noise(x / 60, z / 60));
 export const GEBIED = { zee: 'Noordzee', strand: 'Strand', duin: 'Duinen', wad: 'Wad', weiland: 'Weiland', plas: 'Open water', riet: 'Rietmoeras', bos: 'Loofbos', naald: 'Naaldbos', heide: 'Heide', dorp: 'Dorp', stad: 'Stad', haven: 'Haven', akker: 'Akkers', rivier: 'Uiterwaarden', heuvel: 'Heuvelland', veen: 'Hoogveen', park: 'Landgoed' };
-const beekPeil = (x, z) => veldPeil(x, z) ?? beekPeil0(x, z);
+const beekPeil = (x, z) => V.peil9(x, z) ?? veldPeil(x, z) ?? beekPeil0(x, z);
 // open plekken in het bos: ongeveer één per 190 meter, waar ooit een paar bomen omgewaaid zijn. Geeft 0 (dicht bos) tot 1 (midden op de plek)
 export const PLEK_C = 190; export const plekMidden = (i, j) => hash(i * 5 + 3, j * 7 + 1) > .6 ? null : [(i + .25 + .5 * hash(i, j + 40)) * PLEK_C, (j + .25 + .5 * hash(j + 11, i)) * PLEK_C, 11 + 8 * hash(j, i + 9)];
 export function openPlek(x, z) { const p = plekMidden(Math.floor(x / PLEK_C), Math.floor(z / PLEK_C)); if (!p) return 0; const d = Math.hypot(x - p[0], z - p[1]); return d > p[2] + 5 ? 0 : Math.max(0, 1 - (d + (noise(x / 5.3, z / 5.3) - .5) * 7) / p[2]); }

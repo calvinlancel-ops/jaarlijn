@@ -8,7 +8,7 @@ import { V, af, rnd, kies, cl, hoek, hash, stapLoop, loop } from './vertegerei.j
 import { SPORT, STORT, DELTA, GEMAAL, KADE, KREEK, TANK, VIA, baan, schor, kreekIn } from './verte.js';
 import { klink } from './dorpsleven.js';
 import { BOUW6, STAP6, DOE6, GAST6, LIJST6, vind6 } from './nieuwland.js';
-import { hier6 } from './nieuwegrond.js';
+import { hier6 } from './uithoek.js';
 import { LIJST8, vind8, gast8 } from './verder.js';
 import { stapLui } from './lui.js';
 import { bouwStad } from './stadsdetail.js';

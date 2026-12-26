@@ -2,6 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { FIJN, fijnU } from './fijn.js';
 import { HOEF } from './sporen.js';
+import { PADEN9 } from './uithoek.js';
 import { plaat, weg, licht, NATS, NATGLANS, RELIEF, RELIEF_N } from './groen.js';
 const D = 1.4, LUS = [ // t: 0 bos, 1 zand, 2 akkerpad met twee sporen
   { t: 0, w: .95, p: [[744, 176], [722, 205], [699, 226], [664, 252], [622, 246], [604, 205], [630, 166], [676, 150], [716, 158]] },
@@ -9,7 +10,7 @@ const D = 1.4, LUS = [ // t: 0 bos, 1 zand, 2 akkerpad met twee sporen
   { t: 1, w: 1.1, p: [[908, -652], [948, -694], [1010, -712], [1066, -684], [1074, -628], [1020, -590], [956, -600], [914, -628]] },
   { t: 1, w: .9, p: [[-880, -262], [-918, -296], [-936, -344], [-914, -392], [-872, -400], [-842, -356], [-852, -300], [-872, -266]] },
   { t: 2, w: 1.5, p: [[-428, 1012], [-470, 1060], [-520, 1096], [-560, 1160], [-556, 1230]] },
-  { t: 0, w: .95, p: [[1950, 1684], [1912, 1650], [1866, 1648], [1836, 1690], [1856, 1738], [1910, 1744], [1946, 1712]] },
+  { t: 0, w: .95, p: [[1950, 1684], [1912, 1650], [1866, 1648], [1836, 1690], [1856, 1738], [1910, 1744], [1946, 1712]] }, ...PADEN9,
 ];
 const cel = new Map(), sl = (x, z) => Math.floor(x / 6) * 8192 + Math.floor(z / 6);
 export const PADEN = LUS.map(({ t, w, p }) => { const L = [], c = new THREE.CatmullRomCurve3(p.map(([x, z]) => new THREE.Vector3(x, 0, z))), n = Math.round(c.getLength() / D); for (let i = 0; i <= n; i++) { const q = c.getPointAt(i / n), s = Math.sin(i * .37 + p[0][0]) * .5 + Math.sin(i * .11) * .8; L.push([q.x + s * .5, q.z + s * .4]); } L.t = t; L.w = w; for (const [x, z] of L) for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const k = sl(x + a * 6, z + b * 6); (cel.get(k) ?? cel.set(k, []).get(k)).push([x, z, w]); } return L; });
