@@ -17,7 +17,7 @@ export const MARMER = {
 export function marmeren(V, KIJK) {
   for (const id in MARMER) { const L = KIJK(id), q = MARMER[id]; if (!L) continue; const over = (L.m ?? '').split(';').filter(t => !'sdbcf'.includes(t.trim()[0])); /* de veren zelf staan in uilvel.js */
     const erbij = [], wm = (L.wm ?? '').split(';').filter(t => !/^d /.test(t.trim())), [k, w] = (q.rug ?? '').split(' ');
-    V(id, { m: [...over, ...erbij].join(';'), wm: [...wm, q.rug && `c 0 .72 0 1 ${k} ${+w * .8}`].filter(Boolean).join(';'), mg: q, ...(q.b2 ? { b: q.b2, w: q.b2 } : {}), ...q.o }); }
+    V(id, { m: [...over, ...erbij].join(';'), wm: [...wm, q.rug && `c 0 .72 0 1 ${k} ${+w * .8}`].filter(Boolean).join(';'), mg: q, fm: '', fu: '', ...(q.b2 ? { b: q.b2, w: q.b2 } : {}), ...q.o }); }
 }
 const hsh = (a, b) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 // een veer van de dichte vleugel, per beeldpunt: u langs de veer, q dwars (positief is de buitenvlag). Geen twee veren zijn gelijk: maat, richting en sterkte van de lijntjes verschillen
