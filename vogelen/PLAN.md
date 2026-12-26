@@ -250,3 +250,12 @@ Gevraagd: "Los alle problemen op. Kijk ook of je meer details kan toevoegen op a
 - Kroos van dichtbij, vloedlijn met schelpen en molshopen zijn niet aangepakt; dennen aan de horizon bij het hunebed zijn te plat; herfstdraden zie je nauwelijks.
 - Kattenogen, ribbeltegels, nokpannen en dakgoten van gewone huizen zijn niet gemaakt.
 - Merel en kauw wonnen weinig; de blauwe reiger heeft een paar witte naaldjes op de vleugel.
+
+# Plan 9: laptop, ronde 13 (nee: 8, 12, 16, 17, 19, 20, 21, 28, 29, 30, 31, 35, 36, 40, 41, 42, 43, 44, 45, 47, 48, 50)
+Negende formulier, plus: "Ga verder met de vogels en mensen etc en natuur ook realistischer te maken met meer details en kenmerken en pixels etc". Vier helpers in een eigen worktree en een hoofdspoor. Het spel mag niet zwaarder worden (dorp 3,14, polder 2,95, bos 3,96, strand 1,13 miljoen driehoeken, geheugen 816 MB).
+A. **Vogels**: bewegingen die in elkaar overlopen (1), zon door de vleugels (2), kuikens met echt dons (3), detailslag op alle soorten, merel, kauw en blauwe reiger
+B. **Mensen en dieren**: huid die op het weer reageert (13), handen met nagels en aderen (14), voeten op de grond (15), lammetjes op de dijk (18), detailslag, haarlijn van oudere mannen
+C. **Natuur en beeld**: zee die licht geeft (27), verre bomen met vorm (32), bodem door het water (33), rook en stoom (34), wolkschaduw (37), kroos, vloedlijn, molshopen, herfstdraden, slootgras, varens, detailslag
+D. **Nieuwe plekken**: heel oud bos (22), visserskotter (23), het warme zuiden (24), zandplaat vol sterns (25), verdronken bos (26)
+E. **Spel en vogelgedrag** (hoofdspoor): drijvende schuilhut (4), slakkenplek (5), hakkende specht (6), trek langs de maan (7), reiger bij de viskraam (9), frietmeeuw (10), spelende vogels (11), foto op posterformaat (38), vollere kleuren (39), waarom je fout zat (46), regen per ondergrond (49), dakgoten bij gewone huizen
+F. **Samenvoegen en controle**
