@@ -2,7 +2,7 @@
 // Hier krijgt elke vogel de schaduw die bij zijn houding hoort: tenen die de grond raken, twee poten die van de zon af liggen, en bij kleine vogels ook lijf, hals, kop en staart. Alles in één tekenopdracht, met twee driehoeken per vogel.
 // Grote vogels houden de schaduw van hun lijf uit de schaduwkaart en krijgen hier alleen de poten en het donker onder de buik.
 import * as THREE from '../vendor/three.module.min.js';
-import { vloer, wegHoogte, nat, zone } from './world.js'; import { ZET, uZet, beeldhoek } from './voetdruk.js'; import { zetBodem } from './bodemlicht.js';
+import { vloer, wegHoogte, nat, zone } from './world.js'; import { ZET, uZet, beeldhoek } from './voetdruk.js'; import { zetBodem } from './bodemlicht.js'; import * as voetgras from './voetgras.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), zw = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, MAX = 48, VER = 24;
 const VELD = ['aZon', 'aLijf', 'aKop', 'aVoet', 'aPoot', 'aVak']; let net = null, A = null; const M = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), Q = [0, 0];
 export const test = { n: 0 };
@@ -26,16 +26,16 @@ function maak(scene) {
 }
 const plaat = (v, x, z) => { const p = v.vs_ ??= { x: 1e9, z: 1e9 }; if (Math.abs(p.x - x) + Math.abs(p.z - z) > .03) { p.x = x; p.z = z; const y = vloer(x, z); p.y = y; p.hx = cl((vloer(x + .12, z) - y) / .12, -.6, .6); p.hz = cl((vloer(x, z + .12) - y) / .12, -.6, .6); p.nat = nat(x, z); p.weg = wegHoogte(x, z) > y - .004; p.zone = zone(x, z); } return p; };
 const plek = (b, x, z, c, s) => { const e = b.matrixWorld.elements, dx = e[12] - x, dz = e[14] - z; Q[0] = dx * c + dz * s; Q[1] = dz * c - dx * s; return e[13]; }; // waar een bot staat: naar voren, opzij, en hoe hoog
-let bij = null; const ZELF = { x: 0, z: 0, zone: 'weiland', nat: false, weg: false };
+let bij = null; const GRAS = [], ZELF = { x: 0, z: 0, zone: 'weiland', nat: false, weg: false };
 export function stap(vogels, zonr, zon, P, scene, cam, hoog, licht) { // zonr wijst naar de zon toe, zon is zijn kracht van 0 tot 1
   if (licht) { bij = null; let d = 1e9; for (const v of vogels) if (v.st === 'zit' && v.m?.visible && v.scherm?.voor && Math.abs(v.scherm.x) < 1 && !v.plek?.boom) { const q = Math.hypot(v.scherm.x, v.scherm.y) + v.afst * .01; if (q < d) { d = q; bij = v; } } if (!bij && Math.hypot(ZELF.x - P.x, ZELF.z - P.z) > 4) { ZELF.x = P.x; ZELF.z = P.z; ZELF.zone = zone(P.x, P.z); ZELF.nat = nat(P.x, P.z); } zetBodem(bij ? plaat(bij, bij.pos.x, bij.pos.z) : ZELF, zonr, licht.zon, licht.lucht, licht.wit, licht.dt); }
-  if (!net) maak(scene); if (cam) beeldhoek(cam, hoog); let n = 0; const e = Math.max(.2, zonr.y), ks = cl(zon) * zw(.04, .2, zonr.y), ver = VER * cl(64 / (cam?.fov ?? 64) * .8, 1, 7);
+  GRAS.length = 0; if (!net) maak(scene); if (cam) beeldhoek(cam, hoog); let n = 0; const e = Math.max(.2, zonr.y), ks = cl(zon) * zw(.04, .2, zonr.y), ver = VER * cl(64 / (cam?.fov ?? 64) * .8, 1, 7);
   for (const v of vogels) { v.eigenSchaduw = false; if (v.m) { v.m.opWeg = 0; v.m.zet = 0; } if (n >= MAX || v.st !== 'zit' || !v.m?.visible || v.m.leeg || !v.m.mPoot.visible) continue; const m = v.m, x = v.pos.x, z = v.pos.z, af = Math.hypot(x - P.x, z - P.z); if (!(af < ver)) continue; const p = plaat(v, x, z); if (Math.abs(v.pos.y - p.y) > .1) continue; if (p.nat && !p.weg) continue; m.opWeg = p.y; m.zet = p.weg ? 12 : 4;
     const S = m.kit.schaal, been = m.kit.been * S, cm = v.sp.cm / 100, w = v.kroost ? 0 : zw(1.1, .64, cm), mw = m.matrixWorld.elements, h = Math.hypot(mw[0], mw[2]) || 1, c = mw[0] / h, s = mw[2] / h, vaag = zw(ver, ver * .7, af), B = m.mPoot.B, L = (m.mDob?.visible ? m.mDob : m.mZit).B; v.eigenSchaduw = w > .98 && ks > .02;
     const dx = -zonr.x / e, dz = -zonr.z / e, d0 = dx * c + dz * s, d1 = dz * c - dx * s, ar = m.kit.ar, rug = Math.cos((ar.hel ?? 0) * Math.PI / 180), l = ar.L * S * .56 * Math.max(.45, rug), b = ar.D * S * .5, hb = been + (ar.D * .46 + ar.L * .3 * (1 - rug)) * S; /* lijf: half zo lang, breed en hoog als het is */
     const y3 = plek(B[3], x, z, c, s) - p.y, ax = Q[0], az = Q[1], y6 = plek(B[6], x, z, c, s) - p.y, bx = Q[0], bz = Q[1], yk = plek(L[3], x, z, c, s) - p.y, kx = Q[0] + ar.hl * S * .3, kz = Q[1], kr = ar.hr * S * 1.05, st = m.kit.tl * S * .8, t = Math.max(.012, Math.min(.05, cm * .1) * (ar.web ? 1.15 : 1));
     if (y3 > .05 && y6 > .05) continue; const mid = (ax + bx) / 2 - .03 * S; /* hij springt net */ const k3 = [d0 * hb, d0 * yk, 0], k4 = [d1 * hb, d1 * yk, 0], x0 = Math.min(ax, bx, mid - l - st, mid - l - st + k3[0], kx + k3[1]) - .06, x1 = Math.max(ax, bx, mid + l, mid + l + k3[0], kx + k3[1]) + .08, z0 = Math.min(az, bz, -b * 1.8, k4[0] - b * 1.4, kz + k4[1] - kr) - .04, z1 = Math.max(az, bz, b * 1.8, k4[0] + b * 1.4, kz + k4[1] + kr) + .04;
-    X.set(c, c * p.hx + s * p.hz, s); Z.set(-s, -s * p.hx + c * p.hz, c); Y.set(-p.hx, 1, -p.hz); M.makeBasis(X, Y, Z).setPosition(x, p.y + .004, z); net.setMatrixAt(n, M);
+    if (!p.weg && GRAS.length < 16 && voetgras.wil(p.zone)) GRAS.push({ x, z, p, been, l }); X.set(c, c * p.hx + s * p.hz, s); Z.set(-s, -s * p.hx + c * p.hz, c); Y.set(-p.hx, 1, -p.hz); M.makeBasis(X, Y, Z).setPosition(x, p.y + .004, z); net.setMatrixAt(n, M);
     A[0].setXYZW(n, d0, d1, .76 * ks * vaag, w); A[1].setXYZW(n, mid, hb, l, b); A[2].setXYZW(n, kx, kz, yk, kr); A[3].setXYZW(n, ax, az, bx, bz); A[4].setXYZW(n, been, t, st, vaag * (p.weg ? 1 : -1)); A[5].setXYZW(n++, (x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2); }
-  test.n = net.count = n; net.visible = n > 0; if (n) { net.instanceMatrix.needsUpdate = true; for (const a of A) a.needsUpdate = true; }
+  test.n = net.count = n; net.visible = n > 0; if (n) { net.instanceMatrix.needsUpdate = true; for (const a of A) a.needsUpdate = true; } if (licht) voetgras.zet(GRAS, scene, licht.gras, licht.wit);
 }

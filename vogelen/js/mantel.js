@@ -7,7 +7,9 @@ const SOORT = {
   kokmeeuw: L => { if (L.kt?.startsWith('p 3c2219')) L.kt = L.kt.replace(/^p 3c2219 [^;]*/, kap('3a2219', KAP, .1)); }, // de bruine kap reikt tot achter het oor
   'grote-stern': L => { if (L.k?.[0] === 'kuif') L.k = ['kuif', .05, L.k[2]]; }, // ruige kuif, geen punkkapsel
   bontbekplevier: L => { L.m = L.m?.replace(/r 3.75 4.75 [\d.]+ .56 171615(;r 3.75 4.62 0 .12 171615)?/, 'r 3.8 4.5 0 .56 171615;w 4.35 4.62 .12 .5 171615 .8'); }, // een nette band, geen slab
-  houtduif: L => { L.m = L.m?.replace('w 3.9 6 0 .56 c98f98 1;r 4.3 5.3 0 .46 c98f98', 'w 3.9 6 0 .56 bf9298 1;r 4.3 5.3 0 .46 bf9298').replace(';f 4.4 7 0 .5 e2c0bf .35', ''); } // de borst is zacht wijnrood en glad als fluweel
+  zanglijster: L => { L.b = '7f6a4e'; L.w = '7a674c'; }, winterkoning: L => { L.b = '7e5b41'; L.w = '785338'; },
+  kauw: L => { L.b = '27282b'; L.w = '232427'; L.u = '3b3b3e'; L.gl = '2c3856'; L.wm = L.wm?.replaceAll('3a4056', '3b3e49'); L.m = L.m?.replace('3c404c', '414347').replace('484b54', '4b4b4e').replace('4a4d56', '4e4f53'); }, // leigrijs, niet blauw
+  houtduif: L => { L.m = L.m?.replace('w 3.9 6 0 .56 c98f98 1;r 4.3 5.3 0 .46 c98f98', 'w 3.9 6 0 .56 b4989d 1;r 4.3 5.3 0 .46 b4989d').replace(';f 4.4 7 0 .5 e2c0bf .35', ''); } // de borst is zacht wijnrood en glad als fluweel
 };
 export function mantel(sp, L) { const M = MANTEL[sp.arch]; if (M && L.m) L.m = L.m.replace(/(^|;)r 0 4\.\d+ 0 1 (f[\da-f]{2,5})(?=;|$)/, (_, a, kl) => a + trap(kl, ...M)); SOORT[sp.id]?.(L); }
 // hoe zacht de veren van hals, borst en buik in elkaar overlopen (1 = als fluweel, 0 = elke veer afgetekend). Veren met een eigen tekening houden hun rand
