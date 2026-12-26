@@ -161,3 +161,14 @@ Rondgang langs twaalf gebieden, elk in zijn beste maand. Wat niet klopt of mist,
 
 **N4. Vogels, bekeken als vogelkenner**
 - Per familie houding, verhoudingen, stand van poten en tenen, snavel, oog en kleed nalopen naast de beschrijving in de gids. Veren met glans en slijtage, gedrag dat past bij de plek.
+
+**Stand van ronde 9: gebouwd**
+Modules: vogels = kenner (kenmerken per soort), gebaren (krabben, snavel vegen, trappelen), vogelschaduw, uilmarmer (gemarmerde bovenkant van uilen); bomen = bladplaat, boom, bosvloer, stam; wegen = wegdek, oever, akker, wegkant, slootkant, sporen; gras = zode en veldplant.
+- Ook gerepareerd: de lijven van de ransuilen in de slaapboom ontbraken in hun eerste seconden (een lege kijkrichting in het skelet). `birdmodel.js` vangt lege waarden nu zelf op.
+- `boom.js`: `klaar()` geeft de rekenlijsten vrij, anders blijven ze via `as` en `dik` in het geheugen.
+- Driehoeken (640×360): dorp 3,28M, polder 3,25M, bos 4,03M, strand 1,20M. Geheugen na het laden 659 MB, ronde acht 664 MB.
+
+**Nog zwak**
+- Klinkerstraat nauwelijks veranderd; mais van heel dichtbij grof, maisstoppels te regelmatig.
+- Kale kronen in de winter tonen stipjes op een stilstaand beeld. Geen omgewaaide bomen, open plekken en heksenkringen.
+- Ongeveer 56 vogelsoorten nauwkeurig vergeleken, een kleine 50 vluchtig, de rest deze ronde niet. Ooievaarsnavel te licht, aalscholver ligt te hoog in het water, rug van de zilvermeeuw vlekkerig in vlucht.
