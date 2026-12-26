@@ -2,7 +2,7 @@
 import * as G from './game.js';
 export const ACTIES = [
   ['Lopen', [['KeyW', 'Vooruit'], ['KeyS', 'Achteruit'], ['KeyA', 'Naar links'], ['KeyD', 'Naar rechts'], ['ShiftLeft', 'Rennen, of fijner richten door de kijker'], ['KeyC', 'Hurken en liggen'], ['KeyZ', 'Links om de hoek kijken, in de auto de vorige zender'], ['KeyX', 'Rechts om de hoek kijken, in de auto de volgende zender'], ['KeyR', 'Omdraaien'], ['KeyT', 'Vanzelf doorlopen']]],
-  ['Vogels', [['Digit1', 'Kijker'], ['Digit2', 'Telescoop'], ['Digit3', 'Camera'], ['Digit4', 'Warmtekijker'], ['Digit5', 'Nachtkijker'], ['Digit6', 'Macrolens'], ['KeyE', 'Op naam brengen, praten, openen, instappen'], ['Space', 'Foto maken, vogel bekijken, handrem'], ['KeyQ', 'Geluid herkennen'], ['KeyO', 'Geluid opnemen'], ['KeyF', 'Zaklamp'], ['KeyL', 'Terugkijken in slow motion'], ['KeyK', 'Speldje zetten of weghalen, waar je kijkt'], ['KeyJ', 'In het donker fluiten als een uil']]],
+  ['Vogels', [['Digit1', 'Kijker'], ['Digit2', 'Telescoop'], ['Digit3', 'Camera'], ['Digit4', 'Warmtekijker'], ['Digit5', 'Nachtkijker'], ['Digit6', 'Macrolens'], ['KeyE', 'Op naam brengen, praten, openen, instappen'], ['Space', 'Foto maken, vogel bekijken, handrem'], ['KeyQ', 'Geluid herkennen'], ['KeyO', 'Geluid opnemen'], ['KeyF', 'Zaklamp'], ['KeyY', 'Paraplu, als het regent'], ['KeyL', 'Terugkijken in slow motion'], ['KeyK', 'Speldje zetten of weghalen, waar je kijkt'], ['KeyJ', 'In het donker fluiten als een uil']]],
   ['Onderweg', [['KeyB', 'Fiets'], ['KeyH', 'Claxon of fietsbel'], ['KeyV', 'Jezelf van achteren zien, of een selfie'], ['KeyU', 'Op een bankje: de uren laten lopen']]],
   ['Schermen', [['KeyG', 'Vogelboek'], ['KeyM', 'Kaart'], ['KeyN', 'Tijd en seizoen'], ['KeyI', 'Telefoon'], ['KeyP', 'Volledig scherm']]],
 ];

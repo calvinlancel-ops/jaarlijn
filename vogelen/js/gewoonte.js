@@ -74,7 +74,7 @@ const HAP = { // lengte in meters, dwars in de snavel
 export function geef(v, soort, duur = 4, dan) { neem(v); const [l, k, f] = HAP[soort]; v.eet = { soort, t: 0, duur, dan, o: new THREE.Mesh(geo(soort, f), m_(soort, k)), l: Math.min(l, v.sp.cm * .0042) }; }
 export function ruim(v) { neem(v); v.worm?.o?.removeFromParent(); v.worm = null; if (v.smid) { v.smid.o.userData.t = 5; v.smid = null; } }
 export function neem(v) { v.eet?.o.removeFromParent(); v.eet = null; }
-function mond(v, dt) { // hangt aan het kopbot van de houding die nu te zien is
+export function mond(v, dt) { // hangt aan het kopbot van de houding die nu te zien is
   const e = v.eet, m = v.m, z = m.vl.visible ? m.mVl : m.mDob?.visible ? m.mDob : m.mZit, B = z.B[3], [tx, ty] = z.rig.tip, p = z.rig.piv[3]; if (e.o.parent !== B) { B.add(e.o); e.o.scale.setScalar(e.l / m.kit.schaal); e.o.position.set(tx - p[0] - (tx - z.rig.piv[4][0]) * .22, ty - p[1] - .004, 0); e.o.rotation.set(e.soort === 'vis' ? Math.PI / 2 : 0, 0, e.soort === 'vis' ? .3 : 0); }
   e.t += dt; m.bek = Math.max(m.bek, .22); e.o.visible = T.uit.g !== 'warmte' && v.afst < 160; if (v.st !== 'zit') { if (e.t > e.duur + 9) neem(v); return; }
   if (e.t < e.duur) { if (e.dan === 'sla') { const k = Math.sin(e.t * 15); m.draai = m.draaiDoel = Math.sign(k) * .75 * Math.min(1, Math.abs(k) * 2); m.buk = .22; } else if (e.dan === 'schud') m.scheef = Math.sin(e.t * 30) * .5 * (e.t % 1 < .4); } else { const u = e.t - e.duur; m.draaiDoel = 0; m.buk = 0; m.opDoel = .85; m.bek = .5 + .5 * Math.sin(u * 14); m.steek = .5 + .5 * Math.sin(u * 14); e.o.position.x -= dt * .05; if (u > .9) { neem(v); m.opDoel = 0; m.steek = 0; } }
