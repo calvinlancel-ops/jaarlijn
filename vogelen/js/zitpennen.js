@@ -3,7 +3,7 @@
 // De afstand tussen die punten komt uit de vleugelformule van de open vleugel (slagpennen.js). Alleen gemaakt voor een vogel die groot in beeld komt.
 import * as THREE from '../vendor/three.module.min.js';
 import { nekwegen } from './skelet.js';
-import { boekVleugel } from './penvel.js';
+import { boekVleugel } from './penvel.js'; import { penmarmer } from './uilmarmer.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), zw = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
 const hsh = (a, b) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const kl6 = c => { c = String(c); c = c.length === 3 ? c.replace(/./g, '$&$&') : c; return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
@@ -56,6 +56,7 @@ export function* zitvel(k, D, ruw) {
         const lk = kl[0] * .3 + kl[1] * .59 + kl[2] * .11, bleek = zw(60, 170, lk);
         if (Ce && d.s !== 'P') meng(Ce.k, .78 * (1 - zw(Ce.w * .8 + .1, Ce.w * 1.05 + .2, aq + Math.max(0, u - .82) * 3 + rf)));
         if (Fr && (d.s !== 'P' || Fr.a < .7)) meng(Fr.k, Math.min(1, Fr.w) * .9 * zw(.7, .9, rr + rf)); else if (!S.length && !d.wit) { for (let i = 0; i < 3; i++) kl[i] *= 1 + (1 - bleek) * (.34 * zw(.72, .96, rr + rf) - .12 * (1 - zw(.2, .7, aq))); }
+        if (L.mg && d.s !== 'P') penmarmer(kl, u, q, z, d.s, L.mg);
         if (d.wit) meng(d.wit.k, zw(.98 - cl(d.wit.w / (d.a1 - d.a0) * .8, .1, .26), 1.02 - cl(d.wit.w / (d.a1 - d.a0) * .8, .1, .26), u + aq * aq * .035 + rf * .35));
         const r1 = tl * (1 + (hsh((y - aq * 30 | 0) + z * 131, q > 0 ? 1 : 2) - .5) * .05 * zw(10, 30, lk)), O = (y * c.width + z * B + e) * 4; d8[O] = kl[0] * r1; d8[O + 1] = kl[1] * r1; d8[O + 2] = kl[2] * r1; d8[O + 3] = 255; } }
     if (performance.now() - nu > 4) { yield; nu = performance.now(); } }

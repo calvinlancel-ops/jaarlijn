@@ -33,7 +33,7 @@ const ruim = () => { for (const v of uilen) v.klaar = true; uilen = []; if (grp)
 function houding(v, q, dt, d) { // smal en rechtop, de kop recht, de ogen op een kier
   const m = v.m; v.wacht = 9; v.kijkT = 9; v.pikt = v.poets = v.gr0 = 0; m.kantel?.scale.set(.94, 1.09, q.dun); if (m.tak) m.tak.visible = false; m.nekDoel = 0;
   if ((q.t = (q.t ?? rnd(0, 6)) - dt) < 0) { q.t = rnd(5, 16); q.kijk = d < 13 && Math.random() < (q.k < .5 ? .75 : .25); q.z = rnd(-.35, .35); q.sch = Math.random() < .2 ? rnd(-.3, .3) : 0; }
-  if (q.kijk && d < 17) { const rl = rond(Math.atan2(-(P.z - v.pos.z), P.x - v.pos.x) - v.kop); m.draaiDoel = cl(rl, -2.3, 2.3); m.opDoel = -cl(Math.atan2(v.pos.y - P.y - 1.4, d) * .62, .05, .62); m.scheefDoel = q.sch; } else { m.draaiDoel = q.z; m.opDoel = -.06; m.scheefDoel = 0; }
+  if (q.kijk && d < 17) { const rl = rond(Math.atan2(-(P.z - v.pos.z), P.x - v.pos.x) - v.kop); m.draaiDoel = cl(rl, -2.3, 2.3); m.opDoel = -cl(Math.atan2(v.pos.y - P.y - 1.4, d) * .62, .05, .62); m.scheefDoel = q.sch ?? 0; } else { m.draaiDoel = q.z ?? 0; m.opDoel = -.06; m.scheefDoel = 0; }
 }
 export function stap(dt) {
   if (!G.W?.bomenG) return; t += dt; if (!seizoen()) { if (grp) ruim(); return; } if (!boom) { kies(); if (!boom) return; } const d = Math.hypot(boom.x - P.x, boom.z - P.z); if (d > 190) { if (grp) ruim(); return; }
