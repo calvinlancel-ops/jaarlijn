@@ -318,9 +318,9 @@ export function fijneend(V, KIJK) {
     wm: 'f 0 .7 0 1 6a543f .6', bill: [.075, .038, '1d1a18/2a2622'], bm: '.98 .6 .14 .7 e6e0d2', eye: '5e2416' });
   FW('dodaars', { b: '66523f', u: 'cbb594', w: '58463a', m: 'r 0 4.4 .6 1 57432f;u .3 3.6 .5 .66 57432f -2;r 0 4.6 0 .5 cfae84;u .4 4.8 0 .3 e6d6bc 2;s 1.6 4.2 .2 .7 9a7752 22;u 3.8 5.2 0 .6 b8966c;f 5 7 .1 .6 d0bb99 .5;c 5 7 .1 .6 7a624a .25;u 6.2 7.4 0 .7 e6dac4 1;r 7.2 8 0 .8 ece2ce', bill: [.075, .036, 'b89a70/4a3c30'], bm: '.5 1 .6 .3 3a3028' });
   // geoorde fuut: een steil voorhoofd met een puntkruin, een waaier van goudkoperen veren achter het rode oog, een opgewipt snaveltje en roestrode flanken onder een zwarte rug
-  F('geoorde-fuut', { vorm: { water: .5, h: [.29, .33], hr: .056, nr: .034, hl: .135, S: .018, L: .66, D: .33, kb: [['t', .8, .5, .16], ['t', 1.55, .85, .3], ['t', 2.6, .5, .04]], lv: [[7, -.02, .1, .2, 0, 0, 'w'], [8, .08, .24, 1, .6, .5, 'w']] },
-    b: '1d1a19', u: 'f0ebe4', vb: .24, w: '211d1c', t: '2a2422', k: ['los', 0, 'e8a83a', 'b8581e'], waaier: [.088, 1.62, .56, 3.55, 1.1, 38, .06, 1.03, .34], kont: [.075, 48],
-    m: 'r 0 5.2 0 1 151312;u 1.5 2.5 .4 .66 b8742a 1;s 1.5 2.5 .4 .64 e6a840 26;r 5.3 7.6 .1 .5 8a3a20;u 4.8 5.6 .06 .56 8a3a20 -1;c 5 7.6 .1 .56 4a1e12 .3;f 5 7.6 .1 .56 b0623a .6;s 5.4 7.4 .3 .6 1d1614 26 2;u 6.7 7.6 0 .6 e6dccf 1;r 7.4 8 0 .6 e9e0d4',
+  F('geoorde-fuut', { vorm: { water: .5, h: [.29, .33], hr: .056, nr: .034, hl: .135, S: .018, L: .66, D: .33, kb: [['t', .75, .42, .34], ['t', 1.4, .6, .42], ['t', 2.6, .5, .02]], lv: [[7, -.02, .1, .2, 0, 0, 'w'], [8, .08, .24, 1, .6, .5, 'w']] },
+    b: '1d1a19', u: 'f0ebe4', vb: .24, w: '211d1c', t: '2a2422', k: ['los', 0, 'e8a83a', 'b8581e'], waaier: [.086, 1.8, .6, 3.4, .8, 48, .14, 1.03, .24], kont: [.075, 48],
+    m: 'r 0 5.2 0 1 151312;u 1.75 2.7 .36 .66 7a4418 1;s 1.75 2.8 .34 .66 e0983a 34;r 5.3 7.6 .1 .5 8a3a20;u 4.8 5.6 .06 .56 8a3a20 -1;c 5 7.6 .1 .56 4a1e12 .3;f 5 7.6 .1 .56 b0623a .6;s 5.4 7.4 .3 .6 1d1614 26 2;u 6.7 7.6 0 .6 e6dccf 1;r 7.4 8 0 .6 e9e0d4',
     bill: [.074, .024, '1b191a', .26], eye: 'e62a1c' });
   FW('geoorde-fuut', { b: '38373a', u: 'fbfaf8', w: '3a393c', m: 'r 0 3.4 .52 1 1a1a1c;u .5 3.4 .4 .6 1a1a1c -2;r .3 3.5 0 .38 fbfaf8;e 2.7 .4 .34 .12 f4f2ee;r 3.5 5.2 0 .8 8c8b8d;u 3.2 5.6 0 .7 8c8b8d;u 3.5 5 0 .24 c8c6c6 2;r 5.2 7.6 .1 .5 77767a;f 5 7.6 .1 .56 a9a7a9 .4;s 5.2 7.4 .2 .56 2c2b2e 26 2;u 6.7 7.6 0 .6 eeeae6 1;r 7.4 8 0 .6 f0ede8' });
   // kuifduiker: een plat zwart hoofd met opgeblazen wangen, een brede goudgele band van het oog tot achter in de nek die als twee hoorntjes uitsteekt, en een steenrode hals
@@ -347,12 +347,14 @@ export function fijneend(V, KIJK) {
   DU('ijsduiker', { kop: 1.12, dik: 1.06, vorm: { water: .6, h: [.355, .26], hr: .053, nr: .048, hl: .165, S: .008, kb: [['t', .75, .42, .34], ['t', 1.5, .4, .04], ['t', 2.3, .8, .1], ['w', 2, .8, .1], ['b', 1.7, .8, .12]] },
     b: '35383d', u: 'fdfdfc', vb: .4, w: '303338', t: '2c2f34',
     m: 'r 0 5 0 .54 fdfdfb;r 0 4.9 .58 1 26292e;u .4 5 .48 .62 26292e -2;e 1.42 .62 .3 .09 a4a6a7;e 3.8 .4 .3 .22 26292e;e 3.25 .56 .3 .1 f4f4f2;r 4.8 8 .44 1 2f3237;f 4.8 7.8 .46 1 9ea3a9 .85;c 4.8 7.8 .46 1 1f2226 .4;u 5 7 .3 .5 3a3e43 -2',
-    wm: 'f 0 .74 0 1 a3a8ae .85;c 0 .74 0 1 1d2024 .5', bill: [.14, .08, 'b6bec5'], bm: '.5 1 .8 .2 3f454b;1 .5 .1 .3 9aa2a9', eye: '7a2a1c' });
+    wm: 'f 0 .74 0 1 a3a8ae .85;c 0 .74 0 1 1d2024 .5', bill: [.14, .08, 'b6bec5'], bm: '.5 1 .8 .2 3f454b;1 .5 .1 .3 9aa2a9', eye: '7a2a1c',
+    zo: { b: '14181b', w: '14181b', m: 'r 0 4.9 0 1 101a1b;r 4.5 5.4 0 .5 fdfdfb;s 4.4 5.4 .36 .64 14181b 26 1.8;s 2.2 2.7 0 .42 f6f6f2 14 1.6;s 3.1 4.2 .1 .74 f6f6f2 40 2.6;r 4.9 8 .43 1 14181b;d 5.4 7.8 .42 .56 eceeec 46;k 4.6 6.6 .5 1 14181b/f6f6f2 punt .42;k 6.6 8 .44 1 14181b/eceeec punt .2', wm: 'k 0 .74 0 1 14181b/f6f6f2 punt .4;d .02 .74 .03 .97 f2f2ee 150', bill: [.14, .08, '1b1d20'], bm: null } });
   // geelsnavelduiker: nog zwaarder en lichtbruin, met een ivoorgele snavel die van onder opbuigt, een donkere oorvlek en brede lichte schubben op de rug
   DU('geelsnavelduiker', { kop: 1.12, dik: 1.06, vorm: { water: .6, h: [.35, .28], hr: .054, nr: .048, hl: .165, S: .01, hel: 3, kb: [['t', .8, .42, .36], ['t', 1.5, .4, .04], ['t', 2.3, .8, .08], ['w', 2, .8, .1], ['b', 1.7, .8, .12]] },
     b: '574d42', u: 'fdfcfa', vb: .4, w: '51483e', t: '4a4238',
     m: 'r 0 5 0 .56 fbf9f4;r 0 4.9 .66 1 85796b;u .4 5 .5 .7 a5998a -2;e 1.42 .63 .55 .17 ece6da;e 2.6 .52 .34 .13 51463a;u 3 4.6 .4 .6 b9ae9f -2;e 3.9 .42 .3 .18 8a7e70;r 4.8 8 .44 1 4e453b;f 4.8 7.8 .46 1 c9bda9 .95;c 4.8 7.8 .46 1 352e26 .5;u 5 7 .3 .5 6a5f53 -2',
-    wm: 'f 0 .74 0 1 cec2ae .95;c 0 .74 0 1 352e26 .5', bill: [.15, .078, 'efe2ae', .2], bm: '.2 1 .3 .2 a59f8c', eye: '7a2a1c' });
+    wm: 'f 0 .74 0 1 cec2ae .95;c 0 .74 0 1 352e26 .5', bill: [.15, .078, 'efe2ae', .2], bm: '.2 1 .3 .2 a59f8c', eye: '7a2a1c',
+    zo: { b: '14181b', w: '14181b', m: 'r 0 4.9 0 1 15161f;r 4.5 5.4 0 .5 fdfdfb;s 4.4 5.4 .36 .64 14181b 26 1.8;s 2.2 2.7 0 .42 f6f6f2 14 1.6;s 3.1 4.2 .1 .74 f6f6f2 40 2.6;r 4.9 8 .43 1 14181b;d 5.4 7.8 .42 .56 eceeec 46;k 4.6 6.6 .5 1 14181b/f6f6f2 punt .42;k 6.6 8 .44 1 14181b/eceeec punt .2', wm: 'k 0 .74 0 1 14181b/f6f6f2 punt .4;d .02 .74 .03 .97 f2f2ee 150', bill: [.15, .078, 'f0e4b4', .2], bm: null } });
   // ── koet en rallen: een kleine kop op een smalle hals, een hoog zijdelings samengedrukt lijf en een kort, opgewipt staartje ──
   // meerkoet: een rond leigrijs lijf met een zwarte kop, een bol spierwit voorhoofdsschild dat rond eindigt boven een korte, dikke roze-witte snavel
   V('meerkoet', { flank: 2, sth: .2, dak: .5, bekt0: .05, schild: [1.32, .23, .17], vorm: { water: .35, h: [.29, .235], hr: .055, nr: .047, hl: .142, kn: .8, kb: [['t', .8, .5, .1], ['w', 2, .8, .06], ['b', 1.7, .7, .08]], lv: [[5, .04, 0, .02, .04, .06, 'w'], [6, 0, .1, .18, .02, .06], [7, -.02, .16, .32, .02, .05], [8, .02, .1, .6, .3, .2, 'w']] },
