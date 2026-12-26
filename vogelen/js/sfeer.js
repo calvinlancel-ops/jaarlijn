@@ -8,9 +8,11 @@ import * as ruit from './ruit.js';
 import * as storm from './storm.js';
 import * as gelaat from './gelaat.js';
 import * as praat from './praat.js';
+import * as rook from './rook.js';
+import * as zeevonk from './zeevonk.js';
 import { LAPTOP } from './stand.js';
-let zode = null, bodem = null, loof = null; if (LAPTOP) { import('./zode.js').then(m => { zode = m; }); import('./bodem.js').then(m => { bodem = m; }); import('./loof.js').then(m => { loof = m; }); } // gras spriet voor spriet, en wat er op de grond ligt
+let zode = null, bodem = null, loof = null, onder = null; if (LAPTOP) { import('./onderwater.js').then(m => { onder = m; }); import('./zode.js').then(m => { zode = m; }); import('./bodem.js').then(m => { bodem = m; }); import('./loof.js').then(m => { loof = m; }); } // gras spriet voor spriet, en wat er op de grond ligt
 G.haak.prent = prenten.vogel; if (LAPTOP && G.nabeeld) G.nabeeld.tussen.push(mist.pas); if (G.nabeeld) ruit.koppel(G.nabeeld);
-export function stap(dt, verkeer, volk) { blad.stap(dt, verkeer); prenten.stap(dt, verkeer, volk); ruit.stap(dt); storm.stap(dt); gelaat.stap(dt, praat.bezig()?.mens); if (LAPTOP) { mist.stap(dt); weerkaats.stap(dt); zode?.stap(); bodem?.stap(dt); loof?.stap(); } }
+export function stap(dt, verkeer, volk) { blad.stap(dt, verkeer); prenten.stap(dt, verkeer, volk); rook.stap(dt); zeevonk.stap(dt); ruit.stap(dt); storm.stap(dt); gelaat.stap(dt, praat.bezig()?.mens); if (LAPTOP) { mist.stap(dt); weerkaats.stap(dt); zode?.stap(); bodem?.stap(dt); loof?.stap(); onder?.stap(dt); } }
 export const actie = () => storm.actie();
-export const test = { storm: storm.test, blad: blad.test, prenten: prenten.test, mist: mist.test, ruit: ruit.test, weerkaats: weerkaats.test, get zode() { return zode?.test; }, get bodem() { return bodem?.test; }, get loof() { return loof?.test; } };
+export const test = { storm: storm.test, blad: blad.test, prenten: prenten.test, rook: rook.test, zeevonk: zeevonk.test, mist: mist.test, ruit: ruit.test, weerkaats: weerkaats.test, get zode() { return zode?.test; }, get bodem() { return bodem?.test; }, get loof() { return loof?.test; }, get onder() { return onder?.test; } };
