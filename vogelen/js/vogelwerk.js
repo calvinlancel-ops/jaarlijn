@@ -5,9 +5,10 @@ import * as friet from './friet.js';
 import * as kraamreiger from './kraamreiger.js';
 import * as maantrek from './maantrek.js';
 import * as spelen from './spelen.js';
-const D = [smidse, hakken, friet, kraamreiger, maantrek, spelen];
+import * as drijfhut from './drijfhut.js';
+const D = [smidse, hakken, friet, kraamreiger, maantrek, spelen, drijfhut];
 export function bouw(W) { for (const d of D) d.bouw?.(W); }
 export function stap(dt) { for (const d of D) d.stap(dt); }
 export const actie = () => { for (const d of D) { const a = d.actie?.(); if (a) return a; } return null; };
 export const zinnen = kant => Object.assign({}, ...D.map(d => d.zinnen?.(kant)));
-export const deel = Object.fromEntries([['smidse', smidse], ['hakken', hakken], ['friet', friet], ['kraamreiger', kraamreiger], ['maantrek', maantrek], ['spelen', spelen]]);
+export const deel = Object.fromEntries([['smidse', smidse], ['hakken', hakken], ['friet', friet], ['kraamreiger', kraamreiger], ['maantrek', maantrek], ['spelen', spelen], ['drijfhut', drijfhut]]);
