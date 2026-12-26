@@ -9,6 +9,7 @@ import * as bermgras from './bermgras.js';
 import { BEWEID, plek, maand as weiMaand } from './weide.js';
 import * as matplant from './matplant.js';
 import * as rietplaat from './rietplaat.js';
+import { gemaaid } from './hutplek.js';
 import { paalhoofden } from './paalwerk.js';
 import * as akker from './akker.js';
 import * as slootkant from './slootkant.js';
@@ -423,7 +424,7 @@ export class World {
     const d = new THREE.Object3D(), c = new THREE.Color(); this.im = []; this.bomenG.ver(this.bomen, hash, m => this.ver(m, 1900));
     // riet
     this.rietV = new Map(); const rp = new Map(); const rg = halm('riet', 2.5, 2.6, 2, .25), stap = this.laag ? 2 : 1.6; this.rietrand = [];
-    const rz = (x0, x1, z0, z1, f) => { for (let z = z0; z < z1; z += stap) for (let x = x0; x < x1; x += stap) { const X = x + (hash(x * 7, z * 7) - .5) * 2, Z = z + (hash(z * 7, x * 7) - .5) * 2, h = grond(X, Z); if (h < -.75 || !f(X, Z, h)) continue; const k = Math.floor(X / 130) + ',' + Math.floor(Z / 130); (rp.get(k) ?? rp.set(k, []).get(k)).push([X, h, Z]); } };
+    const rz = (x0, x1, z0, z1, f) => { for (let z = z0; z < z1; z += stap) for (let x = x0; x < x1; x += stap) { const X = x + (hash(x * 7, z * 7) - .5) * 2, Z = z + (hash(z * 7, x * 7) - .5) * 2, h = grond(X, Z); if (h < -.75 || !f(X, Z, h) || gemaaid(X, Z)) continue; const k = Math.floor(X / 130) + ',' + Math.floor(Z / 130); (rp.get(k) ?? rp.set(k, []).get(k)).push([X, h, Z]); } };
     rz(930, 2080, -2260, -1370, (x, z, h) => { const p = plasE(PLASSEN[1], x, z); if (opWeg(x, z) || Math.abs(x - 1500) < 3 + Math.max(0, -1440 - z) * .5 && z > -1560) return false; const o = p > .95 && p < 1.27 && noise(x / 26, z / 26) > (p < 1.02 ? .45 : .4); if (o && p < 1.06 && hash(x * 3, z * 3) < .2) this.rietrand.push([x, z]); return o; });
     rz(-240, 530, -780, -200, (x, z, h) => { const p = plasD(x, z); if (moerasD(x, z) < 1.05 && (noise(x / 9, z / 9) < .62 || h > .15 || [0, 1.4, -1.4].some(q => dekHoogte(x + q, z) > -9 || dekHoogte(x, z + q) > -9))) return false; if (Math.abs(x - HUT.x) < 26 - (z + 330) * .2 && z > -330 && Math.abs(x - HUT.x) < 34 || opWeg(x, z)) return z > -290 && Math.abs(x - HUT.x) > 7 && !opWeg(x, z) && z > -262; const o = p > .93 && p < 1.33 && noise(x / 22, z / 22) > (p < 1.02 ? .42 : .3); if (o && p < 1.06 && hash(x * 3, z * 3) < .25) this.rietrand.push([x, z]); return o; });
     for (const s of this.sloot) for (const [x, z0] of s) for (let q = 0; q < 5; q++) for (const e of [-1, 1]) { const z = z0 + q * 1.5 + hash(z0 + q, x + e) * 1.2, n = noise(x / 7 + e * 5, z / 26); if (n < .56 || slootDip(x, z) < .5) continue; const X = x + e * (1.5 + hash(z, x) * .5), k = Math.floor(X / 130) + ',' + Math.floor(z / 130); (rp.get(k) ?? rp.set(k, []).get(k)).push([X, grond(X, z) - .25, z, .42 + (n - .56) * 1.1]); }

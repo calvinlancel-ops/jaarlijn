@@ -1,17 +1,13 @@
 // Een drijvende schuilhut: een ring met een koepel van camouflagedoek. Je hangt erin met je ogen vlak boven het water. Beweeg je rustig, dan komt de dodaars steeds dichterbij.
 import * as THREE from '../vendor/three.module.min.js';
 import * as G from './game.js';
-import { grond, peil, zone, opIjs, ondiep } from './world.js';
-import { diepGenoeg, kanoPlek } from './kano.js';
+import { grond, peil, zone, opIjs } from './world.js';
+import { HUTPLEK } from './hutplek.js';
 import { deel } from './gedrag.js';
 import { BY_ID } from './species.js';
 const { P, uit } = G, T2 = Math.PI * 2, D90 = Math.PI / 2, af = (a, b, c, d) => Math.hypot(a - c, b - d), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = (a, b) => a + Math.random() * (b - a), mix = (a, b, t) => a + (b - a) * t, V = (x, y, z) => new THREE.Vector3(x, y, z), hoek = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const SOORT = { vaart: 2, naam: 'Drijvende schuilhut', max: .95, acc: .22, off: 1, r: .7, as: .3, oog: .1, zit: [0, 0, .12], cam: 3.4, wiel: .8, klank: null, op: 'Kruip in de drijvende schuilhut' };
-// drie plekken aan open water: je kunt erheen waden, en vanuit de hut kijk je zeker twintig meter over het water
-export const plekken = () => [[118, -292, 75], [-156, -496, 30], [867, -710, 40]].map(([x, z, r]) => {
-  const K = kanoPlek(); let best = null; for (let i = 0; i < 500; i++) { const a = i * 2.4, d = Math.sqrt(i / 500) * r, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; if (K.some(q => af(q[0], q[1], X, Z) < 7) || ![0, 1, 2, 3].every(k => diepGenoeg(X + Math.cos(k * D90) * 1.2, Z + Math.sin(k * D90) * 1.2))) continue;
-    let land = -1; for (let k = 0; k < 12 && land < 0; k++) for (let R = 1.5; R < 13; R++) { const q = X + Math.cos(k * .5236) * R, v = Z + Math.sin(k * .5236) * R; if (grond(q, v) > peil(q, v) + .02) { land = k * .5236; break; } if (!ondiep(q, v)) break; } if (land < 0) continue;
-    let n = 0; for (let k = 0; k < 24; k++) { const h = land + Math.PI + (k % 6 - 2.5) * .3, R = 8 + (k / 6 | 0) * 5, q = X + Math.cos(h) * R, v = Z + Math.sin(h) * R; if (peil(q, v) - grond(q, v) > .3) n++; } if (!best || n > best[3]) best = [X, Z, Math.atan2(Math.cos(land), Math.sin(land)), n]; if (n > 22) break; } return best; }).filter(Boolean);
+export const plekken = () => HUTPLEK.map(([x, z, h]) => [x, z, Math.atan2(Math.cos(h), Math.sin(h))]); // aan open water: je kunt erheen waden
 
 // ───── de hut zelf ─────
 const KLEUR = ['#3c4a27', '#4f5c30', '#666c3a', '#81774a', '#4c4029', '#2f3c22', '#8d8354'], R = .74, Y0 = -.05, HG = .62, OPEN_ = 1.28, BOVEN = .335; // waterlijn ligt op -.13, je ogen op +.1
@@ -32,8 +28,8 @@ let G_ = null; function bouwD() {
   // de drijver: een dikke ring met een hoes van zeildoek en banden, voorin platter zodat je eroverheen kijkt. Binnenin een rok van rubber: daar steken je benen doorheen
   const q = vlak(), N = 72, M = 14; for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) { const a = i / N * T2, b = j / M * T2, voor = Math.max(0, Math.cos(a)) ** 2, band_ = Math.abs(((i / N * 8 + .5) % 1) - .5) < .05 ? .93 : 1, r = (.105 - voor * .038) * band_ * (1 + .02 * Math.sin(a * 31) * Math.sin(b * 2)); q.p.push(Math.sin(a) * (.6 + Math.cos(b) * r), -.11 - voor * .026 + Math.sin(b) * r * (1 - voor * .3), -Math.cos(a) * (.6 + Math.cos(b) * r)); q.u.push(i / N * 8, j / M); } for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const A = i * (M + 1) + j, B = A + M + 1; q.i.push(A, B + 1, B, A, A + 1, B + 1); }
   const [rc, rx] = doek(256, 128); rx.fillStyle = '#3c4529'; rx.fillRect(0, 0, 256, 128); for (let i = 0; i < 9000; i++) { rx.fillStyle = rn() < .5 ? 'rgba(20,24,12,.12)' : 'rgba(150,150,100,.07)'; rx.fillRect(rn(256), rn(128), rn(1, 4), 1); } rx.fillStyle = '#1d2015'; rx.fillRect(116, 0, 24, 128); rx.fillStyle = 'rgba(120,120,84,.35)'; for (let i = 0; i < 128; i += 5) { rx.fillRect(118, i, 1.4, 3); rx.fillRect(136, i, 1.4, 3); } const vuil = rx.createLinearGradient(0, 0, 0, 128); vuil.addColorStop(.5, 'rgba(24,30,14,0)'); vuil.addColorStop(.62, 'rgba(24,30,14,.55)'); vuil.addColorStop(1, 'rgba(24,30,14,.7)'); rx.fillStyle = vuil; rx.fillRect(0, 0, 256, 128);
-  const rok = new THREE.CircleGeometry(.6, 40).rotateX(-D90), ra = rok.attributes.position; for (let i = 1; i < ra.count; i++) ra.setY(i, .012 * Math.sin(i * 1.9)); rok.translate(0, -.1, 0); rok.computeVertexNormals();
-  G_ = [[af_(k), donker(new THREE.MeshLambertMaterial({ map: doekT(), side: THREE.DoubleSide }))], [af_(f), donker(new THREE.MeshLambertMaterial({ map: franjeT(), alphaTest: .45, side: THREE.DoubleSide }))], [gh, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })], [af_(q), new THREE.MeshPhongMaterial({ map: tx(rc, 1), shininess: 26, specular: 0x33362a })], [rok, new THREE.MeshPhongMaterial({ color: '#15170f', shininess: 40, specular: 0x24261e })]];
+  const rok = new THREE.RingGeometry(.001, .6, 48, 7).rotateX(-D90), ra = rok.attributes.position; for (let i = 0; i < ra.count; i++) { const X = ra.getX(i), Z = ra.getZ(i), r = Math.hypot(X, Z), a = Math.atan2(X, Z); ra.setY(i, -.035 - .055 * (r / .6) ** 2 + .011 * Math.sin(a * 11 + r * 9) * Math.sin(r / .6 * 3.14) + .006 * Math.sin(a * 23 - r * 14) * r / .6); } rok.computeVertexNormals(); /* de rok hangt in plooien om je middel */
+  G_ = [[af_(k), donker(new THREE.MeshLambertMaterial({ map: doekT(), side: THREE.DoubleSide }))], [af_(f), donker(new THREE.MeshLambertMaterial({ map: franjeT(), alphaTest: .45, side: THREE.DoubleSide }))], [gh, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })], [af_(q), (() => { const map = tx(rc, 1); return new THREE.MeshPhongMaterial({ map, emissiveMap: map, emissive: '#3a3a34', shininess: 26, specular: 0x33362a }); })()], [rok, new THREE.MeshPhongMaterial({ color: '#3a4030', emissive: '#0b0d08', shininess: 46, specular: 0x4a4e42, side: THREE.DoubleSide })]];
 }
 export function maak() { if (!G_) bouwD(); const g = new THREE.Group(); for (const [q, m] of G_) { const o = new THREE.Mesh(q, m); o.castShadow = o.receiveShadow = true; g.add(o); } return g; }
 
