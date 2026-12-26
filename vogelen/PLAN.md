@@ -227,3 +227,26 @@ Gevraagd: "Los alle problemen op. Kijk ook of je meer details kan toevoegen op a
 - **Laden**: de pagina zit niet meer vast tijdens het wachten op de shaders (`lui.wachtShaders`), en glas en plakkers worden één keer getekend in plaats van twee (`enkel`). Shaders maken tijdens het bouwen (`alvast`) is geprobeerd en weer weggehaald: het gaf 40 overbodige programma's en geen tijdwinst (26,5 tegen 25 tellen).
 - **Dubbel tekenen**: doorzichtige dingen met twee kanten (glas, plakkers, vlaggen) werden elk beeld twee keer getekend en opnieuw ingesteld; nu één keer (`lui.enkel`).
 - **Lichtzuil bij je doel**: zachte schacht in plaats van een plat blok. **Kruiend ijs**: grijsblauw in plaats van fel turquoise, ver weg lichter. **Visarend** laat zichtbare druppels vallen.
+- **Oranje randjes**: het verscherpen in `nabewerk.mEind` werkte per kleur apart en gaf oranje randen langs alles wat licht naast donker heeft. Nu op helderheid, de kleur blijft gelijk.
+- **Nevel achter auto's**: loopt zacht uit boven de grond (`stof.js`, `aH`), geen rechthoek meer. **Plassen** liggen vast in de wereld en lopen door over een kruising (`wegdek.js`).
+
+**Vogels** (nieuw: `hoornblad`, `lijfrijen`, `staartdek`, `witkleed`)
+- Snavel met neusgat, mondhoek en hoornlijnen per familie; kortere, krommere roofvogelsnavel; iris rond de pupil; schilden op de loop.
+- Lange halzen zonder hoeken; dekveren in ronde rijen; dekveren over de staartwortel, boven en onder; losse veertjes op dij en borst; wit is schoon wit; kievit glanst groen en paars.
+- Uilen: schouderveren vallen over de vleugelaanzet, geen rechte lijn meer. Per vogel van dichtbij 15 tot 20% minder driehoeken.
+
+**Mensen, dieren, voertuigen** (nieuw: `kledij`, `pels`, `erfvuil`, `chauffeur`)
+- Echte kledingstukken per seizoen, leeftijd en postuur; haar met lokken; modder op schoenen; vee met eigen tint en vuil; kenteken per auto.
+- Achter het stuur zit een geschilderde bestuurder (`inzittende`), binnen 48 m een echt mens (`leven.zittersStap`, hooguit twee, alleen laptop). Huid zonder blokjes van dichtbij (`mens.RELIEFH`).
+
+**Wegen en gebouwen** (nieuw: `kamer`, `ruiten`, `plein`, `tankplein`, `kade`, `woonrij`, `drempel`, `terreinen`, `hutwerk`)
+- Kamers met diepte achter alle ramen; kijkhut met rabatdelen, schoren en waterlijn; tankstation, havenkade, nieuwbouwwijk, stort, sportpark en Noordkade met echt terrein; drempels bij dorp en gehuchten; pierdek van hout.
+- Tuinen van laat gebouwde plekken werden nooit getekend: `aankleding.klaar()` moet ná EXTRA.
+
+**Natuur** (nieuw: `bermgras`, `matplant`, `korst`, `steenkorst`, `takhout`, `rietplaat`, `paalwerk`)
+- Pluizige rietpluimen per seizoen; riet wijkt uiteen waar je staat; ongelijke bermen en gazons per maand; bolle matten in duin, hei en bos; korstmos en barsten op steen; bemoste takken; gespleten paalhoofden.
+
+**Nog zwak**
+- Kroos van dichtbij, vloedlijn met schelpen en molshopen zijn niet aangepakt; dennen aan de horizon bij het hunebed zijn te plat; herfstdraden zie je nauwelijks.
+- Kattenogen, ribbeltegels, nokpannen en dakgoten van gewone huizen zijn niet gemaakt.
+- Merel en kauw wonnen weinig; de blauwe reiger heeft een paar witte naaldjes op de vleugel.
