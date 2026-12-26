@@ -10,7 +10,6 @@ const ROND = [[731, 189, 0], [620, 260, 0], [840, 90, 1], [1120, 40, 1], [-140, 
 export const test = { plek, get nu() { return bezig; }, begin: i => begin(plek[i]), KLAAR: 14 }; const KLAAR = test.KLAAR;
 // [snelheid van slaan, breedte en hoogte van het gat in meters, diepte, toon, maat van een spaander]
 const WIE = { 'grote-bonte-specht': [4.6, .024, .027, .16, 'n1300:.012 n620:.03', .011], 'zwarte-specht': [3.1, .046, .066, .24, 'n760:.018 n340:.05', .03] };
-export function bouw(W) { W.hakbomen = plek; }
 function zoek() { // de bomen staan er pas als het land klaar is; daarna kiest elke plek één dikke stam
   const W = G.W; ROND.forEach(([X, Z, zw], n) => { const L = W.bomenBij(X, Z, 46).filter(t => t.t !== 'riet' && t.t !== 'struik' && t.t !== 'wilg' && t.sr > (zw ? .2 : .15) && t.sr < .6 && ZO.includes(zone(t.x, t.z)) && !nat(t.x, t.z)); if (!L.length) return; let b = null, bs = -9; for (const t of L) { const buren = W.bomenBij(t.x, t.z, 4).length, s = cl(t.sr * 3, 0, 1.2) - buren * .12 + hash(Math.round(t.x * 3), Math.round(t.z * 3) + n) * .5 - Math.abs(af(t.x, t.z, X, Z) - 18) * .012; if (s > bs) { bs = s; b = t; } }
     const id = zw && b.sr > .19 ? 'zwarte-specht' : 'grote-bonte-specht', hoog = zw ? 3.6 + hash(n, 5) * .8 : 2.7 + hash(n, 5) * .8, w = WEG(b.x, b.z, hoog, b); plek.push({ i: n, t: b, id, x: b.x, z: b.z, h: w, y: b.y + hoog, m: null }); }); }

@@ -1,0 +1,64 @@
+// Vogels die spelen: raven buitelen op de wind, kauwen glijden van een besneeuwd dak en een jonge valk oefent met een takje.
+import * as THREE from '../vendor/three.module.min.js';
+import * as G from './game.js';
+import { grond, zone, nat } from './world.js';
+import { bouw as maak, buis, doos } from './modellen.js';
+import { deeltje } from './stof.js';
+import { klank } from './streken.js';
+import { deel } from './gedrag.js';
+const { P, BY_ID } = G, V = (x, y, z) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), af = (a, b, c, d) => Math.hypot(a - c, b - d), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, wil = V(0, 0, 0), WX = .8, WZ = .6;
+let T = null, nu = null, zT = 4; const rust = { raaf: rnd(20, 90), kauw: 6, valk: rnd(20, 90) }; export const test = { get nu() { return nu; }, begin: (s, q) => begin(s, q) };
+const klaarMet = t => { for (const v of t.L) { v.regie = null; v.toneel = null; v.sr = 0; v.m.landing?.(0); v.m.open(0); if (v.st === 'lucht') { const h = Math.atan2(v.pos.z - P.z, v.pos.x - P.x) + rnd(-.5, .5); v.trek = V(Math.cos(h), .1, Math.sin(h)); } else if (v.st === 'zit' && !v.klaar) v.opvliegen(); } t.o?.removeFromParent(); };
+// de rol van het buitelen komt bovenop die van een gewone bocht
+const vlieg = (v, dt, w, bocht, extra, slag, rem = 0, pijl = 0) => { v.rol -= v.sr ?? 0; v.koers(dt, w, bocht); v.slag(dt, slag, rem, pijl); v.sr = extra; v.rol += extra; };
+
+// ───── raven op de wind ─────
+function raven(q) { // een paartje boven bos of hei: ze hangen tegen de wind in, vallen op hun rug en draaien weer terug
+  const L = [0, 1].map(i => { const v = G.nieuweVogel(BY_ID.raaf, { pos: V(q.x + 60 + i * 5, q.y + 20 + i * 2, q.z - 60), soort: 'lucht', gebied: zone(q.x, q.z) }); v.eigen = 1; v.vel.set(-6, 0, 6); v.sp_ = { t: rnd(2, 4) + i, f: 'zweef', u: 0, fase: rnd(0, 6), k: i ? -1 : 1 }; v.regie = dt => raaf(t, v, i, dt); return v; }), t = { s: 'raaf', L, q, t: 0, duur: rnd(70, 110) }; return t;
+}
+function raaf(t, v, i, dt) {
+  const s = v.sp_, q = t.q, m = v.m, A = t.L[0]; if (v.klaar) return true; s.u += dt; s.t -= dt; const a = t.t * .19 + (i ? -.12 : 0), hoog = Math.max(0, grond(v.pos.x, v.pos.z)) + 17 + Math.sin(t.t * .31) * 5, tx = q.x + Math.cos(a) * 24 + (i ? Math.sin(t.t * .7) * 3 - 2 : 0), tz = q.z + Math.sin(a) * 24 + (i ? 3 : 0); let ex = 0, slag = Math.sin(t.t * .9 + s.fase) > .45 ? .75 : 0, dicht = 0;
+  wil.set((tx - v.pos.x) * .5, cl((hoog + (i ? 1.6 : 0) - v.pos.y) * .5, -2, 2.4), (tz - v.pos.z) * .5); const y = wil.y; wil.y = 0; wil.clampLength(3.2, 9); wil.y = y;
+  if (s.f === 'zweef' && s.t < 0 && af(v.pos.x, v.pos.z, q.x, q.z) < 42 && Math.abs(v.sr ?? 0) < .05) { s.f = !i && Math.random() < .3 ? 'stort' : 'rug'; s.u = 0; s.duur = rnd(.5, 1); s.vol = Math.random() < .35; if (!i && s.f === 'rug' && t.L[1]) t.L[1].sp_.t = Math.min(t.L[1].sp_.t, .55); if (v.afst < 170) G.roepVan(v); if (!t.meld && v.afst < 130 && G.oogVeld?.(v.pos) !== false) { t.meld = 1; G.meld('gedrag', 'raafspel', v); } }
+  if (s.f === 'rug') { const o = ss(0, .42, s.u), te = ss(.42 + s.duur, .84 + s.duur, s.u); ex = s.k * Math.PI * (s.vol ? o + te : o - te); dicht = Math.sin(Math.min(1, s.u / (.84 + s.duur)) * Math.PI) * .5; wil.y = -3.4 * dicht; slag = 0; if (te >= 1) { s.f = 'zweef'; s.t = Math.random() < .4 ? rnd(.4, 1.1) : rnd(3, 7); ex = 0; s.k = Math.random() < .5 ? 1 : -1; } }
+  if (s.f === 'stort') { const k = ss(0, .3, s.u) * (1 - ss(1.1, 1.6, s.u)); wil.multiplyScalar(1 + k * .6); wil.y = -9 * k + ss(1.1, 1.6, s.u) * 4; slag = 0; dicht = k * .85; if (s.u > 2.2) { s.f = 'zweef'; s.t = rnd(1.5, 4); } }
+  vlieg(v, dt, wil, 2.6, ex, slag); if (dicht > .05 && !slag) m.slaat(v.f, 0, dicht, .5 * dicht, 0); m.stuur(.35 + .4 * Math.abs(Math.sin(t.t * 1.7 + i)), Math.sin(t.t * 2.3 + i * 2) * .3, 0); if (i && A.klaar) v.klaar = true; return true;
+}
+
+// ───── kauwen op een besneeuwd dak ─────
+const dakpunt = (e, s, k, l) => { const w = e.w, H = w * .72, b = (w + .9) / 2, h = e.groot > 1.2 ? 2.6 : 3.2, x = k * s * b, y = h + H * (1 - s) + .1 + .05 * G.weer.wit, c = Math.cos(e.ry), n = Math.sin(e.ry); return V(e.x + c * x + n * l, grond(e.x, e.z) + y, e.z - n * x + c * l); };
+function kauwen(e) { const h = e.groot > 1.2 ? 2.6 : 3.2, k = [1, -1].map(k => { const p = dakpunt(e, 1, k, 0); return [af(p.x, p.z, P.x, P.z), k]; }).sort((a, b) => a[0] - b[0])[0][1], t = { s: 'kauw', e, k, h, t: 0, duur: rnd(60, 100), L: [] }; for (let i = 0; i < 3; i++) { const l = -e.d * .24 + i * e.d * .17, v = G.nieuweVogel(BY_ID.kauw, { pos: dakpunt(e, .02, k, l), soort: 'grond', gebied: zone(e.x, e.z) }); v.eigen = 1; v.vast = 2; v.mak = .3; v.toneel = 'spel'; v.sp_ = { f: 'nok', u: -rnd(0, 2.5) - i * 1.4, l, s: .02, n: 0 }; t.L.push(v); } return t; }
+function kauw(t, v, dt) {
+  const s = v.sp_, m = v.m, e = t.e, b = (e.w + .9) / 2, hel = Math.atan2(e.w * .72, b), len = Math.hypot(b, e.w * .72), af_ = Math.atan2(Math.sin(e.ry) * t.k, Math.cos(e.ry) * t.k); if (v.klaar) return; if (v.st !== 'zit') { s.vT = (s.vT ?? 0) + dt; if (s.vT > 12) v.klaar = true; return; }
+  if (s.vT) { s.vT = 0; s.f = 'nok'; s.u = -rnd(.6, 3); s.s = .02; v.toneel = 'spel'; v.naar = null; v.pitch = 0; } if (v.afst < 8 || v.wachtop) { v.toneel = null; m.open(0); v.pitch = 0; v.opvliegen(); v.sp_ = { ...s, weg: 1 }; return; } s.u += dt; v.dein = 0; const draai = h => { v.kop += Math.atan2(Math.sin(h - v.kop), Math.cos(h - v.kop)) * Math.min(1, dt * 7); };
+  if (s.f === 'nok') { draai(af_ + Math.sin(s.u * .7 + s.l) * .5); m.draaiDoel = Math.sin(s.u * 1.9 + s.l) * .8; m.opDoel = 0; v.pitch *= 1 - Math.min(1, dt * 6); v.dein = m.stap(0); v.pos.copy(dakpunt(e, .02, t.k, s.l)); if (s.u > 0 && !t.L.some(q => q !== v && q.sp_.f === 'glij' && Math.abs(q.sp_.l - s.l) < 1)) { s.f = 'glij'; s.u = 0; s.v = .25; m.draaiDoel = 0; klank('n900:.12 _.02 n1400:.4', v.pos.x, v.pos.z, .5, 60); if (Math.random() < .5) G.roepVan(v); } }
+  else if (s.f === 'glij') { s.v = Math.min(2.9, s.v + dt * 2.3); s.s += s.v * dt / len; draai(af_); v.pos.copy(dakpunt(e, Math.min(.97, s.s), t.k, s.l)); v.pos.y -= m.kit.been * m.kit.schaal * .62; v.pitch += (-hel * .92 - v.pitch) * Math.min(1, dt * 9); m.open(.28 + .16 * Math.sin(s.u * 7)); m.opDoel = .5; v.rol = Math.sin(s.u * 5) * .1; if (v.afst < 70) for (let i = 0; i < 2; i++) deeltje(v.pos.x + rnd(-.1, .1), v.pos.y + .04, v.pos.z + rnd(-.1, .1), Math.cos(af_) * s.v * .5 + rnd(-.4, .4), rnd(.3, 1), -Math.sin(af_) * s.v * .5 + rnd(-.4, .4), { k: [.95, .97, 1], d: .7, m0: .03, m1: .09, a: .55, g: 4 }); if (!t.meld && v.afst < 75 && s.s > .3) { t.meld = 1; G.meld('gedrag', 'kauwspel', v); }
+    if (s.s >= .95) { m.open(0); v.rol = 0; m.opDoel = 0; v.pitch = 0; s.n++; s.l = cl(s.l + rnd(-1.2, 1.2), -e.d * .4, e.d * .15); const p = dakpunt(e, .02, t.k, s.l); v.toneel = null; v.plek = { ...v.plek, soort: 'grond', pos: p, boom: undefined }; v.vlucht(p, 'zit'); v.vel.y = 3; s.f = 'op'; } }
+  if (v.st === 'zit') { if (v.afst < 160) m.leef(dt); v.duw(); }
+}
+
+// ───── een jonge valk met een takje ─────
+let takG = null; const tak = () => { const o = new THREE.Mesh(takG ??= maak([buis([-.075, 0, 0], [.02, .008, .004], .0036, '#6b543a'), buis([.02, .008, .004], [.085, -.004, -.006], .0028, '#7a6246'), buis([-.01, .006, 0], [.02, .035, .012], .0016, '#7a6246'), [doos, '#6f7d3c', [.03, .042, .014], [.3, .5, .4], [.022, .001, .012]]]), new THREE.MeshLambertMaterial({ vertexColors: true })); o.castShadow = true; T.scene.add(o); return o; };
+function valk(q) { const v = G.nieuweVogel(BY_ID.torenvalk, { pos: V(q.x + 30, q.y + 16, q.z - 30), soort: 'lucht', gebied: zone(q.x, q.z) }), t = { s: 'valk', L: [v], q, t: 0, duur: rnd(50, 90), o: tak(), f: 'heeft', u: 0, n: 0 }; v.eigen = 1; v.vel.set(-5, 0, 5); v.regie = dt => valkje(t, v, dt); return t; }
+function valkje(t, v, dt) {
+  const q = t.q, m = v.m, o = t.o, a = t.t * .42, g = Math.max(0, grond(v.pos.x, v.pos.z)); if (v.klaar) return true; t.u += dt; const poot = () => { o.position.set(v.pos.x + Math.cos(v.kop) * -.02, v.pos.y + v.dein - .075 - (t.pak ?? 0) * .05, v.pos.z + Math.sin(v.kop) * .02); o.rotation.set(0, v.kop + 1.57, Math.sin(t.t * 7) * .15); };
+  if (t.f === 'heeft') { wil.set(q.x + Math.cos(a) * 15 - v.pos.x, 0, q.z + Math.sin(a) * 15 - v.pos.z).clampLength(3.5, 7.5); wil.y = cl((g + 13 - v.pos.y) * .6, -1.5, 2); vlieg(v, dt, wil, 2.4, 0, Math.sin(t.t * 1.3) > -.2 ? .9 : 0); m.landing(.5); t.pak = Math.max(0, (t.pak ?? 0) - dt * 2); poot(); if (t.u > (t.wacht ?? 3) && v.pos.y > g + 9.5) { t.f = 'los'; t.u = 0; t.vx = v.vel.x * .55; t.vz = v.vel.z * .55; t.vy = .8; if (v.afst < 90) { if (Math.random() < .5) G.roepVan(v); if (!t.meld) { t.meld = 1; G.meld('gedrag', 'valkspel', v); } } } return true; }
+  // het takje dwarrelt, de valk klapt om en stort zich erachteraan
+  if (t.f === 'los') { t.vy = Math.max(-3.6, t.vy - 7 * dt); t.vx += (WX * G.weer.wind * 1.5 - t.vx) * dt * 1.4; t.vz += (WZ * G.weer.wind * 1.5 - t.vz) * dt * 1.4; o.position.x += t.vx * dt; o.position.y += t.vy * dt; o.position.z += t.vz * dt; o.rotation.x += dt * 7; o.rotation.z += dt * 11; const d = o.position.distanceTo(v.pos);
+    if (t.u < .45) { wil.copy(v.vel); wil.y = 2.2; vlieg(v, dt, wil, 2, 0, 1); m.landing(.1); return true; } wil.copy(o.position).sub(v.pos); wil.y += .06; const l = wil.length(); wil.setLength(Math.min(11, 3.5 + l * 2.4)); wil.x += t.vx; wil.y += t.vy * .8; wil.z += t.vz; const duik = cl((l - 1.6) / 2); vlieg(v, dt, wil, 7, 0, duik > .3 ? 0 : .7, 0); if (duik > .3) m.slaat(v.f, 0, .62 * duik, .7 * duik, 0); m.landing(l < 1.6 ? 1 : .15); m.opDoel = 0;
+    if (d < .42) { t.f = 'heeft'; t.u = 0; t.wacht = rnd(1.8, 4.5); t.pak = 1; t.n++; } else if (o.position.y < Math.max(0, grond(o.position.x, o.position.z)) + .1) { t.f = 'mis'; t.u = 0; o.position.y = Math.max(0, grond(o.position.x, o.position.z)) + .02; o.rotation.set(0, rnd(0, 6), 0); } return true; }
+  wil.set(q.x + Math.cos(a) * 14 - v.pos.x, 0, q.z + Math.sin(a) * 14 - v.pos.z).clampLength(3, 7); wil.y = cl((g + 10 - v.pos.y) * .7, -1.5, 2.6); vlieg(v, dt, wil, 2.2, 0, .9); m.landing(0); if (t.u > 9) t.t = 1e4; return true;
+}
+
+// ───── wanneer ─────
+const voor = (r0, r1, zo) => { for (let i = 0; i < 24; i++) { const h = P.yaw + rnd(-.65, .65), r = rnd(r0, r1), x = P.x - Math.sin(h) * r, z = P.z - Math.cos(h) * r; if (zo(x, z)) return { x, z, y: Math.max(0, grond(x, z)) }; } return null; };
+export function begin(s, q) { if (nu) return nu; T ??= deel(); q ??= s === 'raaf' ? voor(30, 60, (x, z) => ['bos', 'heide', 'heuvel', 'berg'].includes(zone(x, z))) : s === 'valk' ? voor(22, 45, (x, z) => ['weiland', 'akker', 'heide', 'duin', 'heuvel', 'dorp'].includes(zone(x, z)) && !nat(x, z)) : (G.W.erven ?? []).filter(e => !e.stolp && !e.muur && e.groot < 1.4 && af(e.x, e.z, P.x, P.z) > 16 && af(e.x, e.z, P.x, P.z) < 60 && ((e.x - P.x) * -Math.sin(P.yaw) + (e.z - P.z) * -Math.cos(P.yaw)) > 8).sort((a, b) => af(a.x, a.z, P.x, P.z) - af(b.x, b.z, P.x, P.z))[0]; if (!q) return null; nu = { raaf: raven, kauw: kauwen, valk }[s](q); return nu; }
+export function stap(dt) {
+  if (nu) { const t = nu; t.t += dt; if (t.s === 'kauw') for (const v of t.L) if (!v.sp_.weg) kauw(t, v, dt); const ver = t.L.every(v => v.klaar || v.sp_?.weg || v.afst > 190); if (t.t > t.duur || ver || !G.W) { klaarMet(t); nu = null; rust[t.s] = rnd(200, 420); } return; }
+  if ((zT -= dt) > 0) return; zT = 1.5; if (G.dag < .35 || G.weer.regen > .25 || G.spel.titel || P.snel > 14) return; const m = G.maand(), W = G.weer; for (const s in rust) rust[s] -= 1.5; const z = zone(P.x, P.z);
+  if (W.wit > .35 && rust.kauw < 0 && (G.W.erven ?? []).some(e => af(e.x, e.z, P.x, P.z) < 60)) { if (rust.kauw > -3) G.voorraad.vraag(BY_ID.kauw, G.kleedNu(BY_ID.kauw)); else if (!begin('kauw')) rust.kauw = 5; }
+  else if (W.wind > .3 && rust.raaf < 0 && ['bos', 'heide', 'heuvel', 'berg'].includes(z)) { if (rust.raaf > -3) G.voorraad.vraag(BY_ID.raaf, G.kleedNu(BY_ID.raaf)); else if (!begin('raaf')) rust.raaf = 10; }
+  else if (m > 6 && m < 10 && rust.valk < 0 && ['weiland', 'akker', 'heide', 'duin', 'heuvel'].includes(z)) { if (rust.valk > -3) G.voorraad.vraag(BY_ID.torenvalk, G.kleedNu(BY_ID.torenvalk)); else if (!begin('valk')) rust.valk = 10; }
+}
+G.op('reis', () => { if (nu) { nu.o?.removeFromParent(); for (const v of nu.L) v.klaar = true; nu = null; } });
+export const zinnen = kant => ({ raafspel: v => ['Raven spelen op de wind', `Ze laten zich op hun rug vallen en draaien weer terug, zomaar voor de lol, ${kant(v.pos)}.`, 2], kauwspel: v => ['Kauwen op de glijbaan', `Ze glijden van het besneeuwde dak, vliegen weer naar de nok en doen het nog een keer, ${kant(v.pos)}.`, 2], valkspel: v => ['Een jonge valk oefent', `Hij laat een takje vallen en vangt het weer uit de lucht, ${kant(v.pos)}. Zo leert hij jagen.`, 2] });
