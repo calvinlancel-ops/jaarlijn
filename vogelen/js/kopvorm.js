@@ -4,6 +4,7 @@
 const GROEP = {
   mees: { k: .87, l: .84, kr: .98, vh: .76, rl: .95 }, staartmees: { k: .92, l: .84, rl: 1 }, zanger: { k: .92, l: .92, kr: .9, vh: .64, ah: .94, rl: .92 }, roodb: { k: .84, l: .86, kr: .95, vh: .7, rl: 1 }, lijster: { k: .92, l: .94, kr: .92, vh: .66, ah: .96, rl: .84 },
   vink: { k: .85, l: .84, kr: .96, vh: .74, rl: .94 }, pieper: { k: .9, l: .9, kr: .9, vh: .64, ah: .96, rl: .92 }, kwik: { k: .9, l: .9, kr: .92, vh: .68, rl: .9 }, leeuw: { k: .9, l: .88, kr: .94, vh: .7, rl: .95 }, winterk: { k: .84, l: .9, kr: .92, vh: .66, rl: 1 },
+  stelt: { k: .84, l: .94, kr: .92, vh: .62, rl: .7 }, ruiter: { k: .86, l: .92, kr: .92, vh: .64, rl: .74 }, wulp: { k: .9, l: .92, kr: .92, vh: .62, rl: .7 }, kievit: { k: .92, l: .92, kr: .92, vh: .68 }, strand: { k: .88, l: .92, kr: .92, vh: .66, rl: .84 }, snip: { k: .92, l: .94, kr: .94, vh: .68 }, vorkst: { k: .84, l: .9, kr: .86, vh: .62, rl: .72 }, plevier: { k: .9, l: .9, kr: .95, vh: .74 }, kluut: { k: .92, l: .92, kr: .94, vh: .64 },
   klauw: { k: .88, l: .86, kr: .95, vh: .74, rl: .94 }, tapuit: { k: .9, l: .88, kr: .95, vh: .7, rl: .94 }, spreeuw: { k: .97, l: .96, kr: .92, vh: .62, rl: .8 }, kruiper: { k: .92, l: .94, kr: .9, vh: .62, rl: 1 }, klever: { k: .88, l: .96, kr: .9, vh: .66, rl: 1 }, zwaluw: { k: .88, l: .86, kr: .92, vh: .7 },
 };
 export function kopvorm(sp, ar) {
