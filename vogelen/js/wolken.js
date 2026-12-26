@@ -16,7 +16,7 @@ float wolkveld(vec2 p){ p /= ${VAK}.; return wln(p) * .7 + wln(p * 3. + 7.) * .3
 			if (nb > .5 && nb < 3.5) { for (int q = 0; q < 9; q ++) { float h = ru + float(q) * 2.39996, r = sqrt((float(q) + .5) / 9.) * zacht; shadow += texture2DCompare(shadowMap, shadowCoord.xy + vec2(cos(h), sin(h)) * r * tx, shadowCoord.z); }
 			shadow /= 9.; } vec2 rnd2 = abs(shadowCoord.xy - .5); shadow = mix(shadow, 1., smoothstep(.40, .498, max(rnd2.x, rnd2.y)));
 		` + a.slice(j);
-  C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace('float getShadow(', VELD + `
+  C.shadowmap_pars_fragment = 'float gWolk = 1.; /* hoeveel zon er door de wolken komt; ook voor licht dat door blad en gras heen valt */\n' + C.shadowmap_pars_fragment.replace('float getShadow(', VELD + `
 #if NUM_DIR_LIGHT_SHADOWS > 1
 #define KORRELSPRONG directionalLightShadows[ 1 ].shadowRadius * 5.588
 // de verre schaduw: één grof veld van ruim achthonderd meter, dat het overneemt waar het fijne ophoudt
@@ -31,7 +31,7 @@ float verSchaduw(vec4 c) { vec3 q = c.xyz / c.w; vec2 r = abs(q.xy - .5); float 
 		#if !defined( USE_SHADOWMAP ) || ( UNROLLED_LOOP_INDEX != 1 ) || NUM_DIR_LIGHT_SHADOWS < 2
 		RE_Direct( directLight, geometryPosition`).replace(/(RE_Direct\( directLight, geometryPosition[^;]*;)/, '$1\n\t\t#endif'); C.lights_fragment_begin = kop + st; }
   C.lights_fragment_begin = C.lights_fragment_begin.replace(/(directionalLightShadow\.shadowRadius, vDirectionalShadowCoord\[ i \] \) : 1\.0;)/, `$1
-		{ float dk = fract(directionalLightShadow.shadowRadius); if (dk > .01) { vec3 wp = cameraPosition - geometryViewDir * length(geometryPosition) * mat3(viewMatrix), zr = directLight.direction * mat3(viewMatrix); vec2 wq = wp.xz + zr.xz / max(zr.y, .16) * ${HOOG}. + vec2(floor(directionalLightShadow.shadowRadius), 0.); directLight.color *= 1. - .62 * smoothstep(dk - .02, dk + .13, wolkveld(wq)); } }`); }
+		{ float dk = fract(directionalLightShadow.shadowRadius); if (dk > .01) { vec3 wp = cameraPosition - geometryViewDir * length(geometryPosition) * mat3(viewMatrix), zr = directLight.direction * mat3(viewMatrix); vec2 wq = wp.xz + zr.xz / max(zr.y, .16) * ${HOOG}. + vec2(floor(directionalLightShadow.shadowRadius), 0.); gWolk = 1. - .8 * smoothstep(dk - .02, dk + .12, wolkveld(wq)); directLight.color *= gWolk; } }`); }
 
 // ── verte: blauwig en koel voordat de mist het overneemt
 C.fog_fragment = C.fog_fragment.replace('gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor);', '{ float bl = (1. - exp(-max(0., vFogDepth - 60.) / floor(fogFar) * 1.7)) * smoothstep(.05, .3, fogColor.b); float gl = dot(gl_FragColor.rgb, vec3(.3, .59, .11)); gl_FragColor.rgb = mix(mix(gl_FragColor.rgb, vec3(gl), bl * .25), fogColor * vec3(.62, .76, .98), bl * .42); }\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor);');

@@ -46,7 +46,7 @@ export function vakwerk(W, L) {
 }
 export function bouwDal(W, { grond, hash, noise, GROEVE, opWeg }) {
   // beek
-  const nat = W.strook([{ pts: BEEK.filter(b => b.y > .02).map(b => [b.x, b.z]), w: 7.6, y: (x, z) => beekBij(x, z)?.y ?? 0 }], W.mSloot); W.stilWater.push(nat);
+  const nat = W.strook([{ pts: BEEK.filter(b => b.y > .02).map(b => [b.x, b.z]), w: 7.6, y: (x, z) => beekBij(x, z)?.y ?? 0 }], W.mBeek); W.stilWater.push(nat);
   // stenen en stroomversnellingen
   const st = []; for (let i = 6; i < BEEK.length - 14; i++) { const b = BEEK[i]; for (let q = 0; q < 3; q++) if (hash(i, q) < (i % 17 < 3 ? .9 : .28)) { const o = (hash(q, i) - .5) * 7.6; st.push([b.x + b.nx * o + hash(i, q + 7) * 3, b.z + b.nz * o, .16 + hash(i + 3, q) * .42]); } }
   const im = new THREE.InstancedMesh(keisteen(.2, 2, 5), rotsMat('#c2bcaa', .6), st.length), d = new THREE.Object3D(); st.forEach(([x, z, s], i) => { d.position.set(x, grond(x, z) + s * .25, z); d.rotation.set(hash(i, 1) * 7, hash(i, 2) * 7, 0); d.scale.set(s * 1.25, s * .8, s); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }); im.computeBoundingSphere(); im.castShadow = im.receiveShadow = true; W.ver(im, 420); W.g.add(im); W.stenen = st;
