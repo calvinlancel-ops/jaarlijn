@@ -281,6 +281,10 @@ F. **Samenvoegen en controle**
 **Nieuwe plekken** (nieuw: `uithoek`, `oudhout`, `oudbos`, `eigenwater`, `sternplaat`, `drom`, `meevaren`, `verdronken`, `zeekotter`, `kottertocht`, `zuidland`, `zuidbouw`, `zuiden`)
 - Het Oude Woud (4050, 2335), de Sternplaat (-1890, -134), het Verdronken Bos (1122, 3470), de kotter UK 88 (steiger -1235, 434) en het warme zuiden (bus vanaf het dorpsplein, april tot en met september). Het zuiden heeft een eigen soortenlijst (`ZUID.aan`).
 
+**Nagelopen**: verhaal in drie manieren van kiezen, oud bewaard spel, alle schermen op laptop en telefoon, geheugen na twee reizen naar het zuiden (797 MB thuis, loopt niet op).
+**Gemeten**: dorp 2,79, polder 2,59, bos 3,93, strand 1,03 miljoen driehoeken (lichter dan ronde 12), geheugen in het dorp 832 MB (was 820).
+**Nog zwak**: voertuigen houden 34 MB vast in het dorp omdat elke auto een eigen vorm heeft; het water bij de beverbeek heeft een fel groene rand; de letters op de deurbalk in het verdronken bos zijn niet te lezen; puin op de rotswand lijkt soms opgeplakt; lammetjes die drinken of springen zijn niet van dichtbij bekeken; de nieuwe plekken zijn op de telefoon alleen op schermen nagekeken, niet op tempo.
+
 # Plan 10: ronde 14
 "Verbeter de graphics en looks van de vogels, mensen, gebouwen, bomen, en rest van natuur. Vul dingen aan die leeg lijken, add meer details, kijk bijv ook echt goed naar de mensen want het haar lijkt erop geplakt, gezicht heeft rare vorm etc. Kijk hiernaast ook nog naar mogelijke bugs of fouten over de gehele game."
 A. **Mensen**: haar groeit uit de huid (haarlijn, slapen, nek, dichtheid), schedel en gezicht naast foto's gelegd, kleding

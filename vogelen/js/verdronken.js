@@ -55,7 +55,7 @@ function beekjes(W) {
   veel(W, kei9(), rotsMat('#8d897c', .8), keien, 110); veel(W, halm('riet', 2.2, 2.3, 2, .25), W.mat.riet, zegge, 130, { schaduw: false }); }
 const kei9 = () => { const q = new THREE.IcosahedronGeometry(1, 1), a = q.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), s = .84 + noise(x * 1.7 + 4, y * 1.7 + z * 2.1 + 4) * .32; a.setXYZ(i, x * s, y * s, z * s); } q.computeVertexNormals(); return q; };
 // ───── kroos: één mat die aangroeit tegen stammen, langs de kant en waar de wind het heen drijft. In april begint het, in augustus ligt het vol, in de winter is het weg ─────
-const GROEI = [9, 9, 9, .9, .74, .62, .55, .53, .57, .7, .92, 9], kU = { uDr: { value: 9 }, uHk: { value: 0 } }; export const kroosStand = m => GROEI[m - 1];
+const GROEI = [9, 9, 9, .84, .74, .62, .55, .53, .57, .7, .92, 9], kU = { uDr: { value: 9 }, uHk: { value: 0 } }; export const kroosStand = m => GROEI[m - 1];
 function kroos(W) {
   const s = LAAG ? 2.4 : 1.5, x0 = 1006, z0 = 3380, nx = Math.ceil(234 / s), nz = Math.ceil(176 / s), T = bos().map(q => [q.x, q.z, SOORT[q.n][0] * q.s]), p = [], a = [], ix = [], nr = new Map(), punt = (i, j) => { const k = j * (nx + 1) + i; if (!nr.has(k)) nr.set(k, dicht(x0 + i * s, z0 + j * s)); return nr.get(k); };
   const dicht = (x, z) => { const e = verdE(x, z); if (e > 1.06 || !bijPlas(x, z)) return -1; let st = 0; for (const [a, b, r] of T) { const d = Math.abs(a - x) + Math.abs(b - z); if (d < 8) st = Math.max(st, Math.exp(-Math.max(0, af(a, b, x, z) - r) / 1.5)); } return .34 + (noise(x / 27 + 70, z / 27) - .5) * .85 + (noise(x / 8 + 11, z / 8 + 5) - .5) * .42 + st * .3 + ss(.8, .99, e) * .2 + (x - PLAS9.x) / PLAS9.a * .1; };
