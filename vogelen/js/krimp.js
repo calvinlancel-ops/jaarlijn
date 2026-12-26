@@ -1,6 +1,7 @@
 // Vormen inpakken: richting en kleur van elk hoekpunt in kleine getallen, gelijke hoekpunten maar één keer, en het werkgeheugen vrijgeven zodra de videokaart zijn eigen kopie heeft.
 // Zo kost de wereld honderden megabytes minder. Alleen voor vaste, samengevoegde vormen (punt, richting en kleur); de rest blijft zoals het is.
 import * as THREE from '../vendor/three.module.min.js';
+import { enkel } from './lui.js';
 const klaar = new WeakSet(), LEEG = { a: globalThis.leegbak ?? new Float32Array(0) }, los = function () { this.array = LEEG.a; }, HAP = 6000;
 const DEEL = { position: 3, normal: 3, color: 3, uv: 2 }, vast = g => { const a = g.attributes, k = Object.keys(a); return a.position && a.normal && !g.groups.length && g.drawRange.count === Infinity && !g.morphAttributes.position && k.every(n => a[n].isBufferAttribute && !a[n].isInstancedBufferAttribute && a[n].itemSize === DEEL[n] && a[n].array instanceof Float32Array && a[n].usage === THREE.StaticDrawUsage && !a[n].version); };
 let tab = new Int32Array(1 << 16);
@@ -24,7 +25,7 @@ let bezet = false; const alles = f => { while (!f.next().done); };
 export const nu = (g, o) => { alles(pak(g, o)); return g; };
 // nieuwe vormen in de wereld opzoeken: bij het begin meteen allemaal, daarna in een rij die tussen de beelden door wordt weggewerkt
 const RIJ = []; let werk = null, gezien = new WeakSet(); const wens = (o, straal) => ({ fijn: (o.material?.shininess ?? 0) > 50, houd: straal.has(o.geometry) });
-export function krimp(scene, W, direct = true, P = null) { const straal = new Set(W?.muren.map(m => m.geometry)); for (const c of W?.chunks ?? []) gezien.add(c.geometry); /* de grond verandert nog */ scene.traverse(o => { const g = o.geometry; if (P && LUI.size && g && o.material) luiKijk(o, P.x, P.z); if (!g || gezien.has(g)) return; gezien.add(g); if (!o.isMesh || o.isSkinnedMesh || o.userData.v || g.userData.v || klaar.has(g) || !vast(g)) return; if (direct) nu(g, wens(o, straal)); else RIJ.push([g, wens(o, straal)]); }); }
+export function krimp(scene, W, direct = true, P = null) { const straal = new Set(W?.muren.map(m => m.geometry)); for (const c of W?.chunks ?? []) gezien.add(c.geometry); /* de grond verandert nog */ scene.traverse(o => { const g = o.geometry; if (P && o.material) enkel(o); if (P && LUI.size && g && o.material) luiKijk(o, P.x, P.z); if (!g || gezien.has(g)) return; gezien.add(g); if (!o.isMesh || o.isSkinnedMesh || o.userData.v || g.userData.v || klaar.has(g) || !vast(g)) return; if (direct) nu(g, wens(o, straal)); else RIJ.push([g, wens(o, straal)]); }); }
 export function krimpStap(ms = 1.2) { if (!werk) { const q = RIJ.shift(); if (!q) return; werk = pak(...q); } const t0 = performance.now(); do { if (werk.next().done) { werk = null; return; } } while (performance.now() - t0 < ms); }
 /** een plaat die één keer getekend wordt en daarna nooit meer verandert: het doek leegmaken zodra de videokaart hem heeft */
 export function eenmalig(t) { t.onUpdate = () => { const v = t.version; setTimeout(() => { if (t.version !== v || t.houd) return; t.onUpdate = null; const c = t.image; if (c?.getContext) c.width = c.height = 1; else if (c?.data) t.source.data = { data: null, width: c.width, height: c.height, depth: c.depth }; }, 900); }; return t; }

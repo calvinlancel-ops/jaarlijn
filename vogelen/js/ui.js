@@ -320,6 +320,6 @@ $('start').onclick = () => { if ($('t-vol')?.checked && !Lap.vol()) Lap.volledig
 G.ren.domElement.addEventListener('webglcontextlost', () => { // bijvoorbeeld na slaapstand van de laptop: het spel bewaren en opnieuw openen op dezelfde plek
   G.bewaar(); G.opslag.nu(); G.spel.pauze = true; if ($('weg')) return; const d = document.createElement('div'); d.id = 'weg'; d.innerHTML = '<div><h2>Het beeld viel even weg</h2><p>Dat gebeurt soms als je computer heeft geslapen. Je spel is bewaard.</p><button class="hoofd">Verder waar je was</button></div>'; d.querySelector('button').onclick = () => location.reload(); document.body.append(d); d.querySelector('button').focus();
 });
-setTimeout(async () => { try { await G.laad(); G.begin(); klaar(); G.meld('begonnen'); } catch (e) { console.error(e); $('start').textContent = 'Kan niet starten'; $('stand').textContent = 'Je browser ondersteunt geen 3D (WebGL), of het staat uit.'; } }, 60);
+setTimeout(async () => { try { await G.laad(); await G.begin(); klaar(); G.meld('begonnen'); } catch (e) { console.error(e); $('start').textContent = 'Kan niet starten'; $('stand').textContent = 'Je browser ondersteunt geen 3D (WebGL), of het staat uit.'; } }, 60);
 self.spelTest = { film, muziek, stem, hut, Verhaal, praat, G, L, gids, toonTijd, beloning, toonGids, toonKaart, toonMenu, toonSoort, bekijk, sluit, dagboek, toonDagboek, toonBerichten, toast };
 if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => { });
