@@ -1,5 +1,6 @@
 // De kleur van elke slagpen en staartpen: één smalle strook per pen, bovenkant en onderkant, zoals in een veerboek. De stroken nemen de tekening van het vel over op de plek
 // waar de pen ligt, en daarbovenop komen banden, randen, spiegels en toppen die echt bij die ene pen horen. Schacht, baarden en schaduw tekent de shader onderaan, scherp op elke afstand.
+import { DOOR_V, DOOR_PEN, DOOR_DEK } from './doorlicht.js';
 import * as THREE from '../vendor/three.module.min.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), zw = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const hsh = (a, b) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
@@ -73,7 +74,7 @@ function lichtBanden(L, ar, fo, fp) { // wie geen eigen tekening in het boek hee
 // ───── shader ─────
 export const PEN_V = 'attribute vec4 aP; varying vec4 vP;\n', PEN_F = 'varying vec4 vP; uniform sampler2D tPen; uniform vec2 uPen; float hp(float n) { return fract(sin(n * 12.9898) * 43758.5453); }\n';
 // vP: x strook in het vel (of -1/-2 voor de dekveren boven/onder) · y, z: waar de buurpen eroverheen ligt, van boven en van onder · bij dekveren: kolom en rij
-export const PEN_BEELD = `
+export const PEN_BEELD = DOOR_V + `
   bool lijf = false, hoorn = false, oog = false; float oR = 99.; vec2 oq = vec2(0.); float str = texture2D(tStr, vMapUv * vec2(9., 9.)).r, enkel = .55, hg = 0., vz0 = 0., vd0 = 0., vt0 = .6;
   if (vP.x >= 0.) { // ── een slagpen of staartpen ──
     float q0 = vV.x, u = vV.y, snij = step(1.5, vP.w), tw = fract(vP.w), vm = snij > .5 && u > tw ? sqrt(max(0., 1. - pow((u - tw) / (1. - tw), mod(floor(vP.w), 100.) * .1))) : 1., q = clamp(q0 / max(vm, .04), -1.2, 1.2), aq = abs(q), pq = (fwidth(q0) + 1e-4) / max(vm, .3), pu = fwidth(u) + 1e-4, zd = floor(vP.x * 517.); bool bv = gl_FrontFacing; str = texture2D(tStr, vec2(u * 1.3 - aq * .22, q * .2 + zd * .37)).r;
@@ -89,7 +90,7 @@ export const PEN_BEELD = `
     float dkr = (1. - smoothstep(.012, .05, lk)) * groot; k = mix(k, vec3(.025, .0195, .0145), dkr * .4 * smoothstep(.35, 1., u) * (1. - dek1) * (.4 + hp(zd * 1.7))); k += dkr * vec3(.0082, .0085, .0093) * (.45 + hp(zd * 2.3)) * max(smoothstep(.55, 1., ra), snij * smoothstep(tw + (1. - tw) * .4, 1., u)); // zwarte veren: een dof lichte zoom, en slagpennen die naar de punt bruin slijten
     float sw = mix(.085, .022, u), si = clamp((sw - aq) / pq + .5, 0., 1.) * min(1., sw / pq * 1.6), sh = clamp((sw * 2.6 - aq) / max(pq, sw) + .2, 0., 1.) * min(1., sw / pq); vec3 sk = bv ? mix(k * 1.25 + vec3(.022, .018, .014), k * .62, bleek) : mix(k * 1.5 + vec3(.1, .092, .078), k * .8, bleek); // de schacht: van boven donker hoorn, van onder licht
     k *= 1. - .22 * sh * (1. - .6 * bleek); k = mix(k, sk, si * step(u, .985)); hg += .02 * smoothstep(sw * 1.6, 0., aq) * groot * smoothstep(.7, 1.6, sw / pq); hg += .012 * groot * smoothstep(1., .4, aq);
-    if (diffuseColor.a < .25) discard; diffuseColor.rgb = k; vz0 = hp(zd); vd0 = groot * .8; vt0 = mix(.6, smoothstep(1.02, .7, aq), groot);
+    if (diffuseColor.a < .25) discard; diffuseColor.rgb = k; vz0 = hp(zd); vd0 = groot * .8; vt0 = mix(.6, smoothstep(1.02, .7, aq), groot); ${DOOR_PEN}
   } else { // ── dekveren: rijen kleine veren, op één lijn met de slagpennen ──
     float kol = vP.y, b = vP.z, pk = fwidth(kol) + 1e-4, pb = fwidth(b) + 1e-4, on = vP.x < -1.5 ? 1. : 0., R0 = 0.; float dicht = 1. - smoothstep(.35, 1.4, pk), t = 0., d = 0., id = 0., gr = 0., af = 0.;
     for (int r = 0; r < 8; r++) { float ei = r == 0 ? .1 : r == 1 ? .185 : r == 2 ? .275 : r == 3 ? .365 : r == 4 ? .455 : r == 5 ? .55 : r == 6 ? .7 : 1.03, m = r < 4 ? 1.7 : r < 6 ? 1.35 : 1., c = kol * m + .5 * mod(float(r), 2.) + (r < 6 ? .16 * sin(kol * 3.1 + float(r) * 2.3) : 0.), f = fract(c) * 2. - 1., rl = ei - R0, e = ei - rl * (r > 5 ? .2 : .42) * f * f + rl * (r < 6 ? .16 : .05) * (hp(floor(c) + float(r) * 17.) - .5); if (b < e || r == 7) { t = (e - b) / rl; d = f; id = floor(c) + float(r) * 31.; gr = r > 5 ? 1. : r > 3 ? .5 : 0.; af = b; break; } R0 = ei; }
@@ -98,6 +99,6 @@ export const PEN_BEELD = `
     float rnd1 = max(smoothstep(.2, .02, t), smoothstep(.72, .98, ad) * .8); k *= 1. + dicht * mix(.42, .06, bleek) * rnd1; k *= 1. - dicht * mix(.24, .12, bleek) * smoothstep(1. - max(.1, pk * 2.), 1., ad);
     float ss = clamp((.07 - ad) / (pk * 2.) + .5, 0., 1.) * min(1., .07 / pk) * dicht * gr * step(.06, t); k = mix(k, k * mix(1.3, .74, bleek) + .004, ss * .7);
     float bk = (t * 22. + ad * 5.) + id * 3., bf = fract(bk), sb = (1. - smoothstep(.3, 1.1, fwidth(bk))) * dicht; k *= 1. + sb * (.12 * (1. - abs(bf * 2. - 1.)) - .06); hg = dicht * (.02 * smoothstep(1.1, .0, t) * (1. - ad * ad * .6) + .006 * sb * abs(bf - .5));
-    diffuseColor.rgb = k; vz0 = h; vd0 = dicht * .8; vt0 = mix(.6, smoothstep(.0, .4, t) * smoothstep(1.2, .5, t), dicht); }`;
+    diffuseColor.rgb = k; vz0 = h; vd0 = dicht * .8; vt0 = mix(.6, smoothstep(.0, .4, t) * smoothstep(1.2, .5, t), dicht); ${DOOR_DEK} }`;
 // reliëf van schacht en dakpannen, uit de hoogte die hierboven is bijgehouden
 export const PEN_REL = `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); vec2 dh = vec2(dFdx(hg), dFdy(hg)) * uPenR; vec3 gd = sign(dt) * (dh.x * r1 + dh.y * r2); normal = normalize(abs(dt) * normal - gd * faceDirection); }`;
