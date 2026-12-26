@@ -20,6 +20,7 @@ import * as flora from './flora.js';
 import * as bosvloer from './bosvloer.js';
 import * as land from './land.js';
 import * as V from './uithoek.js';
+import * as Z9 from './zuidland.js';
 import { KERN, buiten, wijdZone, wijdHoogte, WEGEN4, HOEVEN2, BRUG, GEHUCHT, kaalZand, FORT, KOOI } from './wijd.js';
 import { oordZone, oordHoogte, holte, PLANK, bolVak, moerasD, VERGETEN, GEHEIM, STEEN, BOOTHUIS, BRON } from './oord.js';
 import { bouwMolen, bouwOorden, oordBomen, bolBloei, zetDek, molen } from './oorden.js';
@@ -65,7 +66,7 @@ const warp = (x, z) => [(noise(x / 130, z / 130) - .5) * 90, (noise(x / 130 + 40
 
 /** 0 = zeereep vol helm, 1 = het luwe binnenduin met mos en struikjes */
 export const duinDeel = (x, z) => x > -800 && z < -1300 ? ss(-.34, -.02, (z - EIL.z) / EIL.b + (noise(x / 40, z / 40) - .5) * .3) : z > -1145 ? ss(-945, -875, x + (noise(x / 40, z / 40) - .5) * 70) : ss(.38, .62, noise(x / 60, z / 60));
-export const GEBIED = { zee: 'Noordzee', strand: 'Strand', duin: 'Duinen', wad: 'Wad', weiland: 'Weiland', plas: 'Open water', riet: 'Rietmoeras', bos: 'Loofbos', naald: 'Naaldbos', heide: 'Heide', dorp: 'Dorp', stad: 'Stad', haven: 'Haven', akker: 'Akkers', rivier: 'Uiterwaarden', heuvel: 'Heuvelland', veen: 'Hoogveen', park: 'Landgoed' };
+export const GEBIED = { zuiden: 'Het warme zuiden', zee: 'Noordzee', strand: 'Strand', duin: 'Duinen', wad: 'Wad', weiland: 'Weiland', plas: 'Open water', riet: 'Rietmoeras', bos: 'Loofbos', naald: 'Naaldbos', heide: 'Heide', dorp: 'Dorp', stad: 'Stad', haven: 'Haven', akker: 'Akkers', rivier: 'Uiterwaarden', heuvel: 'Heuvelland', veen: 'Hoogveen', park: 'Landgoed' };
 const beekPeil = (x, z) => V.peil9(x, z) ?? veldPeil(x, z) ?? beekPeil0(x, z);
 // open plekken in het bos: ongeveer één per 190 meter, waar ooit een paar bomen omgewaaid zijn. Geeft 0 (dicht bos) tot 1 (midden op de plek)
 export const PLEK_C = 190; export const plekMidden = (i, j) => hash(i * 5 + 3, j * 7 + 1) > .6 ? null : [(i + .25 + .5 * hash(i, j + 40)) * PLEK_C, (j + .25 + .5 * hash(j + 11, i)) * PLEK_C, 11 + 8 * hash(j, i + 9)];
@@ -174,6 +175,11 @@ for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) if (!fijn(i, j) && (i 
   for (const [x0, z0, x1, z1, h] of [[140, -190, 150, -226, .7], [150, -226, 150, -230, .7], [1500, -1372, 1500, -1384, .8], [-245, -996, -245, -1000, 1.3], [-245, -1674, -240, -1664, 1.2]]) for (let j = Math.floor((Math.min(z0, z1) - 12 + HALF) / CEL); j <= (Math.max(z0, z1) + 12 + HALF) / CEL; j++) for (let i = Math.floor((Math.min(x0, x1) - 12 + HALF) / CEL); i <= (Math.max(x0, x1) + 12 + HALF) / CEL; i++) { const x = i * CEL - HALF, z = j * CEL - HALF, l2 = (x1 - x0) ** 2 + (z1 - z0) ** 2, u = cl(((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / l2), d = Math.hypot(x - x0 - (x1 - x0) * u, z - z0 - (z1 - z0) * u), q = j * (N + 1) + i; if (d < 11) H[q] = Math.max(H[q], mix(H[q], h, ss(11, 6.5, d))); }
 }
 const STUK = 32; // stukken grond per kant
+// een lap land tijdelijk een andere vorm geven (het warme zuiden ligt er alleen als je er bent). Geeft een functie terug die alles weer goed zet
+export function wisselLap(W, x0, z0, x1, z1, f) {
+  const r = v => Math.round((v + HALF) / CEL), a = Math.max(0, r(x0)), b = Math.min(N, r(x1)), c = Math.max(0, r(z0)), d = Math.min(N, r(z1)), oH = [], oZ = [], S = N / STUK, weg = () => { for (const [k, q] of [...W.stuk]) { const i = k % STUK * S, j = Math.floor(k / STUK) * S; if (i <= b && i + S >= a && j <= d && j + S >= c) { W.stuk.delete(k); q.removeFromParent(); q.geometry.dispose(); W.chunks.splice(W.chunks.indexOf(q), 1); const n = W.afstand.findIndex(e => e[0] === q); if (n >= 0) W.afstand.splice(n, 1); } } W.stK = undefined; };
+  for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) { const k = j * (N + 1) + i, x = i * CEL - HALF, z = j * CEL - HALF; oH.push(H[k]); oZ.push(ZV[k]); H[k] = f(x, z); ZV[k] = zone(x, z); } weg();
+  return () => { let n = 0; for (let j = c; j <= d; j++) for (let i = a; i <= b; i++, n++) { const k = j * (N + 1) + i; H[k] = oH[n]; ZV[k] = oZ[n]; } weg(); }; }
 const ZV = new Array((N + 1) ** 2); for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) if (fijn(i, j) || !(i & 1 || j & 1)) ZV[j * (N + 1) + i] = zone(i * CEL - HALF, j * CEL - HALF); // gebied per rasterpunt
 for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) if (!fijn(i, j) && (i & 1 || j & 1)) { const r = hash(i, j) < .5 ? -1 : 1, a = i & 1 ? i + r : i, b = j & 1 ? j + (hash(j, i) < .5 ? -1 : 1) : j; ZV[j * (N + 1) + i] = ZV[b * (N + 1) + a] ?? 'weiland'; }
 // Aan de rand van een gebied lopen kleur en grond in elkaar over: alle gebieden binnen twee rasterpunten tellen mee. Water, strand en bestrating houden hun eigen rand
@@ -311,7 +317,7 @@ export class World {
     if (bijGracht(x, y, 5)) return m(k.steen, k.gras, n2 * .1);
     switch (z) {
       case 'zee': return m(k.zand, k.nat, .8);
-      case 'strand': return m(k.zand, k.nat, ss(1, .35, h));
+      case 'strand': return m(k.zand, k.nat, ss(1, .35, h)); case 'zuiden': return Z9.kleur9(x - Z9.ZM.x, y - Z9.ZM.z, h, this.maand, uit);
       case 'duin': { const dd = duinDeel(x, y); m(k.zand, k.duin, Math.max(ss(.36, .56, n) * ss(2.2, 3.4, h), dd * .8 * ss(.3, .5, n))); return uit.lerp((this._dm ??= new THREE.Color()).set(S === 'W' || S === 'L' ? '#7d7c42' : '#857f4e'), dd * .55 * ss(.34, .58, n2)); } /* achter de zeereep een kleed van mos */
       case 'wad': { m(k.slik, k.nat2, ss(.1, -.1, h) + n2 * .2); const dw = ss(.62, .74, noise(x / 26 + 7, y / 26)) * (S === 'Z' ? .75 : S === 'L' ? .4 : .12); return uit.lerp(this._dw ??= new THREE.Color('#5d7a2e'), dw * ss(.38, .6, noise(x / 6, y / 6 + 9))); } /* zomers liggen er groene slierten darmwier op het slik */
       case 'plas': return uit.copy(k.modder);
@@ -329,7 +335,7 @@ export class World {
     }
   }
   gewicht(z, x, y, h, uit, o) { // aandeel gras, blad, zand, aarde
-    const n = fbm(x / 34, y / 34); let g = 1, b = 0, s = 0, a = 0;
+    if (z === 'zuiden') { uit.push(...Z9.gewicht9(x - Z9.ZM.x, y - Z9.ZM.z, h)); return; } const n = fbm(x / 34, y / 34); let g = 1, b = 0, s = 0, a = 0;
     if (bijGracht(x, y, 5)) { g = 0; a = 2; } else if (z === 'haven' && (h > 1.7 && x > -960 && (y > 428 || V.steen(x, y)) || x > -975 && y > 424 && y < 545)) { g = 0; a = 2; } else if (z === 'haven' && V.aarde(x, y)) { g = 0; a = 1; } else if (z === 'zee' || z === 'strand' || z === 'haven') { g = 0; s = 1; } else if (z === 'duin') { g = Math.max(ss(.36, .56, n) * ss(2.2, 3.4, h) * .9, duinDeel(x, y) * .8 * ss(.32, .5, n)); s = 1 - g; } else if (z === 'wad') { g = 0; s = .72; a = .28; } else if (z === 'plas') { g = 0; s = .35; a = .65; } else if (z === 'riet') { g = .5; a = .5; } else if (z === 'veen') { g = .5 + n * .3; a = .5 - n * .3; } else if (z === 'bos') { g = ss(.5, .75, n) * .8; b = 1 - g; } else if (z === 'naald') { g = ss(.6, .8, n) * .5; b = .45; a = .55 - g * .5; } else if (z === 'heide') { const kz = kaalZand(x, y, noise); g = .45 * (1 - kz); a = .55 * (1 - kz); s = kz; } else if (z === 'stad') { const st = STADRIJ.some(b => x > b.x0 - 9 && x < b.x1 + 9 && y > b.z0 - 9 && y < b.z1 + 9) || Math.max(Math.abs(x - STAD.x), Math.abs(y - STAD.z)) < 88; g = st ? 0 : .8; a = st ? 2 : .2; }
     else if (z === 'akker') { const v = kaalVeld(x, y) ? 0 : akker.strook(x, y) ? 1 : hash(Math.floor(x / 115), Math.floor(y / 150)); if (v < .75) { g = 0; a = 1; } } else if (z === 'heuvel' && Math.hypot(x - GROEVE[0], y - GROEVE[1]) < GROEVE[2] + 14 && h < 30) { g = 0; s = .6; a = .4; }
     if (z === 'heuvel' && inDal(x, y)) { const q = beekBij(x, y); if (q && q.d < 6.5) { const k = ss(6.5, 4, q.d); g *= 1 - k; a += k * .5; s += k * .5; } }
@@ -520,7 +526,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); huisFijn(this, g, fijn, k, w, d, h); fijn
     // bruggen
     for (const b of BRUGGEN) if (!V.KLAP.includes(b)) { const q = new THREE.Group(), z = rivierZ(b); q.position.set(b, 0, z); this.doos(q, 8, .4, 94, 0, 2.24, 0, 0x77787a); for (const a of [-3.9, 3.9]) this.doos(q, .12, .1, 94, a, 3.4, 0, 0xf0f0ea); for (let w = -45; w <= 45; w += 6) for (const a of [-3.9, 3.9]) this.doos(q, .12, 1.1, .12, a, 2.9, w, 0xf0f0ea); for (const w of [-14, 14]) this.doos(q, 6.6, 5, 1.2, 0, 0, w, 0x8a8478); for (const a of [-3.9, 3.9]) this.rail(b + a, z, .1, 47, 2, 3.6); this.g.add(q); }
     // wegwijzers bij de kijkplekken
-    for (const p of PLEKKEN) { if (p.id === 'hut' || p.id === 'meer') continue; const wh = p.id === 'wad' ? -2.3 : 2.3, x = p.x + Math.sin(p.kijk + wh) * 7, z = p.z + Math.cos(p.kijk + wh) * 7, g = new THREE.Group(); g.position.set(x, grond(x, z), z); g.rotation.y = Math.atan2(p.x - x, p.z - z); this.doos(g, .1, 1.7, .1, 0, .85, 0, 0xf4f2ec); const t = tex(512, 96, c => { c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, 512, 96); c.fillStyle = '#c4142c'; c.font = '700 46px Overpass, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.naam, 256, 52, 480); }, false); const b = new THREE.Mesh(new THREE.PlaneGeometry(2.1, .4), new THREE.MeshLambertMaterial({ map: t })), b2 = b.clone(); b.position.set(0, 1.6, .07); b2.position.set(0, 1.6, -.07); b2.rotation.y = Math.PI; g.add(b, b2); this.g.add(g); }
+    for (const p of PLEKKEN) { if (p.id === 'hut' || p.id === 'meer' || p.bord) continue; const wh = p.id === 'wad' ? -2.3 : 2.3, x = p.x + Math.sin(p.kijk + wh) * 7, z = p.z + Math.cos(p.kijk + wh) * 7, g = new THREE.Group(); g.position.set(x, grond(x, z), z); g.rotation.y = Math.atan2(p.x - x, p.z - z); this.doos(g, .1, 1.7, .1, 0, .85, 0, 0xf4f2ec); const t = tex(512, 96, c => { c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, 512, 96); c.fillStyle = '#c4142c'; c.font = '700 46px Overpass, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.naam, 256, 52, 480); }, false); const b = new THREE.Mesh(new THREE.PlaneGeometry(2.1, .4), new THREE.MeshLambertMaterial({ map: t })), b2 = b.clone(); b.position.set(0, 1.6, .07); b2.position.set(0, 1.6, -.07); b2.rotation.y = Math.PI; g.add(b, b2); this.g.add(g); }
   }
   samen(delen, mat, straal) { // losse vierhoeken in één mesh. delen: {v:[4 punten], u:[4×2], k:kleur}
     const p = [], u = [], c = [], ix = [], q = new THREE.Color(); for (const d of delen) { const o = p.length / 3; q.set(d.k); d.v.forEach((w, i) => { p.push(...w); u.push(...(d.u?.[i] ?? [0, 0])); c.push(q.r, q.g, q.b); }); ix.push(o, o + 1, o + 2); if (d.v.length > 3) ix.push(o, o + 2, o + 3); }
