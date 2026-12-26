@@ -9,7 +9,9 @@ const GEWOON = ['2c2720', .4, 0, 1], T = {
 };
 // hoe glad het verenkleed oogt: bij meeuwen, sterns en duiven liggen de veren zo dicht aaneen dat de vleugel van een afstandje één satijnen vlak is (0 = elke veer los te zien, 1 = helemaal glad)
 const GLAD = { meeuw: .62, kleinm: .7, stern: .74, jager: .3, storm: .5, stormv: .55, gent: .5, duif: .42, koekoek: .45, zwaluw: .5, gierzw: .4, kluut: .4, alk: .5, reiger: .15, aalscholver: 0, 'bruine-kiekendief': .1, 'blauwe-kiekendief': .4, 'grauwe-kiekendief': .4, steppekiekendief: .4, 'grijze-wouw': .5, bijeneter: .4, scharrelaar: .4, ijsvogel: .3, valk: .1, klauw: .25, vorkst: .4, griel: .1, halsbandparkiet: .45 };
-const ARCHVAN = {}, HERSTEL = { buizerd: L => { L.m = L.m?.replace('e 5 .36 .4 .13 e6d8bc;', ''); } }; // de lichte borstband loopt voor de vleugel langs en niet over de schouder
+const ARCHVAN = {}, sier = (...lans) => L => { if (!L.pl?.includes('schouder')) return; L.pl = L.pl.replace(/;?schouder [^;]*/, ''); L.lans = lans; }, HERSTEL = { buizerd: L => { L.m = L.m?.replace('e 5 .36 .4 .13 e6d8bc;', ''); },
+  // de lange, smalle sierveren op de schouder van een reiger: ze hangen los over de vleugel. Eerst staken ze als naalden door de dekveren
+  'blauwe-reiger': sier('9 4.95 .7 6.6 .5 5.6 .9 7.35 .72 .0085 .05 aab3bb d9dde0 .03 .35 .3', '7 5.05 .76 6.95 .55 5.5 .92 7.2 .78 .0065 .07 c3cad0 eceeef .034 .4 .4'), purperreiger: sier('8 4.95 .7 6.6 .5 5.6 .9 7.35 .72 .0075 .05 8a6a58 b07a58 .03 .5 .4', '6 5.05 .76 6.95 .55 5.5 .92 7.2 .78 .006 .07 b0683c c98a58 .034 .6 .5') }; // de lichte borstband loopt voor de vleugel langs en niet over de schouder
 export const kleedfijn = (sp, L) => { ARCHVAN[sp.id] = sp.arch; HERSTEL[sp.id]?.(L); };
 export const slijt = id => { const q = T[id] ?? GEWOON, g = GLAD[id] ?? GLAD[ARCHVAN[id]] ?? 0, k = new THREE.Color('#' + q[0]); return { uSlijt: { value: new THREE.Vector4(k.r, k.g, k.b, q[1]) }, uSlijt2: { value: new THREE.Vector3(q[2], q[3], 1 - g) } }; };
 export const SLIJT_F = 'uniform vec4 uSlijt; uniform vec3 uSlijt2;\n';
