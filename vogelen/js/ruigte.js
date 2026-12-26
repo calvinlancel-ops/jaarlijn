@@ -42,3 +42,6 @@ export function kies(g, m, X, Z, b, hei, a, ver, noise) {
   return [v * (.9 + (a * 17 % 1) * .5), (m === 5 ? .52 : .6 + .3 * wit) * hart * (.72 + .5 * hei), k, m === 5 && los < .5 ? 7 : GRAS[Math.floor(los * 7.99)]]; }
 /** staat er helm of biestarwegras op het strand? b, hei: loting. Geeft 0, of hoe groot de pol is */
 export function strandgras(x, z, y, b, hei, noise, kust) { const d = kust ? duintje(x, z, kust(x, z), noise) : ss(1.05, 2.1, y) * ss(.5, .7, noise(x / 11 + 7, z / 13)); if (d < .1) return 0; return b < .62 * ss(.1, .7, d) * (.4 + .6 * ss(.3, .6, noise(x / 2.9 + 7, z / 2.9))) ? .42 + .5 * d * (.5 + .7 * hei) : 0; }
+// ───── bosjes in de heuvels ─────
+/** hoe dicht het bos hier in het heuvelland staat, 0..1: zelfde regels als bij het planten in world.js (steile hellingen en dichte vlekken). dal: afstand tot de beek, of -1 buiten het beekdal */
+export function bosje(x, z, grond, noise, dal) { const n = noise(x / 45, z / 45); if (dal < 0) return ss(.61, .7, n); if (dal < 13 || Math.hypot(x - 1950, z - 1525) < 58 || Math.hypot(x - 1890, z - 1480) < 50 || Math.hypot(x - 1690, z - 1405) < 42) return 0; const hel = Math.hypot(grond(x + 6, z) - grond(x - 6, z), grond(x, z + 6) - grond(x, z - 6)) / 12; return ss(13, 20, dal) * Math.max(ss(.13, .19, hel) * ss(.26, .36, n) * ss(.66, .52, hel), ss(.65, .74, n)); }
