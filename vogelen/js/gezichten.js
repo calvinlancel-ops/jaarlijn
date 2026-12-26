@@ -14,7 +14,7 @@ const F = [
   ],
   [ // 1 · man van vijfenzestig
     { kap: ['kort', 'achterover', 'kort', 'scheiding'], inham: 6.5, kruin: 1, h: [0, 1, 2], t: [0, 1, 2] },
-    { kaak: 4, kin: -2, wang: 4, juk: 1.5, neusl: 1, neusb: 3.4, neusz: 1.5, lip: .4, mond: 1, oor: .16, oorx: 1.5, oog: .8, kaal: .5, wenk: .4, h: [1, 2], t: [1, 0], oud: .7, kop: [1.05, .98, 1.02], buik: 90, b: 1.09, l: .98 },
+    { kaak: 4, kin: -2, wang: 4, juk: 1.5, neusl: 1, neusb: 3.4, neusz: 1.5, lip: .4, mond: 1, oor: .16, oorx: 1.5, oog: .8, kaal: .5, kap: ['krans'], wenk: .4, h: [1, 2], t: [1, 0], oud: .7, kop: [1.05, .98, 1.02], buik: 90, b: 1.09, l: .98 },
     { kaak: -3.5, kin: 3, kinz: 1.5, wang: -3, juk: 1.5, neusl: 3, neusb: -1, neusz: 3.4, brug: 3, lip: -1, mond: -1, oor: .2, voor: 4, helling: 3, oog: -1, kaal: 1, h: [1, 2], t: [2, 4], oud: .8, kop: [.95, 1.02, 1.01], b: .93, l: 1.02 },
     { kaak: 2, kin: 2, kinb: 2, juk: 2, neusl: -1, neusb: 2.2, neusz: .5, lip: 1.4, mond: 2, filt: 1, hoek: .8, oor: .06, dicht: .1, kap: ['kort', 'stoppel'], hv: .5, inham: 12, wenk: .3, h: [1], t: [6, 5], oud: .55, l: 1, b: 1.04 },
   ],
