@@ -324,6 +324,9 @@ for (const [id, been, extra] of [['bruine-kiekendief', 'f0c420'], ['blauwe-kieke
 BY_ID['zwarte-zee-eend'].look.bm ??= '.3 .78 .24 .2 f0a828';
 export const gewicht = (s, m) => { const n = +s.d.m[m - 1]; return n ? Math.exp(-.95 * moeilijk(s, m)) * (n === 2 ? 1 : .35) : 0; };
 export const inMaand = (s, m) => s.d.m[m - 1] !== '0';
+// Een kleed met een eigen kleur op de dichte vleugel heeft die kleur ook op de dekveren in vlucht (een jonge kwak is ook dan bruin), tenzij de open vleugel van die soort toch al anders is dan de dichte
+{ const rgb = c => [0, 2, 4].map(i => parseInt(c.length === 3 ? c[i / 2] + c[i / 2] : c.slice(i, i + 2), 16)), ver = (a, b) => { a = rgb(a); b = rgb(b); return a.reduce((t, q, i) => t + Math.abs(q - b[i]), 0) / 3; };
+  for (const { look: L } of SPECIES) for (const k of ['v', 'j', 'wi', 'zo']) { const q = L[k]; if (!q?.w || q.fly || !L.fly || !L.w) continue; const f = L.fly.split(' '); if (ver(f[0], L.w) > 32 || ver(q.w, L.w) < 5) continue; q.fly = [q.w, ...f.slice(1)].join(' '); q.vlb = L.fly; } }
 for (const s of SPECIES) {
   const d = s.d = D[s.id]; if (!d) throw Error('geen gegevens: ' + s.id); s.naam = d.n; s.latijn = d.la; s.cm = d.cm; s.z = d.z; s.tekst ??= d.kort; s.song ??= ROEP[s.fam] ?? '3800>4200:.1 _.12 3800>4200:.1';
   s.ti ??= 'ds'; s.fl ??= 1; s.flush ??= 9; s.plekken = s.plek.split(',').map(p => p.split('/')); { const h = { waterspreeuw: 'heuvel/oever', 'grote-gele-kwikstaart': 'heuvel/oever', ijsvogel: 'heuvel/oever', raaf: 'heuvel/lucht', 'zwarte-wouw': 'heuvel/lucht', wespendief: 'heuvel/lucht' }[s.id]; if (h) s.plekken.push(h.split('/')); } { const e = ERBIJ[s.id]; if (e) s.plekken.push(e.split('/')); } // het beekdal en het veen
