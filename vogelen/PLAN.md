@@ -202,3 +202,16 @@ Gevraagd: "Fix alle zwakken punten".
 - **Losse fouten**: vleugelvlek roodborsttapuit, bonte vliegenvanger, steenuil, hop, zee-eenden; snavelpunten dicht en rond op ware lengte, oogkas van achteren dicht.
 - **Geluid**: alle 912 opnamen gemeten (`klankmaat`: laagafsnijding en sterkte per opname), nagemaakte roepjes voor de negen soorten zonder opname herschreven.
 - **Meten op de laptop**: `meting` houdt beeldtijden, haperingen, kwaliteitsstand, laadtijd en fouten bij, alleen bij het eigen spel van de speler (menu: "Bijhouden hoe soepel het spel loopt").
+- **Vleugels van de extra kleden**: ruim honderd vrouwtjes, winter- en jonge vogels hadden in vlucht de verkeerde vleugel (geen spiegel of witte streep, of de kleur van het hoofdkleed). `penvel.boekVleugel` kijkt niet meer naar `w`; `species` leidt voor een kleed met eigen `w` een eigen `fly` af (`vlb` onthoudt het boek).
+- **Jonge meeuwen**: `meeuwjong` tekent de rug met `kerf` (dambord) in plaats van lange lijnen; de kleine veren op schouder en vleugelbocht zijn geschubd (`hart`), anders oogden ze gepareld.
+- **Snavels**: `veertekening.smal` laat de ondersnavel van gorzen, vinken en kruisbekken smal beginnen, zonder bolletje onder de kin.
+- **Vleugelstrepen in vlucht**: `veerkaart.vleugelstrepen` leest de strepen en vlakken van de dichte vleugel (`wm`) en legt ze op de open vleugel: toppen van de middelste en van de grote dekveren, elk met eigen kleur en breedte, plus gekleurde schouders. Dat gaf 62 kleden zonder eigen `fm` hun strepen (vink, keep, appelvink, huismus, mezen, piepers, gorzen, boszangers). Een soort met een eigen `fm` houdt die.
+- **Vlekken als druppels**: `punt` in `wadveer` is smal naar de wortel en breed naar de punt (jonge kwak, ruiters, groene specht, duikers).
+- **Koekoek**: vrouwtje grijs met een roestig waas; de roestbruine vorm is een apart, zeldzaam kleed (`br`, 6%).
+
+**Nagelopen**: verhaal op drie routes uitgespeeld, schermen op laptop- en telefoonmaat, een oude opslag, laden zonder fouten.
+
+**Nog zwak**
+- Van een handvol kleden waren er te weinig goede foto's: grote kanoet, breedbekstrandloper, poelruiter en bonapartes strandloper in de winter, grote en kleine burgemeester in de winter, jonge daurische klauwier en rotsduif, vrouwtje siberische maskergors.
+- De witte vleugelvlek van een zittende klapekster is maar half te zien.
+- Hoe het op de laptop van de speler loopt, weten we pas als die `meting` aanzet en speelt.

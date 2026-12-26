@@ -47,7 +47,7 @@ export function tekening(K, u, r, kant, z, ru) {
   else if (n === 4) { d = Math.max(.8 * (1 - zw(.045, .1 + m * .08, r)), m * .3 * (1 - zw(.2, .6, r))); l = (.35 + .6 * m) * zw(.88, .95, rr + ru * .06); }
   else if (n === 5) { const g = Math.sin((u * (3.4 + m * 2.6) + Math.abs(r - .4) * .3 + z * .5) * 6.283); d = .85 * zw(-.05, .3, g + ru * .4); l = .7 * zw(.35, .7, -g + ru * .3) * zw(.45, .75, r); }
   else if (n === 7) { const g = Math.sin((u * 4.6 + r * .4 + z) * 6.283); d = .95 - .7 * m * zw(.35, .75, g + ru * .3) * zw(.12, .3, r); l = .95 * Math.max((1 - kant) * zw(.36, .52, r + ru * .1) * zw(.04, .2, u), .7 * zw(.9, .96, rr)); }
-  else { d = .5 * (1 - zw(.1, .2, r)) + .3 * zw(.5, .8, u) * (1 - zw(.5, .8, r)); const a = (r - .62) / (.13 + m * .32), b = (u - .84) / (.028 + m * .085); l = .92 * (1 - zw(.6, 1.1, a * a + b * b + ru * .3)); }
+  else { d = .5 * (1 - zw(.1, .2, r)) + .3 * zw(.5, .8, u) * (1 - zw(.5, .8, r)); const b = (u - .82) / (.036 + m * .12), a = (r - .62) / ((.13 + m * .32) * (.28 + .72 * zw(-1.1, .35, b))); /* een druppel: smal naar de wortel, breed naar de punt */ l = .92 * (1 - zw(.6, 1.1, a * a + b * b + ru * .3)); }
   return [cl(d), cl(l)];
 }
 export function kleurk(kl, K, u, r, kant, z, ru, f = 1) { const [d, l] = tekening(K, u, r, kant, z, ru); for (let i = 0; i < 3; i++) { kl[i] += (K.donker[i] - kl[i]) * d * f; kl[i] += (K.licht[i] - kl[i]) * l * f; } }
@@ -61,7 +61,7 @@ export const KERF_F = `
     else if (kn < 4.5) { d = max(.8 * (1. - smoothstep(.045, .1 + m * .08, r)), m * .3 * (1. - smoothstep(.2, .6, r))); l = (.35 + .6 * m) * smoothstep(.88, .95, er + ru * .06); }
     else if (kn < 5.5) { float g = sin((u * (3.4 + m * 2.6) + abs(r - .4) * .3 + z * .5) * 6.283); d = .85 * smoothstep(-.05, .3, g + ru * .4); l = .7 * smoothstep(.35, .7, -g + ru * .3) * smoothstep(.45, .75, r); }
     else if (kn > 6.5) { float g = sin((u * 4.6 + r * .4 + z) * 6.283); d = .95 - .7 * m * smoothstep(.35, .75, g + ru * .3) * smoothstep(.12, .3, r); l = .95 * max((1. - kant) * smoothstep(.36, .52, r + ru * .1) * smoothstep(.04, .2, u), .7 * smoothstep(.9, .96, er)); }
-    else { d = .5 * (1. - smoothstep(.1, .2, r)) + .3 * smoothstep(.5, .8, u) * (1. - smoothstep(.5, .8, r)); vec2 q = vec2((r - .62) / (.13 + m * .32), (u - .84) / (.028 + m * .085)); l = .92 * (1. - smoothstep(.6, 1.1, dot(q, q) + ru * .3)); }
+    else { d = .5 * (1. - smoothstep(.1, .2, r)) + .3 * smoothstep(.5, .8, u) * (1. - smoothstep(.5, .8, r)); vec2 q = vec2(r - .62, (u - .82) / (.036 + m * .12)); q.x /= (.13 + m * .32) * (.28 + .72 * smoothstep(-1.1, .35, q.y)); l = .92 * (1. - smoothstep(.6, 1.1, dot(q, q) + ru * .3)); }
     kv = mix(kv, pow(vKc, vec3(2.2)), clamp(d, 0., 1.)); kv = mix(kv, pow(vKr, vec3(2.2)), clamp(l, 0., 1.)); }
 `;
 
