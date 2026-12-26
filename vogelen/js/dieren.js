@@ -6,6 +6,7 @@ import { oog } from './mens.js';
 import { LAPTOP } from './stand.js';
 import { RELIEF, RELIEF_N, licht } from './groen.js';
 import { vachtlaag, vachtgloed } from './vacht.js';
+import { poten } from './voeten.js';
 import { vuilU, VUILV, VUILW, VUILF } from './erfvuil.js';
 import { BOUW_WILD } from './wilddier.js';
 import { BOUW_KLEIN } from './kleinwild.js';
@@ -98,7 +99,7 @@ export class Dier extends THREE.Group {
   // v snelheid, graas 0/1, lig 0/1, kijk: draai van de kop
   haren() { // vachtlagen aan of uit; het model wordt pas gemaakt als je er voor het eerst dichtbij staat
     const e = this.matrixWorld.elements, d = (e[12] - oog.x) ** 2 + (e[14] - oog.z) ** 2, aan = d * oog.f * oog.f < (this.vl?.visible ? 130 : 110); if (aan && !this.vl) { if (!this.d.vacht || nieuwVacht > performance.now()) return; if (!this.d.gv) { nieuwVacht = performance.now() + 400; this.d.gv = this.d.vacht(); this.d.gv.boundingSphere = this.d.g.boundingSphere; } this.vl = new THREE.SkinnedMesh(this.d.gv, vachtlaag(this.soort)); this.vl.bind(this.vel.skeleton, new THREE.Matrix4()); this.vl.receiveShadow = true; this.add(this.vl); } if (this.vl) this.vl.visible = aan; }
-  loop(dt, v, graas = 0, lig = 0, kijk = 0) { if (LAPTOP) this.haren(); const B = this.d.B, s = this.scale.x; this.t += dt; this.sn += (v - this.sn) * Math.min(1, dt * 6); this.gr += (graas - this.gr) * Math.min(1, dt * 1.8); this.lg += cl(lig - this.lg, -dt * .55, dt * .45); this.kh += (kijk - this.kh) * Math.min(1, dt * 3); const dr = B.draaf && this.sn > B.draaf[0] * s && this.sn < B.draaf[1] * s; this.dr = (this.dr ?? 0) + ((dr ? 1 : 0) - (this.dr ?? 0)) * Math.min(1, dt * 5); this.draf = !dr && this.sn > B.stap * s * 4.2; this.f = (this.f + dt * this.sn / (B.stap * s * (this.draf ? 4.6 : 2 + .7 * this.dr + .25 * this.dr * Math.max(0, this.sn - 1.8)))) % 1; this.pose(); }
+  loop(dt, v, graas = 0, lig = 0, kijk = 0) { if (LAPTOP) this.haren(); const B = this.d.B, s = this.scale.x; this.t += dt; this.sn += (v - this.sn) * Math.min(1, dt * 6); this.gr += (graas - this.gr) * Math.min(1, dt * 1.8); this.lg += cl(lig - this.lg, -dt * .55, dt * .45); this.kh += (kijk - this.kh) * Math.min(1, dt * 3); const dr = B.draaf && this.sn > B.draaf[0] * s && this.sn < B.draaf[1] * s; this.dr = (this.dr ?? 0) + ((dr ? 1 : 0) - (this.dr ?? 0)) * Math.min(1, dt * 5); this.draf = !dr && this.sn > B.stap * s * 4.2; this.f = (this.f + dt * this.sn / (B.stap * s * (this.draf ? 4.6 : 2 + .7 * this.dr + .25 * this.dr * Math.max(0, this.sn - 1.8)))) % 1; { const e = this.matrixWorld.elements; this.vk2 = ((e[12] - oog.x) ** 2 + (e[14] - oog.z) ** 2) / (oog.v ?? 1); } this.pose(); }
   pose() {
     const B = this.d.B, b = this.bot, t = this.t, s = this.scale.x, g = cl(this.sn / (B.stap * s * .5)), w = this.f * 6.28319, L = this.lg, l2 = L * L * (3 - 2 * L), galop = this.draf ? 1 : 0, amp = (galop ? .62 : .36) * g; const kauw = this.gr > .6 ? Math.sin(t * 5.5) * .035 : L > .5 ? Math.sin(t * 6) * .02 : 0;
     b[0].position.y = -B.lig * l2 + (galop ? Math.abs(Math.sin(w)) * B.hoog * .09 : Math.sin(w * 2) * B.hoog * .008 * g); b[0].rotation.set(galop * Math.sin(w) * .1 * g + Math.sin(L * Math.PI) * -.16, 0, Math.sin(w) * .018 * g * (1 - galop) + l2 * .06);
@@ -115,6 +116,7 @@ export class Dier extends THREE.Group {
     const zw = Math.max(0, Math.sin(t * .7 + this.f)) ** 6; b[11].rotation.set(B.staart[2] ? 0 : galop * (B.pluim ? .35 : .5), B.staart[2] ? Math.sin(t * 13) * (this.blij ? .85 : .5) : 0, Math.sin(t * 5) * .45 * zw + Math.sin(w) * .06 * g);
     if (b[14]) { const vl = Math.sin(t * .21 + this.zd) > .1 ? 1 : .25, sl = Math.max(0, Math.sin(t * 1.1 + this.zd * 3)) ** 3 * vl, hd = B.staart[2]; if (!hd) { const s = Math.sin(t * 3.4 + this.zd) * sl; b[11].rotation.set(galop * .5 + .05 * sl + l2 * .7, 0, s * .75 + Math.sin(w) * .05 * g); b[14].rotation.set(-.12 * sl, 0, Math.sin(t * 3.4 + this.zd - .9) * sl * 1.1 + Math.sin(w - .7) * .06 * g); if (this.hang) b[11].rotation.x = 1.05 + .1 * Math.sin(t * 2.3); } else b[14].rotation.y = Math.sin(t * 13 - .8) * .5;
       for (const [i, k] of [[12, -1], [13, 1]]) { const tik = Math.max(0, Math.sin(t * 1.7 + this.zd * (i - 9))) ** 24 * Math.sin(t * 34), hor = Math.sin(t * .37 + this.zd + i * 2.1) * .3; b[i].rotation.set(tik * .35 + hor * .25, k * hor + k * tik * .4, 0); } }
+    poten(this);
   }
   weg() { this.removeFromParent(); this.vel.skeleton.dispose(); }
 }
