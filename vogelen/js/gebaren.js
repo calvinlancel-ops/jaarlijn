@@ -6,7 +6,7 @@ const TRAPPEL = new Set(['kokmeeuw', 'stormmeeuw', 'zilvermeeuw', 'zwartkopmeeuw
 const vast = (m, z = 0) => { voetstand(m.mPoot, 0, 0, 0, 0, z); voetstand(m.mPoot, 1, 0, 0, 0, z); };
 function klaar(v) { const m = v.m; v.geb = null; m.pik(0); m.draaiDoel = m.scheefDoel = m.opDoel = m.steek = 0; m.lijf.rotation.x = 0; vast(m, v.hz ?? 0); }
 export function doe(v, dt, rustig) { // waar: de vogel is met iets bezig, sla het gewone gedrag over
-  const m = v.m, g = v.geb, p = v.plek.soort, id = v.sp.id, b = m.kit.been;
+  const m = v.m, g = v.geb, p = v.plek?.soort, id = v.sp.id, b = m.kit.been;
   if (g) {
     g.t += dt; const u = g.t / g.T, k = ss(0, .16, u) * ss(1, .84, u), i = g.k > 0 ? 0 : 1, z = v.hz ?? 0; if (u >= 1 || v.onrust || v.st !== 'zit') { klaar(v); return false; }
     v.naar = null; v.wacht = Math.max(v.wacht, .4);
