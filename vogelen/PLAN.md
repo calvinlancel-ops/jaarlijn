@@ -172,3 +172,12 @@ Modules: vogels = kenner (kenmerken per soort), gebaren (krabben, snavel vegen, 
 - Klinkerstraat nauwelijks veranderd; mais van heel dichtbij grof, maisstoppels te regelmatig.
 - Kale kronen in de winter tonen stipjes op een stilstaand beeld. Geen omgewaaide bomen, open plekken en heksenkringen.
 - Ongeveer 56 vogelsoorten nauwkeurig vergeleken, een kleine 50 vluchtig, de rest deze ronde niet. Ooievaarsnavel te licht, aalscholver ligt te hoog in het water, rug van de zilvermeeuw vlekkerig in vlucht.
+
+## Ronde 10: elke vogel nauwkeurig nagelopen
+Gevraagd: alle vogels naast een echte foto leggen en per soort minstens vijf echte verbeteringen maken, de uilen opnieuw, en de zwakke punten van ronde 9 oplossen. Wat er per vogel is veranderd staat in `VOGELS-uil.md`, `VOGELS-zang.md`, `VOGELS-vink.md`, `VOGELS-eend.md`, `VOGELS-wad.md` en `VOGELS-meeuw.md`.
+
+**Uilen**: `uilgezicht` (sluier, rand, wenkbrauw, snorveren per soort), `uilvel` (verenkleed in echte rijen, links en rechts verschillend, dekveren en polsvlek in vlucht), `uilkop`, `uilmarmer`. Bovenooglid per soort, oorpluimen uit losse veren, zichtbare bevederde poten.
+
+**Alle vogels**: dunnere poten met een ronde hiel, dij die uit de buik komt met losse veertjes, staart van onderen met alleen de buitenste twee pennen, geen zonlicht meer door een dichte vleugel, geen snavelkleur in de naad op de buik van ver.
+
+**Wereld**: `wegdek` (klinkers van 20 bij 10 cm in visgraat, streklaag, voegen met zand en mos), `oever` (maisblad met aders, vouw en droge punt), `akker` (stoppels met rijsporen, zwad, kale plekken en opslag), `world.openPlek` + `natuur` (open plekken in het bos, windworp met wortelkluit en kuil, heksenkringen in de herfst), `nabewerk` (stippenraster van halfopen kronen gladgestreken).
