@@ -1,6 +1,6 @@
 // Gewoontes van vogels: rondkijken, slapen, strekken, eten, ruziemaken, baltsen, geringd zijn, en samen door het bos of over het land trekken
 import * as THREE from '../vendor/three.module.min.js';
-import * as duikers from './duikers.js';
+import * as duikers from './duikers.js'; import * as gebaren from './gebaren.js';
 import { BY_ID } from './species.js';
 import { grond, vloer, peil, zone, PLEKKEN } from './world.js';
 import { vleugelstand } from './vlucht.js';
@@ -179,6 +179,7 @@ export const ruit = (sp, m) => m >= 6 && m <= 9 && ['roof', 'meeuw', 'kraai', 'r
 
 export function zit(v, dt, d, stoort) { // waar: het gewone gedrag overslaan
   if (v.toneel) return true; if ((v.duik || v.oz) && duikers.zwemt(v, dt, d)) return true; slaap(v, dt, d, stoort); if (zwaan(v, dt, d)) return true; if (d > 130) return false; const rustig = !v.naar && !(v.pikt > 0) && !v.duik && !(v.gr0 > 0) && !(v.openT > 0) && !(v.poets > 0) && !(v.dut > 0) && !v.eet && !v.worm && !v.onrust && !(v.bad > 0); if (koester(v, dt, rustig && !(v.rek > 0))) { v.pos.y = v.bodem(); return true; } if (strek(v, dt, rustig)) { v.wacht = Math.max(v.wacht, .5); v.naar = null; if (v.plek.soort === 'water') drijf(v); else if (v.plek.soort === 'grond') { v.dein = v.m.stap(0); v.pos.y = v.bodem(); } return true; }
+  if (gebaren.doe(v, dt, rustig)) { if (v.plek.soort !== 'boom' && v.plek.soort !== 'struik' && v.plek.soort !== 'riet' && v.plek.soort !== 'paal' && v.plek.soort !== 'dak') v.pos.y = v.bodem(); return true; }
   if (eten(v, dt)) { if (v.plek.soort === 'grond') { v.dein = v.m.stap(0); v.pos.y = v.bodem(); } return true; } return false;
 }
 export function stap(dt, t) { tijd = t; stofStap(dt); toneelStap(dt); baltsvlucht(dt); ringStap(dt); groepStap(dt); trekStap(dt); for (let i = stenen.length; i--;) if ((stenen[i].userData.t -= dt) < 0) { stenen[i].removeFromParent(); stenen.splice(i, 1); } for (const q of los) if (q.m.visible) { q.t += dt; q.m.position.y = q.y + q.A * 1.6 * Math.exp(-2 * q.t) * Math.sin(q.t * 9); if (q.t > 2) { q.m.visible = false; q.m.removeFromParent(); } } }

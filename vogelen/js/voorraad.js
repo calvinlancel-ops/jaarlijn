@@ -8,6 +8,8 @@ export function start(ctx) { T = ctx; overKit.f = k => { bergKit(k); over.push([
 const ruim = () => { const max = (T.TOUCH ? 3 : 7) + (reisT > 0 ? 6 : 0), nu = T.nu(); for (let i = over.length; i--;) { const [k, t] = over[i]; if (k.n > 0 || k.weg) over.splice(i, 1); else if (nu - t > LEVEN || nu < t) { over.splice(i, 1); dropKit(k); } } while (over.length > max) dropKit(over.shift()[0]); };
 export const opReis = () => { reisT = 6; }; // onderweg door de lucht mag er meer tegelijk: het nieuwe land komt er al aan
 export const gereed = (sp, kleed = '') => klaarKit(sp, kleed);
+// Net ergens aangekomen: kies liever soorten die er al zijn of al in de maak zijn, dan staan de eerste vogels er binnen een tel. De rest van de soorten komt vanzelf aanvliegen
+export const vlot = kies => { let q = kies(); const vol = new Set(wacht.map(w => w.key)).size >= (T.TOUCH ? 3 : 5); for (let i = 0; vol && i < 6 && q[0] && !klaarKit(q[0]) && !wacht.some(w => w.sp === q[0]); i++) q = kies(); return q; };
 export function vraag(sp, kleed = '') { const key = kitSleutel(sp, kleed); if (kitVan(key)) return true; if (!straks.includes(key)) { bouwBegin(sp, kleed); straks.push(key); if (straks.length > (reisT > 0 ? 12 : 6) && !wacht.some(w => w.key === straks[0])) straks.shift(); } return false; }
 // ───── het lijf van een nieuwe vogel ─────
 const stand = sp => { let b = null; for (const v of T.vogels) { const k = v.m?.kit; if (!k || k.weg || v.m.leeg) continue; if (k.sp.arch === sp.arch) return k; b ??= k; } for (const [k] of over) if (!k.weg) { if (k.sp.arch === sp.arch) return k; b ??= k; } return b; };

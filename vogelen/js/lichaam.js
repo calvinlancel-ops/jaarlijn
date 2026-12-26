@@ -1,7 +1,7 @@
 // Lichaamstaal: gewicht en evenwicht. Een vogel zakt door zijn poten voor hij springt en trekt ze pas in als hij los is, vangt zijn landing op met lijf en staart,
 // legt zijn gewicht van de ene poot op de andere, waggelt als hij zwaar is, en draait met zijn lijf achter zijn kop aan.
 import { voetstand } from './skelet.js';
-import { vleugelstand } from './vlucht.js';
+import { vleugelstand } from './vlucht.js'; import { stand } from './gebaren.js';
 const rnd = (a, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 const HOOG = { op: 0, neer: 0, arm: .95, hand: -.2, vouw: 0, pijl: .55, draai: 0 }, WAGGEL = { gans: .085, eend: .1, duikeend: .11, zwaan: .07, duif: .045, meeuw: .05, kleinm: .045, aalscholver: .09, koet: .06, kraai: .05, zaagbek: .1 }, STEUN = new Set(['grond', 'tak', 'stengel']);
 const vleugels = (m, k) => { m.open(Math.max(.021, k)); vleugelstand(m, HOOG, 0, 0, 1 - k, 0, 0); }, dicht = m => m.open(0);
@@ -9,7 +9,7 @@ const zak = (m, z) => { m.zit.position.y = -m.kit.voet - z; voetstand(m.mPoot, 0
 
 // ───── de sprong: roep aan het eind van vlucht() ─────
 export function sprong(v) {
-  const m = v.m, h = v.lh; v.af = null; m.stx = m.stzx = 0; if (!v.lz || !STEUN.has(h) || v.afst > 75 || v.ren || m.kit.been < .03) { v.lz = 0; return; } v.lz = 0; const cm = v.sp.cm, T = (cm < 25 ? .1 : cm < 45 ? .16 : cm < 75 ? .24 : .38) * (v.dan === 'weg' ? .65 : 1);
+  const m = v.m, h = v.lh; v.af = null; m.stx = m.stzx = 0; if (v.po_ || v.geb) { m.steek = m.vlwip = v.stz = v.po_ = 0; v.geb = null; } if (!v.lz || !STEUN.has(h) || v.afst > 75 || v.ren || m.kit.been < .03) { v.lz = 0; return; } v.lz = 0; const cm = v.sp.cm, T = (cm < 25 ? .1 : cm < 45 ? .16 : cm < 75 ? .24 : .38) * (v.dan === 'weg' ? .65 : 1);
   v.klap = 0; m.houding(h); m.nl = m.zakt = m.los = 0; m.eenpoot = m.achterpoot = 0; m.draaiDoel = 0; v.af = { t: 0, T, h, v: v.vel.clone() };
 }
 export function afzet(v, dt) { // geeft true zolang de vogel nog op zijn poten staat
@@ -22,7 +22,7 @@ export function poot(v) { return v.st === 'vlieg' && v.los > 0 && v.opT < .45 ? 
 // ───── zitten: elke beeldstap, na duw() ─────
 export function zit(v, dt) {
   const m = v.m, s = v.sp, h = m.h, cm = s.cm; if (v.afst > 80 || m.vl.visible || v.duik) { v.lz = 1; v.lh = h; v.ld = 9; return; }
-  if (!v.lz) { v.ld = v.t0z ? 0 : 9; v.t0z = 1; if (v.open || !STEUN.has(h)) v.klap = 0; } v.lz = 1; v.lh = h; const t = v.ld += dt, water = h === 'water', stam = h === 'stam', loopt = !!v.naar, druk = v.poets > 0 || v.eet || v.dut > 0 || v.rek > 0 || v.koes > 0 || v.bad > 0; let st = m.adem * .012, zij = 0, roll = 0, kn = 0, y = 0;
+  if (!v.lz) { v.ld = v.t0z ? 0 : 9; v.t0z = 1; if (v.open || !STEUN.has(h)) v.klap = 0; } v.lz = 1; v.lh = h; const t = v.ld += dt, water = h === 'water', stam = h === 'stam', loopt = !!v.naar, druk = v.poets > 0 || v.eet || v.dut > 0 || v.rek > 0 || v.koes > 0 || v.bad > 0 || !!v.geb; let st = m.adem * .012, zij = 0, roll = 0, kn = 0, y = 0;
   // de landing uitveren: het lijf duikt voorover, de staart gaat omhoog, en dan nog een keer kleiner
   if (t < 1.6 && !water && !stam) { const w = cm < 25 ? 17 : cm < 60 ? 11 : 6.5, q = Math.exp(-t * w * .26) * Math.sin(t * w); kn -= q * (cm < 25 ? .17 : .12); st += q * .42; if (h !== 'grond') y -= Math.exp(-t * 3.4) * Math.sin(t * 13) * (h === 'stengel' ? .05 : .02) * Math.min(1, .3 + cm / 50); }
   if (t < 1.2 && !water && !stam) kn += Math.min(.75, v.landP ?? .3) * Math.exp(-t * (cm < 25 ? 13 : cm < 60 ? 8 : 4.5)); // van rem- naar zithouding
@@ -35,7 +35,7 @@ export function zit(v, dt) {
     else { if ((v.gwT = (v.gwT ?? rnd(1, 5)) - dt) < 0) { v.gwT = rnd(3, 13) * (cm < 25 ? .6 : 1); v.gwD = v.dut > 0 && m.eenpoot ? 1 : Math.random() < .3 ? 0 : (v.gw > 0 ? -1 : 1) * rnd(.45, 1); } v.gw = (v.gw ?? 0) + ((v.gwD ?? 0) - (v.gw ?? 0)) * Math.min(1, dt * (cm < 25 ? 5 : cm < 60 ? 2.6 : 1.5)); roll += v.gw * .045; }
     m.mZit.position.z = (v.gw ?? 0) * m.kit.been * .13; volg(v, dt, druk || loopt || v.pikt > 0 || v.vast === 2 || v.kopDoel !== undefined || v.onrust && cm > 40);
   } else m.mZit.position.z = 0;
-  if (m.mZit.visible) { m.mZit.rotation.z = kn; m.mZit.rotation.x += roll; } if (y) m.position.y += y; if (v.dh > 0) { v.dh -= dt; m.position.y += Math.max(0, Math.sin(v.dh / .13 * 3.1416)) * m.kit.schaal * .1; } m.stx = st; m.stzx = zij;
+  if (m.mZit.visible) { m.mZit.rotation.z = kn; m.mZit.rotation.x += roll; } if (y) m.position.y += y; if (v.dh > 0) { v.dh -= dt; m.position.y += Math.max(0, Math.sin(v.dh / .13 * 3.1416)) * m.kit.schaal * .1; } m.stx = st; m.stzx = zij + stand(v, dt);
 }
 // eerst de kop, dan pas het lijf: de kop blijft in de ruimte stilstaan terwijl het lijf erachteraan komt
 function volg(v, dt, niet) {

@@ -13,7 +13,7 @@ export function nekwegen(g, P, st, deel, bek, van, tot) {
   const lz = P.hals === 1 ? 1 : 0; // lange hals: de bocht achter de kop wordt over een langer stuk verdeeld
   gewichten(g, st.length, i => { const d = deel[i], s = st[i]; if (d) return [[d, 1]]; if (s < 0) return [[3, 1]]; if (s >= 9) return [[0, 1]];
     const k = 1 - zw(2.7 - .35 * lz, 3.75 + .35 * lz, s), m = (1 - zw(3.5, 4.7, s)) * (1 - k), b = (1 - zw(4.2, 5.6, s)) * (1 - k - m), stt = zw(7.2, 8, s) * .85, r = 1 - k - m - b; const kl = keel ? keel(i, s) : 0; return [[3, k * (1 - kl)], [2, m * (1 - kl)], [1, b * (1 - kl)], [0, r * (1 - stt) * (1 - kl)], [5, r * stt], [8, kl]].filter(q => q[1] > .001); }, van, tot);
-  const B = [mix(P[5][0], P[4][0], .18) - .02, mix(P[5][1], P[4][1], .22)], M = [P[4][0], P[4][1]], K = [mix(P[3][0], P[2][0], .25), mix(P[3][1], P[2][1], .25) - P[3][3] * .25], T = [P[7][0] * .4 + P[8][0] * .6, P[7][1] * .4 + P[8][1] * .6 + P[8][2] * .3], F = P[5];
+  const B = [mix(P[5][0], P[4][0], .18) - .02, mix(P[5][1], P[4][1], .22)], M = [P[4][0], P[4][1]], K = [mix(P[3][0], P[2][0], .25), mix(P[3][1], P[2][1], .25) - P[3][3] * .25], E8 = P.p8 ?? P[8], T = [P[7][0] * .4 + E8[0] * .6, P[7][1] * .4 + E8[1] * .6 + E8[2] * .3], F = P[5];
   return { piv: [[0, 0, 0], [...B, 0], [...M, 0], [...K, 0], [bek[0], bek[1], 0], [...T, 0], [F[0] - .03, F[1] + F[2] * .4, F[4] * .8], [F[0] - .03, F[1] + F[2] * .4, -F[4] * .8], [mix(P[2][0], P[3][0], .3), mix(P[2][1], P[3][1], .3), 0]], ouder: [-1, 0, 1, 2, 3, 0, 0, 0, 3], tip: bek.slice(2) };
 }
 export function pootwegen(g, st, J) { // J per kant: heup, hiel, voet
