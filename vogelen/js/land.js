@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { VORM } from './aankleding.js';
 import { buis, bouw, keisteen } from './modellen.js';
 import { wegMat } from './groen.js';
+import { spullen as wegkant } from './wegkant.js';
 import { KERN } from './wijd.js';
 import { grond, opWeg, nat, zone, hash, noise, slootDip, loopHoogte, wegAf, WEGEN, PLEKKEN, HOEVEN, HALF, STAD, DORP } from './world.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), T1 = [1, 1, 1], D90 = Math.PI / 2;
@@ -68,6 +69,7 @@ const NIEUW = {
 };
 export const ERFSPUL = ['brandhout', 'kruiwagen', 'melkbus', 'pallets', 'emmer', 'emmer'];
 export function spullen(A) {
+  wegkant(A); /* inritten, bordjes en zwerfvuil */
   Object.assign(VORM, NIEUW);
   const W = A.W, V = (x, z, r = .5) => A.vrij(x, z, r) && !W.bomenBij(x, z, r + .4).length, zet = (k, x, z, s = 1, r) => A.zet(k, x, z, r ?? hash(x, z) * 6.28, s);
   // bladhopen onder de bomen in dorp, stad en park
