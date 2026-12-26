@@ -48,7 +48,7 @@ const klinker = kr => `
       vec3 st1 = mix(vec3(.30, .172, .128), vec3(.215, .150, .142), smoothstep(.3, .45, h1)); st1 = mix(st1, vec3(.345, .228, .158), smoothstep(.68, .74, h1)); st1 = mix(st1, vec3(.165, .130, .125), smoothstep(.87, .9, h1)); st1 *= .84 + .32 * h2; vec3 gem = vec3(.262, .172, .142);
       vec3 k = mix(gem * (.93 + .14 * zr(q / .16)), st1, max(dicht, .22 * smoothstep(.11, .04, px))); k = mix(k, vec3(dot(k, vec3(.33))) * vec3(1.06, .98, .92), .12 + .32 * zr(q / 9.3)); k *= mix(1., .74 + a.g * .74, .75); k *= .76 + .34 * zk + (texture2D(tRuis, q / 19.).g - .5) * .5; k *= lap > .5 ? 1.17 : lap < -.5 ? .84 : 1.;
       float sp = max(smoothstep(.42, .1, abs(abs(x) - .78)), .8 * smoothstep(.4, .1, abs(abs(x) - 2.2))), voeg = smoothstep(.052 + px1 * .7, .030 - px1 * .35, sd), rond = smoothstep(.20, .05, sd);
-      gH = -kuil * .02 + dicht * ((1. - voeg) * .0052 - rond * .0030 + (h3 - .5) * .0032 + (sb.x - 1.) * (h1 - .5) * .0032 + (a.g - .35) * .006); /* elke steen ligt net iets anders */
+      float voegH = smoothstep(.062 + px1 * 3.5, .028 - px1 * 2.5, sd); gH = -kuil * .02 + dicht * smoothstep(.022, .006, px) * ((1. - voegH) * .0052 - rond * .0030 + (h3 - .5) * .0032 + (sb.x - 1.) * (h1 - .5) * .0032 + (a.g - .35) * .006); /* elke steen ligt net iets anders */
       k *= 1. - .17 * sp; k = mix(k, k * vec3(.62, .60, .60), kuil * .4); k *= 1. - dicht * rond * .16; k *= 1. + dicht * smoothstep(.10, .16, sd) * smoothstep(.24, .17, sd) * .07; /* afgesleten rand vangt licht */
       { float hk = dicht * step(.955, h2) * smoothstep(.34, .22, length(sb - vec2(step(.5, h3) * 2., step(.5, h1)))); k = mix(k, k * vec3(.50, .48, .47), hk); gH -= hk * .005; } /* hier en daar een hoekje af */
       { vec3 zd = mix(vec3(.245, .205, .150), vec3(.070, .062, .055), smoothstep(.35, .62, zr(q / 3.1 + 2.) + lap * -.3)); k = mix(k, zd * (.7 + .6 * mix(.5, zr(q / .02), smoothstep(.009, .003, px))), voeg * dicht * .92); k *= 1. - .10 * (1. - dicht); }
@@ -68,7 +68,7 @@ export function wegMat(w, kr = 0) {
       ${LAPTOP ? `{ vec3 fj = fijnH(vPn, ${st ? 'vec4(.45, .55, 0., 0.)' : 'vec4(.85, .15, 0., 0.)'}, vec2(1.), ${st ? '.0024' : '.0022'}); gFijn = fj.xy * (1. - .9 * WITSN) * (1. - .6 * teer); k *= max(.3, 1. + fj.z * ${st ? '.9' : '.7'}); gH *= 1. - fijnW(vPn) * ${st ? '.3' : '.8'}; }` : ''}
       { float bl = uBlad * smoothstep(.75, .1, rand) * smoothstep(.42, .6, texture2D(tRuis, q / 2.9).g + (1. - rand) * .1); k = mix(k, pow(texture2D(tBl, q / 1.5).rgb * 2., vec3(1.3)) * vec3(.42, .27, .13), bl * .85); }
       float PL = max(uNat, uPl), pl = zr(vec2(l * .23, x * .8 + 4.)) * .5 + zr(vec2(l * .7, x * 1.9 + 9.)) * .28 + zr(q / .21) * .06 + zr(vec2(l * .045, 6.)) * .16 + ${st ? 'kuil * .1' : '.09 * sp + .12 * smoothstep(.4, .06, rand)'}; /* het water blijft staan in de rijsporen en langs de kant */ gPlas = smoothstep(.62, .7, pl - (1. - PL) * .1) * smoothstep(0., .25, PL); k *= 1. - .35 * gPlas * (1. - uNat); gPlas = max(gPlas, .25 * uNat); gWM = clamp(mix(.95, .12, sp) + r * .5 + .12, 0., 1.); gH *= (1. - gPlas) * (1. - .9 * WITSN); diffuseColor.rgb = k * mix(1., .55, uNat); }`);
-  }; m.customProgramCacheKey = () => 'wegd3' + w + (kr ? 'k' : ''); return m;
+  }; m.customProgramCacheKey = () => 'wegd4' + w + (kr ? 'k' : ''); return m;
 }
 /** naast de weg. aU: meters van het asfalt, kaalheid, meters langs de weg (aan de andere kant 20000 erbij), en of er grasbetontegels liggen */
 export function bermMat() {
