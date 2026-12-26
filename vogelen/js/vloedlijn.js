@@ -2,8 +2,8 @@
 // De grond tekent hem in de verte (groen.js), vlakbij liggen er echte planten en schelpen op dezelfde plek (bodem.js).
 import * as THREE from '../vendor/three.module.min.js';
 const T2 = Math.PI * 2; let z = 977; const R = (a = 1, b) => { z = z * 48271 % 2147483647; const r = z / 2147483647; return b === undefined ? r * a : a + r * (b - a); };
-export const LIJN = .6, OUD = .86; const golf = '.05 * sin(p.y * .21 + p.x * .1) + .034 * sin(p.y * .53 + 1. + p.x * .3) + .018 * sin(p.y * 1.7 + p.x)';
-/** hoogte met de slinger erin; vergelijk met LIJN en OUD */ export const slinger = (x, zz, y) => y + .05 * Math.sin(zz * .21 + x * .1) + .034 * Math.sin(zz * .53 + 1 + x * .3) + .018 * Math.sin(zz * 1.7 + x);
+export const LIJN = .6, OUD = .86; const golf = '.026 * sin(p.y * .085 + p.x * .02) + .013 * sin(p.y * .27 + 1. + p.x * .05) + .007 * sin(p.y * .9 + p.x * .3)';
+/** hoogte met de slinger erin; vergelijk met LIJN en OUD */ export const slinger = (x, zz, y) => y + .026 * Math.sin(zz * .085 + x * .02) + .013 * Math.sin(zz * .27 + 1 + x * .05) + .007 * Math.sin(zz * .9 + x * .3);
 export const VLOED = `if (w.z > .3 && vP.y > .3 && vP.y < 1.15) { float zs = w.z * zeeDeel(p) * (1. - .9 * WITSN) * (1. - pv); if (zs > .05) { float ly = vP.y + ${golf}, rf = (aa.g - .42) * .55 + (bl.g - .4) * .5, pl = texture2D(tG3, p / 6.3).g, k = max(smoothstep(.034, .006, abs(ly - ${LIJN}) + .05 * rf), .7 * smoothstep(.026, .006, abs(ly - ${OUD}) + .04 * rf)) * smoothstep(.34, .54, pl + rf * .9) * zs;
     diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.055, .045, .022), vec3(.16, .125, .075), smoothstep(.7, .8, ly)) * (.45 + 1.2 * aa.g), k * .72); /* geen reliëf erbij: dat valt vlakbij in blokjes uiteen */ float s = smoothstep(.1, .02, abs(ly - ${LIJN + .035})) * zs; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.66, .59, .48), min(.75, wstip(p, .06, .42 * s, .0085)) * (1. - .6 * k)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3, .27, .27), min(.6, wstip(p.yx + 5.3, .11, .3 * s, .011)) * (1. - .6 * k)); } }`;
 // blaaswier: platte linten die zich telkens in tweeën delen, met blaasjes; en dun groen darmwier ertussen

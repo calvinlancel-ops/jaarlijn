@@ -40,7 +40,7 @@ C.fog_pars_fragment = `#ifdef USE_FOG
 #endif`;
 C.fog_fragment = '#ifdef USE_FOG\n float fogFactor = smoothstep(floor(fogNear), floor(fogFar), vFogDepth); { float mi = fract(fogNear); if (mi > .004) fogFactor = 1. - (1. - fogFactor) * (1. - laagMist(mi, cameraPosition.y, vFogY, vFogDepth)); }\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor);\n#endif';
 C.lights_lambert_fragment = `#if defined(USE_FOG) && !defined(GEENWIT)
- { float wi = WITSN; if (wi > .004) { float up = inverseTransformDirection(normal, viewMatrix).y; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.74, .79, .86), wi * smoothstep(.3, .75, up)
+ { float wi = WITSN; if (wi > .004) { float up = inverseTransformDirection(normalize(mix(nonPerturbedNormal, normal, .6 - .25 * wi)), viewMatrix).y; /* een dik pak dekt ook een schuin dak */ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.74, .79, .86), wi * smoothstep(.3 - .2 * wi * wi, .75 - .25 * wi * wi, up)
  #ifdef WITM
   * WITM
  #endif
@@ -53,6 +53,11 @@ C.lights_lambert_fragment = `#if defined(USE_FOG) && !defined(GEENWIT)
  float lr = dot(diffuseColor.rgb, vec3(.3, .6, .1)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.80, .86, .93) * (.72 + min(.6, lr * 1.6)), wi * rk * .82); } }
 #endif
 ` + C.lights_lambert_fragment;
+// nokpannen, dakkapellen en ander glad spul van gebouwen (gevelMat): alleen een dik pak blijft erop liggen
+C.lights_phong_fragment = `#if defined(USE_FOG) && defined(WITG)
+ { float wi = WITSN; if (wi > .004) { float up = inverseTransformDirection(nonPerturbedNormal, viewMatrix).y; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.74, .79, .86), wi * smoothstep(.45 - .2 * wi, .8 - .15 * wi, up)); } }
+#endif
+` + C.lights_phong_fragment;
 
 // ── vallende druppels en vlokken: een bak lucht die met je meeloopt
 export class Neerslag {

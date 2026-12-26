@@ -24,7 +24,7 @@ function wieg(e, dt) { // slag: naar beneden met open vleugel, omhoog met een ge
 export function stap(dt) {
   const M = hemelU.maan.value; let zicht = false; if (uit.g === 'scope' || uit.g === 'kijker') { cam.getWorldDirection(kijk); zicht = op() && kijk.dot(M) > Math.cos(Math.max(.03, cam.fov * Math.PI / 360 * 1.1)); }
   if (zicht) { stT += dt; if ((wT -= dt) < 0) { const mnd = G.maand(); wT = rnd(2.2, 7.5) * (mnd === 10 ? .7 : 1); if (L.length < 16) stuur(kies(TREK[mnd])); } } else if (!L.length) { if (teller && !G.spel.praat && (stT -= dt * 3) < 0) klaar(); return; }
-  mat.opacity = Math.min(1, hemelU.maanK.value * 4); g.visible = uit.g !== 'warmte'; mn.copy(M);
+  mat.opacity = Math.min(1, hemelU.maanK.value * 4); if (g) g.visible = uit.g !== 'warmte'; mn.copy(M);
   for (let i = L.length; i--;) { const e = L[i]; e.u += e.v * dt; dir.set(Math.sin(e.hr), 0, -Math.cos(e.hr)); a1.copy(dir).addScaledVector(mn, -dir.dot(mn)).normalize(); const zij = kijk.crossVectors(mn, a1), u = e.u - e.ach; e.o.position.copy(cam.position).addScaledVector(mn, D).addScaledVector(a1, u * D).addScaledVector(zij, (e.b + e.zij) * D); e.o.rotation.set(0, Math.PI / 2 - e.hr, 0); wieg(e, dt);
     if (e.eerste && !e.geteld && e.u > 0) { e.geteld = 1; if (zicht) { teller ??= { n: 0, S: {} }; teller.n += e.n; teller.S[e.id] = (teller.S[e.id] ?? 0) + e.n; if (!G.S.maantrek) { G.S.maantrek = G.S.dag; G.meld('toast', '<b>Vogels voor de maan</b>Ze trekken elke nacht over, maar alleen hier zie je ze. Let op de vorm en de slag, en luister naar de roep.', '', 8000); } } }
     if ((e.roep -= dt) < 0) { e.roep = rnd(1.6, 3.4); if (e.eerste && zicht) geluid.vogel(BY_ID[e.id], 'r', { vol: .16, pan: rnd(-.3, .3), ver: .55, wet: .25 }, null, 4); }

@@ -70,7 +70,7 @@ const AUTO = {
 };
 const D90 = Math.PI / 2;
 // ───── gevels: kozijnen met glas en gordijn, deuren, goten, windveren, dakkapel, schoorsteen ─────
-export const gevelMat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x222222 });
+export const gevelMat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x222222 }); gevelMat.defines = { WITG: 1 }; // er blijft sneeuw op liggen
 gevelMat.onBeforeCompile = s => { s.vertexShader = 'varying vec3 vWd;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n { vec4 q = vec4(position, 1.);\n#ifdef USE_INSTANCING\n q = instanceMatrix * q;\n#endif\n vWd = (modelMatrix * q).xyz; }'); // verf die verweert, vuil in de hoeken en regenstrepen
   s.fragmentShader = 'varying vec3 vWd;\n' + VUIL + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { vec2 q = vec2(vWd.x + vWd.z * .8, vWd.y); float a = vn(q * 5.) * .55 + vn(q * 19.) * .45, st = vn(vec2(q.x * 9., q.y * .6)); diffuseColor.rgb *= (.8 + .3 * a) * (1. - .22 * smoothstep(.55, .85, st)); float kaal = smoothstep(.7, .74, vn(q * 13.) * .6 + vn(q * 37.) * .4) * smoothstep(.35, .7, vn(q * .7)) * smoothstep(.1, .2, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.26, .21, .16), kaal * .6); }'); glimmen(s); };
 export function kozijn(L, x, y, z, b, h, ry, o = {}) { // midden van het raam; ry: kant waar het naar kijkt

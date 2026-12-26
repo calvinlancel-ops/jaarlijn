@@ -259,3 +259,17 @@ C. **Natuur en beeld**: zee die licht geeft (27), verre bomen met vorm (32), bod
 D. **Nieuwe plekken**: heel oud bos (22), visserskotter (23), het warme zuiden (24), zandplaat vol sterns (25), verdronken bos (26)
 E. **Spel en vogelgedrag** (hoofdspoor): drijvende schuilhut (4), slakkenplek (5), hakkende specht (6), trek langs de maan (7), reiger bij de viskraam (9), frietmeeuw (10), spelende vogels (11), foto op posterformaat (38), vollere kleuren (39), waarom je fout zat (46), regen per ondergrond (49), dakgoten bij gewone huizen
 F. **Samenvoegen en controle**
+
+## Ronde 13: wat er gebouwd is
+**Spel en vogelgedrag** (nieuw: `waarom`, `regenklank`, `plu`, `vogelwerk` met `smidse`, `hakken`, `friet`, `kraamreiger`, `maantrek`, `spelen`, `drijfhut`)
+- `vogelwerk.js` verzamelt de toneeltjes; elk onderdeel heeft `stap(dt)`, soms `bouw(W)`, `actie()` en `zinnen(kant)`. Tijdens `bouw` bestaat `W.vak` nog niet: zoek plekken pas in de eerste `stap`.
+- `streken.js` heeft een lijst `MAAL` voor eten in je hand; brood en friet gebruiken dezelfde meeuw.
+- De schuilhut is een voertuig (`drijfhut`, vaart 2). `haak.laagte()` is daar .12, dus vogels vluchten er nauwelijks.
+- `G.poster(b)` tekent in 2×2 tegels met `na.tegel`. Vollere kleuren alleen op een P3-scherm.
+- Sneeuw op schuine daken: `weer.js` kijkt voor een deel naar de vlakke normaal, zo dekt een dik pak ook de pannen.
+
+**Natuur en beeld** (nieuw: `verboom`, `onderwater`, `rook`, `zeevonk`, `weide`, `vloedlijn`, `molshoop`)
+- Kronen in de verte met zonkant en schaduw; bodem, planten en vissen door helder water; wolkschaduw; rook die met de wind meegaat; lichtende zee in warme nachten; kort gegraasd weiland; vloedlijn met wier.
+
+**Vogels** (nieuw: `vloei`, `doorlicht`, `kuiken`, `flank`, `slijt`, `krulveer`)
+- Houdingen lopen in elkaar over, licht door slagpennen, dons bij kuikens, losse flankveren.
