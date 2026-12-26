@@ -27,7 +27,7 @@ function bouwTak() {
   for (let i = 0; i < 46; i++) { const u = zit[i % zit.length].p, x = u.x + (hash(i, 3) - .5) * .7, z = u.z + (hash(i, 4) - .5) * .7, y = vloer(x, z), h = hash(i, 5) * T2; // braakballen, grijs en zo groot als een duim, met witte spatten ertussen
     if (i % 5 < 2) L.push([bol, hash(i, 6) < .5 ? '#5d564c' : '#4a443c', [x, y + .016, z], [0, h, 0], [.028 + hash(i, 7) * .012, .014, .015]]); else L.push([bol, '#d9d8d0', [x, y + .004, z], [0, h, 0], [.02 + hash(i, 8) * .045, .003, .015 + hash(i, 9) * .025]]); }
   for (const z of zit) for (let i = 0; i < 2; i++) L.push([bol, '#d3d1c6', [z.p.x + (hash(i, z.k * 90) - .5) * .12, z.p.y - .012, z.p.z + (hash(z.k * 70, i) - .5) * .12], [0, 0, 0], [.022, .008, .016]]);
-  grp = new THREE.Group(); const bast = new THREE.MeshLambertMaterial({ map: G.W.bomenG.modellen[q.m].mh.map, color: 0x8f8880 }); for (const m of [new THREE.Mesh(bouw(L), gevelMat), new THREE.Mesh(samen(H), bast)]) { m.castShadow = m.receiveShadow = true; grp.add(m); } H.forEach(g => g.dispose()); G.scene.add(grp);
+  grp = new THREE.Group(); const bast = new THREE.MeshLambertMaterial({ map: G.W.bomenG.modellen[q.m].mh.map, color: 0xbdb5a8 }); for (const m of [new THREE.Mesh(bouw(L), gevelMat), new THREE.Mesh(samen(H), bast)]) { m.castShadow = m.receiveShadow = true; grp.add(m); } H.forEach(g => g.dispose()); G.scene.add(grp);
 }
 const ruim = () => { for (const v of uilen) v.klaar = true; uilen = []; if (grp) { grp.removeFromParent(); for (const m of grp.children) m.geometry.dispose(); grp.children[1].material.dispose(); grp = null; } };
 function houding(v, q, dt, d) { // smal en rechtop, de kop recht, de ogen op een kier
