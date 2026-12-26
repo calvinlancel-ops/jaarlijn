@@ -181,3 +181,14 @@ Gevraagd: alle vogels naast een echte foto leggen en per soort minstens vijf ech
 **Alle vogels**: dunnere poten met een ronde hiel, dij die uit de buik komt met losse veertjes, staart van onderen met alleen de buitenste twee pennen, geen zonlicht meer door een dichte vleugel, geen snavelkleur in de naad op de buik van ver.
 
 **Wereld**: `wegdek` (klinkers van 20 bij 10 cm in visgraat, streklaag, voegen met zand en mos), `oever` (maisblad met aders, vouw en droge punt), `akker` (stoppels met rijsporen, zwad, kale plekken en opslag), `world.openPlek` + `natuur` (open plekken in het bos, windworp met wortelkluit en kuil, heksenkringen in de herfst), `nabewerk` (stippenraster van halfopen kronen gladgestreken).
+
+**Water**: elke watervogel ligt nu zo diep als in het echt (eend en gans ongeveer een kwart, fuut ruim een derde, duiker bijna de helft, aalscholver bijna tot de rug); `DIEP` in `birdmodel`.
+
+**Nagelopen**: alle 417 soorten staan in de lijsten met minstens vijf punten (geteld). Verhaal op drie routes uitgespeeld, schermen op laptop- en telefoonmaat, een oude opslag, laden zonder fouten. Dorp 3,12 miljoen driehoekjes (was 3,24), werkgeheugen 656 MB (was 660).
+
+**Nog zwak**
+- Winterkleden, vrouwtjes en jonge vogels zijn vooral naar kennis uit vogelgidsen gemaakt, niet naar een foto.
+- Van de 91 zangvogels zijn er ongeveer 40 in vlucht bekeken.
+- Op afstand vallen vleugeltekening en veertjes van watervogels weg; het lijf oogt dan glad.
+- Witte vleugelvlek van de roodborsttapuit klonterig, bonte vliegenvanger toont in vlucht te weinig wit, borstvlekken van de steenuil grof, rug van de hop rommelig, zee-eenden weinig veranderd.
+- Nooit op een echte laptop of telefoon bekeken; geluid nooit beluisterd.
