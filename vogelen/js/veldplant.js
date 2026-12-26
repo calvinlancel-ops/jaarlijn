@@ -45,8 +45,8 @@ const V = [['vr', 0, .9, .36], ['vk', 1, .85, .5], ['vz', 2, .62, .32], ['vd', 3
 /** vormen voor de ring dichtbij en verder weg: [naam, dichtbij, ver] */
 export const vormen = () => V.map(([n, v, b, h]) => [n, schorVorm(v % 4, b, h, 3, v >> 2, 2), schorVorm(v % 4, b, h, 2, v >> 2, 2)]);
 const uDroog = { value: 0 }, uVb = { value: [0, 0, 0, 0] }, uVs = { value: [0, 0, 0] };
-/** bloei: duinroosje, dophei, zuring; kleur: pijpenstrootje goud, kruipwilg kaal, winters */
-export function maand(m) { uVb.value = [m >= 5 && m <= 7 ? 1 : 0, m >= 6 && m <= 9 ? 1 : m === 10 ? .4 : 0, m >= 5 && m <= 7 ? 1 : 0, 0]; uVs.value = [{ 8: .1, 9: .5, 10: 1, 11: 1, 12: 1, 1: 1, 2: 1, 3: 1, 4: .7, 5: .15 }[m] ?? 0, m >= 11 || m <= 3 ? 1 : 0, m === 12 || m <= 2 ? 1 : 0]; }
+/** bloei: duinroosje, dophei, zuring, pijpenstrootje; kleur: pijpenstrootje goud, kruipwilg kaal, winters */
+export function maand(m) { uVb.value = [m >= 5 && m <= 7 ? 1 : 0, m >= 6 && m <= 9 ? 1 : m === 10 ? .4 : 0, m >= 5 && m <= 7 ? 1 : 0, m >= 7 || m <= 3 ? 1 : 0]; uVs.value = [{ 8: .1, 9: .5, 10: 1, 11: 1, 12: 1, 1: 1, 2: 1, 3: 1, 4: .7, 5: .15 }[m] ?? 0, m >= 11 || m <= 3 ? 1 : 0, m === 12 || m <= 2 ? 1 : 0]; }
 let t = null; export function mat(o) { t ??= plantTex(4 * S, 2 * S, teken, 4); const m = groen(t, .05, {}, { ...o, zacht: .3 }); m.color.setRGB(.82, .82, .78); const oud = m.onBeforeCompile, k = m.customProgramCacheKey();
   m.onBeforeCompile = s => { oud(s); Object.assign(s.uniforms, { uVb, uVs, uDroog }); /* taaie planten: ze verdorren niet mee met het gras */ s.fragmentShader = 'uniform float uVb[4], uVs[3];\n' + s.fragmentShader.replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
     { float vk = floor(vMapUv.x * 4.) + (vMapUv.y < .5 ? 4. : 0.), lu = dot(diffuseColor.rgb, vec3(.3, .6, .1)); vec3 sc = sampledDiffuseColor.rgb;
@@ -54,6 +54,6 @@ let t = null; export function mat(o) { t ??= plantTex(4 * S, 2 * S, teken, 4); c
       else if (vk < 1.5) { float w = smoothstep(1., .86, sc.r / max(.004, sc.g)); if (w > .4 && uVs[1] > .5) discard; }
       else if (vk > 2.5 && vk < 3.5) { float w = smoothstep(1.3, 1.6, sc.r / max(.004, sc.g)) * smoothstep(.9, 1.15, sc.b / max(.004, sc.g)); diffuseColor.rgb = mix(diffuseColor.rgb, lu * vec3(1.15, .94, .66), w * (1. - uVb[1])); }
       else if (vk > 4.5 && vk < 5.5) { float w = smoothstep(1.5, 2.2, sc.r / max(.004, sc.g)); if (w > .5 && uVb[2] < .5) discard; diffuseColor.rgb = mix(diffuseColor.rgb, lu * vec3(1.6, .88, .62), w * .6) * mix(1., 1.3, w); }
-      else if (vk > 5.5 && vk < 6.5) diffuseColor.rgb = mix(diffuseColor.rgb, lu * vec3(1.62, 1.04, .5), uVs[0] * .9); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lu) * vec3(1.12, 1., .82), uVs[2] * .35); }`); };
+      else if (vk > 5.5 && vk < 6.5) { if (uVb[3] < .5 && vMapUv.y * 2. > .62 + .1 * fract(vMapUv.x * 97.)) discard; /* in het voorjaar is de oude pluim eraf en groeit het nieuwe blad */ diffuseColor.rgb = mix(diffuseColor.rgb, lu * vec3(1.62, 1.04, .5), uVs[0] * .9); } diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lu) * vec3(1.12, 1., .82), uVs[2] * .35); }`); };
   m.customProgramCacheKey = () => k + 'veld'; return m; }
 export const mats = o => { const m = mat(o); return Object.fromEntries(V.map(v => [v[0], m])); };

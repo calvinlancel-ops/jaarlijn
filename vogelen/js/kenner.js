@@ -49,7 +49,7 @@ export function kenner(V, KIJK) {
   // grote bonte specht: het rood blijft onder de staart, de buik zelf is vuilwit
   for (const k of ['', 'v']) { const L = k ? KIJK('grote-bonte-specht').v : KIJK('grote-bonte-specht'), m = L.m.replace('r 6.6 8 0 .55 dc2c24', 'r 7 8 0 .5 d42a22'); V('grote-bonte-specht', k ? { v: { ...L, m } } : { m }); }
   // rallen: een stompe, dikke snavel die zonder knik in de bles overgaat
-  V('meerkoet', { bill: [.046, .05, 'f6f0ea'], u: '26282b' });
+  V('meerkoet', { bill: [.034, .052, 'f6f0ea'], u: '26282b' });
   // waterhoen: het staartje staat omhoog, op de flank een rij losse witte streepjes
   V('waterhoen', { wip: .42, m: 'r 0 4 0 1 26282c;r 0 1 .55 1 e02818;l 4.75 .3 5.15 .33 .05 f6f6f2;l 5.3 .34 5.75 .385 .05 f6f6f2;l 5.9 .4 6.35 .45 .045 f6f6f2;l 6.5 .47 6.95 .53 .045 f6f6f2;r 7.2 8 0 .5 fff' });
   // veldleeuwerik: het kuifje ligt bijna altijd plat op de kruin
