@@ -479,8 +479,8 @@ function snavel(G, F, ar, L, bl, bt, bc, vm, keg) {
   const q = t => [x(t), Y0 + as(t) + mond(t)]; G.bek = [...q(t0 + .02), ...q(1)];
 }
 const UILBEEN = { kerkuil: .85, velduil: .5, steenuil: .62, sneeuwuil: .36, oehoe: .4, sperweruil: .4 }; // een uil zit met zijn buikveren over zijn poten: je ziet meestal alleen de tenen
-const UILLID = { bosuil: .52, ransuil: .43, velduil: .48, kerkuil: .5, steenuil: .56, oehoe: .54, sneeuwuil: .6, sperweruil: .56, dwerguil: .5, ruigpootuil: .37, dwergooruil: .46 }; // hoe ver het bovenste ooglid over het oog hangt
-const UILRAND = { oehoe: 1, steenuil: 1, sperweruil: .9, sneeuwuil: .7, dwerguil: .8, ransuil: .6, velduil: .45 }; // hoe streng een uil kijkt
+const UILLID = { bosuil: .52, ransuil: .43, velduil: .48, kerkuil: .5, steenuil: .74, oehoe: .58, sneeuwuil: .62, sperweruil: .66, dwerguil: .5, ruigpootuil: .37, dwergooruil: .46 }; // hoe ver het bovenste ooglid over het oog hangt
+const UILRAND = { oehoe: 1.1, steenuil: 1.45, sperweruil: .9, sneeuwuil: .7, dwerguil: .8, ransuil: .6, velduil: .45 }; // hoe streng een uil kijkt
 function head(G, P, ar, L, vlieg) {
   let F = frame(P, 0); const up = ar.uil; if (up) { const q = skin(P, ...plekop(P, P.uk.ey - .12, 0), 1, 1); F = { x: q[0], y: q[1], r: .03, t: .03 }; }
   const roofv = ar.broek && !up; let [bl, bt, , bc = 0, vm] = L.bill ?? [.06, .03, '333']; if (roofv && L.bv) bc = L.bv.bc ?? -.06; else if (roofv) { bl = Math.max(bl, .062) * .98; bt = Math.max(bt, .042) * 1.12; bc = -.16; } const x0 = F.x - (ar.gk ? ar.hl * .2 : .02), y0 = F.y + (ar.gk ? ar.hr * .1 : 0) + (up ? 0 : ar.sn ? 0 : F.t * .02 + .02 * ar.hr), haak = vm === 'haak' || up || ar.broek, plat = vm === 'plat', lep = vm === 'lepel', kegel = vm === 'kegel' || KEGELS.has(vm) || !vm && !ar.web && !ar.water && bt / bl > .5 && bl < .085, N = 12, down = up ? -1.15 : ar.s < -1 ? -.42 : ar.broek ? -.18 : ar.s === 1 ? -.1 : plat ? -.14 : -.07;
