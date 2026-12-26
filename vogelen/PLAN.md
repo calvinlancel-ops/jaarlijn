@@ -215,3 +215,15 @@ Gevraagd: "Fix alle zwakken punten".
 - Van een handvol kleden waren er te weinig goede foto's: grote kanoet, breedbekstrandloper, poelruiter en bonapartes strandloper in de winter, grote en kleine burgemeester in de winter, jonge daurische klauwier en rotsduif, vrouwtje siberische maskergors.
 - De witte vleugelvlek van een zittende klapekster is maar half te zien.
 - Hoe het op de laptop van de speler loopt, weten we pas als die `meting` aanzet en speelt.
+
+## Ronde 12: alle problemen oplossen en overal meer details
+Gevraagd: "Los alle problemen op. Kijk ook of je meer details kan toevoegen op alle vogels, wegen, natuur, gebouwen en mensen."
+
+**Problemen**
+- **Verhaal begint vanzelf**: wie het boekje in de hut liet liggen en al vogels heeft gezien, wordt onderweg door Riet geroepen (`verhaal.jouStap`, `JOU` in `verhaaltekst`). Zij brengt het boekje; daarna gaat het verder in de Gruttopolder.
+- **Zeldzame kleden** naar nieuwe foto's (twaalf per soort): grote kanoet, breedbekstrandloper, poelruiter en bonapartes strandloper in de winter, jonge daurische klauwier, vrouwtje siberische maskergors. Grote en kleine burgemeester en jonge rotsduif nagekeken: goed.
+- **Klapeksters**: witte vleugelvlek ook zittend te zien.
+- **Reizen**: de reiswolk blijft hooguit 1,7 tel hangen om de vogels van de nieuwe plek af te maken (`voorraad.nabij`).
+- **Laden**: shaders worden al gemaakt terwijl de wereld nog gebouwd wordt (`lui.vooraf`, `alvast`), en de pagina zit niet meer vast tijdens het wachten (`wachtShaders`).
+- **Dubbel tekenen**: doorzichtige dingen met twee kanten (glas, plakkers, vlaggen) werden elk beeld twee keer getekend en opnieuw ingesteld; nu één keer (`lui.enkel`).
+- **Lichtzuil bij je doel**: zachte schacht in plaats van een plat blok. **Kruiend ijs**: grijsblauw in plaats van fel turquoise, ver weg lichter. **Visarend** laat zichtbare druppels vallen.
