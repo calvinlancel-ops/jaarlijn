@@ -15,7 +15,7 @@ import * as bruinvis from './bruinvis.js';
 const { P, geluid } = G, LAAG = G.TOUCH, KADE9 = { x: -1235, z: 440.9 }, ZEE = [-3700, 640], LIJN = 4.1;
 let K = null, reis = null, tijd = 0, geladen = 0, plank = null; const RECHT = [], DELEN = 10;
 const op = () => G.zonOp?.() ?? [8.65, 7.85, 6.85, 6.7, 5.75, 5.3, 5.6, 6.4, 7.25, 8.1, 8, 8.7][G.maand() - 1], ligt = () => { const u = G.S.uur, o = op(); return u > 17 || u < o + .6; }, zeg = (wie, t, ms = 8500) => G.meld('toast', `<b>${wie}</b>${t}`, '', ms);
-const VOLK = [['Jelle', { nr: 3, vast: 'jelle88', jas: '#d8782a', broek: '#d8782a', pet: '#2a3a5a', tas: 0, kijker: 0 }, [-4.5, .55, 0]], ['Harm', { nr: 6, vast: 'harm88', jas: '#d2b03a', broek: '#c8a634', pet: '#3a3a3a', tas: 0, kijker: 0 }, [-3.4, .55, .1]]];
+const VOLK = [['Jelle', { nr: 3, vast: 'jelle88', jas: '#d8782a', broek: '#d8782a', pet: '#2a3a5a', tas: 0, kijker: 0 }, [-4.5, .55, 0]], ['Harm', { nr: 1, vast: 'harm88', jas: '#d2b03a', broek: '#c8a634', pet: '#3a3a3a', tas: 0, kijker: 0 }, [-3.4, .55, .1]]];
 // ───── het schip in de wereld ─────
 function maak() {
   if (K) return K; K = zeekotter(); K.x = KADE9.x; K.z = KADE9.z; K.v = 0; K.t = 0; K.p = K.r = 0; K.y = 0; K.net9 = 0; K.netW = 0; K.vol = 0; K.g.rotation.order = 'YZX'; K.g.rotation.y = Math.PI; K.zog = kielzog(34, 11, 9.5); K.g.add(K.zog); K.volk = VOLK.map(([n, o, p]) => { const m = new Mens(o); m.position.set(p[0], DEKH, p[1]); m.rotation.y = Math.PI + p[2]; m.naam = n; m.zoek = 0; K.g.add(m); return m; }); K.gooi = []; const vm = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70 }), vg = visVorm(0); for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(vg, vm); m.visible = false; G.scene.add(m); K.gooi.push({ m, t: 9 }); }
