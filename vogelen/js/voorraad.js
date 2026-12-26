@@ -32,3 +32,5 @@ export function stap(dt) {
 // bij een sprong naar een andere plek: maak de dichtstbijzijnde alvast af, zolang het mag duren. De rest volgt terwijl het beeld opengaat
 export function meteen(ms = 450) { const t = performance.now(); while (wacht.length && performance.now() - t < ms) { werk(); while (oudeWacht()); } }
 export const alles = () => meteen(1e9);
+// hoeveel vogels vlak om je heen nog geen lijf hebben: de reiswolk blijft hangen tot het er bijna geen meer zijn
+export const nabij = (r = 70) => wacht.filter(w => { const p = w.v.pos ?? w.v.plek?.pos; return p && w.v.m === w.m && !w.v.heen && Math.hypot(p.x - T.P.x, p.z - T.P.z) < r; }).length;

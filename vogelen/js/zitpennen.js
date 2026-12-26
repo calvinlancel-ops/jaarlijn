@@ -11,7 +11,7 @@ const TW = 1024, TH = 512, VL = [640, 0, 384, 192], uvV = (u, v) => [(VL[0] + 1 
 const vorm = (u, t, e) => Math.min(1, .3 + .7 * zw(0, .3, u)) * (u > t ? Math.sqrt(Math.max(0, 1 - ((u - t) / (1 - t)) ** e)) : 1);
 // Waar de punten van de dekveren vallen: op de vleugelstrepen als die er zijn
 export function rijen(L, wit = 1) {
-  const wb = (L.wm ?? '').split(';').map(q => q.trim().split(/\s+/)).filter(t => t[0] === 'l' && Math.abs(t[3] - t[1]) < .13 && Math.abs(t[4] - t[2]) > .3 && +t[5] < .12).map(t => ({ u: (+t[1] + +t[3]) / 2 / .72, w: +t[5] * VL[3] / VL[2] / .72, k: kl6(t[6]), v0: Math.min(t[2], t[4]), v1: Math.max(t[2], t[4]) })).sort((a, b) => a.u - b.u);
+  const wb = (L.wm ?? '').split(';').map(q => q.trim().split(/\s+/)).filter(t => t[0] === 'l' && Math.abs(t[3] - t[1]) < .13 && Math.abs(t[4] - t[2]) > .3 && +t[5] < .12).map(t => ({ u: (+t[1] + +t[3]) / 2 / .72, w: +t[5] * VL[3] / VL[2] / .72, k: kl6(t[6]), v0: Math.min(t[2], t[4]), v1: Math.max(t[2], t[4]) })).filter(q => q.u < .88 /* verder naar achteren is het geen vleugelstreep maar een rand van de tertials */).sort((a, b) => a.u - b.u);
   const een = wb.length === 1 ? (wb[0].u > .42 ? 2 : 1) : 0, b1 = een === 2 ? null : wb[0], b2 = een === 1 ? null : wb.at(-1), T2 = b2 ? cl(b2.u + .02, .42, .62) : .52, T1 = Math.min(T2 - .11, b1 ? cl(b1.u + .015, .2, .46) : .34); return { b1, b2, T1, T2 };
 }
 // g: het zittende lijf · P: stations · geeft de losse veren als één huid op de vleugelbotten
