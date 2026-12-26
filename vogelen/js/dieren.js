@@ -7,6 +7,7 @@ import { LAPTOP } from './stand.js';
 import { RELIEF, RELIEF_N, licht } from './groen.js';
 import { vachtlaag, vachtgloed } from './vacht.js';
 import { poten } from './voeten.js';
+import { liggen } from './liggen.js';
 import { vuilU, VUILV, VUILW, VUILF } from './erfvuil.js';
 import { BOUW_WILD } from './wilddier.js';
 import { BOUW_KLEIN } from './kleinwild.js';
@@ -114,10 +115,10 @@ export class Dier extends THREE.Group {
     if (this.burl > 0) { const q = Math.min(1, this.burl); b[1].rotation.x += .12 * q; b[2].rotation.x += (.62 + .05 * Math.sin(t * 9)) * q; b[1].rotation.y *= 1 - q; b[2].rotation.y *= 1 - q; }
     if (B.bever && this.zwem) { b[2].rotation.x = .1; b[1].rotation.x = .16; for (const i of [3, 5]) { b[i].rotation.set(.5, 0, 0); b[i + 1].rotation.set(-1, 0, 0); } for (const [i, o] of [[7, 0], [9, 3.14]]) { b[i].rotation.set(.9 + .5 * Math.sin(t * 7 + o), 0, 0); b[i + 1].rotation.set(-.3, 0, 0); } b[11].rotation.set(this.klap > 0 ? -.9 * Math.sin(this.klap * 6.28) : .05 * Math.sin(t * 3), .12 * Math.sin(t * 3.5), 0); b[14].rotation.set(0, .15 * Math.sin(t * 3.5 - .8), 0); return; }
     if (B.vin) { const z = this.zwem ?? 0, h = 1 - z; { const hop = Math.max(0, Math.sin(t * 5)) * g * h; b[0].position.y = .045 * hop; b[0].rotation.set(.075 * hop, 0, 0); } /* een zeehond kruipt op zijn buik: de borst komt op, het achterlijf blijft liggen */ b[1].rotation.set((.12 + .16 * Math.sin(t * .23)) * h + this.gr * -.1, this.kh * .6 + Math.sin(t * .31) * .2, 0); b[2].rotation.set(.12 * h + .5 * z, this.kh * .4, 0); for (const i of [3, 5, 7, 9]) { b[i].rotation.set(0, 0, 0); b[i + 1].rotation.set(0, 0, 0); } b[7].rotation.x = b[9].rotation.x = .25 + .12 * Math.sin(t * .4); return; }
-    const zw = Math.max(0, Math.sin(t * .7 + this.f)) ** 6; b[11].rotation.set(B.staart[2] ? 0 : galop * (B.pluim ? .35 : .5), B.staart[2] ? Math.sin(t * 13) * (this.blij ? .85 : .5) : 0, Math.sin(t * 5) * .45 * zw + Math.sin(w) * .06 * g);
-    if (b[14]) { const vl = Math.sin(t * .21 + this.zd) > .1 ? 1 : .25, sl = Math.max(0, Math.sin(t * 1.1 + this.zd * 3)) ** 3 * vl, hd = B.staart[2]; if (!hd) { const s = Math.sin(t * 3.4 + this.zd) * sl; b[11].rotation.set(galop * .5 + .05 * sl + l2 * .7, 0, s * .75 + Math.sin(w) * .05 * g); b[14].rotation.set(-.12 * sl, 0, Math.sin(t * 3.4 + this.zd - .9) * sl * 1.1 + Math.sin(w - .7) * .06 * g); if (this.hang) b[11].rotation.x = 1.05 + .1 * Math.sin(t * 2.3); } else b[14].rotation.y = Math.sin(t * 13 - .8) * .5;
+    const zw = Math.max(0, Math.sin(t * .7 + this.f)) ** 6; b[11].rotation.set(B.staart[2] ? 0 : galop * (B.pluim ? .8 : .5), B.staart[2] ? Math.sin(t * 13) * (this.blij ? .85 : .5) : 0, Math.sin(t * 5) * .45 * zw + Math.sin(w) * .06 * g);
+    if (b[14]) { const vl = Math.sin(t * .21 + this.zd) > .1 ? 1 : .25, sl = Math.max(0, Math.sin(t * 1.1 + this.zd * 3)) ** 3 * vl, hd = B.staart[2]; if (!hd) { const s = Math.sin(t * 3.4 + this.zd) * sl; b[11].rotation.set(galop * -(B.staart[0] > .5 ? .85 : .5) + .05 * sl, 0, s * .75 + Math.sin(w) * .05 * g); b[14].rotation.set(-.12 * sl - galop * .3, 0, Math.sin(t * 3.4 + this.zd - .9) * sl * 1.1 + Math.sin(w - .7) * .06 * g); if (this.hang) b[11].rotation.x = 1.05 + .1 * Math.sin(t * 2.3); } else b[14].rotation.y = Math.sin(t * 13 - .8) * .5;
       for (const [i, k] of [[12, -1], [13, 1]]) { const tik = Math.max(0, Math.sin(t * 1.7 + this.zd * (i - 9))) ** 24 * Math.sin(t * 34), hor = Math.sin(t * .37 + this.zd + i * 2.1) * .3; b[i].rotation.set(tik * .35 + hor * .25, k * hor + k * tik * .4, 0); } }
-    poten(this);
+    poten(this); liggen(this);
   }
   weg() { this.removeFromParent(); this.vel.skeleton.dispose(); }
 }
