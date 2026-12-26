@@ -5,7 +5,7 @@
 //    kerf: donkere veer met lichte happen uit de zijkanten · hart: donker hart met een zoom in de grondkleur en een lichte punt · anker: schachtstreep en een donker boogje voor de lichte rand
 //    lijn: alleen een fijne schachtstreep en een smalle lichte rand · band: dwarsbanden · punt: twee lichte stippen bij de punt · streep: donker met een brede lichte onderrand, zoals bij snippen · top: effen veer met alleen een smal licht boogje aan de punt
 // 3. Sierveren: lange, losse veren op borst, schouder en rug.
-// 4. De witte stuit en de witte wig op de rug, die pas opvalt als de vogel wegvliegt: w s0 s1 halve-breedte kleur [spits 0/1] [kleur van een donkere middenlijn]
+// 4. De witte stuit en de witte wig op de rug, die pas opvalt als de vogel wegvliegt: W s0 s1 halve-breedte kleur [spits 0/1] [kleur van een donkere middenlijn]
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), zw = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const hsh = (a, b) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const kl6 = c => { c = String(c); c = c.length === 3 ? c.replace(/./g, '$&$&') : c; return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
@@ -35,7 +35,7 @@ export function leesk(t) { // t: het teken in stukjes
 export const leeswig = t => ({ s: 'w', a: +t[1], b: +t[2], h: +t[3], sp: t[5] === undefined ? 1 : +t[5], mid: t[6] });
 export const inwig = (z, u, v) => { if (u < z.a || u > z.b) return false; const t = (u - z.a) / (z.b - z.a), d = 1 - v; return d < z.h * (z.sp ? Math.min(1, t * 1.6) ** .8 : Math.min(1, .5 + t * 5)) && !(z.mid && d < z.h * .3); };
 export function tekenwig(ctx, t, x, y) { const z = leeswig(t), N = 24; for (const [h, c] of z.mid ? [[1, t[4]], [.32, z.mid]] : [[1, t[4]]]) { ctx.fillStyle = '#' + (c.length === 3 ? c.replace(/./g, '$&$&') : c); ctx.beginPath(); ctx.moveTo(x(z.a), y(1)); for (let i = 0; i <= N; i++) { const f = i / N; ctx.lineTo(x(z.a + (z.b - z.a) * f), y(1 - z.h * h * (z.sp ? Math.min(1, f * 1.6) ** .8 : Math.min(1, .5 + f * 5)) + .012 * Math.sin(i * 2.3))); } ctx.lineTo(x(z.b), y(1)); ctx.fill(); } }
-export const wigdicht = m => { const q = (m ?? '').split(';').map(t => t.trim().split(/\s+/)).find(t => t[0] === 'w'); if (!q) return null; const z = leeswig(q); return (s, v) => (s > z.a - .2 && 1 - v < z.h + .05 ? Math.min(s, z.a - .2) : s) / 8; }; // met de vleugels dicht ligt er rug over de witte stuit
+export const wigdicht = m => { const q = (m ?? '').split(';').map(t => t.trim().split(/\s+/)).find(t => t[0] === 'W'); if (!q) return null; const z = leeswig(q); return (s, v) => (s > z.a - .2 && 1 - v < z.h + .05 ? Math.min(s, z.a - .2) : s) / 8; }; // met de vleugels dicht ligt er rug over de witte stuit
 export const code = K => K.nr * 32 + Math.round(cl(K.maat) * 31); // één getal voor de shader
 // Per punt van een veer: u langs (0 wortel, 1 punt), r van de schacht (0) naar de rand (1), kant 0 of 1, z toeval van de veer, ru een beetje rafel (-.5 … .5). Geeft [donker, licht]
 export function tekening(K, u, r, kant, z, ru) {
