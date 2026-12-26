@@ -1,13 +1,13 @@
 // Hoe een dier ligt: niet op gestrekte stelten, maar op zijn borst met de poten gevouwen. Een koe leunt op één heup, met de hak op de grond en de onderpoot naar voren langs haar buik; een hond strekt zijn voorpoten.
 // De bovenpoot is één bot van heup tot hak. In het echt vouwt daar ook de knie; daarom wordt hij korter gedrukt terwijl de onderpoot precies zijn maat houdt.
 import * as THREE from '../vendor/three.module.min.js';
-import { tip } from './voeten.js';
+import { tip, hoogte } from './voeten.js';
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), H = V(), K = V(), r1 = V(), r2 = V(), u = V(), d = V(), q = Q(), ql = Q(), qi = Q(), Ri = Q(), M = new THREE.Matrix4(), Mi = new THREE.Matrix4(), S = new THREE.Matrix4();
 const HOEF = new Set(['koe', 'schaap', 'lam', 'paard', 'ree', 'hert', 'hinde', 'kalf', 'geit']), POOT = new Set(['hond', 'collie', 'wolf', 'vos']);
 const buik = B => B.buik ??= B.rug ? Math.max(0, Math.min(...B.rug.map(r => r[1] - r[4])) - B.lig) : 0; // hoeveel dieper het lijf moet om de grond te raken
 export function liggen(D) { // aan het eind van Dier.pose
-  const L = D.lg, b = D.bot, hoef = HOEF.has(D.soort); if (L < .02 || !hoef && !POOT.has(D.soort)) { if (D.lgm) { D.lgm = 0; for (const i of [3, 5, 7, 9]) { b[i].scale.y = 1; b[i + 1].matrixAutoUpdate = true; } } return; }
-  const T = tip(D.d); if (!T[0]) return; D.lgm = 1; const w = L * L * (3 - 2 * L), h = D.d.B.hoog, P = D.d.piv, kant = Math.sin(D.zd * 7) > 0 ? 1 : -1, wol = D.d.B.wol, los = hoef && Math.sin(D.zd * 13) > .1, staart = D.d.B.staart?.[0] ?? 0;
+  const L = D.lg, b = D.bot, hoef = HOEF.has(D.soort); if (L < .02 || !hoef && !POOT.has(D.soort)) { if (D.lgm) { D.lgm = 0; D.rotation.z = 0; for (const i of [3, 5, 7, 9]) { b[i].scale.y = 1; b[i + 1].matrixAutoUpdate = true; } } return; }
+  const T = tip(D.d); if (!T[0]) return; const w = L * L * (3 - 2 * L), h = D.d.B.hoog; D.updateMatrixWorld(); { const e = D.matrixWorld.elements, a = D.rotation.y, r = h * .3, k = e[12] + e[14] * 7.3 + a; if (!D.lgm || Math.abs(k - D.lgp) > .02) { D.lgp = k; const cx = Math.cos(a) * r, cz = -Math.sin(a) * r; D.scheef = cl(Math.atan2(hoogte(e[12] + cx, e[14] + cz) - hoogte(e[12] - cx, e[14] - cz), 2 * r), -.6, .6); } D.rotation.z = D.scheef * w; } /* op een dijk ligt het lijf langs de helling */ D.lgm = 1; const P = D.d.piv, kant = Math.sin(D.zd * 7) > 0 ? 1 : -1, wol = D.d.B.wol, los = hoef && Math.sin(D.zd * 13) > .1, staart = D.d.B.staart?.[0] ?? 0;
   b[0].rotation.z += kant * (wol ? .06 : hoef ? .13 : .07) * w; b[0].position.y -= (buik(D.d.B) + h * (hoef ? .03 : .01)) * w; b[0].rotation.x += (hoef ? D.soort === 'paard' ? .08 : buik(D.d.B) > 0 ? .13 : 0 : .16) * w; /* het achterlijf ligt lager dan de schoft */ b[0].updateMatrix(); M.copy(b[0].matrix); Mi.copy(M).invert(); Ri.copy(b[0].quaternion).invert();
   T.forEach((R, n) => { const i = 3 + n * 2, voor = n < 2, z = Math.sign(P[i].x) || 1, boven = z * kant > 0, B = b[i], O = b[i + 1]; H.copy(P[i]).applyMatrix4(M); r1.copy(P[i + 1]).sub(P[i]); r2.set(R.x, .01, R.z).sub(P[i + 1]).normalize();
     if (!voor) { K.set(H.x + z * h * (boven ? .1 : .03), h * .05, H.z + h * .03); d.set(boven ? z * .1 : -z * .4, -.03, -1); }
