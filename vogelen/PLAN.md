@@ -192,3 +192,13 @@ Gevraagd: alle vogels naast een echte foto leggen en per soort minstens vijf ech
 - Op afstand vallen vleugeltekening en veertjes van watervogels weg; het lijf oogt dan glad.
 - Witte vleugelvlek van de roodborsttapuit klonterig, bonte vliegenvanger toont in vlucht te weinig wit, borstvlekken van de steenuil grof, rug van de hop rommelig, zee-eenden weinig veranderd.
 - Nooit op een echte laptop of telefoon bekeken; geluid nooit beluisterd.
+
+## Ronde 11: alle zwakke punten van ronde 10
+Gevraagd: "Fix alle zwakken punten".
+
+- **Kleden**: alle 272 extra kleden (130 vrouwtjes, 62 jonge vogels, 69 winterkleden, 11 zomerkleden) naast foto's van iNaturalist gelegd en verbeterd in `fijneend`, `fijnzang`, `fijnvink`, `fijnwad`, `fijnmeeuw`. De foto's zijn alleen om te vergelijken en zitten niet in het spel. Grondeleenden kregen een tekening per veer (`k … hart`). Sneeuwuil-vrouw: dunne, onderbroken bandjes (`uilvel`: `bd` met drempel en rand; `penvel`: `=n,dikte`).
+- **In vlucht**: alle 91 zangvogels bekeken; onderkant van de slagpennen grijzer en glanzender.
+- **Op afstand**: watervogels in de spelwereld bekeken op drie afstanden; vleugeltekening blijft staan.
+- **Losse fouten**: vleugelvlek roodborsttapuit, bonte vliegenvanger, steenuil, hop, zee-eenden; snavelpunten dicht en rond op ware lengte, oogkas van achteren dicht.
+- **Geluid**: alle 912 opnamen gemeten (`klankmaat`: laagafsnijding en sterkte per opname), nagemaakte roepjes voor de negen soorten zonder opname herschreven.
+- **Meten op de laptop**: `meting` houdt beeldtijden, haperingen, kwaliteitsstand, laadtijd en fouten bij, alleen bij het eigen spel van de speler (menu: "Bijhouden hoe soepel het spel loopt").
