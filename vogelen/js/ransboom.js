@@ -19,7 +19,7 @@ export function samen(L) { // losse geïndexeerde vormen tot één vorm met bast
 }
 function bouwTak() {
   const L = [], H = [], q = boom, n = 5; zit = []; for (let i = 0; i < n; i++) {
-    const h = i * 2.399 + .9 + q.h, y = q.y + 4.7 * q.s + i * .62, l = 2.25 - i * .17, c = Math.cos(h), s = Math.sin(h), op = .1 + .05 * (i % 3), P0 = V(q.x - c * .05, y - .1, q.z - s * .05), B = krom([P0, ...[.2, .45, .72, 1].map(f => V(q.x + c * l * f + s * Math.sin(f * 4 + i) * .1, y + op * l * f + Math.sin(f * 3.1) * .07, q.z + s * l * f - c * Math.sin(f * 4 + i) * .1))], .066, .016, H), p = f => B.getPointAt(f);
+    const h = i * 2.399 + .9 + q.h, y = q.y + 4.7 * q.s + i * .62, hart = G.W.bomenG.stamOp(q, (y - q.y) / q.s), l = 2.25 - i * .17, c = Math.cos(h), s = Math.sin(h), op = .1 + .05 * (i % 3), P0 = V(hart.x - c * .05, y - .1, hart.z - s * .05), B = krom([P0, ...[.2, .45, .72, 1].map(f => V(hart.x + c * l * f + s * Math.sin(f * 4 + i) * .1, y + op * l * f + Math.sin(f * 3.1) * .07, hart.z + s * l * f - c * Math.sin(f * 4 + i) * .1))], .066, .016, H), p = f => B.getPointAt(f);
     for (const [f, z, o] of [[.55, 1, .5], [.8, -1, .7], [1, .6, .9], [.36, -1, .35]]) { const b = p(f), e = V(b.x + (c * .6 - s * z) * o * .7, b.y + .24 * o, b.z + (s * .6 + c * z) * o * .7), m = b.clone().lerp(e, .55).add(V(0, .03, 0)); krom([b, m, e], .014, .004, H); krom([m, V(m.x + c * .14, m.y + .05, m.z + s * .14), V(e.x + c * .3, e.y + .1, e.z + s * .3)], .007, .003, H); }
     for (const f of i > 3 ? [.42] : i % 2 ? [.3, .62] : [.26, .5, .76]) { const b = p(f), kant = hash(i * 7, f * 90) < .72 ? 1 : -1, r = .066 - .05 * Math.pow(f, .8); zit.push({ p: V(b.x, b.y + r * .92, b.z), kop: Math.atan2(-c * kant, -s * kant) + (hash(i, f * 31) - .5) * .5, dun: .84 + hash(f * 50, i) * .1, k: hash(i * 3, f * 77) }); }
   }
@@ -27,7 +27,7 @@ function bouwTak() {
   for (let i = 0; i < 46; i++) { const u = zit[i % zit.length].p, x = u.x + (hash(i, 3) - .5) * .7, z = u.z + (hash(i, 4) - .5) * .7, y = vloer(x, z), h = hash(i, 5) * T2; // braakballen, grijs en zo groot als een duim, met witte spatten ertussen
     if (i % 5 < 2) L.push([bol, hash(i, 6) < .5 ? '#5d564c' : '#4a443c', [x, y + .016, z], [0, h, 0], [.028 + hash(i, 7) * .012, .014, .015]]); else L.push([bol, '#d9d8d0', [x, y + .004, z], [0, h, 0], [.02 + hash(i, 8) * .045, .003, .015 + hash(i, 9) * .025]]); }
   for (const z of zit) for (let i = 0; i < 2; i++) L.push([bol, '#d3d1c6', [z.p.x + (hash(i, z.k * 90) - .5) * .12, z.p.y - .012, z.p.z + (hash(z.k * 70, i) - .5) * .12], [0, 0, 0], [.022, .008, .016]]);
-  grp = new THREE.Group(); const bast = new THREE.MeshLambertMaterial({ map: G.W.bomenG.modellen[q.m].mh.map, color: 0x8f8880 }); for (const m of [new THREE.Mesh(bouw(L), gevelMat), new THREE.Mesh(samen(H), bast)]) { m.castShadow = m.receiveShadow = true; grp.add(m); } H.forEach(g => g.dispose()); G.scene.add(grp);
+  grp = new THREE.Group(); const bast = new THREE.MeshLambertMaterial({ map: G.W.bomenG.modellen[q.m].mh.map, color: 0xbdb5a8 }); for (const m of [new THREE.Mesh(bouw(L), gevelMat), new THREE.Mesh(samen(H), bast)]) { m.castShadow = m.receiveShadow = true; grp.add(m); } H.forEach(g => g.dispose()); G.scene.add(grp);
 }
 const ruim = () => { for (const v of uilen) v.klaar = true; uilen = []; if (grp) { grp.removeFromParent(); for (const m of grp.children) m.geometry.dispose(); grp.children[1].material.dispose(); grp = null; } };
 function houding(v, q, dt, d) { // smal en rechtop, de kop recht, de ogen op een kier
