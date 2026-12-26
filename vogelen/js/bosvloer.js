@@ -34,7 +34,7 @@ export function vormen(laag) { const uit = []; for (const [k, [a, m, v]] of Obje
 export const bosMat = o => groen(plaat('bosplant', { los: 1 }), .04, { vertexColors: true, alphaTest: .36 }, { ...o, vloer: 1 });
 export const materialen = o => { const m = bosMat(o), M = {}; for (const k in VORM) M['w' + k] = M['m' + k] = m; M.fluit0 = m; return M; };
 // ───── wat groeit waar? ─────
-const VARENKLEUR = { 10: [1.85, 1, .5], 11: [2, .74, .8], 12: [1.75, .66, .95], 1: [1.6, .64, 1.05], 2: [1.5, .64, 1.15], 3: [1.45, .66, 1.25], 4: [1.3, .62, 1.2] }, op = {}; // dode varen blijft de hele winter roestbruin en platgeslagen liggen
+const VARENKLEUR = { 10: [1.85, 1, .5], 11: [2, .74, .8], 12: [1.75, .66, .95], 1: [1.6, .64, 1.05], 2: [1.5, .64, 1.15], 3: [1.45, .66, 1.25], 4: [1.14, .66, 1.36] }, op = {}; // dode varen blijft de hele winter roestbruin en platgeslagen liggen
 const geef = (k, s, kl, y = 1) => { op.k = k; op.s = s; op.r = kl?.[0] ?? 1; op.g = kl?.[1] ?? 1; op.b = kl?.[2] ?? 1; op.y = y; return op; };
 export const hyacint = b => geef('whyacint', .85 + b * .45, [1.15, 1.12, 1.2]); // alleen op het oude landgoed
 export function kies(g, m, X, Z, a, b, ver, noise, weg, open = 0) { // a, b: loting. Geeft { k soort, s maat, kleur, y hoogte } of null
