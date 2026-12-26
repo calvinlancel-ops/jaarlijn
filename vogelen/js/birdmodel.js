@@ -13,7 +13,7 @@ import { kuifstand, kuifleef } from './kuif.js';
 import { kopvorm } from './kopvorm.js'; import { naloop, kopteken, ROOFBEK, roofbek, banden } from './fijnmeeuw.js'; import { isJong } from './meeuwjong.js'; import { uilvel, uilvlerk, scheef, scheefop } from './uilvel.js'; import { uilgezicht, oogrand } from './uilgezicht.js'; import { kopvlak, uiloog, uilmaat, schotel, plekop } from './uilkop.js';
 import { snavelverf, oogverf, vleugelverf, polsvlek, dwars } from './vogelfijn.js'; import { zangmerk, koptekening } from './zangverf.js'; import { ligging, wadvleugel, leesk, kleurk, knikbocht, pluimen, tekenwig, leeswig, inwig, wigdicht } from './wadveer.js';
 import { VLAK, vlak, ruimvlak, bouw } from './zitbouw.js'; import { TEKEN, SNAVEL, KEGELS } from './veertekening.js';
-import { klimpoot } from './klimpoot.js'; import { hoornblad, haakvorm, HOORN_U, HOORN_GL, HOORN_REL, HOORN_OOG } from './hoornblad.js'; import { watervorm, bult as kopbult, uitloop, drijft, eendveren, futenveren, schildplaat, veerband, zeilen, priem } from './watervorm.js'; import { gansverf, gansgrijns } from './watersnavel.js';
+import { klimpoot } from './klimpoot.js'; import { ringplek } from './lijfrijen.js'; import { hoornblad, haakvorm, HOORN_U, HOORN_GL, HOORN_REL, HOORN_OOG } from './hoornblad.js'; import { watervorm, bult as kopbult, uitloop, drijft, eendveren, futenveren, schildplaat, veerband, zeilen, priem } from './watervorm.js'; import { gansverf, gansgrijns } from './watersnavel.js';
 // Bouwen in kleine stapjes: elke functie met een sterretje geeft de beurt terug na een paar milliseconden, zie voorraad.js. klaar() loopt alles in één keer af
 const STAP = 2.5, klok = () => performance.now(), klaar = g => { let q; while (!(q = g.next()).done); return q.value; };
 export const VEREN = { dik: LAPTOP ? 1 : 0 }; // losse veren op een vogel die groot in beeld is: hoe dicht (0 = uit)
@@ -383,7 +383,7 @@ function glad(P, s, v, side, f = 1) {
 const ribben = (P, s, v) => P.wenk && s < 3 ? Math.min(1, Math.max(0, v + .08 * (1 - zw(2.4, 3, s)) * (Math.sin(6.28319 * (.625 - v)) - Math.sin(6.28319 * .625)))) : v;
 function* body(G, P) {
   const M = 36, N = 96; if (P.keel) { kin(P); yield; nekrug(P); yield; }
-  yield* G.gridS(N, M, (a0, b) => { const a = a0 < .5 ? a0 * .76 : .38 + (a0 - .5) * 1.24, s = a * 8, v = ribben(P, s, b <= .5 ? b * 2 : 2 - b * 2), side = b <= .5 ? 1 : -1; return [...skin(P, s, v, side), ...(side < 0 && P.uk ? uvR('lijf', a + scheef(s, v), v + scheefop(s, v)) : uvR('lijf', P.wig ? P.wig(s, v) : a, v)), s]; }, true);
+  yield* G.gridS(N, M, (a0, b) => { const a = ringplek(P, a0), s = a * 8, v = ribben(P, s, b <= .5 ? b * 2 : 2 - b * 2), side = b <= .5 ? 1 : -1; return [...skin(P, s, v, side), ...(side < 0 && P.uk ? uvR('lijf', a + scheef(s, v), v + scheefop(s, v)) : uvR('lijf', P.wig ? P.wig(s, v) : a, v)), s]; }, true);
   const F = frame(P, 0), E = frame(P, 7.99); // kapjes voor en achter
   G.grid(1, M, (a, b) => { const v = b <= .5 ? b * 2 : 2 - b * 2, q = skin(P, 0, v, b <= .5 ? 1 : -1), kap = .3; return P.uk ? [...q, ...uvR('lijf', .001, v), 0] : a === 0 ? [F.x - F.tx * F.r * kap, F.y - F.ty * F.r * kap, 0, ...uvR('lijf', 0, v), 0] : [...q, ...uvR('lijf', .015, v), 0]; }, true);
   G.grid(1, M, (a, b) => { const v = b <= .5 ? b * 2 : 2 - b * 2, q = skin(P, 8, v, b <= .5 ? 1 : -1); return a === 1 ? [E.x + E.tx * E.r * .5, E.y + E.ty * E.r * .5, 0, ...uvR('lijf', 1, v), 8] : [...q, ...uvR('lijf', .985, v), 8]; }, true);
