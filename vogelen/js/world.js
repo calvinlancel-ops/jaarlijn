@@ -8,6 +8,7 @@ import * as oever from './oever.js';
 import * as bermgras from './bermgras.js';
 import * as matplant from './matplant.js';
 import * as rietplaat from './rietplaat.js';
+import { paalhoofden } from './paalwerk.js';
 import * as akker from './akker.js';
 import * as slootkant from './slootkant.js';
 import { zonStof } from './zonstof.js';
@@ -558,8 +559,8 @@ fijn.add(huisGevel(k, w, d, h, muur)); huisFijn(this, g, fijn, k, w, d, h); fijn
     for (const [i, [z, x]] of HAVEN.pieren.entries()) { const g = new THREE.Group(); g.position.set(x + 3, grond(x + 3, z), z); g.add(havenlicht(i ? '#2c7a48' : '#b8202a')); this.g.add(g); this.obst.push([x + 3, z, .95]); }
     for (const [x, z, r, k] of [[-880, 420, 1.57, 1], [-880, 442, 1.57, 3], [-880, 520, 1.57, 0], [-880, 546, 1.57, 2]]) this.huis(x, z, r, k, 1.25);
     // paalhoofden: rijen palen in de branding
-    const pp = []; for (let z = -1050; z < 2300; z += 150) { if (z > 330 && z < 640) continue; let x = -1100; while (grond(x, z) < 1 && x < -850) x += 2; for (let i = 0; i < 26; i++) for (const k of [0, 1]) pp.push([x - i * 2.1 + R() * .3, z + k * 1.5 + R() * .3, 1.3 - i * .035 + R() * .2]); }
-    const pm = new THREE.InstancedMesh(new THREE.CylinderGeometry(.13, .16, 1, 7).translate(0, .5, 0), new THREE.MeshLambertMaterial({ color: 0x8a8274, map: plaat('planken') }), pp.length); pp.forEach(([x, z, h], i) => { const y = grond(x, z) - .6, t = Math.max(y + 1.1, h); d.position.set(x, y, z); d.rotation.set((R() - .5) * .08, R() * 6, (R() - .5) * .08); d.scale.set(1, t - y, 1); d.updateMatrix(); pm.setMatrixAt(i, d.matrix); const v = .6 + R() * .4; pm.setColorAt(i, c.setRGB(v, v * .98, v * .9)); this.obst.push([x, z, .17]); }); pm.computeBoundingSphere(); pm.castShadow = true; this.g.add(pm);
+    const pr = []; for (let z = -1050; z < 2300; z += 150) { if (z > 330 && z < 640) continue; let x = -1100; while (grond(x, z) < 1 && x < -850) x += 2; const pp = []; pr.push(pp); for (let i = 0; i < 26; i++) for (const k of [0, 1]) pp.push([x - i * 2.1 + R() * .3, z + k * 1.5 + R() * .3, 1.3 - i * .035 + R() * .2]); }
+    paalhoofden(this, pr, grond, R);
     // kade: betonrand, bolders, visbakken en netten
     { let kx = -905; while (grond(kx, 485) > .9 && kx > -990) kx -= 1; const g = new THREE.Group(); g.position.set(kx + 1.4, 0, 484); this.doos(g, 1.6, 4.4, 116, 0, -.1, 0, 0x9a958c); this.doos(g, 1.75, .14, 116, 0, 2.12, 0, 0x5c5a56); for (let i = -5; i <= 5; i++) { this.doos(g, .28, .5, .28, .1, 2.4, i * 10.5, 0x2a2c30); this.doos(g, .2, 2.2, .3, -.95, .8, i * 10.5 + 4, 0x3a3027); } this.g.add(g); }
     // eiland: een paar huizen; steigers
