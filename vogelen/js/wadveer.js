@@ -76,7 +76,7 @@ export function wadvleugel(veer, G, S, H, wv, fl) {
 
 // ───── hals en sierveren ─────
 // De hals van een reiger heeft een knik: de zesde wervel is lang, dus daar vouwt de hals scherp. x: 0 bij de kop … 1 op de borst; boven de knik gaat hij naar achteren, eronder bolt hij naar voren
-export const knikbocht = x => x < .3 ? x / .3 : x < .72 ? 1 - 1.75 * Math.sin((x - .3) / .42 * 1.5708) ** 1.15 : -.75 * (1 - zw(.72, 1, x));
+export const knikbocht = x => x < .3 ? ((x / .3) ** 3 - 2 * (x / .3) ** 2 + x / .3) * .72 + (3 - 2 * x / .3) * (x / .3) ** 2 /* een knik onder huid en veren: rond, geen hoek */ : x < .72 ? 1 - 1.75 * Math.sin((x - .3) / .42 * 1.5708) ** 1.9 : -.75 * (1 - zw(.72, 1, x));
 // L.pl: 'borst n lengte breedte [k1|k2]; schouder …; rug …; hals …; kraag …' lengte en breedte in lijfmaat; zonder k1 of k2 neemt de veer de kleur van het lijf ter plekke
 export function pluimen(G, P, ar, L, huid, uvR, uvV, vlieg) {
   for (const q of (L.pl ?? '').split(';')) { const t = q.trim().split(/\s+/); if (t.length < 4) continue; const [w, n, l, br] = [t[0], +t[1], +t[2], +t[3]], vak = t[4]?.[0] === 'k' ? t[4] === 'k2' ? 'kuif2' : 'kuif' : null, rug = w === 'rug', sch = w === 'schouder'; if (vlieg && (sch || rug)) continue;
