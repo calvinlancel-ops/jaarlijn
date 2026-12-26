@@ -1,5 +1,5 @@
 // Tankstation De Kwartel van dichtbij: stoep en banden, pijlen en vakken, schuifdeur, posters, ijskist, gasflessen, laadpalen, stofzuigers en lucht, kolken, tankdoppen en olie bij de pompen. Gebouwd door snelweg.js.
-import { D, C, C8, B, buis, bouw, vel, plak, rij, THREE, D90, T2, hash, grond, zicht } from './vertegerei.js';
+import { D, C, C8, B, buis, bouw, vel, plak, rij, toon, THREE, D90, T2, hash, grond, zicht } from './vertegerei.js';
 import { verf, pijl, letters, stoepband, eiland, kolk, put, goot, vlekken, klein, randband } from './plein.js';
 import { ruit } from './ruiten.js';
 import { nummer, regenpijp } from './gevelwerk.js';
@@ -16,6 +16,8 @@ const POSTER = () => vel(1024, 512, (x, b, h) => { const S = 256, T = (t, X, Y, 
   { const [X, Y] = vak(6, '#f4f2ea'); x.lineWidth = 20; x.strokeStyle = '#c4142c'; x.beginPath(); x.arc(X + 128, Y + 112, 84, 0, T2); x.stroke(); x.fillStyle = '#23262a'; x.fillRect(X + 72, Y + 104, 100, 18); x.fillStyle = '#c8783a'; x.fillRect(X + 160, Y + 104, 14, 18); x.beginPath(); x.moveTo(X + 72, Y + 56); x.lineTo(X + 184, Y + 170); x.stroke(); T('Motor uit, niet roken', X + 128, Y + 232, 24, '#23262a', 236, 700); }
   { const [X, Y] = vak(7, '#c83a2a'); T('Gas', X + 128, Y + 76, 80, '#fff'); T('omruilen in de winkel', X + 128, Y + 150, 25, '#fff', 236, 700); T('brandbaar', X + 128, Y + 206, 32, '#ffd23a'); } });
 function prenten(W, L, x, z) { const p = [], u = [], ix = [], n = []; for (const [i, X, Y, Z, b, h, ry = 0] of L) { const c = Math.cos(ry), s = Math.sin(ry), o = p.length / 3, U = i % 4 / 4, V = 1 - (i >> 2) / 2; for (const [a, d] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { p.push(X + a * b / 2 * c, Y + d * h / 2, Z - a * b / 2 * s); u.push(U + (a + 1) / 8, V - (1 - d) / 4); n.push(s, 0, c); } ix.push(o, o + 1, o + 2, o, o + 2, o + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); const m = new THREE.Mesh(g, POSTER()); m.receiveShadow = true; W.g.add(m); (W.afstand ??= []).push([m, x, z, 140, 0]); }
+// een parasol met acht banen, baleinen, een geschulpte rand en een voet van beton
+export const parasol = (x, y, z, k) => [[new THREE.ConeGeometry(1.42, .44, 8), k, [x, y + 2.42, z], [0, .39, 0]], C8('#d8dadc', x, y + 1.35, z, .024, 2.6), B('#e8e4d8', x, y + 2.68, z, .035), C('#9a978e', x, y + .06, z, .27, .1), ...rij(8, i => { const a = i / 8 * T2, c = Math.cos(a), s = Math.sin(a); return [D(i % 2 ? toon(k, .84) : k, x + s * 1.31, y + 2.14, z + c * 1.31, 1.06, .13, .015, [0, a, 0]), buis([x, y + 1.95, z], [x + Math.sin(a + .39) * .8, y + 2.27, z + Math.cos(a + .39) * .8], .008, '#b8bcc0')]; })];
 export function tankplein(W, y, { lx, lz, wx, wz, w, d }) {
   const hg = (x, z) => Math.max(y, grond(x, z)) + .055, vloer = hg(lx, lz), zf = wz + d / 2, L = [], K = [], P = [], F = [], O = [], paal = (x, z, r = .12) => W.obst.push([x, z, r]);
   // ── stoep langs de winkel, tegels met een band, en de schuifdeur
