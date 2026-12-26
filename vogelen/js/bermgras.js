@@ -1,6 +1,7 @@
 // Hoog gras in de berm en op ruige stukken: glanshaver, kropaar, struisgras, zwenkgras, timotee en kweek op losse, ongelijke stengels, met kruiden ertussen.
 // Eén plaat van 2048 bij 1024 met zestien plukjes van 60 cm breed en 1,2 m hoog. Alle plukjes delen één vorm en één tekenopdracht: het vak zit in het rood van de instantiekleur (rood + 4 × vak).
 // Waar gemaaid is en waar niet, wat er per maand staat en hoe de rand uitdunt, staat onderaan bij 'kies'.
+import * as ruigte from './ruigte.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { plantTex } from './krimp.js';
 import { groen } from './groen.js';
@@ -54,7 +55,7 @@ export function vorm(n = 3) { const p = [], nn = [], u = [], ix = [], b = .62, h
 export const vormen = () => [['hb', vorm(3), vorm(2)]];
 // kleur door het jaar: x hoe rijp (stro) de halmen zijn, y hoe dor het blad onderin is, z of de bloemen er zijn, w pluim nog groen
 const uBm = { value: new THREE.Vector4(.5, 0, 1, 0) }, JAAR = { 1: [1, .5], 2: [1, .5], 3: [1, .35], 4: [.1, .05], 5: [0, 0], 6: [.12, 0], 7: [.6, .08], 8: [.95, .22], 9: [1, .2], 10: [1, .28], 11: [1, .4], 12: [1, .5] };
-export function maand(m) { const [a, b] = JAAR[m] ?? JAAR[7]; uBm.value.set(a, b, 1, { 4: 1, 5: .85, 6: .35 }[m] ?? 0); }
+export function maand(m) { ruigte.maand(m); const [a, b] = JAAR[m] ?? JAAR[7]; uBm.value.set(a, b, 1, { 4: 1, 5: .85, 6: .35 }[m] ?? 0); }
 let t = null; export function mat(o) { t ??= plantTex(2048, 1024, teken, 8); const m = groen(t, .05, {}, { ...o, zacht: .16 }); const oud = m.onBeforeCompile, k = m.customProgramCacheKey();
   m.onBeforeCompile = s => { oud(s); Object.assign(s.uniforms, { uBm });
     s.vertexShader = 'varying float vHt;\n' + s.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
@@ -74,12 +75,12 @@ const MIX = { /* vakken en hun gewicht per soort plek */ droog: [4, 3, 7, 2, 5, 
 const BLOEI = { 9: [5, 7], 10: [6, 9], 11: [6, 10], 12: [5, 8], 13: [7, 9], 14: [6, 8], 8: [6, 9] };
 /** wa: meters tot het asfalt. Geeft null, of [breedte, hoogte, kleur, vak] */
 export function kies(g, m, X, Z, wa, b, hei, a, ver, noise, W) {
-  if (wa < .5 || wa > 6) return null; const rn = noise(X / 2.6 + 4, Z / 2.6), d0 = wa - (.75 + 1.1 * rn), d1 = 3.1 + 2.4 * noise(X / 7 + 9, Z / 7 + 2) - wa; if (d0 < 0 || d1 < 0) return null;
+  if (wa > 6) return ruigte.kies(g, m, X, Z, b, hei, a, ver, noise); if (wa < .5) return null; const rn = noise(X / 2.6 + 4, Z / 2.6), d0 = wa - (.75 + 1.1 * rn), d1 = 3.1 + 2.4 * noise(X / 7 + 9, Z / 7 + 2) - wa; if (d0 < 0 || d1 < 0) return null;
   const r = ruig(g, m, X, Z, noise), dicht = ss(0, .8, d0) * ss(0, 1.5, d1), v = ver ? 1.75 : 1, kk = .84 + a * 13 % .3, wm = noise(X / 5 + 60, Z / 5) - .5, k = [kk * (1 + wm * .3), kk, kk * (1 - wm * .3)];
   if (r < .12 || m < 4 && b > .3) return b < .34 * dicht ? [v * (.9 + hei * .4), .3 + hei * .2, k, 7] : null; if (b > (.3 + .42 * r) * dicht) return null;
   if (m < 4 || m > 9) return [v, (.55 + hei * .5) * r, k, hei < .72 ? 15 : 7]; if (m === 4) return [v, .5 + hei * .3, k, 7];
   const p = noise(X / 31 + 70, Z / 31), L = MIX[p < .4 ? 'droog' : p > .62 ? 'vet' : 'gewoon']; let s = 0, q = noise(X / 3.4 + 30, Z / 3.4 + 8) * .55 + (hei * 7.31 % 1) * .45, c = 7; q = ss(.12, .88, q); for (let i = 1; i < L.length; i += 2) s += L[i]; for (let i = 0, t = 0; i < L.length; i += 2) if ((t += L[i] / s) >= q) { c = L[i]; break; }
-  const bl = BLOEI[c]; if (bl && (m < bl[0] || m > bl[1])) c = p < .5 ? 5 : 3; if (d0 < .35 && hei < .6) c = 7; const rand = .5 + .5 * ss(0, 1.2, Math.min(d0, d1)), h = (m === 5 ? .72 : 1) * rand * (.62 + .3 * noise(X / 4 + 1, Z / 4) + .34 * (hei * 3.7 % 1)) * (.55 + .45 * r); return [v * (.9 + (a * 17 % 1) * .5), h, k, c]; }
+  const bl = BLOEI[c]; if (bl && (m < bl[0] || m > bl[1])) c = p < .5 ? 5 : 3; if (d0 < .35 && hei < .6) c = 7; const rand = .5 + .5 * ss(0, 1.2, Math.min(d0, d1)), h = (m === 5 ? .72 : 1) * rand * (.62 + .3 * noise(X / 4 + 1, Z / 4) + .34 * (hei * 3.7 % 1)) * (.55 + .45 * r); return [v * (.9 + (a * 17 % 1) * .5), h, c === 8 ? ruigte.ZUUR(k) : k, c]; }
 // losse graspollen: op een gazon bijna geen, in de wei in groepjes waar het vee ze laat staan. Op een telefoon is er geen zode en blijven ze allemaal staan
 const KORT = { dorp: .74, park: .68, weiland: .5, rivier: .44, heuvel: .46 };
 export function pol(g, X, Z, b, ver, noise, W) { const k = KORT[g]; if (!k || W.laag) return true; if (BEWEID[g] && noise(X / 64, Z / 64) < .58) { const q = plek(X, Z), l = q[1] < .17 || q[2] === 3 && q[3] > .3 ? 0 : q[0]; return l > (ver ? .1 : .2 + b * .3) || (ver ? b < .3 : b < .05); } /* begraasd: alleen op de plekken die het vee laat staan (weide.js) */ if (ver) return true; return noise(X / 1.7 + 5, Z / 1.7 + 3) * .7 + noise(X / 9, Z / 9 + 12) * .3 > k + (b - .5) * .12; }

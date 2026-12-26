@@ -1,4 +1,5 @@
 // Het gezicht van elk gebied: kleur van het gras per perceel, heggen, houtwallen, bosranden en bomenrijen, en kleine dingen die ergens zijn blijven liggen.
+import * as ruigte from './ruigte.js';
 import { tint as verteTint, leeg } from './nieuwegrond.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { VORM } from './aankleding.js';
@@ -10,7 +11,8 @@ import { grond, opWeg, nat, zone, hash, noise, slootDip, loopHoogte, wegAf, WEGE
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), T1 = [1, 1, 1], D90 = Math.PI / 2;
 // ───── kleur van het gras ─────
 const PER = [[.82, .98, .74], [.9, 1.02, .8], [1.14, 1.08, .84], [1, 1, .94], [1.06, 1.0, .8]];
-export function grasTint(g, x, z) {
+export const grasTint = (g, x, z) => ruigte.tint(g, x, z, grasTint0(g, x, z), noise);
+function grasTint0(g, x, z) {
   const v = verteTint(g, x, z); if (v) return v;
   switch (g) {
     case 'weiland': { const v = hash(Math.floor((x + 700) / 90), Math.floor(z / 220)) * 5 | 0, t = PER[v]; if (v === 2) { const s = 1 + (Math.sin(x * .7) > 0 ? .045 : -.045); return [t[0] * s, t[1] * s, t[2] * s]; } return t; }
