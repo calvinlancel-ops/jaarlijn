@@ -39,6 +39,8 @@ export function kenner(V, KIJK) {
   // boomvalk: de rode broek; drieteenstrandloper: een donkere veeg op de vleugelboeg; houtsnip zonder lichte bril; nonnetje: het masker loopt van het oog tot de snavel
   wissel('boomvalk', 'r 6.8 8 0 .55 b0432a', 'r 6.45 8 0 .5 96503a', { dij: '96503a' }); V('drieteenstrandloper', { wm: 'e .02 .34 .085 .3 34363a;f 0 .72 0 1 fff .8;r .72 1 0 .4 2a2a2c' });
   wissel('houtsnip', ';e 1.42 .65 .34 .12 e8d4b0', ''); wissel('nonnetje', 'e 1.6 .56 .7 .2 121212', 'e 1.08 .56 .66 .16 121212');
+  // fitis: olijfgroen met bruin erin, geen grasgroen
+  { const L = KIJK('fitis'), f = c => { const n = [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)), d = [128, 118, 86]; return n.map((q, i) => Math.round(q * .55 + d[i] * .45).toString(16).padStart(2, '0')).join(''); }, r = s => s?.replaceAll(L.b, f(L.b)); V('fitis', { b: f(L.b), w: L.w?.length === 6 ? f(L.w) : L.w, t: L.t?.length === 6 ? f(L.t) : L.t, m: r(L.m), wm: r(L.wm), fly: L.fly && [f(L.fly.split(' ')[0]), ...L.fly.split(' ').slice(1)].join(' ') }); }
   // duiven: de groene halsvlek is een dof glansje, geen verf
   wissel('houtduif', 'e 3.5 .62 .28 .22 4c9c7c', 'e 3.45 .6 .24 .2 6b8f86'); wissel('holenduif', 'e 3.6 .5 .5 .3 3f9a78', 'e 3.55 .52 .4 .24 588a7c');
   // roofvogels: een smalle wenkbrauw bij de havik, een druppelvormige baard zonder haakje bij de torenvalk
