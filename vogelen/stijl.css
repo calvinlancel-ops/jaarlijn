@@ -152,7 +152,7 @@ body:not(.optisch) #meldbalk{left:calc(132px + var(--l));right:calc(10px + var(-
 @media(max-width:720px) and (min-height:481px){body:not(.optisch):has(#opdracht:not([hidden])) #meldbalk{top:calc(154px + var(--t))}}
 @media(max-height:480px) and (min-width:721px){#meldbalk{width:min(92vw,352px)}#hud:has(#optiek.aan) #geldlog>:not(:last-child){display:none}}
 @media(max-width:720px) and (min-height:481px){#uitleg{right:auto;top:calc(194px + var(--t));left:calc(10px + var(--l));max-width:calc(100vw - 20px);font-size:13.5px}#hud:has(#doelregel:not([hidden])) #uitleg{top:calc(246px + var(--t))}.optisch #uitleg{top:calc(72px + var(--t))!important}}
-@media(max-height:480px){#uitleg{right:calc(80px + var(--r));top:calc(66px + var(--t));max-width:260px;font-size:13px}}
+@media(max-height:480px){#uitleg{right:calc(80px + var(--r));top:calc(66px + var(--t));max-width:260px;font-size:13px}body:has(#meldbalk button) #uitleg{visibility:hidden}}
 #hud #opdracht{transition:opacity .5s}#hud #opdracht.rust{opacity:.72;min-height:31px;padding-block:6px 4px;max-width:230px}#opdracht.rust b{font-size:13px;line-height:1.2;font-weight:600}#opdracht.rust small{display:none}
 
 /* kaart: zoombaar, merktekens blijven leesbaar */
