@@ -5,6 +5,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { plantTex } from './krimp.js';
 import { groen } from './groen.js';
 import { kl } from './schorplant.js';
+import { plek, BEWEID } from './weide.js';
 let sd = 91; const R = (a = 0, b = 1) => { sd = sd * 48271 % 2147483647; return a + (b - a) * sd / 2147483647; };
 const T2 = Math.PI * 2, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const ov = (x, X, Y, a, b, r, k) => { x.fillStyle = k; x.beginPath(); x.ellipse(X, Y, a, b, r, 0, 7); x.fill(); };
@@ -81,6 +82,6 @@ export function kies(g, m, X, Z, wa, b, hei, a, ver, noise, W) {
   const bl = BLOEI[c]; if (bl && (m < bl[0] || m > bl[1])) c = p < .5 ? 5 : 3; if (d0 < .35 && hei < .6) c = 7; const rand = .5 + .5 * ss(0, 1.2, Math.min(d0, d1)), h = (m === 5 ? .72 : 1) * rand * (.62 + .3 * noise(X / 4 + 1, Z / 4) + .34 * (hei * 3.7 % 1)) * (.55 + .45 * r); return [v * (.9 + (a * 17 % 1) * .5), h, k, c]; }
 // losse graspollen: op een gazon bijna geen, in de wei in groepjes waar het vee ze laat staan. Op een telefoon is er geen zode en blijven ze allemaal staan
 const KORT = { dorp: .74, park: .68, weiland: .5, rivier: .44, heuvel: .46 };
-export function pol(g, X, Z, b, ver, noise, W) { const k = KORT[g]; if (!k || W.laag || ver) return true; return noise(X / 1.7 + 5, Z / 1.7 + 3) * .7 + noise(X / 9, Z / 9 + 12) * .3 > k + (b - .5) * .12; }
+export function pol(g, X, Z, b, ver, noise, W) { const k = KORT[g]; if (!k || W.laag) return true; if (BEWEID[g] && noise(X / 64, Z / 64) < .58) { const q = plek(X, Z), l = q[1] < .17 || q[2] === 3 && q[3] > .3 ? 0 : q[0]; return l > (ver ? .1 : .2 + b * .3) || (ver ? b < .3 : b < .05); } /* begraasd: alleen op de plekken die het vee laat staan (weide.js) */ if (ver) return true; return noise(X / 1.7 + 5, Z / 1.7 + 3) * .7 + noise(X / 9, Z / 9 + 12) * .3 > k + (b - .5) * .12; }
 // een pol heeft de kleur van de grond waar hij op staat, iets donkerder
 let k2 = null, gm = null, gs = null; export function polKleur(c, g, X, Z, W) { k2 ??= new THREE.Color(); if (gs !== W.pal) { gs = W.pal; gm = gs.gras.clone().lerp(gs.gras2, .5); } if (W.laag) return; W.kleur(g, X, Z, W.seiz, k2); const f = .8; c.r *= f * cl(k2.r / gm.r, .5, 1.5); c.g *= f * cl(k2.g / gm.g, .5, 1.5); c.b *= f * cl(k2.b / gm.b, .5, 1.5); }
