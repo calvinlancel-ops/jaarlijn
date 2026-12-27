@@ -15,7 +15,7 @@ export function maakLeer({ $, G, L, uit, P, TOUCH, tekst = t => t }) {
     ['vraag', T('Een vraagteken: ga erheen en vraag wat er zit', 'Een vraagteken: ga erheen, druk op {KeyE} en vraag wat er zit'), () => oog() && L.tips.kenners.some(k => L.tips.heeftTip(k) && Math.hypot(k.x - P.x, k.z - P.z) < 30), () => S().leer.gevraagd],
     ['kaart', 'Op de kaart kies je waar je heen wilt', () => G.aantal() > 2 && oog(), () => S().leer.kaartOpen, 'k-kaart'],
     ['fiets', T('Nog een eind? Pak de fiets uit je spullen', 'Nog een eind? Druk op {KeyB} voor de fiets'), () => oog() && P.snel > 2 && L.nav.nu && Math.hypot(L.nav.nu.x - P.x, L.nav.nu.z - P.z) > 260, () => P.fiets || P.voertuig, 'k-wiel'],
-    ['stap', T('Je kunt hier instappen met de knop rechts', 'Druk op {KeyE} om in te stappen'), () => oog() && bijAuto() && zicht('a-actie'), () => !!P.voertuig, 'a-actie'],
+    ['stap', T('Je kunt hier instappen met de knop rechts', 'Druk op {KeyE} om in te stappen'), () => oog() && bijAuto() && zicht('a-actie') && /^(Stap|Klim)/.test($('a-actie').textContent), () => !!P.voertuig, 'a-actie'],
     ['rij', T('Schuif je duim omhoog voor gas, omlaag om te remmen', '{KeyW} is gas, {KeyS} is remmen'), () => !!P.voertuig, () => !P.voertuig || P.snel > 7, 'stick'],
     ['haal', 'Rijdt er een auto langzaam voor je? Hiermee haal je in', () => zicht('a-haal'), () => (P.voertuig?.inhaal ?? 0) > 0, 'a-haal'],
     ['roep', T('Hoor je hem wel, maar zie je hem niet? Tik op het geluid', 'Hoor je hem wel, maar zie je hem niet? Klik op het geluid'), () => zicht('a-geluid') && uit.g === 'oog', () => S().leer.geluisterd, 'a-geluid'],
