@@ -40,6 +40,12 @@ export function kies(g, m, X, Z, b, hei, a, ver, noise) {
   if (s === 'zuring' && m > 4 && los < .3) return [v, (.62 + hei * .4) * hart, ZUUR(k), 8]; if (s === 'kruis' && m > 5 && m < 9 && los < .36) return [v, (.6 + hei * .35) * hart, k, 13];
   if (winter || m > 9) return los < .7 ? [v * 1.1, (.42 + hei * .5) * hart, k, los < .5 ? 15 : 7] : null; if (m === 4) return [v, .34 + hei * .26, k, 7];
   return [v * (.9 + (a * 17 % 1) * .5), (m === 5 ? .52 : .6 + .3 * wit) * hart * (.72 + .5 * hei), k, m === 5 && los < .5 ? 7 : GRAS[Math.floor(los * 7.99)]]; }
+/** de zoom tussen riet en weg: in de winter platgeslagen stro, dorre stelen en een enkele zeggepol met het eerste groen ertussen, in de zomer hoog en vol. Laag langs het pad, waar gelopen wordt */
+export function moeras(m, X, Z, wa, b, hei, a, ver, noise) {
+  if (wa < .5) return null; const p = noise(X / 5.3 + 21, Z / 4.7 + 3) * .65 + noise(X / 1.9 + 7, Z / 2.1) * .35, v = ver ? 1.7 : 1, kk = .84 + a * 13 % .34, wm = noise(X / 6 + 60, Z / 6) - .5, k = [kk * (1 + wm * .3), kk, kk * (1 - wm * .3)], los = hei * 7.13 % 1, rand = .45 + .55 * ss(.6, 3.2, wa + noise(X / 3, Z / 3) - .5); k[0] *= .94; k[2] *= 1.1;
+  if (m > 9 || m < 4) { if (b > .62 * ss(.2, .55, p + (los - .5) * .2)) return null; if (los < .06 && p > .45) return [v * (.6 + a * 11 % .5), .6 + hei * .5, [kk * .92, kk * .74, kk * .72], 0, 'vp']; return los < .62 ? [v * (.95 + a * 17 % .7), (.34 + .5 * hei * hei + .3 * p) * rand, k, 15] : [v * (.8 + a * 9 % .5), (.26 + hei * .26) * rand, k, 7]; }
+  if (b > .6) return null; if (los < .08) return [v * (.7 + a * 11 % .6), .9 + hei * .5, k, 0, 'vp']; if (m === 4) return [v, (.3 + hei * .3) * rand, k, los < .3 ? 15 : 7];
+  return [v * (.9 + a * 17 % .5), (m === 5 ? .55 : .7 + .3 * p) * rand * (.7 + .5 * hei), k, p < .38 ? 7 : [3, 1, 7, 0, 2, 7, m > 6 ? 8 : 3, 6][Math.floor(los * 7.99)]]; }
 /** staat er helm of biestarwegras op het strand? b, hei: loting. Geeft 0, of hoe groot de pol is */
 export function strandgras(x, z, y, b, hei, noise, kust) { const d = kust ? duintje(x, z, kust(x, z), noise) : ss(1.05, 2.1, y) * ss(.5, .7, noise(x / 11 + 7, z / 13)); if (d < .1) return 0; return b < .62 * ss(.1, .7, d) * (.4 + .6 * ss(.3, .6, noise(x / 2.9 + 7, z / 2.9))) ? .42 + .5 * d * (.5 + .7 * hei) : 0; }
 // ───── bosjes in de heuvels ─────

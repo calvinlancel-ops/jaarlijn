@@ -8,7 +8,7 @@ export const TWIJG = .0082;
 /** hoe ver de tenen gekromd staan (straal in vogelmaten) voor een vogel van maat s */
 export const greep = s => cl(TWIJG / s, .02, .055);
 /** dezelfde kromming voor een echte twijg: aan een grote boom is die dikker. r: straal in meter, in stappen zodat er maar een paar soorten voeten zijn */
-export const twijgmaat = r => r < .0068 ? .0052 : r < .0115 ? .009 : .0142; export const greepom = (s, r) => cl(r / s, .016, .13);
+export const twijgmaat = r => r < .0036 ? .0034 /* een draad */ : r < .0068 ? .0052 : r < .0115 ? .009 : .0142; export const greepom = (s, r) => cl(r / s, .016, .13);
 
 // ───── een los takje: langs z, 1 = een halve lengte, dikte 1 op de plek van de voeten ─────
 let geo = null; export function takje() {

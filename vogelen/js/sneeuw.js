@@ -52,7 +52,7 @@ varying vec2 vSn;
 #endif
 vec3 snVlak(vec2 p, float ver) {
   const mat2 W = mat2(.87, -.5, .5, .87); vec2 q = W * p; vec3 a = snd(q / vec2(7.4, 3.1)), b = snd(q / vec2(2.3, 1.1) + 17.); float h = a.x * .22 + b.x * .05; vec2 g = a.yz / vec2(7.4, 3.1) * .22 + b.yz / vec2(2.3, 1.1) * .05;
-  float k = smoothstep(26., 9., ver); if (k > .01) { vec3 m = snd(q / vec2(3.4, 1.7) + 41.), w = snd(q / vec2(.9, .5) + 7.); float f = q.x * 31. + m.x * 19. + w.x * 3.4, am = .004 * k * smoothstep(.48, .88, m.x) * (.5 + .5 * w.x), s = sin(f); /* de loefkant loopt flauw op, de lijkant valt steil af */ g += vec2(31. + m.y * 19. / 3.4 + w.y * 3.4 / .9, m.z * 19. / 1.7 + w.z * 3.4 / .5) * cos(f) * am * (.75 + .5 * s); h += s * am;
+  float k = smoothstep(26., 9., ver); if (k > .01) { vec3 m = snd(q / vec2(3.4, 1.7) + 41.); if (m.x > .5) { /* windribbels: nergens even breed of even lang, ze lopen dood en splitsen. Gerekte ruis, geen golf */ vec2 u = q + vec2(m.y, m.z) * .05; vec3 r1 = snd(vec2(u.x * 9.3, u.y * 1.9) + 3.), r2 = snd(vec2(u.x * 15.7 + u.y * 1.3, u.y * 3.1) + 71.); float am = .011 * k * smoothstep(.5, .86, m.x); g += (r1.yz * vec2(9.3, 1.9) * (.35 + 1.1 * r1.x) + r2.yz * vec2(15.7, 3.1) * .45) * am; h += (r1.x + r2.x * .45 - .7) * am; }
     vec3 c = snd(p * 23.); g += c.yz * 23. * .0026 * smoothstep(9., 3., ver) * W; }
   return vec3(h, g * W); }
 #endif`;

@@ -1,0 +1,9 @@
+// Waar de huizen van Elzerdorp staan en waar hun oprit ligt. Los van alle andere modules, omdat de wereld dit al bij het bouwen nodig heeft; de straat zelf staat in dorpsstraat.js.
+// [oost, zuid, draai] vanaf de rotonde. De voordeur (+z van het huis) kijkt naar de weg, de achtertuin ligt erachter. Nummer 1 is het café aan de brink, nummer 4 de bakker.
+const P = Math.PI; export const CAFE = 1;
+export const DORPSHUIZEN = [[-60, 25, P + .07], [-15.6, 30, P / 2], [-60, -14, .06], [-37, -19, .04], [40, 22.5, P + .02], [66, 21, P], [44, -20.5, 0], [72, -20, .03], [92, 20, P - .03], [-16, 62, 1.6], [22, 66, -1.5], [-14, 96, 1.52], [24, 100, -1.6], [-92, 27, P + .06], [-17, -66, 1.5], [22, -70, -1.6]];
+// een oprit naast elk huis, van de zijgevel tot aan de weg. Het vlak komt in W.tegels: daar groeit geen heg en staat geen kliko
+export function dorpsopritten(W, { wegAf, nat, slootDip }) { W.oprit = []; (W.tegels ??= []); W.erven.slice(0, DORPSHUIZEN.length).forEach((e, i) => { const c = Math.cos(e.ry), s = Math.sin(e.ry), L = (a, b) => [e.x + a * c + b * s, e.z - a * s + b * c];
+  if (i === CAFE) { const [x, z] = L(0, e.d / 2 + 4.2); W.tegels.push([x - c * 3.2, z + s * 3.2, e.ry, 3.2, 3.9], [x + c * 3.2, z - s * 3.2, e.ry, 3.2, 3.9]); W.cafe = e; return; } /* het terras */
+  for (const kant of e.k % 2 ? [-1, 1] : [1, -1]) { const a = kant * (e.w / 2 + 1.4); let eind = 0; for (let b = -2; b < 30; b += .3) { const p = L(a, b); if (wegAf(...p) < .05) { eind = b; break; } if (nat(...p) || slootDip(...p) > .02 || W.bomenBij(...p, 1.7).some(t => t.sr)) break; } if (!eind || eind < e.d / 2 + 5) continue;
+    for (let b = -3; b < eind - 1; b += 3) { const [x, z] = L(a, Math.min(b + 1.5, eind - 1.5)); W.tegels.push([x, z, e.ry, 1.3, 1.5]); } W.oprit.push({ e, a, kant, b0: -2.6, b1: eind, L }); return; } }); }
