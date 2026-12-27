@@ -167,4 +167,8 @@ export function naastfoto_b(V, KIJK) {
   // nachtzwaluw: ligt plat op tak of grond, de pootjes zie je niet; kop met zwarte schorstekening
   Z('nachtzwaluw', { pootl: .03, m: ruil('nachtzwaluw', 'm', 'w 1.4 3.2 .34 .62 6a4e36 .7;', ''), tk: 'o 6a4e36 .4 -.3 -.2 .8 .34;o 5a4030 .5 -.2 -.18 .6 .22;s 1c1611 .95 -.4 .8 1.2 .22;s 2f251c .7 -.5 -.3 .9 .5;s d8c4a0 .5 -.5 -.45 .8 .3' });
   Z('grote-bonte-specht', { tk: 'l 161618 .97 .95 -.44 -1.55 -.8 .15 .22 .1' });
+  // kleine zangers: een kort priemsnaveltje met een echte basis, geen naald
+  const BOS = 'tjiftjaf fitis fluiter bladkoning humes-bladkoning pallas-boszanger grauwe-fitis noordse-boszanger bruine-boszanger raddes-boszanger swinhoes-boszanger iberische-tjiftjaf bergfluiter balkanbergfluiter'.split(' ');
+  for (const id of [...BOS, 'kleine-vliegenvanger', 'bonte-vliegenvanger', 'withalsvliegenvanger']) V(id, { bekm: [1, 1.32] });
+  for (const [id, n] of [['bladkoning', 6.3], ['humes-bladkoning', 6.2], ['pallas-boszanger', 5.9], ['bruine-boszanger', 7.4], ['bergfluiter', 7.6], ['balkanbergfluiter', 7.7], ['kleine-vliegenvanger', 7.7]]) V(id, { snl: n });
 }
