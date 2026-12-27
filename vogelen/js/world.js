@@ -18,6 +18,7 @@ import { zonStof } from './zonstof.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { Kudde, vachtMat, veeMat } from './dieren.js';
 import { Aankleding } from './aankleding.js';
+import { naambord } from './goed.js';
 import * as pad from './pad.js';
 import * as flora from './flora.js';
 import * as bosvloer from './bosvloer.js';
@@ -195,9 +196,9 @@ export function vlak(x, z) { // hoogte van het raster
   const h00 = H[k], h10 = H[k + 1], h01 = H[k + N + 1], h11 = H[k + N + 2]; return u + v < 1 ? h00 + (h10 - h00) * u + (h01 - h00) * v : h11 + (h01 - h11) * (1 - u) + (h10 - h11) * (1 - v);
 }
 // sloten: op een rasterkolom, elke 90 m. DIP houdt per rasterrij bij hoe diep de sloot is (0 = dam of geen sloot)
-const SX = -697.5, SLOOT = []; export const sloten = [];
+const SX = -697.5, SLOOT = [], TERREIN = [[2500, -4446, 2662, -4342], [-200, 3214, -104, 3300], [2168, -1664, 2192, -1636], [2888, -3244, 2912, -3216], [2262, -3565, 2282, -3541], [2985, -4025, 3000, -3990]]; export const sloten = []; // TERREIN: verharde of bebouwde plekken en huizen waar geen sloot onderdoor loopt (vuilstort, camping, drie huizen, het tankstation)
 { const rij = z => Math.round((z + HALF) / CEL); for (let i = 0; i < 60; i++) { const x = SX + i * 90, dip = new Float32Array(N + 1); let s = []; const af = () => { if (s.length > 5) { const st = { x, z0: s[0], z1: s.at(-1), i }; s.forEach((z, k) => { const dam = k === 0 || k === s.length - 1 || (k + i * 5) % 14 < 2 && k > 3 && k < s.length - 4; dip[rij(z)] = dam ? 0 : 1; }); sloten.push(st); } s = []; };
-  for (let j = rij(-4650); j < rij(4650); j++) { const z = j * CEL - HALF, ok = zone(x, z) === 'weiland' && zone(x, z + 25) === 'weiland' && zone(x, z - 25) === 'weiland' && ![-8, -4, 0, 4, 8].some(o => opWeg(x + o, z) || opWeg(x + o, z + 5) || opWeg(x + o, z - 5)) && vlak(x, z) < 1.3 && vlak(x, z) > .3 && (z > -1000 || x > 700) && (z < 560 || z > KERN); ok ? s.push(z) : af(); } af(); SLOOT.push(dip); } }
+  for (let j = rij(-4650); j < rij(4650); j++) { const z = j * CEL - HALF, ok = !TERREIN.some(t => x > t[0] - 3 && x < t[2] + 3 && z > t[1] && z < t[3]) && zone(x, z) === 'weiland' && zone(x, z + 25) === 'weiland' && zone(x, z - 25) === 'weiland' && ![-8, -4, 0, 4, 8].some(o => opWeg(x + o, z) || opWeg(x + o, z + 5) || opWeg(x + o, z - 5)) && vlak(x, z) < 1.3 && vlak(x, z) > .3 && (z > -1000 || x > 700) && (z < 560 || z > KERN); ok ? s.push(z) : af(); } af(); SLOOT.push(dip); } }
 const OEV = { hash, noise, riet: (z, i, e) => noise((SX + i * 90) / 7 + e * 5, z / 26) > .54 }; /* zie oever.js */
 const PROF = [[0, 1], [1.25, 1], [2.05, .42], [2.75, 0]], profiel = d => { for (let i = 1; i < 4; i++) if (d < PROF[i][0]) return mix(PROF[i - 1][1], PROF[i][1], (d - PROF[i - 1][0]) / (PROF[i][0] - PROF[i - 1][0])); return 0; };
 export function slootDip(x, z) { const i = Math.round((x - SX) / 90), d = SLOOT[i]; if (!d || Math.abs(x - SX - i * 90) >= 2.75) return 0; const b = cl((z + HALF) / CEL, 0, N - .001), j = Math.floor(b), k = mix(d[j], d[j + 1], b - j); return k && k * profiel(Math.abs(x - SX - i * 90)); }
@@ -444,7 +445,7 @@ export class World {
     this.rietXZ = Float32Array.from([...rp.values()].flat().flatMap(q => [q[0], q[2]])); // waar elke pol staat, voor het nest van koekoeksjong.js
     for (const L of rp.values()) { const im = new THREE.InstancedMesh(rg, M.riet, L.length); L.forEach(([x, y, z, kl = 1], i) => { d.position.set(x, y - .1, z); d.rotation.set(0, hash(x * 5, z * 5) * 7, 0); d.scale.set(kl < 1 ? .6 : 1, (.75 + hash(z * 5, x) * .5) * kl, kl < 1 ? .6 : 1); d.updateMatrix(); im.setMatrixAt(i, d.matrix); { const q = Math.floor(x / 4) * 8192 + Math.floor(z / 4), e = [x, y - .1, z, 2.6 * d.scale.y]; const u = this.rietV.get(q); u ? u.push(e) : this.rietV.set(q, [e]); } const v = .78 + hash(x, z * 2) * .35, o = (hash(x * 3.3, z * 1.7) - .5) * .16; im.setColorAt(i, c.setRGB(v * (1 + o), v, v * (1 - o))); }); im.computeBoundingSphere(); this.ver(im, this.laag ? 800 : 1100); this.g.add(im); this.im.push(im); }
   }
-  ver(m, r1, r0 = 0) { const b = m.boundingSphere ?? m.geometry?.boundingSphere, c = b ? b.center : m.position; (this.afstand ??= []).push([m, c.x, c.z, r1, r0]); return m; } // zichtbaar tussen r0 en r1 meter
+  ver(m, r1, r0 = 0) { if (m.isInstancedMesh && m.count && !m.boundingSphere) m.computeBoundingSphere(); const g = m.geometry, eigen = !m.boundingSphere && g && !m.position.x && !m.position.z; if (eigen && !g.boundingSphere) g.computeBoundingSphere(); /* vorm in wereldmaten: het midden zit in de vorm zelf, niet in de plek van de mesh */ const b = m.boundingSphere ?? (eigen ? g.boundingSphere : null), c = b ? b.center : m.position; (this.afstand ??= []).push([m, c.x, c.z, r1, r0]); return m; } // zichtbaar tussen r0 en r1 meter
   bomenBij(x, z, r) { const o = []; for (let a = Math.floor((x - r) / 20); a <= Math.floor((x + r) / 20); a++) for (let b = Math.floor((z - r) / 20); b <= Math.floor((z + r) / 20); b++) for (const t of this.vak.get(a + ',' + b) ?? []) if ((t.x - x) ** 2 + (t.z - z) ** 2 < r * r) o.push(t); return o; }
   zicht(a, b, eigen) { // vrij zicht van a naar b? (kronen als ellipsoïde)
     const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, L = Math.hypot(dx, dz); let blok = 0; const gezien = new Set();
@@ -534,7 +535,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); huisFijn(this, g, fijn, k, w, d, h); fijn
     // bruggen
     for (const b of BRUGGEN) if (!V.KLAP.includes(b)) { const q = new THREE.Group(), z = rivierZ(b); q.position.set(b, 0, z); this.doos(q, 8, .4, 94, 0, 2.24, 0, 0x77787a); for (const a of [-3.9, 3.9]) this.doos(q, .12, .1, 94, a, 3.4, 0, 0xf0f0ea); for (let w = -45; w <= 45; w += 6) for (const a of [-3.9, 3.9]) this.doos(q, .12, 1.1, .12, a, 2.9, w, 0xf0f0ea); for (const w of [-14, 14]) this.doos(q, 6.6, 5, 1.2, 0, 0, w, 0x8a8478); for (const a of [-3.9, 3.9]) this.rail(b + a, z, .1, 47, 2, 3.6); this.g.add(q); }
     // wegwijzers bij de kijkplekken
-    for (const p of PLEKKEN) { if (p.id === 'hut' || p.id === 'meer' || p.bord) continue; const wh = p.id === 'wad' ? -2.3 : 2.3, x = p.x + Math.sin(p.kijk + wh) * 7, z = p.z + Math.cos(p.kijk + wh) * 7, g = new THREE.Group(); g.position.set(x, grond(x, z), z); g.rotation.y = Math.atan2(p.x - x, p.z - z); this.doos(g, .1, 1.7, .1, 0, .85, 0, 0xf4f2ec); const t = tex(512, 96, c => { c.fillStyle = '#fbfaf6'; c.fillRect(0, 0, 512, 96); c.fillStyle = '#c4142c'; c.font = '700 46px Overpass, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.naam, 256, 52, 480); }, false); const b = new THREE.Mesh(new THREE.PlaneGeometry(2.1, .4), new THREE.MeshLambertMaterial({ map: t })), b2 = b.clone(); b.position.set(0, 1.6, .07); b2.position.set(0, 1.6, -.07); b2.rotation.y = Math.PI; g.add(b, b2); this.g.add(g); }
+    for (const p of PLEKKEN) { if (p.id === 'hut' || p.id === 'meer' || p.bord) continue; const wh = p.id === 'wad' ? -2.3 : 2.3, x = p.x + Math.sin(p.kijk + wh) * 7, z = p.z + Math.cos(p.kijk + wh) * 7, g = new THREE.Group(); g.position.set(x, grond(x, z), z); g.rotation.y = Math.atan2(p.x - x, p.z - z); g.add(naambord(p.naam)); this.g.add(g); }
   }
   samen(delen, mat, straal) { // losse vierhoeken in één mesh. delen: {v:[4 punten], u:[4×2], k:kleur}
     const p = [], u = [], c = [], ix = [], q = new THREE.Color(); for (const d of delen) { const o = p.length / 3; q.set(d.k); d.v.forEach((w, i) => { p.push(...w); u.push(...(d.u?.[i] ?? [0, 0])); c.push(q.r, q.g, q.b); }); ix.push(o, o + 1, o + 2); if (d.v.length > 3) ix.push(o, o + 2, o + 3); }
