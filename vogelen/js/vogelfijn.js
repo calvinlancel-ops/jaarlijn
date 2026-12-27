@@ -32,9 +32,9 @@ export function snavelverf(x, [bx, by, bw, bh], ar, L, kop, R) {
 
 // Iris met vezels, een donkere rand en een lichtere krans om de pupil. ring: kleur van het ooglid
 export function oogverf(x, [ox, oy, ow], uil, iris, ring, lid) {
-  const mx = ox + ow / 2, my = oy + ow / 2, cir = (r, k, a = 0, b = 0) => { x.fillStyle = k; x.beginPath(); x.arc(mx + a, my + b, r, 0, 7); x.fill(); }, pu = iris ? uil ? 11.5 : 11 : 15;
-  x.fillStyle = lid; x.fillRect(ox, oy, ow, ow); cir(25, ring); cir(23, '#0c0a09'); cir(21.5, iris ? rgba(hx(iris)) : '#2a1a10');
-  { const c = iris ? hx(iris) : [58, 36, 22], q = x.createRadialGradient(mx, my, pu - 1, mx, my, 21.5); q.addColorStop(0, rgba(c, .5, .75)); q.addColorStop(.22, rgba(c, 1.28, .55)); q.addColorStop(.6, rgba(c, 1, 0)); q.addColorStop(.86, rgba(c, .5, .5)); q.addColorStop(1, 'rgba(6,4,3,.9)'); x.fillStyle = q; x.beginPath(); x.arc(mx, my, 21.5, 0, 7); x.fill();
+  const mx = ox + ow / 2, my = oy + ow / 2, cir = (r, k, a = 0, b = 0) => { x.fillStyle = k; x.beginPath(); x.arc(mx + a, my + b, r, 0, 7); x.fill(); }, pu = iris ? uil ? 11.5 : 11 : 16;
+  x.fillStyle = lid; x.fillRect(ox, oy, ow, ow); cir(25, ring); cir(23, '#0c0a09'); cir(21.5, iris ? rgba(hx(iris)) : '#1c110b');
+  { const c = iris ? hx(iris) : [34, 21, 14], /* zonder eigen kleur: zo donkerbruin dat je de iris pas van heel dichtbij van de pupil onderscheidt, zoals bij de meeste zangvogels */ q = x.createRadialGradient(mx, my, pu - 1, mx, my, 21.5); q.addColorStop(0, rgba(c, .5, .75)); q.addColorStop(.22, rgba(c, 1.28, .55)); q.addColorStop(.6, rgba(c, 1, 0)); q.addColorStop(.86, rgba(c, .5, .5)); q.addColorStop(1, 'rgba(6,4,3,.9)'); x.fillStyle = q; x.beginPath(); x.arc(mx, my, 21.5, 0, 7); x.fill();
     if (iris) for (let i = 0; i < 130; i++) { const s = Math.sin(i * 91.7) * 43758.5, f = s - Math.floor(s), h = i / 130 * 6.283 + f * .05, a = pu + f * 2.5, b = pu + 3.5 + f * 6.5; x.lineWidth = .3 + f * .3; x.strokeStyle = i % 2 ? `rgba(20,10,4,${.12 + f * .2})` : `rgba(255,248,226,${.1 + f * .2})`; x.beginPath(); x.moveTo(mx + Math.cos(h) * a, my + Math.sin(h) * a); x.lineTo(mx + Math.cos(h + .03) * b, my + Math.sin(h + .03) * b); x.stroke(); } }
   cir(pu, '#050404'); cir(uil ? 3 : 3.4, 'rgba(255,255,255,.95)', 6, uil ? -7 : -8);
 }
