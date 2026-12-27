@@ -75,14 +75,14 @@ const MIX = { /* vakken en hun gewicht per soort plek */ droog: [4, 3, 7, 2, 5, 
 const BLOEI = { 9: [5, 7], 10: [6, 9], 11: [6, 10], 12: [5, 8], 13: [7, 9], 14: [6, 8], 8: [6, 9] };
 /** wa: meters tot het asfalt. Geeft null, of [breedte, hoogte, kleur, vak] */
 export function kies(g, m, X, Z, wa, b, hei, a, ver, noise, W) {
-  if (wa > 6) return ruigte.kies(g, m, X, Z, b, hei, a, ver, noise); if (wa < .5) return null; const rn = noise(X / 2.6 + 4, Z / 2.6), d0 = wa - (.75 + 1.1 * rn), d1 = 3.1 + 2.4 * noise(X / 7 + 9, Z / 7 + 2) - wa; if (d0 < 0 || d1 < 0) return null;
+  if (g === 'riet') return ruigte.moeras(m, X, Z, wa, b, hei, a, ver, noise); if (wa > 6) return ruigte.kies(g, m, X, Z, b, hei, a, ver, noise); if (wa < .5) return null; const rn = noise(X / 2.6 + 4, Z / 2.6), d0 = wa - (.75 + 1.1 * rn), d1 = 3.1 + 2.4 * noise(X / 7 + 9, Z / 7 + 2) - wa; if (d0 < 0 || d1 < 0) return null;
   const r = ruig(g, m, X, Z, noise), dicht = ss(0, .8, d0) * ss(0, 1.5, d1), v = ver ? 1.75 : 1, kk = .84 + a * 13 % .3, wm = noise(X / 5 + 60, Z / 5) - .5, k = [kk * (1 + wm * .3), kk, kk * (1 - wm * .3)];
   if (r < .12 || m < 4 && b > .3) return b < .34 * dicht ? [v * (.9 + hei * .4), .3 + hei * .2, k, 7] : null; if (b > (.3 + .42 * r) * dicht) return null;
   if (m < 4 || m > 9) return [v, (.55 + hei * .5) * r, k, hei < .72 ? 15 : 7]; if (m === 4) return [v, .5 + hei * .3, k, 7];
   const p = noise(X / 31 + 70, Z / 31), L = MIX[p < .4 ? 'droog' : p > .62 ? 'vet' : 'gewoon']; let s = 0, q = noise(X / 3.4 + 30, Z / 3.4 + 8) * .55 + (hei * 7.31 % 1) * .45, c = 7; q = ss(.12, .88, q); for (let i = 1; i < L.length; i += 2) s += L[i]; for (let i = 0, t = 0; i < L.length; i += 2) if ((t += L[i] / s) >= q) { c = L[i]; break; }
   const bl = BLOEI[c]; if (bl && (m < bl[0] || m > bl[1])) c = p < .5 ? 5 : 3; if (d0 < .35 && hei < .6) c = 7; const rand = .5 + .5 * ss(0, 1.2, Math.min(d0, d1)), h = (m === 5 ? .72 : 1) * rand * (.62 + .3 * noise(X / 4 + 1, Z / 4) + .34 * (hei * 3.7 % 1)) * (.55 + .45 * r); return [v * (.9 + (a * 17 % 1) * .5), h, c === 8 ? ruigte.ZUUR(k) : k, c]; }
 // losse graspollen: op een gazon bijna geen, in de wei in groepjes waar het vee ze laat staan. Op een telefoon is er geen zode en blijven ze allemaal staan
-const KORT = { dorp: .74, park: .68, weiland: .5, rivier: .44, heuvel: .46 };
+const KORT = { riet: .64, dorp: .74, park: .68, weiland: .5, rivier: .44, heuvel: .46 };
 export function pol(g, X, Z, b, ver, noise, W) { const k = KORT[g]; if (!k || W.laag) return true; if (BEWEID[g] && noise(X / 64, Z / 64) < .58) { const q = plek(X, Z), l = q[1] < .17 || q[2] === 3 && q[3] > .3 ? 0 : q[0]; return l > (ver ? .1 : .2 + b * .3) || (ver ? b < .3 : b < .05); } /* begraasd: alleen op de plekken die het vee laat staan (weide.js) */ if (ver) return true; return noise(X / 1.7 + 5, Z / 1.7 + 3) * .7 + noise(X / 9, Z / 9 + 12) * .3 > k + (b - .5) * .12; }
 // een pol heeft de kleur van de grond waar hij op staat, iets donkerder
 let k2 = null, gm = null, gs = null; export function polKleur(c, g, X, Z, W) { k2 ??= new THREE.Color(); if (gs !== W.pal) { gs = W.pal; gm = gs.gras.clone().lerp(gs.gras2, .5); } if (W.laag) return; W.kleur(g, X, Z, W.seiz, k2); const f = .8; c.r *= f * cl(k2.r / gm.r, .5, 1.5); c.g *= f * cl(k2.g / gm.g, .5, 1.5); c.b *= f * cl(k2.b / gm.b, .5, 1.5); }
