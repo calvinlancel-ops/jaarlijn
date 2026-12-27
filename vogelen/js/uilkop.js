@@ -14,6 +14,15 @@ export function kopvlak(P, s, v, side, f = 1) {
     const kr = Math.exp(-(((q - 1.04) / .13) ** 2)) * M.ruim * (1 - zw(.42, .56, v)); x += kr * .5; z += kr * zw(.1, .6, z); y += kr * (y > M.ey ? .6 : -.6) * (1 - zw(.7, 1.1, z)); }
   return [M.x + x * M.hr * f, M.y + y * M.hr * f, z * M.hr * f * side];
 }
+// De boze blik. Boven het oog hangt een richel van veertjes die van de zijkant van de kop schuin omlaag loopt naar de snavel en daar het oog aan de binnenkant afsnijdt.
+// h: hoogte van de rand midden boven het oog, in oogstralen · sl: hoe schuin · D: hoe ver de richel uitsteekt · dik: hoe hoog hij is. Bosuil en kerkuil hebben hem niet: die kijken zacht
+export const BOOS = { steenuil: { h: .4, sl: .5, D: .185, dik: .24 }, sperweruil: { h: .4, sl: .52, D: .18, dik: .23 }, oehoe: { h: .44, sl: .5, D: .175, dik: .22 }, ransuil: { h: .52, sl: .44, D: .13, dik: .23 }, dwerguil: { h: .5, sl: .42, D: .165, dik: .22 }, ruigpootuil: { h: .52, sl: .36, D: .14, dik: .2 }, sneeuwuil: { h: .4, sl: .3, D: .1, dik: .18 }, velduil: { h: .62, sl: .3, D: .08, dik: .14 }, dwergooruil: { h: .6, sl: .34, D: .09, dik: .15 } };
+export const brauwlijn = (B, M, z, ro) => { const d = z - M.ez; return ro * B.h + B.sl * (d < .12 ? d : .12 + (d - .12) * .45); };
+export function brauwdak(G, B, M, hr, op, vel, donker, ro) {
+  for (const side of [1, -1]) G.grid(14, 6, (t, a) => {
+    const z = .1 + (M.ez + ro * 1.95 - .1) * t, y0 = brauwlijn(B, M, z, ro), bij = zw(1.25, .75, Math.abs(z - M.ez) / ro), e = zw(0, .3, t) * zw(1.02, .45, t), k = [[B.dik * 1.25, .0], [B.dik * .85, .42], [B.dik * .5, .82], [B.dik * .16, 1], [0, 1], [.015, .72], [.05, .1]][Math.round(a * 6)], raf = a > .4 && a < .8 ? .012 * Math.sin(t * 61 + side) : 0;
+    const in9 = k[1] < .2, q = op(y0 + k[0] * (.45 + .55 * e) + raf, z, side, in9 ? .975 : 1), u = op(y0 + Math.max(.03, k[0]), z, side, 1), D = in9 ? 0 : (B.D * k[1] * e + .004) * hr; return [q[0] + D * .95, q[1] - D * .1, q[2] + D * .3 * side, ...(a > .75 && bij > .5 ? donker() : vel(u[3], u[4])), -1]; }, side < 0);
+}
 // Waar het oog op het vel ligt: zoek station en hoogte bij de gevraagde plek
 export const uiloog = P => P.uk.oog ??= plekop(P, P.uk.ey, P.uk.ez);
 export function plekop(P, Y, Z) { // station en hoogte van een plek op het gezicht
