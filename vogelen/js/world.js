@@ -40,7 +40,7 @@ import { VELD, veldHoogte, veldPeil, veldZone, kaalVeld, binnenVeld } from './ak
 import { BEEK, VIJVER, beekBij, beekPeil as beekPeil0, inDal, dalHoogte, bouwDal } from './limburg.js';
 import { waterMat, golfVeld } from './water.js';
 import * as branding from './branding.js';
-import { fijnheid } from './stand.js';
+import { fijnheid, VOL } from './stand.js';
 import { punt as taart, PUNT } from './blik.js';
 import { Vastspul } from './vastspul.js';
 import { Luchtruim } from './omvliegen.js';
@@ -306,7 +306,11 @@ export class World {
   constructor(scene, laag, ren) {
     this.ren = ren; this.scene = scene; this.laag = laag; this.bomen = []; this.vak = new Map(); this.daken = []; this.palen = []; this.struiken = []; this.obst = []; this.muren = []; this.straal = new THREE.Raycaster();
     this.g = new THREE.Group(); scene.add(this.g);
-    this.maakTexturen(); this.terrein(); this.water(); this.sloten(); this.begroeiing(); this.wegen(); this.gebouwen(); this.gehuchten(); this.bermen(); this.paaltjes(); this.dieren(); this.nabij(); pad.bouwPaden(this, grond, (x, z, t) => nat(x, z) || (t > 2 ? wegAf(x, z) < -.2 : opWeg(x, z)) || slootDip(x, z) > .02 || dekHoogte(x, z) > grond(x, z)); akker.bouw(this); this.kaal = new Vakjes(this.kruisKaal); slootkant.bouwSloten(this); this.binnen = new Binnen(this); for (const e of this.binnen.L) for (let a = -e.hw - .4; a <= e.hw + .4; a += .4) for (let b = -e.hd - .4; b <= e.hd + 2.4; b += .4) { const [x, z] = e.W(a, b); this.kaal.add(Math.round(x * 2) * 16384 + Math.round(z * 2)); } this.aankleding = new Aankleding(this); for (const f of EXTRA) f(this); this.aankleding.klaar(); this.botsvakken(); this.bundel(); this.vastspul();
+  }
+  // Bouwt de wereld in stukken. Tussen de stukken door mag de browser even iets anders doen, zodat je ziet hoe ver het is en niets vastloopt
+  async bouw(adem) {
+    let i = 0; for (const k of ['maakTexturen', 'terrein', 'water', 'sloten', 'begroeiing', 'wegen', 'gebouwen', 'gehuchten', 'bermen', 'paaltjes', 'dieren', 'nabij']) { this[k](); await adem(i++ / 30); }
+    pad.bouwPaden(this, grond, (x, z, t) => nat(x, z) || (t > 2 ? wegAf(x, z) < -.2 : opWeg(x, z)) || slootDip(x, z) > .02 || dekHoogte(x, z) > grond(x, z)); await adem(.4); akker.bouw(this); this.kaal = new Vakjes(this.kruisKaal); slootkant.bouwSloten(this); this.binnen = new Binnen(this); for (const e of this.binnen.L) for (let a = -e.hw - .4; a <= e.hw + .4; a += .4) for (let b = -e.hd - .4; b <= e.hd + 2.4; b += .4) { const [x, z] = e.W(a, b); this.kaal.add(Math.round(x * 2) * 16384 + Math.round(z * 2)); } this.aankleding = new Aankleding(this); let n = 0; for (const f of EXTRA) { f(this); await adem(.45 + .35 * n++ / EXTRA.length); } this.aankleding.klaar(); await adem(.82); this.botsvakken(); await adem(.86); this.bundel(); await adem(.9); this.vastspul(); await adem(1);
   }
   maakTexturen() {
     const grijs = l => `rgb(${l},${l},${l * .92 | 0})`;
@@ -603,8 +607,8 @@ fijn.add(huisGevel(k, w, d, h, muur)); huisFijn(this, g, fijn, k, w, d, h); fijn
   }
   nabij() { // gras vlakbij waar je kijkt; schuift mee in vakjes van 8 m
     // twee ringen: dichtbij halm voor halm, daarbuiten bredere pollen tot ver in het veld. Zo groeit er niets meer op waar je bij staat
-    const L = this.laag, vorm = [['gras', pol(.62, .37)], ['heide', veld.heipol(), this.kruis(1.25, .4, 2, .34)], ['helm', L ? halm('helm', 1.1, .95, 2, .15) : pol(1.5, .95, 'helm', .2), L ? halm('helm', 1.1, .95, 2, .15) : pol(1.6, .95, 'helm', .3, 2, 1)], ['graan', halm('graan', .9, .95, 2, .05)], ['bloem', this.kruis(.7, .42)], ...[0, 1, 2].map(i => ['fluit' + i, bosvloer.fluitVorm(i), bosvloer.fluitVorm(i, 1)]), ...bosvloer.vormen(L), ['tulp', this.kruis(.95, .5)], ['zl', schorVorm(0, .72, .46, 4), schorVorm(0, .72, .46, 2)], ['zk', schorVorm(1, 1.1, .3), schorVorm(1, 1.1, .3, 2)], ['zm', schorVorm(2, 1.25, .5, 4), schorVorm(2, 1.25, .5, 2)], ['zg', schorVorm(3, 1.2, .5), schorVorm(3, 1.2, .5, 2)], ...veld.vormen(), ...oever.vormen(), ...bermgras.vormen(), ...matplant.vormen()], bl = [flora.vormen(0), flora.vormen(1)];
-    this.ringen = [{ sz: 8, R: L ? 32 : 62, n: L ? 200 : 330, mat: this.mat }, { sz: 24, R: L ? 115 : 230, n: L ? 200 : 330, ver: 1, mat: this.matVer }, ...(L ? [] : [{ sz: 80, R: 640, n: 520, ver: 2, mat: this.matEin }])]; for (const r of this.ringen) { r.cel = new Map(); r.nm = {}; r.q = Math.ceil(r.R / r.sz); r.tijd = 0; let c = 0; for (let i = -r.q; i <= r.q; i++) for (let j = -r.q; j <= r.q; j++) if (Math.hypot(i, j) <= r.q + .6) c++;
+    const L = this.laag, M = L && VOL /* laptop zonder losse videokaart: tussenin */, vorm = [['gras', pol(.62, .37)], ['heide', veld.heipol(), this.kruis(1.25, .4, 2, .34)], ['helm', L ? halm('helm', 1.1, .95, 2, .15) : pol(1.5, .95, 'helm', .2), L ? halm('helm', 1.1, .95, 2, .15) : pol(1.6, .95, 'helm', .3, 2, 1)], ['graan', halm('graan', .9, .95, 2, .05)], ['bloem', this.kruis(.7, .42)], ...[0, 1, 2].map(i => ['fluit' + i, bosvloer.fluitVorm(i), bosvloer.fluitVorm(i, 1)]), ...bosvloer.vormen(L), ['tulp', this.kruis(.95, .5)], ['zl', schorVorm(0, .72, .46, 4), schorVorm(0, .72, .46, 2)], ['zk', schorVorm(1, 1.1, .3), schorVorm(1, 1.1, .3, 2)], ['zm', schorVorm(2, 1.25, .5, 4), schorVorm(2, 1.25, .5, 2)], ['zg', schorVorm(3, 1.2, .5), schorVorm(3, 1.2, .5, 2)], ...veld.vormen(), ...oever.vormen(), ...bermgras.vormen(), ...matplant.vormen()], bl = [flora.vormen(0), flora.vormen(1)];
+    this.ringen = [{ sz: 8, R: M ? 48 : L ? 32 : 62, n: M ? 300 : L ? 200 : 330, mat: this.mat }, { sz: 24, R: M ? 170 : L ? 115 : 230, n: M ? 270 : L ? 200 : 330, ver: 1, mat: this.matVer }, ...(L ? [] : [{ sz: 80, R: 640, n: 520, ver: 2, mat: this.matEin }])]; for (const r of this.ringen) { r.cel = new Map(); r.nm = {}; r.q = Math.ceil(r.R / r.sz); r.tijd = 0; let c = 0; for (let i = -r.q; i <= r.q; i++) for (let j = -r.q; j <= r.q; j++) if (Math.hypot(i, j) <= r.q + .6) c++;
       for (const [k, gd, gv] of r.ver === 2 ? vorm.filter(v => !/^(bloem|hb|fluit.|[wm][a-z]+|o[lzkedwonrpjcxyig])$/.test(v[0])) : [...r.ver ? vorm.filter(v => v[0][0] !== 'm') : vorm, ...bl[r.ver ? 1 : 0], ...(r.ver || L ? [] : flora.vormen(0, 1))]) { const g = r.ver && gv || gd, m = new THREE.InstancedMesh(g, r.mat[k] ?? r.mat.flora, 16); m.userData.max = k[1] === '_' ? Math.min(2600, c * r.n) : k[0] === 'w' || k[0] === 'm' ? 6000 : k[2] === 'u' ? 1600 : c * r.n; m.setColorAt(0, new THREE.Color(1, 1, 1)); m.frustumCulled = false; m.count = 0; m.receiveShadow = !r.ver || !L; this.g.add(m); r.nm[k] = m; } }
   }
   maakVak(ci, cj, sz = 8, n = 150, ver = 0) {
@@ -652,7 +656,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); huisFijn(this, g, fijn, k, w, d, h); fijn
   }
   lampjes(x, z, k) { // de twee dichtstbijzijnde lantaarns geven echt licht
     const n = k ? this.lantaarns.map(l => [Math.hypot(l[0] - x, l[1] - z), l]).filter(l => l[0] < 60).sort((a, b) => a[0] - b[0]) : []; const e = this.binnen?.bij(x, z, 3); this.winkelG?.avond(k); this.lampen.forEach((p, i) => { if (e && !i) { p.position.set(e.x, e.y + 2.4, e.z); p.intensity = 9 + 9 * k; return; } p.intensity = n[i] ? 60 * k : 0; if (n[i]) p.position.set(n[i][1][0], grond(n[i][1][0], n[i][1][1]) + 4.7, n[i][1][1]); }); this.mGevel.emissiveIntensity = k * .9; }
-  zichtbaar(x, z) { for (const [m, a, b, r1, r0] of this.afstand) { const d = Math.hypot(a - x, b - z); Zacht.zet(m, d < (r1 < 0 ? r1 : r1 * (this.verder ?? 1)) + (r0 ? 0 : 130) && d >= (r0 ? r0 + 130 : 0)); } }
+  zichtbaar(x, z) { const V = this.verder ?? 1, k = V > 1 ? 1 : fijnheid.ver, kv = .5 + .5 * k; /* grond en verre bomen reiken tot waar de mist dicht is, huizen en spullen korter */ for (const [m, a, b, r1, r0] of this.afstand) { const d = Math.hypot(a - x, b - z); Zacht.zet(m, d < ((r1 < 0 ? r1 : r1 * V) + (r0 ? 0 : 130)) * (r1 > 1400 ? kv : k) && d >= (r0 ? (r0 + 130) * k : 0)); } }
   update(t, dt) {
     wind.value = t; this.wieken.rotation.z = -t * .5; if (molenDraai.length) for (const [o, k] of molenDraai) o.rotation.y = t * .5 * k;
     if (!branding.golf.aan) this.schuim.forEach((s, i) => { const f = (t * .09 + i / 4) % 1; s.position.x = -26 + f * 30 + getij.stand * (getij.stand > 0 ? 34 : 16); s.material.opacity = Math.sin(f * Math.PI) * .85; s.position.y = getij.stand + .1 + Math.max(0, f - .8) * .6; });

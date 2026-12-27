@@ -1,4 +1,5 @@
 // Aankleding van het landschap: erven, bermen, boerderijspullen, veedraad, windmolens en hoogspanning. Losse spullen worden per soort in één keer getekend, alleen rond de speler.
+import { klein } from './poort.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { richt, inBreedte } from './blik.js';
 import { bouw, buis, doos, gevelMat } from './modellen.js';
@@ -125,7 +126,7 @@ export class Aankleding {
   update(x, z, t) {
     for (const [r, o] of this.rotor) r.rotation.z = -t * .85 - o; const c = this.W.oog, e = c?.matrixWorldInverse.elements, kh = e ? Math.round(Math.atan2(e[2], e[10]) * 9) + ',' + Math.round(e[6] * 5) + ',' + Math.round(c.fov / 12) + ',' + Math.round(c.aspect * 3) : '', weg = this.px === undefined || Math.hypot(x - this.px, z - this.pz) >= 9; if (!weg && kh === this.kh) return; this.kh = kh; if (weg) { this.px = x; this.pz = z; } if (c) richt(c);
     const mnd = this.W.maand ?? 5; for (const S of this.s) { const { q, L, R, eg, lijf } = S; if (eg?.maand && !eg.maand(mnd)) { q.count = 0; q.visible = false; S.N = null; continue; } if (!weg && S.N && (R <= 30 || !S.N.length)) continue; if (weg || !S.N) { if (eg?.kleur) eg.m.color.setRGB(...eg.kleur(mnd)); const R2 = R * R; S.N = L.filter(e => (e.x - x) ** 2 + (e.z - z) ** 2 < R2); }
-      let n = 0; for (const e of S.N) { const a = (e.x - this.px) ** 2 + (e.z - this.pz) ** 2; if (a < 1200 || !c || inBreedte(e.x, e.y, e.z, 13 + Math.sqrt(a) * .2)) { if (q.instanceColor) q.instanceColor.setXYZ(n, ...(e.kl ?? WIT)); q.setMatrixAt(n++, e.m); } } // wat achter je staat en te ver is om schaduw in beeld te geven, slaan we over
+      q.geometry.boundingSphere ?? q.geometry.computeBoundingSphere(); const max2 = klein.k ? (q.geometry.boundingSphere.radius * 1.3 * klein.k) ** 2 : Infinity; let n = 0; for (const e of S.N) { const a = (e.x - this.px) ** 2 + (e.z - this.pz) ** 2; if (a > max2 && a > 900) continue; if (a < 1200 || !c || inBreedte(e.x, e.y, e.z, 13 + Math.sqrt(a) * .2)) { if (q.instanceColor) q.instanceColor.setXYZ(n, ...(e.kl ?? WIT)); q.setMatrixAt(n++, e.m); } } // wat achter je staat en te ver is om schaduw in beeld te geven, slaan we over
       q.count = n; q.visible = n > 0; if (n) { q.instanceMatrix.clearUpdateRanges(); q.instanceMatrix.addUpdateRange(0, n * 16); q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; } if (lijf) { lijf.count = n; lijf.visible = n > 0; } }
   }
 }

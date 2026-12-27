@@ -1,4 +1,6 @@
 // Pas bouwen als je in de buurt komt: fijn werk (en alles wat veel tijd kost) staat in een rij te wachten en komt er in kleine stukjes bij, het dichtstbijzijnde eerst. Zo hoeft het laden er niet op te wachten en hapert er onderweg niets.
+import * as THREE from '../vendor/three.module.min.js';
+import { maakKlaar, ruimte } from './poort.js';
 const RIJ = []; let vorigX = 0, vorigZ = 0, nr = 0, bezig = null;
 // maak() bouwt en geeft eventueel een generator terug: die loopt dan stap voor stap door
 export const later = (x, z, r, maak, eerst = 0) => { const t = { x, z, r, maak, eerst }; RIJ.push(t); return t; };
@@ -11,7 +13,10 @@ export function stapLui(P, ms = 3) { if (klaarmaken && tik++ > 90 && tik % 4 ===
 let rest = [], klaarmaken = null, tik = 0; const pak = (ren, scene, cam, L) => ren.compile({ traverse: f => L.forEach(f), traverseVisible() { } }, cam, scene);
 // glas, plakkers en vlaggen (doorzichtig, van twee kanten te zien): één keer tekenen is genoeg. Anders tekent three ze twee keer en stelt hij de shader elk beeld opnieuw in
 export const enkel = o => { for (const m of [o.material].flat()) if (m?.transparent && m.side === 2 && !o.isSkinnedMesh) m.forceSinglePass = true; };
-// wacht tot de shaders van het eerste beeld af zijn zonder de pagina vast te zetten
-export const wachtShaders = (ren, ms = 20000) => new Promise(ja => { const t0 = performance.now(), kijk = () => { if (performance.now() - t0 > ms || ren.info.programs.every(p => p.isReady())) ja(); else setTimeout(kijk, 30); }; kijk(); });
-export function eersteBeeld(ren, scene, cam) { const rt = ren.getRenderTarget(), nu_ = [], M = new Set(), nieuw = o => { const L = [o.material].flat().filter(m => m && !M.has(m)); L.forEach(m => M.add(m)); return L.length; }; scene.traverse(o => { if (o.material) enkel(o); }); scene.traverseVisible(o => { if (o.material && nieuw(o)) nu_.push(o); }); pak(ren, scene, cam, nu_); scene.traverse(o => { if (o.material && nieuw(o)) rest.push(o); });
-  klaarmaken = () => { const o = rest.pop(), oud = ren.getRenderTarget(); if (!o) { klaarmaken = null; return; } ren.setRenderTarget(rt); pak(ren, scene, cam, [o]); ren.setRenderTarget(oud); }; }
+// Eerst wat je bij het begin ziet, een paar tegelijk, met hoe ver het is. Wat verderop of achter je staat komt daarna tussen de beelden door
+export async function eersteBeeld(ren, scene, cam, rt, zeg) {
+  const nu_ = [], M = new Set(), soort = o => (o.isInstancedMesh ? o.instanceColor ? 'k' : 'i' : '') + (o.isSkinnedMesh ? 's' : '') + (o.geometry?.morphAttributes?.position ? 'm' : ''), /* hetzelfde materiaal op een los ding en op een rij kopieën vraagt twee programma's */ nieuw = o => { let n = 0; const t = soort(o); for (const m of [o.material].flat()) if (m && !M.has(m.uuid + t)) { M.add(m.uuid + t); n++; } return n; }, bol = new THREE.Sphere(), blik = new THREE.Frustum(); cam.updateMatrixWorld(); scene.updateMatrixWorld(); blik.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+  const inBeeld = o => { if (o.isSprite || !o.geometry || o.frustumCulled === false) return true; try { if (o.isInstancedMesh) { o.boundingSphere ?? o.computeBoundingSphere(); bol.copy(o.boundingSphere); } else { o.geometry.boundingSphere ?? o.geometry.computeBoundingSphere(); bol.copy(o.geometry.boundingSphere); } bol.applyMatrix4(o.matrixWorld); return blik.intersectsSphere(bol); } catch { return true; } };
+  scene.traverse(o => { if (o.material) enkel(o); }); scene.traverseVisible(o => { if (o.material && inBeeld(o) && nieuw(o)) nu_.push(o); }); const doe = L => { const oud = ren.getRenderTarget(); ren.setRenderTarget(rt); pak(ren, scene, cam, L); ren.setRenderTarget(oud); };
+  scene.traverse(o => { if (o.material && nieuw(o)) rest.push(o); }); rest.push(...(await maakKlaar(nu_, doe, zeg)).reverse());
+  klaarmaken = () => { if (ruimte() < 2) return; const o = rest.pop(); if (!o) { klaarmaken = null; return; } if (o.parent) doe([o]); }; }

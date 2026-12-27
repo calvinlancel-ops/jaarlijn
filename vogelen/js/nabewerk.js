@@ -75,7 +75,7 @@ export function maakNabewerk(ren) {
   const oogpas = maakOogpas({ M, T, V2, doel: klein }); N.vaart = N.nacht = 0; N.vlieg = [];
   let natT = null; N.ruit = (U, t) => { Object.assign(mEind.uniforms, U); natT = t; }; // druppels op glas, zie ruit.js
   N.maat = () => { ren.getDrawingBufferSize(maat); const t = N.trap, s = N.sf = N.foto ? t.s : Math.min(t.s, t.mp ? Math.sqrt(t.mp * 1e6 / Math.max(1, maat.x * maat.y)) : 1), w = N.w = Math.max(2, Math.round(maat.x * s)), h = N.h = Math.max(2, Math.round(maat.y * s)); N.nieuw = true; hoofd.setSize(w, h); if (ru) { for (const q of ru) q.setSize(t.ta ? w : 4, t.ta ? h : 4); lm.setSize(t.lp ? w : 4, t.lp ? h : 4); } a1.setSize(w >> 1, h >> 1); a2.setSize(w >> 1, h >> 1); vg.setSize(w >> 1, h >> 1); sr.setSize(w >> 2, h >> 2); G.forEach((g, i) => g.setSize(Math.max(2, w >> i + 2), Math.max(2, h >> i + 2))); };
-  N.zet = i => { N.trap = TRAP[i]; N.maat(); };
+  N.zet = i => { N.trap = TRAP[i]; const ms = N.trap.ms ?? 4; if (hoofd.samples !== ms) { hoofd.dispose(); hoofd.samples = ms; } N.maat(); };
   N.teken = (scene, camera) => {
     const t = N.trap, kaal = !N.stijl, auto = ren.autoClear; const e = camera.projectionMatrix.elements, rust = !!(ru && t.ta) && !kaal && !N.foto, [jx, jy] = HALTON[fr % 16]; camera.updateMatrixWorld(); vpNu.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); if (rust) { fr++; uFr.value = 1 + fr % 64; if (!N.nieuw) { e[8] += jx * 2 / N.w; e[9] += jy * 2 / N.h; } } else uFr.value = 0;
     ren.setRenderTarget(hoofd); ren.render(scene, camera); if (rust && !N.nieuw) { e[8] -= jx * 2 / N.w; e[9] -= jy * 2 / N.h; } const sm = ren.shadowMap.autoUpdate; ren.shadowMap.autoUpdate = false; ren.autoClear = false; let bron = hoofd;

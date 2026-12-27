@@ -1,7 +1,7 @@
 // Stapelwolken met diepte, hun schaduw die over het land trekt, en zachtere zonneschaduwen.
 // Eén wolkenveld voor lucht en land: vakken van 420 m die na 61 vakken rondlopen, met hele getallen zodat elk toestel er hetzelfde uit rekent.
 import * as THREE from '../vendor/three.module.min.js';
-import { LAPTOP, uFr } from './stand.js';
+import { LAPTOP, VOL, uFr } from './stand.js';
 const M = 61, VAK = 430, C = THREE.ShaderChunk; export const RONDE = M * VAK, HOOG = 760;
 const VELD = `float wlk(vec2 c){ c = mod(c, 61.); return mod(mod(c.x * c.x, 61.) * 11. + mod(c.x * c.y, 61.) * 17. + mod(c.y * c.y, 61.) * 7. + c.x * 23. + c.y * 41., 61.) / 60.; }
 float wln(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(wlk(i), wlk(i + vec2(1., 0.)), f.x), mix(wlk(i + vec2(0., 1.)), wlk(i + vec2(1., 1.)), f.x), f.y); }
@@ -47,7 +47,7 @@ let plaat; function veldPlaat() {
 }
 // ── ruimtelijke ruis: bloemkoolbollen in drie maten, naadloos in alle richtingen. Zo heeft een wolk echt een voorkant, een zijkant en een onderkant
 let ruimte; function ruimtePlaat() {
-  if (ruimte) return ruimte; const n = LAPTOP ? 48 : 32, d = new Uint8Array(n * n * n * 2); let s = 4711; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  if (ruimte) return ruimte; const n = VOL ? 48 : 32, d = new Uint8Array(n * n * n * 2); let s = 4711; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
   const laag = N => { const P = new Float32Array(N * N * N * 3).map(r), uit = new Float32Array(n * n * n), st = N / n; for (let z = 0, q = 0; z < n; z++) { const w = (z + .5) * st, k = Math.floor(w); for (let y = 0; y < n; y++) { const v = (y + .5) * st, j = Math.floor(v); for (let x = 0; x < n; x++, q++) { const u = (x + .5) * st, i = Math.floor(u); let m = 9; for (let c = k - 1; c < k + 2; c++) { const C = (c + N) % N * N; for (let b = j - 1; b < j + 2; b++) { const B = (C + (b + N) % N) * N; for (let a = i - 1; a < i + 2; a++) { const o = (B + (a + N) % N) * 3, X = a + P[o] - u, Y = b + P[o + 1] - v, Z = c + P[o + 2] - w, e = X * X + Y * Y + Z * Z; if (e < m) m = e; } } } uit[q] = 1 - Math.min(1, Math.sqrt(m)); } } } return uit; };
   const A = laag(4), B = laag(8), D = laag(15); for (let i = 0; i < A.length; i++) { d[i * 2] = 255 * (A[i] * .6 + B[i] * .28 + D[i] * .12); d[i * 2 + 1] = 255 * (B[i] * .62 + D[i] * .38); }
   ruimte = new THREE.Data3DTexture(d, n, n, n); ruimte.format = THREE.RGFormat; ruimte.wrapS = ruimte.wrapT = ruimte.wrapR = THREE.RepeatWrapping; ruimte.magFilter = THREE.LinearFilter; ruimte.minFilter = THREE.LinearFilter; ruimte.unpackAlignment = 1; ruimte.needsUpdate = true; return ruimte;
@@ -61,12 +61,12 @@ float romp(vec3 p, float h, float dek) { return veld(p.xz) - dek - .02 - .36 * h
 float dicht(vec3 p, float h, float dek) { float q = romp(p, h, dek); if (q < -.3) return q; vec3 n = p * vec3(1., 1.15, 1.); return q + (textureLod(tR, n / 1050., 0.).r - .52) * .62 + (textureLod(tR, n / 330. + .37, 0.).g - .5) * (.16 + .1 * h); }
 vec4 stapel(vec3 r, vec3 zr, float dek, vec3 licht, vec3 schaduw, vec2 cp, float ru) {
   if (uFr < .5) ru = mix(.5, ru, .1); /* geen beelden over elkaar: dan liever een gladde rand dan korrel */
-  float dikte = mix(620., 170., smoothstep(.32, .1, dek)), ry = r.y + .055, t0 = ${HOOG}. / ry, lang = dikte / (r.y + .1), ds = lang / ${LAPTOP ? '12.' : '8.'}, fijn = max(ds * .28, 16.), t = ru * ds, al = 0., diep = 0.; vec3 kl = vec3(0.), o = vec3(cp.x + uSch, 0., cp.y) + vec3(r.x, 0., r.z) * t0; vec2 rv = r.xz; bool in_ = false; float gw = 1.; // gw: een rand die de grove stap maar net raakt, komt zacht op in plaats van in stippen
+  float dikte = mix(620., 170., smoothstep(.32, .1, dek)), ry = r.y + .055, t0 = ${HOOG}. / ry, lang = dikte / (r.y + .1), ds = lang / ${VOL ? '12.' : '8.'}, fijn = max(ds * .28, 16.), t = ru * ds, al = 0., diep = 0.; vec3 kl = vec3(0.), o = vec3(cp.x + uSch, 0., cp.y) + vec3(r.x, 0., r.z) * t0; vec2 rv = r.xz; bool in_ = false; float gw = 1.; // gw: een rand die de grove stap maar net raakt, komt zacht op in plaats van in stippen
   float mu = max(0., dot(r, zr)), rand = pow(mu, 9.) * smoothstep(.1, .35, dek), vol = smoothstep(.12, .42, dek);
-  for (int i = 0; i < ${LAPTOP ? 26 : 16}; i++) { float h = t / lang; if (h > 1.) break; vec3 p = o + vec3(rv.x * t, h * dikte, rv.y * t);
+  for (int i = 0; i < ${VOL ? 26 : 16}; i++) { float h = t / lang; if (h > 1.) break; vec3 p = o + vec3(rv.x * t, h * dikte, rv.y * t);
     if (!in_) { float q0 = dicht(p, h, dek); if (q0 > 0.) { in_ = true; gw = max(al, smoothstep(0., .07, q0)); t = max(0., t - ds + fijn * (.3 + ru * .7)); } else t += ds; continue; }
     float d = dicht(p, h, dek); if (d < 0.) { diep += 1.; if (diep > 3.) { in_ = false; diep = 0.; t += ds * .6; } else t += fijn; continue; } diep = 0.;
-    float dn = smoothstep(0., .11, d), a; if (gw < 1.) gw = max(gw, smoothstep(.02, .15, d)); a = gw * (1. - exp(-dn * fijn * ${LAPTOP ? '.036' : '.044'})); vec3 q1 = p + zr * vec3(70.), q2 = p + zr * vec3(190.); float h1 = clamp(h + zr.y * 70. / dikte, 0., 1.), dk = max(0., romp(q1, h1, dek) + (textureLod(tR, q1 / 1050., 0.).r - .52) * .62) * 4.6 + max(0., romp(q2, clamp(h + zr.y * 190. / dikte, 0., 1.), dek)) * 3.;
+    float dn = smoothstep(0., .11, d), a; if (gw < 1.) gw = max(gw, smoothstep(.02, .15, d)); a = gw * (1. - exp(-dn * fijn * ${VOL ? '.036' : '.044'})); vec3 q1 = p + zr * vec3(70.), q2 = p + zr * vec3(190.); float h1 = clamp(h + zr.y * 70. / dikte, 0., 1.), dk = max(0., romp(q1, h1, dek) + (textureLod(tR, q1 / 1050., 0.).r - .52) * .62) * 4.6 + max(0., romp(q2, clamp(h + zr.y * 190. / dikte, 0., 1.), dek)) * 3.;
     float zon = exp(-dk * 2.3) * (.5 + .5 * smoothstep(0., .2, d)) * (.55 + .45 * smoothstep(.02, .3, h)) + smoothstep(.1, .8, h) * .14; zon = mix(clamp(.42 + (veld(p.xz) - .5) * 1.1 + d * .3, 0., 1.), clamp(zon, 0., 1.), vol);
     vec3 k = mix(schaduw * mix(mix(.92, .7, vol), 1.12, smoothstep(0., .5, h)), licht, zon) + licht * rand * (1. - dn * .75) * (1. - al) * .9; kl += (1. - al) * a * k; al += (1. - al) * a; if (al > .97) break; t += fijn * (1. + al * .6); }
   return vec4(al > 0. ? kl / al : kl, min(1., al * 1.03) * smoothstep(.0, .05, r.y));
