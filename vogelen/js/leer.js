@@ -4,7 +4,7 @@ export function maakLeer({ $, G, L, uit, P, TOUCH, tekst = t => t }) {
   let x0 = null, z0 = 0, yaw0 = 0, n0 = 0, zoom0 = 0;
   const LES = [ // [naam, tekst, nu nodig?, gelukt?, knop die oplicht]
     ['loop', T('Schuif links met je duim om te lopen', 'Loop met {KeyW} {KeyA} {KeyS} {KeyD}'), oog, () => Math.hypot(P.x - x0, P.z - z0) > 4, 'stick'],
-    ['kijk', T('Sleep rechts om rond te kijken', 'Klik in beeld en beweeg je muis om rond te kijken'), oog, () => Math.abs(P.yaw - yaw0) > .7],
+    ['kijk', T('Sleep rechts om rond te kijken', () => document.pointerLockElement ? 'Beweeg je muis om rond te kijken' : 'Klik in beeld en beweeg je muis om rond te kijken'), oog, () => Math.abs(P.yaw - yaw0) > .7],
     ['ring', T('Daar zit een vogel. Tik op het cirkeltje', 'Daar zit een vogel. Klik op het cirkeltje'), () => oog() && [...$('ringen').children].some(e => e.style.display !== 'none') && zicht('ringen'), () => uit.g !== 'oog', 'ringen'],
     ['naam', T('Goed bekeken? Tik op Op naam brengen', 'Goed bekeken? Druk op {KeyE} om hem op naam te brengen'), () => zicht('a-det'), () => G.aantal() > n0, 'a-det'],
     ['zoom', T('Knijp met twee vingers om dichterbij te halen', 'Scrol om dichterbij te halen'), () => ['kijker', 'scope'].includes(uit.g) && G.aantal() > 0, () => Math.abs(uit.zoom - zoom0) > .1 && !uit.auto, 'optiek'],
@@ -31,7 +31,7 @@ export function maakLeer({ $, G, L, uit, P, TOUCH, tekst = t => t }) {
     if (spel.titel || spel.film || !S()) return; begin(); const M = S().leer, stil = spel.pauze || spel.praat || !$('paneel').hidden; x0 ??= (z0 = P.z, yaw0 = P.yaw, P.x);
     if (nu) { t += dt; const [k, , kan, af] = nu; if (af()) { M[k] = 9; dicht(); rust = 5; } else if (stil || t > 9 || t > 2 && !kan()) { M[k] = (M[k] ?? 0) + (t > 4 ? 1 : .5); dicht(); rust = 14; } return; }
     if (stil || (rust -= dt) > 0 || (wacht -= dt) > 0) return; wacht = .4; const q = LES.find(l => (M[l[0]] ?? 0) < 2 && l[2]()); if (!q) return; if (q[0] === 'loop' || q[0] === 'kijk') { x0 = P.x; z0 = P.z; yaw0 = P.yaw; } n0 = G.aantal(); zoom0 = uit.zoom; if (q[3]() && !['loop', 'kijk'].includes(q[0])) { M[q[0]] = 9; return; }
-    nu = q; t = 0; el.textContent = tekst(q[1]); el.hidden = false; kn = q[4] && $(q[4]); kn?.classList.add('wijs');
+    nu = q; t = 0; el.textContent = tekst(typeof q[1] === 'function' ? q[1]() : q[1]); el.hidden = false; kn = q[4] && $(q[4]); kn?.classList.add('wijs');
   }
   el.onclick = () => { if (nu) S().leer[nu[0]] = 9; dicht(); rust = 10; };
   return { stap, weet: k => { begin(); S().leer[k] = 1; }, opnieuw() { S().leer = {}; S().uitleg = 0; dicht(); rust = 1; } };

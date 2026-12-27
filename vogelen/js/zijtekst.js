@@ -34,7 +34,7 @@ export const ZIJ = {
       await z.zeg(v.k.polder === 'heel' ? 'Het land is nu reservaat. En straks is er iemand die erop past. Dat is meer dan ik had durven vragen.' : 'De helft van het land zijn we kwijt. Maar op de andere helft past straks iemand die het snapt.'); await z.zeg('Hier. Voor je tijd. En neem een kaas mee, die staat al bij de deur.'); } }] },
   samira: { naam: 'De nachtronde', wie: 'Samira', loon: 200, einde: 'Samira loopt haar nachtronde niet meer alleen. Elke eerste vrijdag van de maand gaan er twintig mensen mee, zonder lamp.', stappen: [
     { id: 'zs1', t: 'praat', wie: 'samira', lang: 'Samira wil je iets vragen. Ze is te vinden bij de duinen.', scene: async (z, v) => {
-      await z.zeg('Kun je slapen als het volle maan is? Ik niet. Dan loop ik mijn ronde.'); await z.zeg('Volgens het kantoor is dat zonde van de uren. Er zit ’s nachts toch niets, schreven ze.');
+      await z.zeg('Kun je slapen als het vollemaan is? Ik niet. Dan loop ik mijn ronde.'); await z.zeg('Volgens het kantoor is dat zonde van de uren. Er zit ’s nachts toch niets, schreven ze.');
       const a = await z.kies(['Dat meen je niet.', 'Dan laten we zien wat er zit.']); await z.zeg(a ? 'Kijk. Daarom vraag ik het aan jou.' : 'Zwart op wit. Ik heb hem boven de koffiemachine gehangen.'); if (a) z.band('samira', 1);
       await z.zeg('Help me met een lijst van één nacht. Begin met iets dat roept in het donker. En kijk dan op de plaat wie daar ligt te slapen.'); } },
     { id: 'zs2', t: 'nacht', ids: NACHT, kort: 'Vind of hoor een nachtvogel', bij: 'heide', lang: 'Ga in het donker op pad en breng een nachtvogel in beeld of herken zijn roep. Uilen, een houtsnip, een nachtzwaluw: alles telt. Op de Stuifheide en in het bos maak je veel kans.' },

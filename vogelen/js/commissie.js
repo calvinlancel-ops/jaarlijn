@@ -2,7 +2,7 @@
 import * as G from './game.js';
 import * as A from './groepsapp.js';
 import { klein } from './dagboek.js';
-const { SPECIES, BY_ID } = G, nu = () => G.S.dag * 24 + G.S.uur, hf = t => t[0].toUpperCase() + t.slice(1), st = () => G.S.cie && typeof G.S.cie === 'object' ? G.S.cie : G.S.cie = {}, h01 = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return v - Math.floor(v); };
+const { SPECIES, BY_ID } = G, nu = () => G.S.dag * 24 + G.S.uur, hf = t => t.startsWith('ij') ? 'IJ' + t.slice(2) : t[0].toUpperCase() + t.slice(1), st = () => G.S.cie && typeof G.S.cie === 'object' ? G.S.cie : G.S.cie = {}, h01 = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return v - Math.floor(v); };
 export const LOON = 200, mag = s => s.z === 5 && s.id !== 'sneeuwuil';
 export const lijst = () => Object.keys(G.S.soorten).map(id => BY_ID[id]).filter(s => s && mag(s)).map(s => ({ s, e: G.S.soorten[s.id], q: st()[s.id] ?? null })).sort((a, b) => (a.q ? 1 : 0) - (b.q ? 1 : 0) || (b.e.dag ?? 0) - (a.e.dag ?? 0));
 export const stand = id => st()[id]?.st ?? null, wachtend = () => lijst().filter(q => !q.q || q.q.st === 'nee').length;

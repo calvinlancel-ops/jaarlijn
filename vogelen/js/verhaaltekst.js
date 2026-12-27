@@ -41,7 +41,7 @@ const riet1 = async (z, v) => {
   const b = await z.kies(['Waar is hij nu?', 'Er zijn bladzijden uit zijn boekje gescheurd.']);
   if (b === 0) await z.zeg('Vorige winter hing hij zijn kijker aan de spijker en deed hij de deur dicht. Meer mag ik niet zeggen.');
   else await z.zeg('Gescheurd? Nee joh, verstopt. Zestien houten kistjes, op elke plek één. Met een witte uil erop geschilderd.');
-  if (b === 0) await z.zeg('Maar zijn bladzijden zijn er nog. Hij verstopte ze in houten kistjes, op elke plek één. Met een witte uil erop.');
+  if (b === 0) await z.zeg('Maar zijn bladzijden zijn er nog. Hij verstopte ze in zestien houten kistjes, op elke plek één. Met een witte uil erop.');
   await z.zeg('Weet je wat hij tegen elke beginner zei? Eerst kijken, dan pas praten. Zoek maar eens vijf soorten bij elkaar.');
   const c = await z.kies(['Vijf? Dat lukt vanmiddag nog.', 'Ik ken er nog bijna geen.']);
   await z.zeg(c === 0 ? 'Ha! Die bravoure had hij ook.' : 'Des te beter. Dan kijk je tenminste nog echt.');
@@ -56,7 +56,7 @@ const riet0 = async (z, v) => {
   if (a !== 1) await z.zeg('Ik ben Riet trouwens. Ik vang vogels op in Elzerdorp. Kees bracht ze altijd binnen in zijn jaszak.');
   const b = await z.kies(['Waar is hij nu?', 'Er zijn bladzijden uit gescheurd.']);
   if (b === 0) await z.zeg('Vorige winter hing hij zijn kijker aan de spijker en deed hij de deur dicht. Meer mag ik niet zeggen.');
-  await z.zeg(b === 0 ? 'Maar er missen bladzijden. Die verstopte hij in houten kistjes, op elke plek één. Met een witte uil erop.' : 'Gescheurd? Nee joh, verstopt. Zestien houten kistjes, op elke plek één. Met een witte uil erop geschilderd.');
+  await z.zeg(b === 0 ? 'Maar er missen bladzijden. Die verstopte hij in zestien houten kistjes, op elke plek één. Met een witte uil erop.' : 'Gescheurd? Nee joh, verstopt. Zestien houten kistjes, op elke plek één. Met een witte uil erop geschilderd.');
   await z.zeg('Kijken kun je al, zie ik. Het eerste kistje staat in de Gruttopolder. Volg de gele lijn maar.');
 };
 const harm1 = async (z, v) => {
@@ -70,7 +70,7 @@ const harm1 = async (z, v) => {
   const b = await z.kies(['Hoe komt dat?', 'Doe je er zelf iets aan?']);
   if (b === 0) await z.zeg('Droger land, eerder maaien, minder insecten. En ja, ik deed daar zelf aan mee. Van de lucht kan ik mijn koeien niet voeren.');
   else { await z.zeg('Ik laat een stuk nat en ik maai laat. Dat kost me geld. Maar toen Kees wegbleef, wilde ik niet degene zijn die ermee stopte.'); z.band('harm', 1); }
-  await z.zeg('Als je echt wilt snappen wat hij zag, ga dan naar de kust en het bos. Maar niet met drie soorten op zak.');
+  await z.zeg('Als je echt wilt snappen wat hij zag, ga dan naar de kust en het bos. Maar zorg eerst dat je een stuk of acht soorten kent.');
 };
 const riet2 = async (z, v) => {
   await z.zeg('Kom binnen, kijk niet naar de rommel. Er zit een torenvalk in het fietsschuurtje.');
@@ -209,7 +209,7 @@ const riet3 = async (z, v) => {
   if (a === 1) { await z.zeg('Dat dacht ik dus ook! Die witte staart, hè. En die snavel.'); z.zet(() => { v.k.foto = 'goed'; }); }
   else { await z.zeg(a === 0 ? 'Hm. Een steppearend is donker van onderen, met een donkere staart. Deze is wit.' : 'Een buizerd? Dit beest is twee keer zo groot. En kijk eens naar die witte staart.'); await z.zeg('Het is een zeearend. Prachtig, maar die broeden hier tegenwoordig.'); z.zet(() => { v.k.foto = 'fout'; }); }
   if (v.k.grijs) await z.zeg('En er was iemand aan de deur. Grijze jas, pepermunt. Hij vroeg naar het boekje van Kees. Ik heb gezegd dat ik van niks weet.');
-  await z.zeg('Hij heeft het al aan de krant verteld. Morgen staan er tweehonderd auto’s op de hei.');
+  await z.zeg('Bram heeft het al aan de krant verteld. Morgen staan er tweehonderd auto’s op de hei.');
   const b = await z.kies(['Ik ga met hem praten.', 'Zou hij het zelf weten?']);
   await z.zeg(b === 0 ? 'Doe dat. En denk even na over hoe je het zegt. Dat heeft bij Kees ooit niemand gedaan.' : 'Dat is de vraag. En ook hoe je hem dat vraagt. Bij Kees deed ooit niemand die moeite.');
 };
@@ -243,7 +243,7 @@ const bram2 = async (z, v) => {
   await z.zeg('Nou. De lucht zit in elk geval vol. Heb je al omhoog gekeken? Alles trekt.');
 };
 const riet4 = async (z, v) => {
-  await z.zeg({ apart: 'Bram heeft het rechtgezet. “Ik had het fout, en iemand was zo aardig het me eerlijk te zeggen.” Dat was jij, hè.', openbaar: 'Bram heeft zijn kanaal dichtgedaan. Hij had het verdiend, misschien. Maar ik slaap er niet lekker van.', geld: 'Raar verhaal, met die arend. Iedereen heeft erheen gereden en niemand heeft hem gezien. Weet jij er iets van?' }[v.k.bram] ?? 'De rust is weer terug in het dorp.');
+  await z.zeg({ apart: 'Bram heeft het rechtgezet. “Ik had het fout, en iemand was zo aardig het me eerlijk te zeggen.” Dat was jij, hè.', openbaar: 'Bram heeft zijn kanaal dichtgedaan. Hij had het verdiend, misschien. Maar ik slaap er niet lekker van.', geld: 'Raar verhaal, met die arend. Iedereen is erheen gereden en niemand heeft hem gezien. Weet jij er iets van?' }[v.k.bram] ?? 'De rust is weer terug in het dorp.');
   await z.zeg('Ga zitten. Ik moet je iets over Kees vertellen. Dat had ik eerder moeten doen.');
   await z.zeg('Het was de winter van 1987. Kees was alleen op Vlierplaat. En daar zag hij een sneeuwuil. Wit als een laken, op een duin, in de sneeuw.');
   await z.zeg('Hij had geen camera. Hij vertelde het in het café. En ze lachten hem uit.');

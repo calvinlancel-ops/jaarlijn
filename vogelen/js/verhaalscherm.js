@@ -9,7 +9,7 @@ import { BRIEF, NAWOORD } from './verhaaltekst.js';
 import { plaatje } from './birdmodel.js';
 import { letter } from './toetsen.js';
 import { inZin } from './world.js';
-const $ = i => document.getElementById(i), { PLEKKEN, P, BY_ID, spel } = G, plek = id => PLEKKEN.find(p => p.id === id), groot = t => t[0].toUpperCase() + t.slice(1);
+const $ = i => document.getElementById(i), { PLEKKEN, P, BY_ID, spel } = G, plek = id => PLEKKEN.find(p => p.id === id), groot = t => t.startsWith('ij') ? 'IJ' + t.slice(2) : t[0].toUpperCase() + t.slice(1);
 export function maakVerhaal(ui) {
   const { paneel, sluit, kop, toast, reisScherm, esc, ver, tabs } = ui;
   const vel = (tekst, extra = '') => `<div class="blad">${extra}<p>${tekst}</p></div>`;

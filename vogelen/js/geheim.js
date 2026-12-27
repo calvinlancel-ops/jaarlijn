@@ -3,7 +3,7 @@ import * as G from './game.js';
 import * as A from './groepsapp.js';
 import { inZin } from './world.js';
 import { klein } from './dagboek.js';
-const { P, PLEKKEN, BY_ID, haak } = G, af = (a, b, c, d) => Math.hypot(a - c, b - d), hf = t => t[0].toUpperCase() + t.slice(1), kies = L => L[Math.random() * L.length | 0], nu = () => G.S.dag * 24 + G.S.uur;
+const { P, PLEKKEN, BY_ID, haak } = G, af = (a, b, c, d) => Math.hypot(a - c, b - d), hf = t => t.startsWith('ij') ? 'IJ' + t.slice(2) : t[0].toUpperCase() + t.slice(1), kies = L => L[Math.random() * L.length | 0], nu = () => G.S.dag * 24 + G.S.uur;
 export const lijst = () => Array.isArray(G.S.geheim) ? G.S.geheim : G.S.geheim = [];
 export const roem = () => G.S.roem ??= { held: 0, ego: 0, gul: 0 };
 const zoekM = q => G.meldingen.find(m => m.sp.id === q.id && af(m.x, m.z, q.x, q.z) < 60);
