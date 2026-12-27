@@ -7,7 +7,9 @@ import { hash, noise } from './world.js';
 const T2 = Math.PI * 2, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t, rond = (a, k, y, z) => noise(Math.cos(a) * k + 9 + z * 3.1 + y * .37, Math.sin(a) * k + 14 + z * 1.7 + y * .93);
 // ───── stof: dezelfde schors als de gewone bomen, met meer mos en op liggend hout het mos bovenop ─────
 const st = {}, op = (naam, mos, n) => { const m = groen(plaat('schors_' + naam), 0, { vertexColors: true, alphaTest: 0, side: THREE.FrontSide }, { hout: 1, mos }), oud = m.onBeforeCompile; if (n) { m.onBeforeCompile = s => { oud(s); s.vertexShader = s.vertexShader.replace('vec3(-.76, .32, -.56)', n); }; m.customProgramCacheKey = () => 'oudhout' + mos + n; } return m; };
-export const bast = (naam = 'oak') => st[naam] ??= op(naam, naam === 'oak' ? 1 : .55), mosbast = () => st.mos ??= op('oak', 1.05, 'vec3(-.3, .95, -.2)'), dood = () => st.dood ??= op('beech', .28);
+/* jaren dood en zonder bast: zilvergrijs verweerd, alleen vlak boven het water of de grond blijft alg en mos zitten */
+const grijs = m => { const oud = m.onBeforeCompile; m.onBeforeCompile = s => { oud(s); const mv = s.fragmentShader.includes('vMos'); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `{ float gl = dot(diffuseColor.rgb, vec3(.33)); diffuseColor.rgb = mix(diffuseColor.rgb, gl * vec3(1.34, 1.26, 1.16), ${mv ? 'mix(.25, .88, smoothstep(.15, 1.7, vMos.y))' : '.7'}); }\n#include <normal_fragment_maps>`); }; m.customProgramCacheKey = () => 'oudhoutgrijs'; return m; };
+export const bast = (naam = 'oak') => st[naam] ??= op(naam, naam === 'oak' ? 1 : .55), mosbast = () => st.mos ??= op('oak', 1.05, 'vec3(-.3, .95, -.2)'), dood = () => st.dood ??= grijs(op('beech', .28));
 // ───── een zak met punten die zelf zijn naden dichtstrijkt ─────
 class Zak {
   constructor() { this.p = []; this.u = []; this.c = []; this.i = []; this.naad = []; }

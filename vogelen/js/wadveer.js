@@ -28,9 +28,9 @@ export function verleng(S, H0, wv, D) { const H = (a, b, h) => H0(cl(a), b, h);
 export const tertials = (T, wv) => Array.from({ length: wv.nt }, (_, i) => { const f = i / (wv.nt - 1), a1 = T.punt - (T.punt - .74) * f ** 1.15; return { a0: wv.t2 - .15, a1, b0: .42 + .42 * f, b1: .5 + .3 * f, br: .15 - .02 * f, f }; });
 
 // ───── veertekening ─────
-const SOORT = { top: 0, kerf: 1, hart: 2, anker: 3, lijn: 4, band: 5, punt: 6, streep: 7 };
+const SOORT = { top: 0, kerf: 1, hart: 2, anker: 3, lijn: 4, band: 5, punt: 6, streep: 7, stip: 6 }; // stip: één rond vlekje midden voor de punt, zoals bij de ijsvogel: een punt met een heel kleine maat
 export function leesk(t) { // t: het teken in stukjes
-  const [d, l] = t[5].split('/'); return { s: 'k', a: +t[1], b: +t[2], c: +t[3], d: +t[4], donker: kl6(d), licht: kl6(l ?? d), nr: SOORT[t[6]] ?? 2, maat: t[7] === undefined ? .5 : +t[7] };
+  const [d, l] = t[5].split('/'); return { s: 'k', a: +t[1], b: +t[2], c: +t[3], d: +t[4], donker: kl6(d), licht: kl6(l ?? d), nr: SOORT[t[6]] ?? 2, maat: t[6] === 'stip' ? .05 : t[7] === undefined ? .5 : +t[7] };
 }
 export const leeswig = t => ({ s: 'w', a: +t[1], b: +t[2], h: +t[3], sp: t[5] === undefined ? 1 : +t[5], mid: t[6] });
 export const inwig = (z, u, v) => { if (u < z.a || u > z.b) return false; const t = (u - z.a) / (z.b - z.a), d = 1 - v; return d < z.h * (z.sp ? Math.min(1, t * 1.6) ** .8 : Math.min(1, .5 + t * 5)) && !(z.mid && d < z.h * .3); };
@@ -47,6 +47,7 @@ export function tekening(K, u, r, kant, z, ru) {
   else if (n === 4) { d = Math.max(.8 * (1 - zw(.045, .1 + m * .08, r)), m * .3 * (1 - zw(.2, .6, r))); l = (.35 + .6 * m) * zw(.88, .95, rr + ru * .06); }
   else if (n === 5) { const g = Math.sin((u * (3.4 + m * 2.6) + Math.abs(r - .4) * .3 + z * .5) * 6.283); d = .85 * zw(-.05, .3, g + ru * .4); l = .7 * zw(.35, .7, -g + ru * .3) * zw(.45, .75, r); }
   else if (n === 7) { const g = Math.sin((u * 4.6 + r * .4 + z) * 6.283); d = .95 - .7 * m * zw(.35, .75, g + ru * .3) * zw(.12, .3, r); l = .95 * Math.max((1 - kant) * zw(.36, .52, r + ru * .1) * zw(.04, .2, u), .7 * zw(.9, .96, rr)); }
+  else if (m < .1) { d = .4 * zw(.5, 1, r); l = .95 * (1 - zw(.5, 1.1, (r / .38) ** 2 + ((u - .8) / .12) ** 2 + ru * .3)); }
   else { d = .5 * (1 - zw(.1, .2, r)) + .3 * zw(.5, .8, u) * (1 - zw(.5, .8, r)); const b = (u - .82) / (.036 + m * .12), a = (r - .62) / ((.13 + m * .32) * (.28 + .72 * zw(-1.1, .35, b))); /* een druppel: smal naar de wortel, breed naar de punt */ l = .92 * (1 - zw(.6, 1.1, a * a + b * b + ru * .3)); }
   return [cl(d), cl(l)];
 }
@@ -61,6 +62,7 @@ export const KERF_F = `
     else if (kn < 4.5) { d = max(.8 * (1. - smoothstep(.045, .1 + m * .08, r)), m * .3 * (1. - smoothstep(.2, .6, r))); l = (.35 + .6 * m) * smoothstep(.88, .95, er + ru * .06); }
     else if (kn < 5.5) { float g = sin((u * (3.4 + m * 2.6) + abs(r - .4) * .3 + z * .5) * 6.283); d = .85 * smoothstep(-.05, .3, g + ru * .4); l = .7 * smoothstep(.35, .7, -g + ru * .3) * smoothstep(.45, .75, r); }
     else if (kn > 6.5) { float g = sin((u * 4.6 + r * .4 + z) * 6.283); d = .95 - .7 * m * smoothstep(.35, .75, g + ru * .3) * smoothstep(.12, .3, r); l = .95 * max((1. - kant) * smoothstep(.36, .52, r + ru * .1) * smoothstep(.04, .2, u), .7 * smoothstep(.9, .96, er)); }
+    else if (m < .1) { d = .4 * smoothstep(.5, 1., r); float kp_ = lijf ? 1. : 0.; vec2 q = vec2(r / mix(.38, .62, kp_), (u - .8) / mix(.12, .24, kp_)); l = .95 * (1. - smoothstep(.5, 1.1, dot(q, q) + ru * .3)) * (1. - .5 * fw) * mix(1., step(.4, z), kp_); }
     else { d = .5 * (1. - smoothstep(.1, .2, r)) + .3 * smoothstep(.5, .8, u) * (1. - smoothstep(.5, .8, r)); vec2 q = vec2(r - .62, (u - .82) / (.036 + m * .12)); q.x /= (.13 + m * .32) * (.28 + .72 * smoothstep(-1.1, .35, q.y)); l = .92 * (1. - smoothstep(.6, 1.1, dot(q, q) + ru * .3)); }
     kv = mix(kv, pow(vKc, vec3(2.2)), clamp(d, 0., 1.)); kv = mix(kv, pow(vKr, vec3(2.2)), clamp(l, 0., 1.)); }
 `;

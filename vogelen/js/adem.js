@@ -1,6 +1,6 @@
 // Adem die je ziet als het koud is: wolkjes bij mensen, koeien, paarden, wild, jezelf en een zingende vogel, op de maat van hun adem en stem.
 // Alles in één tekenopdracht: elk wolkje krijgt één keer zijn plek en vaart mee, de videokaart laat het groeien, stijgen, met de wind mee drijven en oplossen.
-import * as THREE from '../vendor/three.module.min.js';
+import { weer as koudweer } from './zithouding.js'; import * as THREE from '../vendor/three.module.min.js';
 import * as G from './game.js';
 import { LIJF } from './vee.js';
 import { LAPTOP } from './stand.js';
@@ -48,7 +48,7 @@ const ik = { f: 0, t: 0 };
 function zelf(dt, k) { const P = G.P; if (P.voertuig || G.spel.film || G.uit.g !== 'oog' || !(P.y > 0) || G.spel.praat) return; const hard = cl(P.snel / 4.5), a = adem(ik, dt, 4.1 - 2.3 * hard); if ((ik.t -= dt) > 0 || a < .3) return; ik.t = .2; G.cam.getWorldDirection(v); const c = G.cam.position, h = Math.hypot(v.x, v.z) || 1, x = v.x / h, z = v.z / h, y = cl(v.y, -.5, .5), loop = P.snel * .9; wolk(c.x + x * .3, c.y - .19 + y * .2, c.z + z * .3, x * (.8 + loop) + rnd(-.06, .06), y * .7 - .1, z * (.8 + loop) + rnd(-.06, .06), .03, 4.2, rnd(1.4, 2.2), k * (.23 + .23 * a)); }
 let wT = 0; export function stap(dt) {
   if ((wT -= dt) < 0) { wT = 1; const t = graden(), nat = G.W.binnen?.nu ? 0 : huidweer.nat; weer({ t: G.W.binnen?.nu ? 20 : t, maand: G.maand(), dag: G.S.dag }); eigenWeer(nat * .9, cl((8.5 - t) / 11), cl((t - 21) / 9 + cl(G.P.snel / 9) * .4)); } /* de huid van mensen en van je eigen handen weet hoe warm het is */
-  const k = kou(); if (k < .04 || G.uit.g === 'warmte' || !(dt > 0)) { if (m) { m.visible = tijd < laatst && G.uit.g !== 'warmte'; tijd += dt; if (m.visible) U.uT.value = tijd; } return; }
+  const k = kou(); koudweer(k); if (k < .04 || G.uit.g === 'warmte' || !(dt > 0)) { if (m) { m.visible = tijd < laatst && G.uit.g !== 'warmte'; tijd += dt; if (m.visible) U.uT.value = tijd; } return; }
   if (!m) maak(); tijd += dt; for (const [o] of nabije()) if (o.parent && o.visible) mens(o, dt, k); for (const d of G.W.kudde?.L ?? []) dier(d, dt, k); if (LAPTOP) for (const d of wolven()) dier(d, dt, k); const nu = G.nuTijd(); for (const b of G.vogels) if (b.afst < 13 && b.st === 'zit' && nu < (b.zingtTot ?? -1)) vogel(b, k); zelf(dt, k);
   m.visible = tijd < laatst; if (!m.visible) return; U.uT.value = tijd; const [wx, wz] = windNaar(G.S.dag, G.S.uur), w = .12 + 1.3 * G.weer.wind; U.uWi.value.set(wx * w, wz * w); zon ??= G.scene.children.find(o => o.isDirectionalLight); U.uLucht.value.copy(G.scene.fog?.color ?? G.scene.background).multiplyScalar(.92); if (zon) U.uZk.value.copy(zon.color).multiplyScalar(Math.min(1, zon.intensity * .3)); U.uLamp.value = G.uit.lamp && G.dag < .5 ? .5 : 0;
   if (vuil1 >= 0) { for (const [a, n] of [[A, 4], [V, 4], [K, 4]]) { a.clearUpdateRanges(); if (vuil1 - vuil0 < N * .6) a.addUpdateRange(vuil0 * n, (vuil1 - vuil0 + 1) * n); a.needsUpdate = true; } vuil0 = 1e9; vuil1 = -1; }

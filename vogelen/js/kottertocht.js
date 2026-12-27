@@ -14,7 +14,7 @@ import { steigerBij } from './sternplaat.js';
 import * as bruinvis from './bruinvis.js';
 const { P, geluid } = G, LAAG = G.TOUCH, KADE9 = { x: -1235, z: 440.9 }, ZEE = [-3700, 640], LIJN = 4.1;
 let K = null, reis = null, tijd = 0, geladen = 0, plank = null; const RECHT = [], DELEN = 10;
-const op = () => G.zonOp?.() ?? [8.65, 7.85, 6.85, 6.7, 5.75, 5.3, 5.6, 6.4, 7.25, 8.1, 8, 8.7][G.maand() - 1], ligt = () => { const u = G.S.uur, o = op(); return u > 17 || u < o + .6; }, zeg = (wie, t, ms = 8500) => G.meld('toast', `<b>${wie}</b>${t}`, '', ms);
+const op = () => [8.65, 7.85, 6.85, 6.7, 5.75, 5.3, 5.6, 6.4, 7.25, 8.1, 8, 8.7][G.maand() - 1], ligt = () => { const u = G.S.uur, o = op(); return u > 17 || u < o + .6; }, zeg = (wie, t, ms = 8500) => G.meld('toast', `<b>${wie}</b>${t}`, '', ms);
 const VOLK = [['Jelle', { nr: 3, vast: 'jelle88', jas: '#d8782a', broek: '#d8782a', pet: '#2a3a5a', tas: 0, kijker: 0 }, [-4.5, .55, 0]], ['Harm', { nr: 1, vast: 'harm88', jas: '#d2b03a', broek: '#c8a634', pet: '#3a3a3a', tas: 0, kijker: 0 }, [-3.4, .55, .1]]];
 // ───── het schip in de wereld ─────
 function maak() {

@@ -35,7 +35,7 @@ export function zit(v, dt) {
   const m = v.m, s = v.sp, h = m.h, cm = s.cm; if (v.afst > 80 || m.vl.visible || v.duik) { v.lz = 1; v.lh = h; v.ld = 9; return; }
   if (!v.lz) { v.ld = v.t0z ? 0 : 9; v.t0z = 1; if (v.open || !STEUN.has(h) && h !== 'water') v.klap = 0; } v.lz = 1; v.lh = h; const t = v.ld += dt, water = h === 'water', stam = h === 'stam', loopt = !!v.naar && !(v.gw0 > 0), druk = v.poets > 0 || v.eet || v.dut > 0 || v.rek > 0 || v.koes > 0 || v.bad > 0 || !!v.geb; let st = m.adem * .012, zij = 0, roll = 0, kn = 0, y = 0;
   // de landing uitveren: het lijf duikt voorover, de staart gaat omhoog, en dan nog een keer kleiner
-  if (t < 1.6 && !water && !stam) { const w = cm < 25 ? 17 : cm < 60 ? 11 : 6.5, q = Math.exp(-t * w * .26) * Math.sin(t * w); kn -= q * (cm < 25 ? .17 : .12); st += q * .42; if (h !== 'grond') y -= Math.exp(-t * 3.4) * Math.sin(t * 13) * (h === 'stengel' ? .05 : .02) * Math.min(1, .3 + cm / 50); }
+  if (t < 1.6 && !water && !stam) { const w = cm < 25 ? 17 : cm < 60 ? 11 : 6.5, q = Math.exp(-t * w * .26) * Math.sin(t * w); kn -= q * (cm < 25 ? .17 : .12); st += q * .42; if (h !== 'grond' && !v.plek.pos.tk) y -= Math.exp(-t * 3.4) * Math.sin(t * 13) * (h === 'stengel' ? .05 : .02) * Math.min(1, .3 + cm / 50); }
   if (t < 1.2 && !water && !stam) kn += Math.min(.75, v.landP ?? .3) * Math.exp(-t * (cm < 25 ? 13 : cm < 60 ? 8 : 4.5)); // van rem- naar zithouding
   if (v.klap) { const D = cm < 25 ? .18 : cm < 45 ? .34 : cm < 75 ? .5 : .85, k = 1 - ss(.08 * D, D, t); if (k < .03 || v.naar && t > D * .7) { v.klap = 0; dicht(m); } else vleugels(m, k); } // de vleugels blijven even staan en vouwen dan dicht
   // wie wat met zijn staart doet
