@@ -345,6 +345,8 @@ Nagelopen:
 
 Gemeten (vlakken in beeld, ronde 15 tussen haakjes): dorp 3,0 mln (2,9), polder 2,6 (2,6), bos 3,8 (3,9), strand 1,1 (1,1), Merelstad 4,1 (3,5). Geheugen ongeveer 2 procent hoger.
 
+Eigen vogelaar, tweede ronde: de scheve dikke streken op de wenkbrauw waren losse haren van een ander gezicht (haren.js, `wk`), de getekende plooi van neus naar mond en de willekeurige moedervlekken gaan bij `jong` / WENK uit, ogen en wimpers schuiven mee met het gezicht, blote armen krijgen dezelfde kleur als het gezicht, en de mouw eindigt recht om de arm met een zoom (`vM` in mens.js).
+
 Nog zwak:
 - Hoe het loopt op een laptop met een echte videokaart is hier niet te meten. Merelstad is zwaarder dan in ronde 15.
 - Clubs, bijzondere dagen en dorpspraatjes zijn gelezen en deels gespeeld, niet allemaal.
