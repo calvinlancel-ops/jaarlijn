@@ -40,7 +40,7 @@ function strek(v, dt, rustig) {
 // ───── takken die meeveren ─────
 const los = []; let losI = 0;
 export function losTak(v) { // de tak wipt terug als de vogel wegvliegt
-  const t = v.m.tak; if (!t || v.afst > 70 || T.uit.g === 'warmte') return; let q = los[losI]; if (!q) q = los[losI] = { m: new THREE.Mesh(t.geometry, t.material) }; losI = (losI + 1) % 6; v.m.updateMatrixWorld(true); t.matrixWorld.decompose(q.m.position, q.m.quaternion, q.m.scale); q.m.material = t.material; q.y = q.m.position.y; q.t = 0; q.A = veerkracht(v); q.m.visible = true; T.scene.add(q.m);
+  const t = v.m.tak; if (!t || !t.visible || v.afst > 70 || T.uit.g === 'warmte') return; let q = los[losI]; if (!q) q = los[losI] = { m: new THREE.Mesh(t.geometry, t.material) }; losI = (losI + 1) % 6; v.m.updateMatrixWorld(true); t.matrixWorld.decompose(q.m.position, q.m.quaternion, q.m.scale); q.m.material = t.material; q.y = q.m.position.y; q.t = 0; q.A = veerkracht(v); q.m.visible = true; T.scene.add(q.m);
 }
 const veerkracht = v => Math.min(.11, v.sp.cm * .0019) * (v.plek.soort === 'riet' ? 1.5 : v.plek.soort === 'struik' ? 1.2 : 1);
 // ───── wind: met de kop erin, en af en toe een stapje terug ─────
@@ -63,7 +63,7 @@ export function koester(v, dt, rustig) { // waar: de vogel ligt te zonnen of zit
   if (ZON.has(id) && Math.random() < dt * .009) { v.koesS = 'zon'; v.koes = v.koesT = rnd(12, 28); T.meld('gedrag', 'zonnebad', v); return true; } return false;
 }
 export function na(v, dt) { // laatste hand, vlak voor de vogel op zijn plek wordt gezet
-  if (v.st !== 'zit') return; const s = v.plek.soort; schrap(v, dt); modder(v, dt); if (v.m.tak) { if (v.tk !== v.plek) { v.tk = v.plek; v.tkT = v.t0 ? 0 : 9; v.t0 = 1; } v.tkT += dt; const t = v.tkT, A = veerkracht(v), k = t < 4 ? -A * 1.5 * Math.exp(-1.5 * t) * Math.sin(t * 7.5) : 0, w = Math.sin(tijd * 1.7 + v.f) * weer.wind * A * .5; v.dein += k + w; v.m.lijf.rotation.z += (k + w) * 1.6; if (s === 'riet') v.m.lijf.rotation.x = (k + w) * 2; }
+  if (v.st !== 'zit') return; const s = v.plek.soort; schrap(v, dt); modder(v, dt); if (v.m.tak) { if (v.tk !== v.plek) { v.tk = v.plek; v.tkT = v.t0 ? 0 : 9; v.t0 = 1; } v.tkT += dt; const t = v.tkT, A = veerkracht(v), k = t < 4 ? -A * 1.5 * Math.exp(-1.5 * t) * Math.sin(t * 7.5) : 0, w = Math.sin(tijd * 1.7 + v.f) * weer.wind * A * .5; if (!v.plek.pos.tk) v.dein += k + w; /* een echte twijg wiegt zelf, zie zittak.js */ v.m.lijf.rotation.z += (k + w) * 1.6; if (s === 'riet') v.m.lijf.rotation.x = (k + w) * 2; }
   if (v.libel > 0) { v.libel -= dt; v.m.draaiDoel = Math.sin(v.t * 2.3 + v.f) * .85; v.m.opDoel = .3 + .3 * Math.sin(v.t * 3.7); if (v.libel <= 0) v.m.opDoel = 0; }
   if (v.eet) mond(v, dt);
 }

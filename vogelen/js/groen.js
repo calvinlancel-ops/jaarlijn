@@ -1,7 +1,7 @@
 // Bomen, struiken, gras en grond: echte blad- en grondtexturen, dichtbij als 3D-boom, verderop als plaatje dat naar je toe draait.
 import { bladwand } from './gebladerte.js';
 import { CEL as BLAD, SOORT, meng, bladKleur, halfmaand, stand, verkleurd } from './bladplaat.js';
-import { Vlecht, maakBoom } from './boom.js';
+import { Vlecht, maakBoom } from './boom.js'; import { plek as twijg } from './zittak.js';
 import { Stam } from './stam.js';
 export { bladKleur };
 // aan zee staan bomen en struiken scheef van de westenwind af, hoe dichter bij het strand hoe schever
@@ -168,7 +168,7 @@ export class Bomen {
     this.stam.klaar(); this.modellen.forEach((m, i) => { for (const [q, t] of [[m.a, n], [m.b, n], [m.c, v], [m.d, v]]) { q.count = t[i]; q.visible = t[i] > 0; q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; } });
   }
   stamOp(b, y) { const m = this.modellen[b.m], q = m.as(y), c = Math.cos(b.h), s = Math.sin(b.h), k = scheef(b.x, b.z) * y; return { x: b.x + (q.x * c + q.z * s + k * WAAI[0]) * b.s, y: b.y + y * b.s, z: b.z + (q.z * c - q.x * s + k * WAAI[1]) * b.s, r: m.dik(y) * b.s }; } // hart en straal van de stam op y meter (modelmaat)
-  zitplek(b, kant, rnd) { const L = this.modellen[b.m].zit, c = Math.cos(b.h), s = Math.sin(b.h); let best = null, bd = 1e9; for (const p of L) { const x = p.x * c + p.z * s, z = -p.x * s + p.z * c; let d = Math.atan2(z, x) - kant; d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) + rnd() * 1.2; if (d < bd) { bd = d; const k = scheef(b.x, b.z) * p.y; best = V(b.x + (x + k * WAAI[0]) * b.s, b.y + p.y * b.s, b.z + (z + k * WAAI[1]) * b.s); } } return best; }
+  zitplek(b, kant, rnd) { const L = this.modellen[b.m].zit, c = Math.cos(b.h), s = Math.sin(b.h); let best = null, bd = 1e9; for (const p of L) { const x = p.x * c + p.z * s, z = -p.x * s + p.z * c; let d = Math.atan2(z, x) - kant; d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) + rnd() * 1.2; if (d < bd) { bd = d; const k = scheef(b.x, b.z) * p.y; best = twijg(b, p, V(b.x + (x + k * WAAI[0]) * b.s, b.y + p.y * b.s, b.z + (z + k * WAAI[1]) * b.s)); } } return best; }
 }
 // ───── halmen: gras, riet, helm, graan ─────
 const HALM = { gras: [0, 0], riet: [1, 0], helm: [0, 1], graan: [1, 1] };
