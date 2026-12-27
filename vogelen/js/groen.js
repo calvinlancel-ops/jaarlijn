@@ -138,7 +138,7 @@ export class Bomen {
     const B = laag ? 256 * KOL : VERPLAAT.KOL * VERPLAAT.b, H = laag ? 256 * RIJ : VERPLAAT.RIJ * VERPLAAT.h; this.rt = new THREE.WebGLRenderTarget(B, H, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: laag ? 2 : 4, depthBuffer: !!laag }); if (!laag) this.rn = new THREE.WebGLRenderTarget(B / 2, H / 2, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); this.mVer = plaatjes(this.rt, this.rn);
   }
   gras(f) { lod.uGr.value = f; }
-  ruim(f) { const v = this.laag ? 52 : Math.round(74 * f); if (lod.uLod.value === v && this.straal) return; lod.uLod.value = v; lod.uNab.value = this.laag ? 20 : Math.min(33, v * .48); this.straal = v + (this.laag ? 18 : 14); this.sleutel = null; }
+  ruim(f) { const v = this.laag ? 52 : Math.round(66 * f); if (lod.uLod.value === v && this.straal) return; lod.uLod.value = v; lod.uNab.value = this.laag ? 20 : Math.min(33, v * .52); this.straal = v + (this.laag ? 18 : 14); this.sleutel = null; }
   kies(t, h, g = '', dicht = false, h2 = .5) { // welk model: in het dichte bos een hoge kale stam, aan de rand en in het veld breed uitgegroeid. Een struik is wat er op die grond groeit
     if (t === 'struik') { const L = STRUIK[g] ?? STRUIK.dorp; let u = h2; for (const [k, a] of L) { t = k; if ((u -= a) < 0) break; } } else if (dicht && h2 < .022 && t !== 'spar') t = 'dood';
     const L = MODEL.map((m, i) => i).filter(i => MODEL[i][0] === t && (MODEL[i][2] === 'bos') === (dicht && BOSVORM.has(t))); return L[h * L.length | 0]; }
