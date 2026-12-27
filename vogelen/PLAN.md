@@ -321,3 +321,10 @@ Wat er gebouwd is:
 - **Geheugen**: de huizen van Merelstad werden nooit ingepakt (`version` van de normalen stond al op 1), het tussenrekenwerk van de vogelbouw bleef staan (`vergeet()`), korrel van het wegdek in bytes. Van 870 terug naar 827 MB; ronde 14 was 823 tot 829.
 
 **Bundelen**: er zijn nu meer dan 512 losse bestanden. `ESBUILD=<map met esbuild> node gereedschap/bundel.mjs <uitmap>` maakt er één start plus een paar delen van; die map gaat naar het spel. In de repo blijft alles los.
+
+**Nagelopen**: alle schermen op laptop en telefoon, drie verhaalpaden tot het einde, een oud bewaard spel, een leeg spel over een oud spel heen.
+**Gemeten**: dorp 2,99, polder 2,64, bos 3,88, strand 1,00 miljoen driehoeken, geheugen 827 MB.
+
+# Plan 12: ronde 16
+"Zet tot en met 20.00 vanavond een agent aan die alles verbetert op looks en realistischer en meer details toevoegt aan alles. Natuur, vogels, mensen, steden etc. Zet mijn progress terug zodat ik van begin af aan kan beginnen. Doe voor die tijd ook een complete check van de game voor bugs etc en van de storyline en spel."
+Vijf sporen: vogels, natuur, steden, mensen en dieren, spel en verhaal. Het begin van een nieuw spel gaat voor.
