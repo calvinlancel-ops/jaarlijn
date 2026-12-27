@@ -6,6 +6,9 @@ const PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = 
 const bak = new Map(), eens = (k, f) => bak.get(k) ?? bak.set(k, f()).get(k);
 const STOF = { klep: { laag: 5, f: 44, diep: .0006, vuil: .3 }, plat: { laag: 6, f: 24, diep: .0014, vuil: .55 }, vissers: { laag: 5, f: 40, diep: .0006, vuil: .5 }, schip: { laag: 6, f: 34, diep: .0008, vuil: .25 }, muts: { laag: 1, f: 30, diep: .0014, vuil: .2 } };
 export const soort = k => { const i = String(k).indexOf(':'); return i > 0 ? [k.slice(0, i), k.slice(i + 1)] : ['klep', k]; };
+const ZEE = new Set(['#1c2430', '#1f2c3c', '#22303c', '#2a2d30']), VELD = new Set(['#4c5a40', '#8a7a58', '#2c3a30', '#6a5a3a', '#d8c08a', '#e8e2d0', '#5a5a3c']);
+/** niet iedereen dezelfde pet: vogelaars dragen ook vissershoedjes, oude mannen een platte pet, schippers en brugwachters een schipperspet. k: kleur zonder soort */
+export function kiesPet(k, { nr, los, kijker, koud }, r = Math.random) { if (typeof k !== 'string' || k.includes(':') || koud) return k; const c = k.toLowerCase(); if (ZEE.has(c)) return 'schip:' + k; if (nr === 1 && !los && !VELD.has(c)) return 'plat:' + k; if (VELD.has(c) && (kijker || !los)) { const q = r(); return q < .42 ? 'vissers:' + k : q < .54 && nr !== 4 && nr !== 7 ? 'plat:' + k : k; } return k; }
 /** vorm en stof van een hoofddeksel. koud: wie anders een pet draagt heeft nu een muts op */
 export function hoed(k, koud) { let [s, kl] = soort(k); if (koud && s === 'klep' || !STOF[s]) s = 'muts'; return { g: eens(s + kl, () => VORM[s](kl)), m: eens('stof' + s, () => doek(STOF[s])) }; }
 // een bouwsel van ringen en losse lapjes met een kleur per punt
