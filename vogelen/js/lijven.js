@@ -28,10 +28,14 @@ function duw(M, x, y, z) { // hoe ver een punt van romp of been opschuift
   if (y < M.yh) { const t = cl((M.bx.y - y) / (M.bx.y - M.vx.y)), xl = M.bx.x + (M.vx.x - M.bx.x) * t, zl = M.bx.z + (M.vx.z - M.bx.z) * t, k = M.dij * sm(M.vx.y + .06, M.ox.y + .1, y) * sm(M.yh, M.yh - .14, y) * (.45 + .55 * sm(M.ox.y - .1, M.bx.y - .12, y)); dx += s * (q - xl) * k; dz += (z - zl) * k * .8; }
   dy -= M.zak * sm(.045, .19, q) * sm(M.yb - .1, M.yb + .06, y) * hals; /* aflopende schouders */ dy += M.been * cl((y - M.vx.y - .03) / (M.yh - .1 - M.vx.y - .03)) + M.romp * cl((y - M.yh) / (M.yb + .1 - M.yh)); return [dx, dy, dz]; }
 function plek(M, p, u) { const D = duw(M, p.x, p.y, p.z), s = p.x < 0 ? -1 : 1; if (u > 0) { const S = M.A[0], W = M.A[2], E = duw(M, S.x, S.y, S.z), k = sm(.02, .24, u), t = cl(u); for (let i = 0; i < 3; i++) { const as = i ? 1 : s, e = (i ? E[i] : E[0] * s) + (W.getComponent(i) - S.getComponent(i)) * as * M.armL * 2.6 * t; D[i] += (e - D[i]) * k; } } return D; }
-export const LIJFTEKST = `uniform vec4 uL1, uL2, uL3, uLh; uniform vec3 uLb, uLo, uLv, uLs, uLw; uniform float uZb, uZk;
+export const LIJFTEKST = `
+#ifndef VALT
+#define VALT .165
+#endif
+uniform vec4 uL1, uL2, uL3, uLh; uniform vec3 uLb, uLo, uLv, uLs, uLw; uniform float uZb, uZk;
  float lg(float x) { return exp(-x * x); }
  vec3 lduw(vec3 p) { float s = p.x < 0. ? -1. : 1., q = abs(p.x), y = p.y, v = smoothstep(-.05, .09, p.z - uLh.w), a = 1. - v, hals = 1. - smoothstep(uLh.z - .06, uLh.z + .03, y); vec3 d = vec3(0.);
-  float yb = y - uLh.x - .125, bk = lg(yb / (yb > 0. ? .2 : .165)); d.z += uL1.x * .9 * bk * smoothstep(-.075, .12, p.z - uLh.w) * lg(q / .175) + uL2.y * lg((y - uLh.y - .02) / .12) * v * lg(q / .16) * hals - uL2.w * lg((y - uLh.x + .05) / .1) * a - (uL2.y * .5 + uL1.x * .12) * lg((y - uLh.y + .04) / .2) * a * lg(q / .15) * hals;
+  float yb = y - uLh.x - .125, bk = lg(yb / (yb > 0. ? .2 : VALT)); /* een lange jas valt vanaf de buik recht naar beneden: VALT is daar groter */ d.z += uL1.x * .9 * bk * smoothstep(-.075, .12, p.z - uLh.w) * lg(q / .175) + uL2.y * lg((y - uLh.y - .02) / .12) * v * lg(q / .16) * hals - uL2.w * lg((y - uLh.x + .05) / .1) * a - (uL2.y * .5 + uL1.x * .12) * lg((y - uLh.y + .04) / .2) * a * lg(q / .15) * hals;
   d.x += s * ((uL1.y * lg((y - uLh.x - .1) / .13) + uL1.z * lg((y - uLh.x + .045) / .125)) * smoothstep(.02, .13, q) + (uL2.x * smoothstep(uLh.y - .2, uLh.y + .05, y) + uL2.y * .4 * lg((y - uLh.y + .06) / .12)) * hals * smoothstep(.04, .17, q));
   if (y < uLh.x) { float t = clamp((uLb.y - y) / (uLb.y - uLv.y), 0., 1.), k = uL1.w * smoothstep(uLv.y + .06, uLo.y + .1, y) * (1. - smoothstep(uLh.x - .14, uLh.x, y)) * (.45 + .55 * smoothstep(uLo.y - .1, uLb.y - .12, y)); vec2 l = mix(uLb.xz, uLv.xz, t); d.x += s * (q - l.x) * k * smoothstep(0., .07, q); d.z += (p.z - l.y) * k * .8; }
   d.y -= uZk * smoothstep(.045, .19, q) * smoothstep(uLh.y - .1, uLh.y + .06, y) * hals; d.y += uL3.x * clamp((y - uLv.y - .03) / (uLh.x - .1 - uLv.y - .03), 0., 1.) + uL3.y * clamp((y - uLh.x) / (uLh.y + .1 - uLh.x), 0., 1.); return d; }
