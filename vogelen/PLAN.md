@@ -354,3 +354,18 @@ Nog zwak:
 - Klein zwart driehoekje bij de achterstijl van de SUV; een sjaal kan door een dikke jas prikken; strepen op een trui verspringen bij de schoudernaad; wie op straat loopt als het winter wordt houdt zijn zomerkleren tot je even weg bent.
 - Handen en gezichten zijn voorbij twintig meter grof; varens van dichtbij eenvoudig; oktoberriet nogal geel; puin op de groevewand is niet vernieuwd.
 
+
+## Plan 13: soepel op elke laptop (27 december)
+
+Het spel zette bij het laden twee laptops vast, met Claude erbij. Oorzaken en wat eraan gedaan is:
+- Bij het laden gingen 258 tekenprogramma's tegelijk naar de videokaart. `poort.js` laat er nu een paar tegelijk door en slaat over wat nog niet klaar is. Eerst komt wat in beeld is, de rest volgt tijdens het spelen (`lui.js`).
+- De wereld werd in één ruk gebouwd. `World.bouw(adem)` doet het in stukken, zodat de laadbalk (`balk.js`) echt meeloopt.
+- Twee versies (`stand.js`): mooi voor een losse of vlotte videokaart, licht voor de rest. Licht houdt vogels, schaduw, wolken en beelden over elkaar; lager zijn de verte, de spiegeling en het fijnste reliëf op grond en muren. Keuze op het beginscherm en onder Menu, Beeld.
+- De automatische stand telde heel trage beelden niet mee en deed dus niets als het echt misging. Nu zakt hij binnen vier tellen.
+- Blijft het laden steken, dan begint het spel de volgende keer licht; na twee keer blijft dat zo tot je zelf kiest.
+- Dingen kleiner dan een paar beeldpunten worden niet getekend, en wat uit staat wordt niet elk beeld doorgerekend.
+- Volledig scherm reageert meteen op het vakje.
+
+Gemeten zonder echte videokaart: laden van 67 naar 27 seconden, dorp van 2,9 naar 1,9 miljoen vlakken in de lichte versie, bos van 3,1 naar 1,6.
+
+Nog open: hoe het loopt op een echte laptop. Het spel bewaart daarvoor `laden` en `meting` in de eigen opslag van de speler.

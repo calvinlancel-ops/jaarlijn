@@ -7,7 +7,7 @@ export const KAART = (() => { let naam = '', soort = 1; try { const g = document
 const lees = k => { try { return localStorage.getItem(k); } catch { return null; } }, zet = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } };
 let wens = null; try { if (self.name.startsWith('sjk:')) { wens = self.name.slice(4); self.name = ''; zet('sj-kaart', wens || null); } } catch { } try { wens = new URLSearchParams(location.search).get('beeld') ?? wens; } catch { } wens ||= lees('sj-kaart');
 const vast_ = lees('sj-laadt') === '1'; if (vast_ && !grof) { const n = +(lees('sj-vast') ?? 0) + 1; zet('sj-vast', n); if (n > 1 && !wens) zet('sj-kaart', wens = 'licht'); } /* twee keer blijven steken: voortaan licht, tot je zelf iets anders kiest */ export const LICHT = !grof && (wens === 'licht' || wens !== 'mooi' && (KAART.soort < 2 || vast_));
-if (!grof) zet('sj-laadt', '1'); export const geladen = () => zet('sj-laadt', null), KEUS = wens || 'vanzelf';
+if (!grof) zet('sj-laadt', '1'); export const geladen = () => { zet('sj-laadt', null); if (!LICHT) zet('sj-vast', null); }, KEUS = wens || 'vanzelf';
 /** andere versie: 'licht', 'mooi' of '' (vanzelf). Het spel opent opnieuw, want de lichte versie heeft eigen tekenprogramma's */
 export function kiesKaart(k) { zet('sj-kaart', k || null); try { self.name = 'sjk:' + k; } catch { } location.reload(); }
 export const LAPTOP = !grof && !LICHT;
@@ -25,9 +25,9 @@ export const TRAP = LAPTOP ? [
   { naam: 'zuinig', s: .64, mp: .8, ao: 0, gl: 0, sch: 3, sp: 0, ta: 0, lp: 0, gr: .4, bo: .5, ver: .6, ms: 2, px: 1.6 },
   { naam: 'heel licht', s: .5, mp: .45, ao: 0, gl: 0, sch: 6, sp: 0, ta: 0, lp: 0, gr: .3, bo: .4, ver: .4, ms: 0, px: 2.4 }]
   : LICHT ? [
-  { naam: 'hoog', s: 1, mp: 2.1, ao: 1, gl: 1, sch: 2, sp: .4, gr: .9, bo: .8, ver: .9, px: 1 },
-  { naam: 'middel', s: 1, mp: 1.5, ao: 0, gl: 1, sch: 2, sp: .3, gr: .75, bo: .68, ver: .75, px: 1.2 },
-  { naam: 'licht', s: .9, mp: 1.1, ao: 0, gl: 1, sch: 3, sp: .25, gr: .6, bo: .58, ver: .6, ms: 2, px: 1.5 },
+  { naam: 'hoog', s: 1, mp: 2.1, ao: 1, gl: 1, sch: 2, sp: .4, ta: 1, gr: .9, bo: .8, ver: .9, px: 1 },
+  { naam: 'middel', s: 1, mp: 1.5, ao: 0, gl: 1, sch: 2, sp: .3, ta: 1, gr: .75, bo: .68, ver: .75, ms: 2, px: 1.2 },
+  { naam: 'licht', s: .9, mp: 1.1, ao: 0, gl: 1, sch: 3, sp: .25, ta: 1, gr: .6, bo: .58, ver: .6, ms: 2, px: 1.5 },
   { naam: 'zuinig', s: .72, mp: .7, ao: 0, gl: 0, sch: 4, sp: 0, gr: .45, bo: .5, ver: .48, ms: 2, px: 2 },
   { naam: 'heel licht', s: .55, mp: .45, ao: 0, gl: 0, sch: 8, sp: 0, gr: .3, bo: .4, ver: .36, ms: 0, px: 3 }]
   : [{ s: 1, ao: 1, gl: 1, sch: 2, sp: .3 }, { s: .86, ao: 1, gl: 1, sch: 2, sp: .3 }, { s: .8, ao: 0, gl: 1, sch: 2, sp: .3 }, { s: .68, ao: 0, gl: 1, sch: 3, sp: 0 }, { s: .56, ao: 0, gl: 0, sch: 4, sp: 0 }];
