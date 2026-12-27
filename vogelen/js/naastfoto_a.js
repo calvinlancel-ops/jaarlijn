@@ -65,4 +65,54 @@ export function naastfotoA(V0, KIJK) {
   wis('waterhoen', 'm', 'e .35 1 .55 .24 d8261c', 'e .35 1 .58 .26 d8261c;e .04 .7 .26 .3 d8261c');
   // ijsduiker: de lichte oogring is een smalle, vage rand en geen bril
   wis('ijsduiker', 'm', 'e 1.42 .62 .3 .09 a4a6a7', 'Z 1.42 .62 .2 .08 8a8d90 .4');
+  // kwartelkoning: blauwgrijze wenkbrauw, wang en voorhals; de flank is bruin met witte banden, niet oranje
+  wis('kwartelkoning', 'm', 'l .15 .7 3 .74 .08 a3abb0', 'l .15 .69 3.2 .75 .12 8d979e', 'e 1 .4 1 .14 b9bfc2;u 2.4 5 .1 .56 a9adae', 'u .5 4.6 .2 .56 8f999f 2;u .2 4.6 .06 .5 9fa8ac 1', 'r 5.1 7.6 .04 .56 bb9773;u 4.7 5.4 .04 .56 bb9773 -1;b 4.9 7.7 .02 .57 a87850 15 .3', 'r 5.1 7.6 .04 .56 b39878;u 4.7 5.4 .04 .56 b39878 -1;b 4.9 7.7 .02 .57 8a6242 15 .3'); V('kwartelkoning', { leg: [.21, 'c2a290'] });
+  // ── meeuwen en sterns ──
+  // kapmeeuwen: de witte oogboogjes liggen als dunne streepjes tegen het oog en raken elkaar achteraan bijna
+  for (const [id, r, d] of [['kokmeeuw', .2, .055], ['kleine-kokmeeuw', .2, .055], ['zwartkopmeeuw', .22, .085]]) V(id, { kt: KIJK(id).kt.replace(/b fff 0 0 [^;]+;b fff 0 0 .+$/, `b fff 0 0 ${r} 62 174 ${d};b fff 0 0 ${r} 188 300 ${d}`) });
+  V('kokmeeuw', { bill: [KIJK('kokmeeuw').bill[0], KIJK('kokmeeuw').bill[1], '8e1c18', ...KIJK('kokmeeuw').bill.slice(3)] });
+  // pontische meeuw: een lange, evenwijdige snavel, niet een priem
+  V('pontische-meeuw', { bill: [.115, .043, 'd8c878', -.04] });
+  // noordse stern: de punt van de slagpennen loopt grijs uit, geen rij stippen
+  V('noordse-stern', { zp: 'b4bcc3 P* 0-1;8f979e P* .88-1 ~;f2f4f5 P* 0-.95 r' });
+  // lachstern: een stevige snavel, maar geen dolk · witwangstern: een korte, donkerrode snavel en een egaal grijze borst zonder strepen
+  V('lachstern', { bekm: [.92, .94] }); wis('witwangstern', 'm', 's 4 5.4 0 .56 5d656c 34;', 'u 4 5.4 0 .56 6a7279 -1;', { bekm: [.9, .82], bill: [.075, .03, '7e1a18'] });
+  // jan-van-gent: een zware dolksnavel zo hoog als het gezicht; de goudgele kop loopt zonder vlekken uit in het wit
+  V('jan-van-gent', { bill: [.13, .056, 'b3c4d0', -.05], kt: 'e f6e6c0 -.8 -.1 1.5 1.35 .5 .9;e f0d79c -.7 .1 1 .95 0 .9;l 17181b .98 -.36 .3 -.5 .05 .03 .015' });
+  // kleine jager: een schone witte borst met alleen een bruine veeg opzij · grote jager: geen lichte vlek achter het oog, wel strogele streepjes over nek en mantel
+  wis('kleine-jager', 'm', 's 3.9 5.2 .22 .62 8f8577 34', 'u 4 5.3 .4 .66 a39a8c -2');
+  V('grote-jager', { kt: 'e 3a2a20 .1 .35 1.1 .55 0 .25' }); wis('grote-jager', 'm', 's 2.4 6 .1 1 b8966a 46', 's 1.7 4.6 .1 1 bfa06e 90 1.4;q 4.4 7 .5 1 b99a6c streep 3 1.2 .8');
+  // noordse stormvogel: een zachte schaduw voor het oog in plaats van een streep · noordse pijlstormvogel: de halszij loopt uit, geen losse stippen
+  V('noordse-stormvogel', { kt: 'e 8b8d8f .2 -.04 .3 .17 0 .8' }); wis('noordse-pijlstormvogel', 'm', 's 4 4.8 .42 .56 3a3634 26', 'u 4 4.9 .44 .58 4a4644 -2');
+  // papegaaiduiker: alleen het achterste deel van de snavel is leiblauw, de hele voorste helft is oranjerood met twee bleke groeven; schone wangen
+  V('papegaaiduiker', { bill: [.095, .115, '4c5d74/dd4a1c', -.12, 'haak'], bs: .36, bm: '.82 .5 .38 1.4 dd4a1c;.45 .5 .032 .9 f2dc8c;.63 .5 .015 .9 f2b878;.78 .5 .015 .9 f2b878' }); wis('papegaaiduiker', 'kt', 'l 4c5155 -.2 .04 -1 .14 .09 .03 .02;', 'l 9a9fa2 -.3 .02 -1 .16 .03 .015 .05;');
+  // kortbekzeekoet: het witte lijntje loopt langs de mondrand van de mondhoek tot halverwege de snavel
+  V('kortbekzeekoet', { bm: '.2 .5 .34 .1 f2f2ee' });
+  // havik: de witte wenkbrauw is een rafelige, gestreepte baan die achter het oog breder wordt en uitdooft, geen getrokken streep
+  wis('havik', 'kt', 'l f7f7f3 .5 .14 -.1 .27 .05 .11 .05;l f7f7f3 -.1 .27 -1.25 .4 .11 .15 .08', 'l d9dcda .45 .15 -.1 .25 .04 .07 .12;l e8eae6 -.05 .24 -1 .35 .07 .13 .16;l 4a545d -.3 .27 -.5 .3 .012 .012 .1;l 4a545d -.62 .33 -.86 .37 .014 .014 .1');
+  // roofvogels: oogstreep, baardstreep en wenkbrauw zijn vage veegjes in de streping, geen lijnen
+  V('ruigpootbuizerd', { kt: 'e 5e4a38 -.42 -.07 .5 .13 -.08 .7;l 6a5644 .5 -.5 0 -.72 .05 .06 .4' });
+  wis('smelleken', 'kt', 'l ecdcc0 .4 .18 -.85 .33 .05 .07 .09', 'l ddd3c0 .4 .17 -.7 .29 .03 .05 .3');
+  wis('boomvalk', 'kt', 'l 9a968c .4 .16 -.3 .24 .04 .03 .08', 'l 8a877f .42 .17 -.16 .22 .025 .02 .3');
+  // zwarte wouw: een vaal grijsbruine, fijn gestreepte kop met een donkere veeg achter het oog · grijze wouw: geen gele ring om het rode oog
+  wis('zwarte-wouw', 'm', 'r 0 3.7 0 1 b3aca0', 'r 0 3.7 0 1 978a7c', { kt: 'e 4a3e36 -.35 -.05 .55 .17 -.1 .7;e aca296 .55 -.5 .5 .28 0 .4' }); V('grijze-wouw', { oogring: '2a2524' });
+  // schreeuwarend: de bleke dekveren zijn een vage, warmbruine zweem over het midden van de vleugel, geen twee witte balken
+  wis('schreeuwarend', 'wm', 'e2cb98 1', 'b79c74 .8', 'cfb68c .8', 'ab9068 .7', { vk: ['b89f78', 1.2, .04, 1, 0, .12] });
+  // gieren: een grijze washuid, geen gele band dwars over de snavel; het gezicht is bij de snavel even breed als de snavel
+  for (const id of ['vale-gier', 'monniksgier']) { V(id, { bm: null }); bulten(id, ...wang(.16, .12, .04)); }
+  // korhoen: een korte, stevige hoendersnavel en een rechte witte vleugelstreep
+  V('korhoen', { bill: [.036, .03, '26262a/3a3a3e'], wm: 'l .16 .3 .86 .3 .06 fff;f 0 .7 .4 1 4a3f38 .5' });
+  // ── steltlopers ── de witte oogring is een dun randje, geen bril
+  wis('tureluur', 'm', 'e 1.42 .62 .3 .11 efe9dc', 'e 1.42 .62 .235 .084 d9d1c3'); wis('zwarte-ruiter', 'm', 'e 1.42 .62 .3 .1 e6e4e0', 'e 1.42 .62 .225 .08 c9c7c3');
+  // witgat: smalle oogring en een kort dun streepje naar de snavel · bosruiter: de wenkbrauw loopt achter het oog smal uit · oeverlopers: ronde stippen bij de amerikaanse
+  wis('witgat', 'm', 'e 1.42 .62 .3 .1 f2eee4', 'e 1.42 .62 .24 .084 e6e1d5', 'l .3 .72 1.35 .735 .065 f5f2ea', 'l .3 .7 1.2 .72 .04 e8e3d8');
+  wis('bosruiter', 'm', 'l .2 .72 3.1 .735 .085 f7f3e8', 'l .2 .71 1.9 .735 .06 f1ecdf;l 1.8 .735 2.8 .735 .04 e2d9c8'); wis('oeverloper', 'm', 'e 1.42 .62 .3 .11 efe9dc', 'e 1.42 .62 .25 .09 e4dccd');
+  wis('amerikaanse-oeverloper', 'm', 'd 1.6 7.4 .02 .46 231d18 90;d 3 6.4 .05 .4 231d18 40', 'q 2.2 3.8 .04 .4 231d18 punt 1.9 2.2 .85;q 3.8 7.2 .04 .46 231d18 punt 3 1.7 .95');
+  // steltkluut: het zwart loopt zacht om het oog heen, geen vierkant blokje · kwartel: de lichte wenkbrauw is een smalle, gestippelde baan
+  wis('steltkluut', 'm', 'e 1.6 .7 .5 .1 2c2c2e', 'e 1.62 .72 .42 .07 2c2c2e', { kt: 'e 3a3a3c -.06 .06 .36 .24 .2 .5' });
+  wis('kwartel', 'kt', 'l e8d8b2 .95 .26 -1.5 .16 .09 .13 .05', 'l decba2 .85 .27 -.2 .29 .05 .08 .2;l d8c49a -.15 .28 -1.5 .16 .08 .06 .25', 'l e4d2a6 .9 .56 -1.2 .96 .07 .09 .04', 'l d8c498 .8 .58 -1.1 .92 .04 .05 .2');
+  // bokje: een zwartbruine rug met twee lange strogele strepen, niet oranje
+  wis('bokje', 'm', '1b1c18/c08c54', '1b1c18/8c7048', 'l 4.3 .88 7.7 .89 .085 e2bd6e;l 4.3 .7 7.7 .71 .07 e2bd6e', 'l 4.3 .88 7.7 .89 .085 e6d2a0;l 4.3 .7 7.7 .71 .07 e6d2a0'); wis('bokje', 'wm', 'c4a678', '9a8058', 'b08a5a', '8c7048', 'e0bb6e', 'e6d2a0');
+  // paarse strandloper: een dun oograndje · krombekstrandloper: het licht rond de snavelwortel vloeit weg in het rood
+  wis('paarse-strandloper', 'm', 'e 1.42 .62 .32 .11 d6d0c6', 'e 1.42 .62 .24 .085 aca69d', 'l .3 .72 2.4 .73 .06 b8b0a4', 'l .3 .71 1.3 .73 .035 a59d92'); wis('krombekstrandloper', 'm', 'r 0 1.1 .1 .74 dcc3ae', 'u 0 .95 .2 .7 dcc3ae 1');
 }
