@@ -25,7 +25,7 @@ import * as bosvloer from './bosvloer.js';
 import * as land from './land.js';
 import * as V from './uithoek.js';
 import * as Z9 from './zuidland.js';
-import { KERN, buiten, wijdZone, wijdHoogte, WEGEN4, HOEVEN2, BRUG, GEHUCHT, kaalZand, FORT, KOOI } from './wijd.js';
+import { KERN, damBij, buiten, wijdZone, wijdHoogte, WEGEN4, HOEVEN2, BRUG, GEHUCHT, kaalZand, FORT, KOOI } from './wijd.js';
 import { oordZone, oordHoogte, holte, PLANK, bolVak, moerasD, VERGETEN, GEHEIM, STEEN, BOOTHUIS, BRON } from './oord.js';
 import { bouwMolen, bouwOorden, oordBomen, bolBloei, zetDek, molen } from './oorden.js';
 import * as kruising from './kruising.js';
@@ -197,7 +197,7 @@ export function vlak(x, z) { // hoogte van het raster
 }
 // sloten: op een rasterkolom, elke 90 m. DIP houdt per rasterrij bij hoe diep de sloot is (0 = dam of geen sloot)
 const SX = -697.5, SLOOT = [], TERREIN = [[2500, -4446, 2662, -4342], [-200, 3214, -104, 3300], [2168, -1664, 2192, -1636], [2888, -3244, 2912, -3216], [2262, -3565, 2282, -3541], [2985, -4025, 3000, -3990]]; export const sloten = []; // TERREIN: verharde of bebouwde plekken en huizen waar geen sloot onderdoor loopt (vuilstort, camping, drie huizen, het tankstation)
-{ const rij = z => Math.round((z + HALF) / CEL); for (let i = 0; i < 60; i++) { const x = SX + i * 90, dip = new Float32Array(N + 1); let s = []; const af = () => { if (s.length > 5) { const st = { x, z0: s[0], z1: s.at(-1), i }; s.forEach((z, k) => { const dam = k === 0 || k === s.length - 1 || (k + i * 5) % 14 < 2 && k > 3 && k < s.length - 4; dip[rij(z)] = dam ? 0 : 1; }); sloten.push(st); } s = []; };
+{ const rij = z => Math.round((z + HALF) / CEL); for (let i = 0; i < 60; i++) { const x = SX + i * 90, dip = new Float32Array(N + 1); let s = []; const af = () => { if (s.length > 5) { const st = { x, z0: s[0], z1: s.at(-1), i }; s.forEach((z, k) => { const dam = k === 0 || k === s.length - 1 || (k + i * 5) % 14 < 2 && k > 3 && k < s.length - 4 || damBij(x, z); dip[rij(z)] = dam ? 0 : 1; }); sloten.push(st); } s = []; };
   for (let j = rij(-4650); j < rij(4650); j++) { const z = j * CEL - HALF, ok = !TERREIN.some(t => x > t[0] - 3 && x < t[2] + 3 && z > t[1] && z < t[3]) && zone(x, z) === 'weiland' && zone(x, z + 25) === 'weiland' && zone(x, z - 25) === 'weiland' && ![-8, -4, 0, 4, 8].some(o => opWeg(x + o, z) || opWeg(x + o, z + 5) || opWeg(x + o, z - 5)) && vlak(x, z) < 1.3 && vlak(x, z) > .3 && (z > -1000 || x > 700) && (z < 560 || z > KERN); ok ? s.push(z) : af(); } af(); SLOOT.push(dip); } }
 const OEV = { hash, noise, riet: (z, i, e) => noise((SX + i * 90) / 7 + e * 5, z / 26) > .54 }; /* zie oever.js */
 const PROF = [[0, 1], [1.25, 1], [2.05, .42], [2.75, 0]], profiel = d => { for (let i = 1; i < 4; i++) if (d < PROF[i][0]) return mix(PROF[i - 1][1], PROF[i][1], (d - PROF[i - 1][0]) / (PROF[i][0] - PROF[i - 1][0])); return 0; };
@@ -304,7 +304,7 @@ export class World {
   constructor(scene, laag, ren) {
     this.ren = ren; this.scene = scene; this.laag = laag; this.bomen = []; this.vak = new Map(); this.daken = []; this.palen = []; this.struiken = []; this.obst = []; this.muren = []; this.straal = new THREE.Raycaster();
     this.g = new THREE.Group(); scene.add(this.g);
-    this.maakTexturen(); this.terrein(); this.water(); this.sloten(); this.begroeiing(); this.wegen(); this.gebouwen(); this.gehuchten(); this.bermen(); this.paaltjes(); this.dieren(); this.nabij(); pad.bouwPaden(this, grond, (x, z) => nat(x, z) || opWeg(x, z) || slootDip(x, z) > .02 || dekHoogte(x, z) > grond(x, z)); akker.bouw(this); this.kaal = new Vakjes(this.kruisKaal); slootkant.bouwSloten(this); this.binnen = new Binnen(this); for (const e of this.binnen.L) for (let a = -e.hw - .4; a <= e.hw + .4; a += .4) for (let b = -e.hd - .4; b <= e.hd + 2.4; b += .4) { const [x, z] = e.W(a, b); this.kaal.add(Math.round(x * 2) * 16384 + Math.round(z * 2)); } this.aankleding = new Aankleding(this); for (const f of EXTRA) f(this); this.aankleding.klaar(); this.botsvakken(); this.bundel(); this.vastspul();
+    this.maakTexturen(); this.terrein(); this.water(); this.sloten(); this.begroeiing(); this.wegen(); this.gebouwen(); this.gehuchten(); this.bermen(); this.paaltjes(); this.dieren(); this.nabij(); pad.bouwPaden(this, grond, (x, z, t) => nat(x, z) || (t > 2 ? wegAf(x, z) < -.2 : opWeg(x, z)) || slootDip(x, z) > .02 || dekHoogte(x, z) > grond(x, z)); akker.bouw(this); this.kaal = new Vakjes(this.kruisKaal); slootkant.bouwSloten(this); this.binnen = new Binnen(this); for (const e of this.binnen.L) for (let a = -e.hw - .4; a <= e.hw + .4; a += .4) for (let b = -e.hd - .4; b <= e.hd + 2.4; b += .4) { const [x, z] = e.W(a, b); this.kaal.add(Math.round(x * 2) * 16384 + Math.round(z * 2)); } this.aankleding = new Aankleding(this); for (const f of EXTRA) f(this); this.aankleding.klaar(); this.botsvakken(); this.bundel(); this.vastspul();
   }
   maakTexturen() {
     const grijs = l => `rgb(${l},${l},${l * .92 | 0})`;

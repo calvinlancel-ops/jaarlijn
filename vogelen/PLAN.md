@@ -301,4 +301,20 @@ Hersteld: stammen en takken stonden binnenstebuiten, kuilbult lag op zijn kop, u
 Nagelopen: 47 plekken in alle maanden met vijf weertypen, drie verhaalpaden tot het einde, alle schermen op laptop en telefoon, oude opslag.
 Gemeten (driehoeken, vorige ronde tussen haakjes): dorp 2,87M (2,79), polder 2,67M (2,59), bos 3,91M (3,93), strand 1,04M (1,03), geheugen 820 MB (832).
 Nog zwak: boomkronen tussen 40 en 150 m wat klonterig, sneeuw vlak, zeehaven en westkant marktplein Merelstad nog leeg, sommige boerderijen zonder oprit, natte rand op zwemmende vogels, oogleden, ijsvogel mist lichte stipjes, 34 van de 417 soorten naast een foto gelegd.
-Let op: één versie van het spel mag hoogstens 512 bestanden hebben. Daarom zitten de acht lijven en de acht haardossen nu elk in één bestand (`media/mens/lijven.txt`, `haren.txt`, zie `stuk()` in `haren.js`). Nu 507; wie er meer dan vijf bijmaakt, moet eerst kleine modules samenvoegen.
+Let op: één versie van het spel mag hoogstens 512 bestanden hebben. Daarom zitten de acht lijven en de acht haardossen nu elk in één bestand (`media/mens/lijven.txt`, `haren.txt`, zie `stuk()` in `haren.js`). Vanaf ronde 15 gaan de losse modules daarom gebundeld mee (zie onderaan).
+
+# Plan 11: ronde 15
+"Fix alle zwakke punten", daarna: "voor sommige uilen die best boos kijken mis ik dat gevoel (steenuil, sperweruil, ransuil, oehoe)" en "bij veel vogels lijkt de snavel er echt opgeplakt".
+
+Wat er gebouwd is:
+- **Snavels** (`snavelrand.js`): kop loopt taps toe naar het hoorn, losse veertjes over de snavelwortel, mondspleet loopt door in het gezicht. `RAND` per groep: hoe ver de veren reiken, hoe lang de lip is, hoe de wang loopt. Keel loopt vloeiend door in de borst.
+- **Uilen**: `BOOS` in `uilkop.js` (veren wenkbrauw die schuin naar de snavel zakt; niet voor bosuil en kerkuil), `UILSTAND` in `ooglid.js` (hoe ver en hoe schuin het bovenlid openstaat), kruin zonder ster van veren, ogen helemaal dicht als ze slapen.
+- **Alle 417 soorten naast echte foto's gelegd** (`naastfoto_a.js`, `naastfoto_b.js`): 230 soorten bijgesteld.
+- **Vogels in vlucht**: geen hoekige nek, roofvogels met brede nek.
+- **Vogelbouw**: `zittak.js` (dwars op een echte twijg, tenen eromheen), `zithouding.js` (eigen houding per soort), `borstglad.js` (borst niet meer geschubd), `waterlijn.js` (natte rand, kringen, spiegelbeeld), `ooglid.js` (oogleden met dikte), `ijsblauw.js` (ijsvogel met stippen en verschietend blauw), schouder- en flankveren heel.
+- **Mensen van heel dichtbij**: zachte haargrens, wenkbrauwen van losse haartjes, lippen, irissen, poriën, ronde schouders.
+- **Natuur**: boomkronen verderop dezelfde als dichtbij, met een foto van twee kanten vanaf zestig meter; winterkronen met takjes; `sneeuw.js` (duinen, ribbels, glinstering, dooi), `veespoor.js`.
+- **Plekken**: `kadewerk.js` (zeehaven vol werk), marktplein west, opritten, licht op de vuilstort.
+- **Geluid**: trekker, kotter en beekje speelden nooit en zijn nu te horen.
+
+**Bundelen**: er zijn nu meer dan 512 losse bestanden. `ESBUILD=<map met esbuild> node gereedschap/bundel.mjs <uitmap>` maakt er één start plus een paar delen van; die map gaat naar het spel. In de repo blijft alles los.
