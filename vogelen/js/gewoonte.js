@@ -1,4 +1,5 @@
 // Gewoontes van vogels: rondkijken, slapen, strekken, eten, ruziemaken, baltsen, geringd zijn, en samen door het bos of over het land trekken
+import { kies as fier } from './fier.js';
 import * as THREE from '../vendor/three.module.min.js';
 import * as duikers from './duikers.js'; import * as gebaren from './gebaren.js';
 import { BY_ID } from './species.js';
@@ -13,7 +14,7 @@ const mat = c => new THREE.MeshLambertMaterial({ color: c }), M = {}, m_ = (n, c
 // ───── rondkijken (vogels kijken met één oog tegelijk) ─────
 const ROVER = new Set(['roof', 'arend', 'valk']);
 export function kijk(v, d, stoort) {
-  const m = v.m, P = T.P, uil = v.sp.fam === 'uil', naar = (x, z) => hoekV(Math.atan2(-(z - v.pos.z), x - v.pos.x), v.kop), rl = naar(P.x, P.z); m.scheefDoel = 0; m.opDoel = 0; v.libel = 0;
+  const m = v.m, P = T.P, uil = v.sp.fam === 'uil', naar = (x, z) => hoekV(Math.atan2(-(z - v.pos.z), x - v.pos.x), v.kop), rl = naar(P.x, P.z); m.scheefDoel = 0; m.opDoel = 0; v.libel = 0; fier(m, v.onrust || d < stoort * 1.7);
   if (v.onrust || d < stoort * (uil ? 5 : 1.7)) { m.nekDoel = 0; if (uil) { m.draaiDoel = cl(rl, -2, 2); m.scheefDoel = Math.random() < .25 ? rnd(-.5, .5) : 0; } else { const k = Math.sign(rl || 1); m.draaiDoel = cl(Math.abs(rl) < 1.1 ? rl - k * .95 : rl * .8, -1.25, 1.25); m.opDoel = .14; } return; }
   if (!uil && !ROVER.has(v.sp.arch)) { let b = null, bd = 120; for (const q of T.vogels) if (q.st === 'lucht' && ROVER.has(q.sp.fam) && !q.klaar) { const l = q.pos.distanceTo(v.pos); if (l < bd) { bd = l; b = q; } } if (b && Math.random() < .7) { const el = Math.atan2(b.pos.y - v.pos.y, Math.hypot(b.pos.x - v.pos.x, b.pos.z - v.pos.z)), h = naar(b.pos.x, b.pos.z), k = Math.sign(h || 1); m.draaiDoel = cl(h - k * .7, -1.2, 1.2); m.opDoel = Math.min(.7, el * .45); m.scheefDoel = -k * Math.min(.95, el * .8); v.kijktOp = 1; return; } }
   const q = Math.random(); if (q < .3) m.draaiDoel = 0; else m.draaiDoel = rnd(-1, 1) * (uil ? 1.9 : 1); if (q > .82) m.scheefDoel = rnd(.35, .75) * (Math.random() < .5 ? 1 : -1); if (q > .5 && q < .8) m.opDoel = rnd(-.2, .28); if (v.sp.cm < 30 && q > .9 && weer.regen < .2 && T.dag() > .4) v.libel = rnd(1.5, 3); m.nekDoel = NEK[v.sp.arch] && Math.random() < .75 ? ['reiger', 'kwak'].includes(v.sp.arch) && !v.naar && Math.random() < .4 ? 1.68 : NEK[v.sp.arch] : 0; /* een rustende reiger zit met de kop tussen de schouders */
