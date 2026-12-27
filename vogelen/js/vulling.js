@@ -28,7 +28,7 @@ const groep = (f, x, z, r, L) => { const c = Math.cos(r), s = Math.sin(r); for (
 const WIT = '#e6e4da', GEEL = '#d8b43a', hg = d => (x, z) => grond(x, z) + d;
 
 // ───── Elzerdorp: de brink met linde, pomp, prikbord, speelplaats en een baantje jeu de boules ─────
-function dorp() { paden([[-169, 99, 3.3], [[[-181.6, 79.6], [-179, 85.5], [-174.6, 90.6], [-171, 96.4]], .75], [[[-167.2, 101.6], [-164.4, 106.2], [-158.6, 110.8], [-152.6, 111.4], [-150.4, 109.2]], .65], [[[-181.8, 112.6], [-177.2, 107.4], [-171.6, 101.4]], .65], [[[-166.6, 96.6], [-162.8, 91.4], [-158.4, 90.6]], .6]]); boulebaan(-179.2, 97.2);
+function dorp() { paden([[-169, 99, 3.3], [[[-181.6, 79.6], [-179, 85.5], [-174.6, 90.6], [-171, 96.4]], .75], [[[-181.8, 112.6], [-177.2, 107.4], [-171.6, 101.4]], .65], [[[-166.6, 96.6], [-162.8, 91.4], [-158.4, 90.6]], .6]]); boulebaan(-179.2, 97.2);
   zet('lindebank', -169, 99, .3); zet('dorpspomp', -164.7, 94.9, -.8); zet('prikbord', -178.4, 90.2, -1.05); zet('minibieb', -159.8, 87.4, -1.2); zet('vlaggenmast', -161.4, 101.6, .4);
   zet('bank', -175.7, 87.0, 2.2); zet('prullenbak', -177.0, 88.1, 2.2); zet('fietsrek', -174.8, 105.8, .8); groep(zet, -173.4, 103.2, .5, [['fietsoma', 0, 0, .1], ['fietsrood', .75, .2, -.12]]); zet('omgevallen', -163.2, 112.9, 1.9);
   // de speelplaats: schommel, glijbaan en twee wipkippen, met een bank voor wie oplet
