@@ -8,7 +8,7 @@ export const LIJF = {
   gewoon: { buik: 0, zij: 0, heup: 0, dij: 0, sch: 0, borst: 0, arm: -.05, bil: 0, been: 0, romp: 0, armL: 0, krom: 0, uit: 0, breed: 0, kad: 1, heupz: 1 },
   buik: { buik: .1, zij: .024, heup: .008, dij: .03, sch: .004, borst: .014, arm: .04, bil: .004, been: -.012, romp: .004, armL: 0, krom: -.02, uit: .055, breed: .022, kad: .96, heupz: 1.15 },
   breed: { buik: .012, zij: .01, heup: .004, dij: .07, sch: .036, borst: .03, arm: .2, bil: .006, been: .008, romp: .014, armL: .006, krom: .02, uit: .075, breed: .014, kad: .97, heupz: .85 },
-  gespierd: { buik: -.012, zij: -.017, heup: -.013, dij: .04, sch: .047, borst: .032, arm: .27, bil: .008, been: .022, romp: .016, armL: .008, krom: -.015, uit: .07, breed: .006, kad: .98, heupz: .8 },
+  gespierd: { buik: -.012, zij: -.017, heup: -.013, dij: .05, sch: .036, borst: .034, arm: .24, bil: .008, been: .022, romp: .016, armL: .008, krom: -.015, uit: .07, breed: .006, kad: .98, heupz: .8 },
   slungel: { buik: -.004, zij: -.018, heup: -.012, dij: -.1, sch: -.006, borst: -.014, arm: -.13, bil: -.006, been: .058, romp: .03, armL: .032, krom: .075, uit: -.008, breed: -.012, kad: .9, heupz: 1.1 },
   krom: { buik: .026, zij: .006, heup: 0, dij: -.05, sch: -.01, borst: -.008, arm: -.08, bil: -.008, been: -.012, romp: -.024, armL: .006, krom: .24, uit: .012, breed: .014, kad: 1.08, heupz: .7 },
   stevig: { buik: .05, zij: .04, heup: .03, dij: .13, sch: .012, borst: .02, arm: .15, bil: .02, been: -.006, romp: 0, armL: 0, krom: 0, uit: .06, breed: .024, kad: .95, heupz: 1.15 },
