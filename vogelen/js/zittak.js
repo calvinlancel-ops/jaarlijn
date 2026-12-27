@@ -1,0 +1,39 @@
+// Zitten op de tak die er echt is. Elke boom en struik heeft kale twijgen aan de rand van de kroon (boom.js): daar zit de vogel dwars op, met zijn tenen eromheen, ook als de twijg schuin loopt.
+// De tak wiegt in de wind en de vogel wiegt met hem mee. Alleen waar geen echte twijg te zien is, in de verte of in het boekje, hoort er een los takje bij: krom, met zijtakjes en spits toelopend.
+import * as THREE from '../vendor/three.module.min.js'; import { wind, licht, lod } from './groen.js'; import { voetstand } from './skelet.js';
+const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, zw = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, om = h => Math.atan2(Math.sin(h), Math.cos(h));
+const hsh = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+/** straal van een twijg op de zitplek, in meter bij een boom van gewone maat: daar passen de tenen omheen */
+export const TWIJG = .0082;
+/** hoe ver de tenen gekromd staan (straal in vogelmaten) voor een vogel van maat s */
+export const greep = s => cl(TWIJG / s, .02, .055);
+
+// ───── een los takje: langs z, 1 = een halve lengte, dikte 1 op de plek van de voeten ─────
+let geo = null; export function takje() {
+  if (geo) return geo; const pos = [], nor = [], kl = [], ix = [], buis = (P, n, lt) => { const o = pos.length / 3; P.forEach(([x, y, z, r], i) => { for (let j = 0; j <= n; j++) { const h = j / n * 6.28319, c = Math.cos(h), s = Math.sin(h), g = lt * (.82 + .32 * hsh(i * 3 + o, j % n)) * (.8 + .2 * s); pos.push(x + c * r, y + s * r, z); nor.push(c, s, 0); kl.push(g * 1.02, g * .96, g * .86); } }); for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < n; j++) { const a = o + i * (n + 1) + j, b = a + n + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); } };
+  buis([[-4.6, -3, -1, 1.2], [-2.4, -1.4, -.7, 1.16], [-.6, -.25, -.38, 1.08], [0, 0, -.14, 1.02], [0, 0, .14, .98], [.6, .4, .36, .9], [2, 1.5, .62, .66], [3, 3.2, .82, .42], [5, 5.4, 1, .1]], 6, 1);
+  buis([[-1.5, -.8, -.56, .4], [-5, 1.4, -.44, .3], [-9.5, 5.5, -.26, .08]], 3, .92); buis([[1.2, .9, .48, .4], [5.5, 1.8, .64, .26], [9, 4, .78, .07]], 3, .95);
+  geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(kl, 3)); geo.setIndex(ix); return geo;
+}
+/** zet het losse takje van een vogel op maat. m: mesh · s: maat van de vogel · x: voet (vogelmaten) */
+export function takmaat(m, s, x) { const r = greep(s) * s * .97; m.scale.set(r, r, Math.max(.12, .1 + s * .85)); m.rotation.set(0, 0, 0); m.position.set(x * s, .001 * s - greep(s) * s, 0); m.userData.gx = x * s; }
+
+// ───── de zitplek aan een echte twijg (groen.js roept dit aan) ─────
+export function plek(b, p, uit) { const c = Math.cos(b.h), s = Math.sin(b.h), n = p.n; if (n) uit.tk = { az: Math.atan2(-(n.z * c - n.x * s), n.x * c + n.z * s), sl: n.y / Math.max(.2, Math.hypot(n.x, n.z)) }; return uit; }
+// zelfde deining als in de boomshader (groen.js): wat daar staat, staat hier
+const W3 = new THREE.Vector3(); function wieg(b, y) { const T = wind.value, k = licht.uWk.value, hy = Math.max(0, (y - b.y) / b.s), h2 = hy * hy, ws = (Math.sin(T * 1.3 + b.x * .13 + b.z * .11) + .5 * Math.sin(T * 2.7 + b.x * .5)) * k.x * .0011 * h2, vl = k.y * zw(.35, .97, .5 + .5 * Math.sin((b.x * .8 + b.z * .6) * .075 - T * .95 + Math.sin((b.x * -.6 + b.z * .8) * .05) * 2.2)) * h2 * .0055, c = Math.cos(b.h), s = Math.sin(b.h); return W3.set((ws * (c + .6 * s) + vl * .8) * b.s, 0, (ws * (.6 * c - s) + vl * .6) * b.s); }
+
+// ───── elke beeldstap, nadat alle vogels hun plek hebben ─────
+export function stap(vogels, dt) {
+  for (const v of vogels) {
+    const m = v.m, los = m.tak, zit = v.st === 'zit'; if (v.afst > 90 || !m.parent) continue; if (zit) { v.zb0 = v.plek.boom; v.tk0 = v.plek.pos?.tk; } const b = v.zb0, tk = v.tk0; if (!zit && !v.af) { if (v.kant_) { v.kant_ = 0; recht(m); } continue; }
+    if (b && b.s && b.h !== undefined) { const w = wieg(b, v.pos.y); m.position.x += w.x; m.position.z += w.z; } if (!tk || m.h !== 'tak') { if (v.kant_) { v.kant_ = 0; recht(m); } continue; }
+    // dwars op de twijg, een beetje schuin mag; net geland draait hij het laatste stukje bij
+    const rest = om(v.kop - tk.az - 1.5708), kant = Math.abs(rest) < 1.5708 ? 1 : -1, e = kant > 0 ? rest : om(rest - 3.14159), ruim = .36, te = Math.abs(e) - ruim; if (te > 0 && zit) { const d = -Math.sign(e) * te * Math.min(1, dt * 11); v.kop += d; m.rotation.y += d; if (v.dr) v.dr = 0; } if (v.kopDoel !== undefined) { const r = om(v.kopDoel - tk.az - 1.5708), q = Math.abs(r) < 1.5708 ? r : om(r - 3.14159); if (Math.abs(q) > ruim) v.kopDoel -= Math.sign(q) * (Math.abs(q) - ruim); }
+    const E = om(v.kop - tk.az - 1.5708), sl = cl(tk.sl, -.7, .7) * (Math.abs(E) < 1.5708 ? 1 : -1); if (v.kant_ === undefined || !v.kant_) v.kant_ = .0001; v.kant_ += (Math.atan(sl) - v.kant_) * Math.min(1, dt * 14); { const k = m.kit, mx = k.ar.broek ? .05 : cl(.032 / k.been, .06, .34), a1 = cl(v.kant_, -mx, mx), r = v.kant_ - a1; kantel(m, a1, Math.abs(E) < 1.5708 ? E : om(E - 3.14159)); if (!v.af && !(m.nl > 0) && (Math.abs(r) > .01 || v.trap_)) { v.trap_ = Math.abs(r) > .01; const J = k.pootrig.J, t = Math.tan(r); for (const i of [0, 1]) { voetstand(m.mPoot, i, 0, -J[i].voet[2] * t, 0, 0); m.mPoot.B[3 + i * 3].rotation.x = r; } } }
+    if (los) { const p = lod.uMid.value, ver = Math.hypot(b.x - p.x, b.z - p.y) > lod.uNab.value * .94; if (los.visible !== ver) los.visible = ver; if (ver) { const a = om(tk.az + 1.5708 - v.kop); los.rotation.set(0, a, 0); los.rotateX(-Math.atan(tk.sl)); } }
+  }
+}
+// de poten staan dwars op de twijg terwijl het lijf recht blijft: draaien om de voeten, niet om de heup
+function kantel(m, a, dr) { const P = m.mPoot, f = m.kit.pootrig.J[0].voet, y = f[1] - .01, x = f[0], c = Math.cos(a), s = Math.sin(a), k = Math.cos(-dr), q = Math.sin(-dr); P.rotation.set(a, -dr, 0, 'YXZ'); /* eerst kantelen, dan bijdraaien */ const px = x, py = y * c, pz = y * s; P.position.set(x - (px * k + pz * q), y - py, -(pz * k - px * q)); }
+function recht(m) { m.mPoot.rotation.set(0, 0, 0); m.mPoot.position.set(0, 0, 0); for (const i of [0, 1]) if (m.mPoot.B[3 + i * 3].rotation.x) m.mPoot.B[3 + i * 3].rotation.x = 0; }
