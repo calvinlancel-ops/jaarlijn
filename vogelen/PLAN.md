@@ -316,5 +316,8 @@ Wat er gebouwd is:
 - **Natuur**: boomkronen verderop dezelfde als dichtbij, met een foto van twee kanten vanaf zestig meter; winterkronen met takjes; `sneeuw.js` (duinen, ribbels, glinstering, dooi), `veespoor.js`.
 - **Plekken**: `kadewerk.js` (zeehaven vol werk), marktplein west, opritten, licht op de vuilstort.
 - **Geluid**: trekker, kotter en beekje speelden nooit en zijn nu te horen.
+- **Op de stengel en de tak** ("de vogels lijken te zweven"): de voeten stonden op een schuine tak precies aan de verkeerde kant. `mesh.sch` in `skelet.js` onthoudt nu hoe schuin de tak loopt, elke stand rekent daarmee; `opstengel()` in `zittak.js` zet ze ook goed in een stilstaand beeld. De tenen krommen om de echte dikte van de twijg (`twijgmaat`, `greepom`), de zitplek in `boom.js` ligt precies boven op de geknikte twijg, en `halm()` is een doorbuigende rietstengel met pluim die vrij blijft van het lijf.
+- **Merelstad**: straten lopen in elkaar over met ronde hoeken, stoepranden stoppen bij een zijstraat, tramrails liggen er weer bovenop, bestrating heeft een nette rand.
+- **Geheugen**: de huizen van Merelstad werden nooit ingepakt (`version` van de normalen stond al op 1), het tussenrekenwerk van de vogelbouw bleef staan (`vergeet()`), korrel van het wegdek in bytes. Van 870 terug naar 827 MB; ronde 14 was 823 tot 829.
 
 **Bundelen**: er zijn nu meer dan 512 losse bestanden. `ESBUILD=<map met esbuild> node gereedschap/bundel.mjs <uitmap>` maakt er één start plus een paar delen van; die map gaat naar het spel. In de repo blijft alles los.
