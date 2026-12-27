@@ -3,7 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { tip, hoogte } from './voeten.js';
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), H = V(), K = V(), r1 = V(), r2 = V(), u = V(), d = V(), q = Q(), ql = Q(), qi = Q(), Ri = Q(), M = new THREE.Matrix4(), Mi = new THREE.Matrix4(), S = new THREE.Matrix4();
-const HOEF = new Set(['koe', 'schaap', 'lam', 'paard', 'ree', 'hert', 'hinde', 'kalf', 'geit']), POOT = new Set(['hond', 'collie', 'wolf', 'vos']);
+const HOEF = new Set(['koe', 'schaap', 'lam', 'paard', 'ree', 'hert', 'hinde', 'kalf', 'geit']), POOT = new Set(['hond', 'collie', 'wolf', 'vos', 'haas', 'konijn']);
 const buik = B => B.buik ??= B.rug ? Math.max(0, Math.min(...B.rug.map(r => r[1] - r[4])) - B.lig) : 0; // hoeveel dieper het lijf moet om de grond te raken
 export function liggen(D) { // aan het eind van Dier.pose
   const L = D.lg, b = D.bot, hoef = HOEF.has(D.soort); if (L < .02 || !hoef && !POOT.has(D.soort)) { if (D.lgm) { D.lgm = 0; D.rotation.z = 0; for (const i of [3, 5, 7, 9]) { b[i].scale.y = 1; b[i + 1].matrixAutoUpdate = true; } } return; }
