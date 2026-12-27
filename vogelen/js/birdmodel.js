@@ -1,6 +1,6 @@
 // Bouwt per soort een 3D-vogel: lijf, kop, snavel, vleugels, staart en poten, met een per veer geschilderde textuur.
 // Een lijf loopt langs 9 stations: 0 snavelbasis · 1 voorhoofd/teugel · 2 oog en kruin · 3 achterkop · 4 hals · 5 borst/schouder · 6 buik · 7 anaalstreek · 8 staartbasis
-import { stijl, vleugelstand } from './vlucht.js';
+import { VANAF } from './borstglad.js'; import { stijl, vleugelstand } from './vlucht.js';
 import { nekwegen, pootwegen, lijfmesh, nekstand, voetstand, bukhoek } from './skelet.js';
 import { vouwmaat } from './vouwen.js';
 import * as THREE from '../vendor/three.module.min.js';
@@ -200,7 +200,7 @@ function* vloei(d, W, H, r) { // kleurvlakken lopen zacht in elkaar over, zoals 
 let levend = .72;
 function* bevederen(ctx, reg, marks, fijn, kracht = 1) {
   const lv = levend; let t9 = klok();   const [X, Y, W, H, U] = REG[reg], im = ctx.getImageData(X, Y, W, H), d = im.data, b = yield* vloei(d, W, H, reg === 'lijf' ? 3 : 0), { mid, T, Z, G, bron, toon } = veren(reg, fijn), M = [];
-  for (const m of (marks ?? '').split(';')) { const t = m.trim().split(/\s+/); if (t[0] === 'k') { const K = leesk(t); M.push({ K, x0: K.a / U * W, x1: K.b / U * W, y0: (1 - K.d) * H, y1: (1 - K.c) * H }); continue; } if (t[0] === 'W') { const w = leeswig(t); M.push({ w, x0: w.a / U * W, x1: w.b / U * W, y0: 0, y1: w.h * H }); continue; } if (t[0] !== 'f' && t[0] !== 'c') continue; const n = t.slice(1).map(Number), c = parseInt(t[5].length === 3 ? t[5].replace(/./g, '$&$&') : t[5], 16); M.push({ f: t[0] === 'f', x0: n[0] / U * W, x1: n[1] / U * W, y0: (1 - n[3]) * H, y1: (1 - n[2]) * H, r: c >> 16, g: c >> 8 & 255, b: c & 255, k: n[5] || (t[0] === 'f' ? .8 : .5) }); }
+  for (const m of (marks ?? '').split(';')) { const t = m.trim().split(/\s+/); if (t[0] === 'k') { const K = leesk(t); M.push({ K, x0: K.a / U * W, x1: K.b / U * W, y0: (1 - K.d) * H, y1: (1 - K.c) * H }); continue; } if (t[0] === 'W') { const w = leeswig(t); M.push({ w, x0: w.a / U * W, x1: w.b / U * W, y0: 0, y1: w.h * H }); continue; } if (t[0] !== 'f' && t[0] !== 'c') continue; const n = t.slice(1).map(Number), c = parseInt(t[5].length === 3 ? t[5].replace(/./g, '$&$&') : t[5], 16); M.push({ f: t[0] === 'f', x0: n[0] / U * W, x1: n[1] / U * W, y0: (1 - n[3]) * H, y1: (1 - n[2]) * H, r: c >> 16, g: c >> 8 & 255, b: c & 255, k: n[5] || (t[0] === 'f' ? .8 : .5) }); } if (reg === 'lijf') for (const m of M) if (m.f && m.k <= .6 && !M.some(q => q.f === false && q.x0 < m.x1 && q.x1 > m.x0 && q.y0 < m.y1 && q.y1 > m.y0)) m.y1 = Math.min(m.y1, (1 - VANAF) * H);
   const smal = reg !== 'lijf', vl = reg === 'vleugel' || reg === 'boven';
   for (let o = 0, py = 0; py < H; py++) { if (klok() - t9 > STAP) { yield; t9 = klok(); } for (let px = 0; px < W; px++, o++) {
     const i = o * 4, s0 = bron[o] * 4, q = mid[o] * 4, t0 = T[o] / 255, z0 = Z[o] / 255; let t = t0, z = z0, mix = smal ? .55 : .5; const df = Math.abs(b[q] - b[s0]) + Math.abs(b[q + 1] - b[s0 + 1]) + Math.abs(b[q + 2] - b[s0 + 2]); if (df > 90) mix *= .8;

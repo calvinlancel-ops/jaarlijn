@@ -16,5 +16,3 @@ const SOORT = {
   houtduif: L => { L.m = L.m?.replace('w 3.9 6 0 .56 c98f98 1;r 4.3 5.3 0 .46 c98f98', 'w 3.9 6 0 .56 b4989d 1;r 4.3 5.3 0 .46 b4989d').replace(';f 4.4 7 0 .5 e2c0bf .35', ''); } // de borst is zacht wijnrood en glad als fluweel
 };
 export function mantel(sp, L) { const M = MANTEL[sp.arch]; if (M && L.m) L.m = L.m.replace(/(^|;)r 0 4\.\d+ 0 1 (f[\da-f]{2,5})(?=;|$)/, (_, a, kl) => a + trap(kl, ...M)); SOORT[sp.id]?.(L); if (L.bu) for (const k of ['m', 'wm']) L[k] = L[k]?.replaceAll('c4a880', 'bda78a').replaceAll('34261a', '392e25'); /* eendenvrouwtjes: hooi en turf, geen goud en zwart */ }
-// hoe zacht de veren van hals, borst en buik in elkaar overlopen (1 = als fluweel, 0 = elke veer afgetekend). Veren met een eigen tekening houden hun rand
-export const ZACHT_KAART = `float zb_ = lijf ? (1. - smoothstep(.4, .66, (vMapUv.y - .375) / .625)) * smoothstep(.25, .32, vMapUv.x) * .62 : 0.; if (lijf) zb_ = max(zb_, .8 * (1. - uSlijt2.z)); zb_ *= 1. - smoothstep(.12, .5, max(vKp.x, vKp.y));`;
