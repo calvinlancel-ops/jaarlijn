@@ -115,4 +115,19 @@ export function naastfotoA(V0, KIJK) {
   wis('bokje', 'm', '1b1c18/c08c54', '1b1c18/8c7048', 'l 4.3 .88 7.7 .89 .085 e2bd6e;l 4.3 .7 7.7 .71 .07 e2bd6e', 'l 4.3 .88 7.7 .89 .085 e6d2a0;l 4.3 .7 7.7 .71 .07 e6d2a0'); wis('bokje', 'wm', 'c4a678', '9a8058', 'b08a5a', '8c7048', 'e0bb6e', 'e6d2a0');
   // paarse strandloper: een dun oograndje · krombekstrandloper: het licht rond de snavelwortel vloeit weg in het rood
   wis('paarse-strandloper', 'm', 'e 1.42 .62 .32 .11 d6d0c6', 'e 1.42 .62 .24 .085 aca69d', 'l .3 .72 2.4 .73 .06 b8b0a4', 'l .3 .71 1.3 .73 .035 a59d92'); wis('krombekstrandloper', 'm', 'r 0 1.1 .1 .74 dcc3ae', 'u 0 .95 .2 .7 dcc3ae 1');
+  // rosse franjepoot: diep oranjerood, met smalle zomen in plaats van bleke schubben
+  wis('rosse-franjepoot', 'm', 'r 0 8 0 .56 b87250', 'r 0 8 0 .56 b2542a', 'r 2.7 4.8 0 .8 b4714e', 'r 2.7 4.8 0 .8 ae552e', 'f 4 7.4 0 .5 e2c4ae .75', 'f 4 7.4 0 .5 d08a5c .4');
+  // ── reigers, lepelaar, kraan ── kwak: zacht grijze hals, borst en vleugel, wit alleen boven het oog en op de keel
+  wis('kwak', 'm', 'r 0 5 0 .74 dcdee0', 'r 0 5 0 .74 bfc4c9;u 3.6 5 0 .74 b4babf -1', 'r 0 2.6 0 .5 eceded', 'u 0 2.4 0 .4 e4e6e7 1'); wis('kwak', 'wm', 'bcc3c9 .5', '9da5ac .4', { w: '8d959d', u: 'd3d7da' });
+  // roerdomp: de donkere baardstreep is een brede, bruinzwarte veeg die naar achteren uitdooft
+  wis('roerdomp', 'm', 'r .2 2.5 .34 .45 1e1710', 'u .3 2.7 .33 .46 2a1f14 1');
+  // lepelaar: het gezicht wordt naar de snavel toe even hoog en breed als de snavelwortel
+  bulten('lepelaar', ['w', .6, .6, .22], ['t', .55, .6, .16], ['b', .5, .5, .1]);
+  // kraanvogel: het wit begint als een smalle punt achter het oog en wordt pas op de nek een band
+  wis('kraanvogel', 'm', 'l 1.7 .62 4.1 .86 .26 e9e8e4', 'l 1.6 .64 2.3 .7 .09 dcdbd7;l 2.2 .7 4.1 .86 .2 e2e1dd');
+  // ── dezelfde punten in de andere kleden ── wenkbrauw van havik en smelleken (vrouw, jong), oogring van de tureluur in de winter, snavel van de korhen
+  const wisK = (id, k, f, a, b, o = {}) => { const v = KIJK(id)[k]; if (!v?.[f]?.includes(a)) globalThis.console?.warn('naastfoto_a', id, k, f, a); V0(id, { [k]: { ...v, ...o, [f]: v[f].replace(a, b) } }); };
+  wisK('havik', 'v', 'kt', 'l f4f0e8 .5 .14 -.1 .27 .05 .11 .05;l f4f0e8 -.1 .27 -1.25 .4 .11 .16 .08', 'l d8d2c8 .45 .15 -.1 .25 .04 .07 .12;l e6e0d6 -.05 .24 -1 .35 .07 .13 .16;l 6e665c -.3 .27 -.5 .3 .012 .012 .1;l 6e665c -.62 .33 -.86 .37 .014 .014 .1');
+  wisK('havik', 'j', 'kt', 'l efddb8 .12 .3 -1 .32 .05 .1 .07', 'l e2cfaa .12 .27 -.9 .32 .04 .08 .22'); wisK('smelleken', 'v', 'kt', 'l f3e8d0 .4 .18 -.9 .33 .06 .09 .08', 'l dccfb6 .4 .17 -.75 .29 .035 .06 .26');
+  wisK('tureluur', 'wi', 'm', 'e 1.42 .62 .3 .11 f2eee6', 'e 1.42 .62 .235 .084 dcd7cd'); V0('korhoen', { v: { ...KIJK('korhoen').v, bill: [.034, .028, '3a3632/4a4640'] } });
 }
