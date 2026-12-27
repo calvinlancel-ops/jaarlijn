@@ -12,4 +12,4 @@ const FIG = {
   kees: { haar: 1, vorm: 0, bril: 0, baard: 5, petk: 'vissers:#5c5a44', jas: '#5a5a3c', broek: '#4a4436', huid: 2 },
 };
 /** vult aan wat er over een vaste figuur bekend is */
-export function figuur(o) { const f = FIG[o.vast]; if (!f || o.kind) return o; const { petk, dwing, ...q } = f; for (const k in q) o[k] ??= q[k]; if (dwing) Object.assign(o, dwing); if (o.pet && petk) o.pet = petk; return o; }
+export function figuur(o) { const f = FIG[o.vast]; if (!f || o.kind) return o; const { petk, dwing, ...q } = f; for (const k in q) o[k] ??= q[k]; o.effen ??= 1; /* altijd dezelfde trui, ook in een filmpje */ if (dwing) Object.assign(o, dwing); if (o.pet && petk) o.pet = petk; return o; }
