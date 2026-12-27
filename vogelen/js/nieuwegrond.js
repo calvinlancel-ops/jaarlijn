@@ -30,7 +30,7 @@ const Z = ZUID, cirkel = (x, z, r, n = 14) => Array.from({ length: n + 1 }, (_, 
 export const WEGEN5 = [...V.WEGEN5,
   [3.4, [[Z.oost, 2126], [Z.oost, 2160], [Z.oost, 2200], [Z.oost, 2246], [Z.oost, Z.laan]]], [3.4, [[Z.oost, Z.laan], [-430, Z.laan], [-480, Z.laan], [Z.dwars, Z.laan], [-620, Z.laan], [-690, Z.laan]]], [3.4, [[Z.west + 4, Z.laan], [Z.west, 2284], [Z.west, 2250], [Z.west, 2208], [-686, Z.noord], [-620, Z.noord], [-470, Z.noord], [Z.oost, Z.noord]]], [2.9, [[Z.dwars, Z.laan], [Z.dwars, 2350], [Z.dwars, 2404], [-552, 2520], [-560, 2640]]],
   [1.5, [[-927, -75], [-944, -75], [-962, -75], [-975.4, -75]]],
-  [1.9, [[1058, -2797], [1180, -2768], [1320, -2700], [1410, -2660], [TERP.x - TERP.ring, TERP.z]]], [1.9, cirkel(TERP.x, TERP.z, TERP.ring).map(([x, z], i, L) => i === L.length - 1 ? L[0] : [x, z])], [1.5, [[TERP.x + TERP.ring, TERP.z], [1590, -2680], [1720, -2820], [1850, -2950], [1903, -3006]]],
+  [1.9, [[1058, -2797], [1180, -2768], [1320, -2700], [1410, -2660], [TERP.x - TERP.ring, TERP.z]]], [1.9, cirkel(TERP.x, TERP.z, TERP.ring).map(([x, z], i, L) => i === L.length - 1 ? L[0] : [x, z])], [1.5, [[TERP.x + TERP.ring, TERP.z], [1590, -2680], [1720, -2820], [1850, -2950], [1905, -3010]]],
   [1.5, spoorpad], [1.5, [[spoorpad.at(-12)[0], spoorpad.at(-12)[1]], [2440, -790], [2300, -770], [2180, -735], [2094, -690]]]];
 const M = METRO, pl = [[-534, 2233, M.x0, 2266], [M.x1, 2233, -508.5, 2266], [M.x0, 2233, M.x1, 2254.6], [M.x0, M.z2, M.x1, 2266]];
 const DEK8 = [...pl.map(p => [...p, Z.y, Z.y]), [M.x0, M.z1, M.x1, M.z2, M.y, Z.y], [M.x0, M.z0 - .2, M.x1, M.z1, M.y, M.y], [DAK8.x - DAK8.r, DAK8.z - DAK8.r, DAK8.x + DAK8.r, DAK8.z + DAK8.r, Z.y + DAK8.h, Z.y + DAK8.h],

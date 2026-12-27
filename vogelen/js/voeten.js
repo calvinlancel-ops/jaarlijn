@@ -2,7 +2,7 @@
 // Het bekken zakt zoveel als het laagste been vraagt en gaat op een trap geleidelijk omhoog. Alleen voor wie dichtbij is; ver weg blijft de gewone loop uit mens.js.
 import * as THREE from '../vendor/three.module.min.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = x => { x = cl(x); return x * x * (3 - 2 * x); }, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), hoekje = a => Math.atan2(Math.sin(a), Math.cos(a)), BAL = .115, HIEL = .05;
-let vloer = null; export const zetGrond = f => { vloer = f; }; export const hoogte = (x, z) => vloer ? vloer(x, z) : 0;
+let vloer = null; let straat = () => -99; export const zetGrond = (f, s) => { vloer = f; if (s) straat = s; }; export const opStraat = (x, z) => straat(x, z); export const hoogte = (x, z) => vloer ? vloer(x, z) : 0;
 // waar het lijf staat, en hoe je van de wereld naar het lijf rekent
 function kader(M) {
   const e = M.matrixWorld.elements, los = M.parent?.isScene, K = M.vk ??= {}; K.S = los ? M.scale.y : Math.hypot(e[4], e[5], e[6]); K.X = los ? M.position.x : e[12]; K.Y = los ? M.position.y : e[13]; K.Z = los ? M.position.z : e[14]; K.h = los ? M.rotation.y : Math.atan2(e[8], e[10]); K.c = Math.cos(K.h); K.s = Math.sin(K.h); K.vast = false; if (vloer) { const y = vloer(K.X, K.Z); K.vast = Math.abs(y - K.Y) < .28 || y > K.Y && y - K.Y < .5; } return K; }
