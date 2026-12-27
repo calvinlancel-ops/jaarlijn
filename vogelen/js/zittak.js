@@ -37,3 +37,19 @@ export function stap(vogels, dt) {
 // de poten staan dwars op de twijg terwijl het lijf recht blijft: draaien om de voeten, niet om de heup
 function kantel(m, a, dr) { const P = m.mPoot, f = m.kit.pootrig.J[0].voet, y = f[1] - .01, x = f[0], c = Math.cos(a), s = Math.sin(a), k = Math.cos(-dr), q = Math.sin(-dr); P.rotation.set(a, -dr, 0, 'YXZ'); /* eerst kantelen, dan bijdraaien */ const px = x, py = y * c, pz = y * s; P.position.set(x - (px * k + pz * q), y - py, -(pz * k - px * q)); }
 function recht(m) { m.mPoot.rotation.set(0, 0, 0); m.mPoot.position.set(0, 0, 0); for (const i of [0, 1]) if (m.mPoot.B[3 + i * 3].rotation.x) m.mPoot.B[3 + i * 3].rotation.x = 0; }
+
+// ───── van de stam af en er weer naartoe: een specht of klever zet zich achteruit af, draait opzij en vliegt om de stam heen, niet erdoorheen ─────
+const dikte = (v, b) => b.sr * .92 + v.sp.cm * .0035;
+/** afzet: v.vs is de boom waar hij aan hing, v.vel wijst al naar zijn doel */
+export function vanstam(v) {
+  const b = v.vs, dx = v.pos.x - b.x, dz = v.pos.z - b.z, d = Math.hypot(dx, dz) || 1e-3, nx = dx / d, nz = dz / d, l = Math.hypot(v.vel.x, v.vel.z) || 1, z = (-nz * v.vel.x + nx * v.vel.z) / l, k = z < 0 ? -1 : 1, uit = Math.max(0, (nx * v.vel.x + nz * v.vel.z) / l);
+  v.vsk = k; v.vel.set((nx * (1.1 + uit) - nz * k * 1.5) * 1.1, .5, (nz * (1.1 + uit) + nx * k * 1.5) * 1.1); v.kop = Math.atan2(nz, -nx) + om(Math.atan2(-v.vel.z, v.vel.x) - Math.atan2(nz, -nx)) * .3; v.pitch = 1.05; v.rol = 0; v.m.rotation.set(0, v.kop, v.pitch);
+}
+/** tijdens de vlucht: wil is de gewenste snelheid */
+export function omstam(v, wil) {
+  const naar = v.dan === 'zit' && v.plek.soort === 'stam' ? v.plek.boom : null; if (v.opT > 2) v.vs = null;
+  for (const b of [v.vs, naar]) { if (!b || !b.sr) continue; const dx = v.pos.x - b.x, dz = v.pos.z - b.z, d = Math.hypot(dx, dz) || 1e-3, R = dikte(v, b) * (b === naar ? .96 : 1), nx = dx / d, nz = dz / d, sn = Math.hypot(wil.x, wil.z); if (d > R + 3 || sn < .01) continue;
+    const lang = -(wil.x * dx + wil.z * dz) / sn, zij = Math.abs(wil.x * dz - wil.z * dx) / sn, weg = v.doel ? Math.hypot(v.doel.x - v.pos.x, v.doel.z - v.pos.z) : 99;
+    if (d < R && weg > .12) { v.pos.x += nx * (R - d); v.pos.z += nz * (R - d); const in_ = v.vel.x * nx + v.vel.z * nz; if (in_ < 0) { v.vel.x -= nx * in_; v.vel.z -= nz * in_; } }
+    if (lang <= 0 || zij > R * 1.2 || b === naar && weg < lang + .05) continue; const t = -nz * wil.x + nx * wil.z, k = Math.abs(t) > .3 * sn || !v.vsk ? (t < 0 ? -1 : 1) : v.vsk, w = zw(R + 2.6, R + .5, d); v.vsk = k; const x = wil.x / sn * (1 - w) + (-nz * k + nx * .3) * w, z = wil.z / sn * (1 - w) + (nx * k + nz * .3) * w, l = Math.hypot(x, z) || 1; wil.x = x / l * sn; wil.z = z / l * sn; }
+}
