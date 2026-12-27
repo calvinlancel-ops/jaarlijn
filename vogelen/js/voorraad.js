@@ -17,7 +17,7 @@ const nooit = { get: () => false, set() { }, configurable: true };
 export function lijf(v, sp, kleed) { // geeft een BirdMesh, of een onzichtbare plaatsvervanger zolang het echte lijf er nog niet is
   const k = klaarKit(sp, kleed) || !T ? null : stand(sp); if (!k) return new BirdMesh(sp, kleed); const m = new BirdMesh(k.sp, k.kleed); Object.defineProperty(m, 'visible', nooit); m.leeg = 1; const key = bouwBegin(sp, kleed); wacht.push({ v, m, sp, kleed, key }); return m;
 }
-const MEE = ['draai', 'draaiDoel', 'op', 'opDoel', 'slaap', 'slaapDoel', 'slaapkant', 'nek', 'nekDoel', 'scheef', 'scheefDoel', 'eenpoot', 'achterpoot', 'om', 'keel', 'stwip', 'vlwip', 'buk'];
+const MEE = ['draai', 'draaiDoel', 'op', 'opDoel', 'slaap', 'slaapDoel', 'slaapkant', 'nek', 'nekDoel', 'scheef', 'scheefDoel', 'eenpoot', 'achterpoot', 'om', 'keel', 'stwip', 'vlwip', 'buk', 'ek'];
 function wissel(w) { const { v, m: o } = w; if (v.m !== o || v.heen) return; const m = new BirdMesh(w.sp, w.kleed); if (T.heet()) m.heet(true); m.om = o.om; m.twijg = o.twijg; m.houding(o.h); if (o.kring) { m.dobber(); m.kring.visible = o.kring.visible; } for (const q of MEE) if (o[q] !== undefined) m[q] = o[q]; m.scale.copy(o.scale); m.lijf.rotation.copy(o.lijf.rotation); for (const c of [...o.children]) if (c.userData.mee) m.add(c); v.m = m; o.weg(); T.scene.add(m); v.duw(); }
 const oudeWacht = () => { for (let i = wacht.length; i--;) { const w = wacht[i]; if (w.v.m !== w.m || w.v.heen) wacht.splice(i, 1); else if (kitVan(w.key)) { wacht.splice(i, 1); wissel(w); return 1; } } return 0; }; // één tegelijk: zijn vel moet ook nog naar de videokaart
 function werk() { // één stapje; geeft onwaar als er niets te doen is

@@ -43,7 +43,7 @@ export function drijf(v) { if (!H) return; const p = v.pos, m = v.m, w = H.peil(
 const ZWEM = [], R_ = [];
 /** een plons: kring die uitloopt. s: hoe hard */
 export function plons(x, z, s = .3) { if (!LAPTOP) return; const o = R_.length < K ? {} : R_.reduce((a, b) => a.t / a.s > b.t / b.s ? a : b); if (!o.s) R_.push(o); o.x = x; o.z = z; o.t = 0; o.s = s; }
-const merk = (m, y, h, nat) => { m.wlH = h; m.wlN = nat; m.lijf.traverse(o => { if (o.isSkinnedMesh) { const e = o.bindMatrix.elements; e[3] = y; e[7] = h; e[11] = nat; } }); };
+const merk = (m, y, h, nat) => { m.wlH = h; m.wlN = nat; m.lijf.traverse(o => { if (o.isSkinnedMesh) { const e = o.bindMatrix.elements; e[3] = y; e[7] = h; e[11] = (m.ek ?? 0) + Math.min(.98, nat); } }); };
 export function stap(L, dt, t, golf, warmte) {
   VU.uWl.value.set(t % 600, .1 + golf * .35); ZWEM.length = 0; for (const o of R_) o.t += dt; for (let i = R_.length; i--;) if (R_[i].t > 5) R_.splice(i, 1);
   for (const v of L) { const m = v.m; if (v.klaar || !m) continue; const zwemt = v.st === 'zit' && m.h === 'water' && m.mDob?.visible && v.wy !== undefined, was = v.wd; v.wd = v.duik > .5 && v.duik < 5 || !!v.oz; if (was && !v.wd) { v.nat = 1; plons(v.pos.x, v.pos.z, .4); } else if (!was && v.wd) plons(v.pos.x, v.pos.z, .5); if (v.nat > 0) v.nat = Math.max(0, v.nat - dt * (v.schudT > 0 ? .5 : .055)); if (v.bad > 0) v.nat = Math.min(1, (v.nat ?? 0) + dt * .5);

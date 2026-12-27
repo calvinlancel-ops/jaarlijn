@@ -27,7 +27,7 @@ function bouwRij() {
 const ruim = () => { if (!grp) return; for (const q of L) if (q.v) q.v.klaar = true; L = []; for (const m of [zit, vlieg, lijn]) { m.geometry.dispose(); m.material.dispose(); m.dispose?.(); } staal.geometry.dispose(); grp.removeFromParent(); grp = zit = vlieg = lijn = null; };
 const op = (q, na, hoog = rnd(1.5, 6), r = rnd(2.5, 9)) => { if (q.wil || q.e > .02) { if (na > q.na) q.na = na; return; } q.wil = 1; q.na = na; q.hoog = hoog; q.r = r; q.w = rnd(1.1, 1.7) * (Math.random() < .5 ? 1 : -1) * 6 / (r + 1.5); q.a = rnd(0, T2); q.px = undefined; if (q.v) laatLos(q); };
 const laatLos = q => { const v = q.v; q.v = null; q.vast = 0; v.klaar = true; };
-function echt(q) { const v = G.nieuweVogel(BY_ID.boerenzwaluw, { pos: V(q.x, q.y, q.z), soort: 'boom', gebied: 'weiland' }); v.eigen = 1; v.vast = 2; v.mak = .01; v.kop = q.kop; v.gevonden = true; if (v.m.tak) v.m.tak.visible = false; q.v = v; }
+function echt(q) { const v = G.nieuweVogel(BY_ID.boerenzwaluw, { pos: V(q.x, q.y, q.z), soort: 'boom', gebied: 'weiland', twijg: .0033 /* tenen om de draad */ }); v.eigen = 1; v.vast = 2; v.mak = .01; v.kop = q.kop; v.gevonden = true; if (v.m.tak) v.m.tak.visible = false; q.v = v; }
 export function stap(dt) {
   if (!G.W?.palen?.length) return; const m = G.maand(), sept = m === 9; if (!sept && m !== 10) { if (grp) ruim(); return; } if (!rij) { kies(); if (!rij) { rij = []; return; } } if (!rij.length) return; const n0 = rij[rij.length >> 1], D = Math.hypot(n0.x - P.x, n0.z - P.z);
   if (!sept) { if (grp) ruim(); if (!leegGemeld && D < 60 && G.S.zwaluwdraad) { leegGemeld = 1; delete G.S.zwaluwdraad; G.meld('gedrag', 'legedraad', { pos: n0, sp: BY_ID.boerenzwaluw }); } return; }
