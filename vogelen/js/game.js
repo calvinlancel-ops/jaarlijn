@@ -511,7 +511,9 @@ export const klok = () => { const m = Math.floor(S.uur * 60); return String(m / 
 // ───── lus ─────
 export const spel = { pauze: true, titel: true }; let vorig = 0, lt = 0, omT = 0, bewT = 0;
 export function maat_() { const w = innerWidth, h = innerHeight; ren.setSize(w, h, false); na?.maat(); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+let heelX = 150.4, heelZ = -234;
 export function stap(dt) {
+  if (isFinite(P.x + P.z + P.yaw + P.pitch)) { heelX = P.x; heelZ = P.z; } else { P.x = heelX; P.z = heelZ; P.yaw = P.pitch = P.vx = P.vz = 0; P.gy = undefined; } if (P.gy !== undefined && !isFinite(P.gy)) P.gy = undefined; /* één kapot getal mag het spel nooit vastzetten */
   tijd += dt; if (vulT > 0 && (vulT -= 1) % 3 === 0 && vogels.length < 30) bevolk(true); /* de rest van de vogels komt terwijl je al kijkt */ hemelMat.uniforms.t.value = tijd + S.uur * 200; { const v = Math.floor(schuif(tijd + S.uur * 200 + S.dag * 900)); wolkU.uSch.value = schuif(tijd + S.uur * 200 + S.dag * 900); zon.shadow.radius = v + (uit.g === 'warmte' ? 0 : cl(hemelMat.uniforms.dek.value, .02, .98)); waterU.uWo.value.set(v, uit.g === 'warmte' ? 2 : hemelMat.uniforms.dek.value); } hemelStap(dt, tijd, cam, S, uit.g === 'oog' && !spel.pauze ? stilKijk : 0, meld, maand()); zetGetij(S.dag, S.uur);
   if (spel.titel) { P.x = 150.4; P.z = -234; P.yaw = (cam.aspect > 1 ? .42 : .1) + Math.sin(tijd * .07) * .08; P.pitch = cam.aspect > 1 ? .06 : -.12; loop(.01); if ((trekT -= dt) < 0) { trekT = 9; titelTrek(); } }
   else if (spel.film) { haak.film?.(dt); if ((spT -= dt) < 0) { spT = .35; if (vogels.length < 40) bevolk(true); ruim(); } if ((trekT -= dt) < 0) { trekT = 7; trek(); } }
