@@ -81,7 +81,7 @@ const riet2 = async (z, v) => {
   await z.zeg('Ga eens langs Samira in de Blonde Duinen. Dat is de boswachter. Ze kan wel iemand gebruiken die stil kan zijn.');
   const b = await z.kies(['Ik kan heel goed stil zijn.', 'Is ze streng?']);
   await z.zeg(b === 0 ? 'Dat zei je net te hard. Maar vooruit.' : 'Alleen als je van het pad gaat. Dus ja.');
-  if ([5, 6, 7].includes(z.nu)) { await z.zeg('Ga maar snel. Er wordt nu gebroed in de duinen, dus ze komt handen tekort.'); return; }
+  if ([5, 6, 7].includes(z.nu)) { await z.zeg('Ga maar snel. Er wordt nu gebroed in de duinen, dus ze komt handen tekort. En trek dichte schoenen aan.'); return; }
   await z.zeg('Wacht wel tot mei. Dan wordt er gebroed in de duinen, en dan kan ze je pas echt gebruiken.');
   const c = await z.kies(['Tot in mei, dan. (naar mei)', 'Ik kijk eerst nog rond in de lente.']);
   if (c === 0) z.maand(5);
