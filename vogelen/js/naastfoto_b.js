@@ -174,5 +174,5 @@ export function naastfoto_b(V, KIJK) {
   // hetzelfde voor rietzangers, sluipzangers, spotvogels, kleine grasmussen en roodstaarten
   for (const id of 'rietzanger waterrietzanger zwartkoprietzanger kleine-karekiet bosrietzanger struikrietzanger snor sprinkhaanzanger krekelzanger graszanger provenaalse-grasmus westelijke-baardgrasmus balkanbaardgrasmus kleine-zwartkop braamsluiper aziatische-woestijngrasmus gekraagde-roodstaart zwarte-roodstaart'.split(' ')) V(id, { bekm: [1, 1.28] });
   // velduil zit schuin op een paal of in het gras, niet rechtop als een bosuil
-  Z('velduil', { vorm: { hel: 58 } }); Z('dwergooruil', { vorm: { hel: 76 } }); V('zwartkoprietzanger', { snl: 10.2 }); V('graszanger', { snl: 7.4 });
+  Z('velduil', { vorm: { hel: 67 } }); Z('dwergooruil', { vorm: { hel: 76 } }); V('zwartkoprietzanger', { snl: 10.2 }); V('graszanger', { snl: 7.4 });
 }
