@@ -87,7 +87,7 @@ export function naastfotoA(V0, KIJK) {
   // papegaaiduiker: alleen het achterste deel van de snavel is leiblauw, de hele voorste helft is oranjerood met twee bleke groeven; schone wangen
   V('papegaaiduiker', { bill: [.095, .115, '4c5d74/dd4a1c', -.12, 'haak'], bs: .36, bm: '.82 .5 .38 1.4 dd4a1c;.45 .5 .032 .9 f2dc8c;.63 .5 .015 .9 f2b878;.78 .5 .015 .9 f2b878' }); wis('papegaaiduiker', 'kt', 'l 4c5155 -.2 .04 -1 .14 .09 .03 .02;', 'l 9a9fa2 -.3 .02 -1 .16 .03 .015 .05;');
   // kortbekzeekoet: het witte lijntje loopt langs de mondrand van de mondhoek tot halverwege de snavel
-  V('kortbekzeekoet', { bm: '.2 .5 .34 .1 f2f2ee' });
+  V0('kortbekzeekoet', { bm: '.26 .57 .36 .11 ffffff;.12 .5 .2 .12 ffffff', wi: { ...KIJK('kortbekzeekoet').wi, bm: '.26 .57 .34 .09 f4f4f0;.12 .5 .2 .1 f4f4f0' } });
   // havik: de witte wenkbrauw is een rafelige, gestreepte baan die achter het oog breder wordt en uitdooft, geen getrokken streep
   wis('havik', 'kt', 'l f7f7f3 .5 .14 -.1 .27 .05 .11 .05;l f7f7f3 -.1 .27 -1.25 .4 .11 .15 .08', 'l d9dcda .45 .15 -.1 .25 .04 .07 .12;l e8eae6 -.05 .24 -1 .35 .07 .13 .16;l 4a545d -.3 .27 -.5 .3 .012 .012 .1;l 4a545d -.62 .33 -.86 .37 .014 .014 .1');
   // roofvogels: oogstreep, baardstreep en wenkbrauw zijn vage veegjes in de streping, geen lijnen
@@ -106,7 +106,7 @@ export function naastfotoA(V0, KIJK) {
   wis('tureluur', 'm', 'e 1.42 .62 .3 .11 efe9dc', 'e 1.42 .62 .235 .084 d9d1c3'); wis('zwarte-ruiter', 'm', 'e 1.42 .62 .3 .1 e6e4e0', 'e 1.42 .62 .225 .08 c9c7c3');
   // witgat: smalle oogring en een kort dun streepje naar de snavel · bosruiter: de wenkbrauw loopt achter het oog smal uit · oeverlopers: ronde stippen bij de amerikaanse
   wis('witgat', 'm', 'e 1.42 .62 .3 .1 f2eee4', 'e 1.42 .62 .24 .084 e6e1d5', 'l .3 .72 1.35 .735 .065 f5f2ea', 'l .3 .7 1.2 .72 .04 e8e3d8');
-  wis('bosruiter', 'm', 'l .2 .72 3.1 .735 .085 f7f3e8', 'l .2 .71 1.9 .735 .06 f1ecdf;l 1.8 .735 2.8 .735 .04 e2d9c8'); wis('oeverloper', 'm', 'e 1.42 .62 .3 .11 efe9dc', 'e 1.42 .62 .25 .09 e4dccd');
+  wis('bosruiter', 'm', 'l .2 .72 3.1 .735 .085 f7f3e8', 'l .2 .72 3 .735 .07 f3eee0'); wis('oeverloper', 'm', 'e 1.42 .62 .3 .11 efe9dc', 'e 1.42 .62 .25 .09 e4dccd');
   wis('amerikaanse-oeverloper', 'm', 'd 1.6 7.4 .02 .46 231d18 90;d 3 6.4 .05 .4 231d18 40', 'q 2.2 3.8 .04 .4 231d18 punt 1.9 2.2 .85;q 3.8 7.2 .04 .46 231d18 punt 3 1.7 .95');
   // steltkluut: het zwart loopt zacht om het oog heen, geen vierkant blokje · kwartel: de lichte wenkbrauw is een smalle, gestippelde baan
   wis('steltkluut', 'm', 'e 1.6 .7 .5 .1 2c2c2e', 'e 1.62 .72 .42 .07 2c2c2e', { kt: 'e 3a3a3c -.06 .06 .36 .24 .2 .5' });
@@ -130,4 +130,12 @@ export function naastfotoA(V0, KIJK) {
   wisK('havik', 'v', 'kt', 'l f4f0e8 .5 .14 -.1 .27 .05 .11 .05;l f4f0e8 -.1 .27 -1.25 .4 .11 .16 .08', 'l d8d2c8 .45 .15 -.1 .25 .04 .07 .12;l e6e0d6 -.05 .24 -1 .35 .07 .13 .16;l 6e665c -.3 .27 -.5 .3 .012 .012 .1;l 6e665c -.62 .33 -.86 .37 .014 .014 .1');
   wisK('havik', 'j', 'kt', 'l efddb8 .12 .3 -1 .32 .05 .1 .07', 'l e2cfaa .12 .27 -.9 .32 .04 .08 .22'); wisK('smelleken', 'v', 'kt', 'l f3e8d0 .4 .18 -.9 .33 .06 .09 .08', 'l dccfb6 .4 .17 -.75 .29 .035 .06 .26');
   wisK('tureluur', 'wi', 'm', 'e 1.42 .62 .3 .11 f2eee6', 'e 1.42 .62 .235 .084 dcd7cd'); V0('korhoen', { v: { ...KIJK('korhoen').v, bill: [.034, .028, '3a3632/4a4640'] } });
+  // kleine zwaan: het geel is een korte ronde vlek die vóór het neusgat ophoudt (bij de wilde zwaan loopt het er voorbij)
+  V0('kleine-zwaan', { gsn: { grijns: .03, neus: 1.2, vlak: [['151413', '.14 1.02 .18 .92 .25 .84 .31 .7 .3 .57 .23 .5 .17 .42 -.1 .36 -.1 -.2 1.2 -.2 1.2 1.2 .5 1.1']] } });
+  // ooievaar: alle slagpennen en grote dekveren zijn zwart, op de dichte vleugel één doorlopende baan van de boeg tot over de staart
+  V0('ooievaar', { flankdek: [.02, .3], schr: 2, wm: 'f 0 .42 .3 1 dcd6c6 .6;r .16 1 0 .4 17171a;r .26 1 0 .6 17171a;r .5 1 0 1 17171a;f .18 .46 0 .4 2c2e33 .6;f .4 .72 0 .8 2c2e33 .6' });
+  // parelduiker: de witte vlek achter op de flank steekt boven het water uit, in winter en zomer
+  { const P = KIJK('parelduiker'), wit = ';e 6.85 .4 .55 .14 fdfdfb;e 6.95 .48 .38 .09 fdfdfb'; V0('parelduiker', { m: P.m + wit, ...(P.zo ? { zo: { ...P.zo, m: (P.zo.m ?? P.m) + wit } } : {}) }); }
+  // breedbekstrandloper: de gesplitste wenkbrauw, een tweede dunne lichte streep door de zijkant van de donkere kruin
+  V('breedbekstrandloper', { kt: 'l e6dac4 .22 .3 -.1 .52 .03 .045 .02;l e6dac4 -.1 .52 -.5 .6 .045 .045 .02;l e6dac4 -.5 .6 -1.05 .54 .045 .02 .02' }); wis('breedbekstrandloper', 'm', 'l .3 .715 3 .73 .085 f3ede0;l .6 .875 2.9 .9 .035 e6dccb', 'l .3 .7 3 .715 .058 f3ede0', 'r 0 3.2 .82 1 2a211a', 'r .2 3.2 .765 1 2a211a');
 }
