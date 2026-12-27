@@ -1,0 +1,21 @@
+// Prikkeldraad van dichtbij: twee dunne draden om elkaar gedraaid, met om de handbreedte een knoopje met vier punten, hier en daar roestig. Verderop blijft het de lijn uit aankleding.js.
+import * as THREE from '../vendor/three.module.min.js';
+import { opWeg, hash } from './world.js';
+const T2 = Math.PI * 2, HG = [.12, .45, .78], VER = 11, MAX = 130; let q = null, O = null;
+function stuk() { // één meter: x van 0 tot 1
+  const p = [], c = [], n = [], ix = [], S = 26, r = .0021, zet = (x, y, z, a, k) => { p.push(x, y, z); n.push(0, Math.sin(a), Math.cos(a)); c.push(k * 1.03, k, k * .95); return p.length / 3 - 1; };
+  for (const f of [0, Math.PI]) { let v = null; for (let i = 0; i <= S; i++) { const x = i / S, h = x * T2 * 5 + f, cy = Math.sin(h) * r * .9, cz = Math.cos(h) * r * .9, nu = [0, 1, 2].map(j => { const a = j / 3 * T2; return zet(x, cy + Math.sin(a) * r, cz + Math.cos(a) * r, a, .55 + .4 * Math.sin(a) + .1 * Math.sin(h)); }); if (v) for (let j = 0; j < 3; j++) { const k = (j + 1) % 3; ix.push(v[j], nu[j], v[k], v[k], nu[j], nu[k]); } v = nu; } }
+  for (let b = 0; b < 8; b++) { const x = (b + .5) / 8, g = b * 2.1; /* het wikkeltje en vier punten */ for (const [d, a] of [[-.005, g], [-.005, g + Math.PI], [.005, g + 1.5], [.005, g + 1.5 + Math.PI]]) { const cy = Math.sin(a), cz = Math.cos(a), o = [zet(x + d - .0016, cy * .002, cz * .002, a, .6), zet(x + d + .0016, cy * .002, cz * .002, a, .75), zet(x + d * 2.6, cy * .019, cz * .019, a, 1)]; ix.push(o[0], o[1], o[2]); } for (let k = 0; k < 6; k++) { const a = k / 6 * T2, a1 = (k + 1) / 6 * T2, R = .0056, o = [zet(x - .008, Math.sin(a) * R, Math.cos(a) * R, a, .6), zet(x + .008, Math.sin(a) * R, Math.cos(a) * R, a, .7), zet(x + .008, Math.sin(a1) * R, Math.cos(a1) * R, a1, .7), zet(x - .008, Math.sin(a1) * R, Math.cos(a1) * R, a1, .6)]; ix.push(o[0], o[1], o[2], o[0], o[2], o[3]); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix); return g;
+}
+const vak = new Map(), sl = (x, z) => Math.floor(x / 24) + ',' + Math.floor(z / 24);
+/** de rijen palen in vakken, zodat zoeken niets kost */
+function leg(P) { for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], d = Math.hypot(a.x - b.x, a.z - b.z); if (d > 19 || d < 1 || opWeg((a.x + b.x) / 2, (a.z + b.z) / 2)) continue; const k = sl((a.x + b.x) / 2, (a.z + b.z) / 2); (vak.get(k) ?? vak.set(k, []).get(k)).push([a, b, i]); } }
+/** elke driekwart seconde vanuit veespoor.js */
+export function stap(G) {
+  if (!q) { leg(G.W.palen); q = new THREE.InstancedMesh(stuk(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), MAX); q.frustumCulled = false; q.userData.zacht = 1; q.count = 0; q.setColorAt(0, new THREE.Color()); G.scene.add(q); (G.W.klein ??= []).push(q); O = new THREE.Matrix4(); }
+  const P = G.P, i0 = Math.floor(P.x / 24), j0 = Math.floor(P.z / 24), D = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, id] of vak.get((i0 + i) + ',' + (j0 + j)) ?? []) { const L = Math.hypot(b.x - a.x, b.z - a.z), N = Math.max(2, 2 * Math.round(L / 2)); for (let k = 0; k < N; k++) { const t = (k + .5) / N, d = Math.hypot(a.x + (b.x - a.x) * t - P.x, a.z + (b.z - a.z) * t - P.z); if (d < VER) D.push([d, a, b, k / N, (k + 1) / N, id * 31 + k]); } }
+  D.sort((u, v) => u[0] - v[0]); let n = 0; const A = new THREE.Vector3(), B = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), C = new THREE.Color(), op = (v, a, b, t, h) => v.set(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t - h - .03 * 2 * Math.min(t, 1 - t), a.z + (b.z - a.z) * t);
+  for (const [, a, b, t0, t1, id] of D) for (let h = 0; h < 3 && n < MAX; h++) { op(A, a, b, t0, HG[h]); op(B, a, b, t1, HG[h]); X.subVectors(B, A); Z.crossVectors(X, Y.set(0, 1, 0)).normalize(); Y.crossVectors(Z, X).normalize(); O.makeBasis(X, Y, Z).setPosition(A); q.setMatrixAt(n, O); const r = hash(id, h) ** 2; q.setColorAt(n++, C.setRGB(.30 + .06 * r, .30 - .10 * r, .295 - .17 * r)); }
+  q.count = n; q.visible = n > 0; q.instanceMatrix.needsUpdate = true; q.instanceColor.needsUpdate = true;
+}
