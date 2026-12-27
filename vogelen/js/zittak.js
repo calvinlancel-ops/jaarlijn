@@ -1,6 +1,6 @@
 // Zitten op de tak die er echt is. Elke boom en struik heeft kale twijgen aan de rand van de kroon (boom.js): daar zit de vogel dwars op, met zijn tenen eromheen, ook als de twijg schuin loopt.
 // De tak wiegt in de wind en de vogel wiegt met hem mee. Alleen waar geen echte twijg te zien is, in de verte of in het boekje, hoort er een los takje bij: krom, met zijtakjes en spits toelopend.
-import * as THREE from '../vendor/three.module.min.js'; import { wind, licht, lod } from './groen.js'; import { voetstand } from './skelet.js';
+import * as THREE from '../vendor/three.module.min.js'; import { wind, licht, lod } from './groen.js'; import { voetstand } from './skelet.js'; import { plek as hoog } from './zithouding.js';
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, zw = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, om = h => Math.atan2(Math.sin(h), Math.cos(h));
 const hsh = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
 /** straal van een twijg op de zitplek, in meter bij een boom van gewone maat: daar passen de tenen omheen */
@@ -26,7 +26,7 @@ const W3 = new THREE.Vector3(); function wieg(b, y) { const T = wind.value, k = 
 // ───── elke beeldstap, nadat alle vogels hun plek hebben ─────
 export function stap(vogels, dt) {
   for (const v of vogels) {
-    const m = v.m, los = m.tak, zit = v.st === 'zit'; if (v.afst > 90 || !m.parent) continue; if (zit) { v.zb0 = v.plek.boom; v.tk0 = v.plek.pos?.tk; } const b = v.zb0, tk = v.tk0; if (!zit && !v.af) { if (v.kant_) { v.kant_ = 0; recht(m); } continue; }
+    const m = v.m, los = m.tak, zit = v.st === 'zit'; if (v.afst > 90 || !m.parent) continue; if (zit) { hoog(v); v.zb0 = v.plek.boom; v.tk0 = v.plek.pos?.tk; } const b = v.zb0, tk = v.tk0; if (!zit && !v.af) { if (v.kant_) { v.kant_ = 0; recht(m); } continue; }
     if (b && b.s && b.h !== undefined) { const w = wieg(b, v.pos.y); m.position.x += w.x; m.position.z += w.z; } if (!tk || m.h !== 'tak') { if (v.kant_) { v.kant_ = 0; recht(m); } continue; }
     // dwars op de twijg, een beetje schuin mag; net geland draait hij het laatste stukje bij
     const rest = om(v.kop - tk.az - 1.5708), kant = Math.abs(rest) < 1.5708 ? 1 : -1, e = kant > 0 ? rest : om(rest - 3.14159), ruim = .36, te = Math.abs(e) - ruim; if (te > 0 && zit) { const d = -Math.sign(e) * te * Math.min(1, dt * 11); v.kop += d; m.rotation.y += d; if (v.dr) v.dr = 0; } if (v.kopDoel !== undefined) { const r = om(v.kopDoel - tk.az - 1.5708), q = Math.abs(r) < 1.5708 ? r : om(r - 3.14159); if (Math.abs(q) > ruim) v.kopDoel -= Math.sign(q) * (Math.abs(q) - ruim); }
