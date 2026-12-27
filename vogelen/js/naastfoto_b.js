@@ -171,4 +171,8 @@ export function naastfoto_b(V, KIJK) {
   const BOS = 'tjiftjaf fitis fluiter bladkoning humes-bladkoning pallas-boszanger grauwe-fitis noordse-boszanger bruine-boszanger raddes-boszanger swinhoes-boszanger iberische-tjiftjaf bergfluiter balkanbergfluiter'.split(' ');
   for (const id of [...BOS, 'kleine-vliegenvanger', 'bonte-vliegenvanger', 'withalsvliegenvanger']) V(id, { bekm: [1, 1.32] });
   for (const [id, n] of [['bladkoning', 6.3], ['humes-bladkoning', 6.2], ['pallas-boszanger', 5.9], ['bruine-boszanger', 7.4], ['bergfluiter', 7.6], ['balkanbergfluiter', 7.7], ['kleine-vliegenvanger', 7.7]]) V(id, { snl: n });
+  // hetzelfde voor rietzangers, sluipzangers, spotvogels, kleine grasmussen en roodstaarten
+  for (const id of 'rietzanger waterrietzanger zwartkoprietzanger kleine-karekiet bosrietzanger struikrietzanger snor sprinkhaanzanger krekelzanger graszanger provenaalse-grasmus westelijke-baardgrasmus balkanbaardgrasmus kleine-zwartkop braamsluiper aziatische-woestijngrasmus gekraagde-roodstaart zwarte-roodstaart'.split(' ')) V(id, { bekm: [1, 1.28] });
+  // velduil zit schuin op een paal of in het gras, niet rechtop als een bosuil
+  Z('velduil', { vorm: { hel: 58 } }); Z('dwergooruil', { vorm: { hel: 76 } }); V('zwartkoprietzanger', { snl: 10.2 }); V('graszanger', { snl: 7.4 });
 }
