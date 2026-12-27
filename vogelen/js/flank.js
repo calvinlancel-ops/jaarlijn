@@ -12,7 +12,7 @@ export function flankveren(g, kant) {
     veer((a, b) => over(a, B, kant), LIJF, 8, (t, q) => { const w = dv * q * (1 - .2 * t); B = Math.max(.02, v0 + w + (op + loop) * t * (.6 + .4 * t)); return [s0 + ds * t, Math.max(.02, v0 - .055 + w + loop * t * .5)]; }, m * 3.4, m * .86, (a, b, t) => .0035 * zw(0, .3, t) + (dik + .0014 * (2 - r)) * zw(-.05, .02, B - grens(a)) * zw(0, .22, t) * (1 - .12 * t), 0, z, F, C, F || C ? 0 : 1, 0, kant, .26, los, 2); }
 }
 // Borstveren over de boeg van de vleugel, bij meeuwen, sterns en andere vogels met een gladde lichte borst: de voorrand van de mantel is een ronde bocht en geen rechte streep, en onderaan verdwijnt de vleugelboeg in de borst.
-const BOEG = { meeuw: 1, kleinm: 1, stern: .8, gent: .8, jager: .7, storm: .7, stormv: .8 };
+const BOEG = { meeuw: 1.35, kleinm: 1.35, stern: 1.15, gent: .8, jager: .7, storm: .7, stormv: .8 };
 export function boegveren(g, kant) {
   const { sp, L, maat, punt, over, rand0, zone, ZL, veer, LIJF, lengte, hsh, schild } = g, b0 = L.boegdek ?? BOEG[sp.arch]; if (!b0) return; const m = maat(5) * .95, lm = Math.max(.02, lengte(4.7, 5.3) / .6); let om = 0, A = null; for (let i = 0; i <= 8; i++) { const q = punt(4.7, i / 8, 1).slice(0, 3); if (A) om += Math.hypot(q[0] - A[0], q[1] - A[1], q[2] - A[2]); A = q; }
   const pa = schild(.45, .2, kant).slice(0, 3), pb = schild(.45, .8, kant), h0 = Math.hypot(pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]) / .6, dik = .0165 * Math.min(1.5, Math.max(.55, h0 / .28)), v0 = rand0(4.76) - .06, v1 = Math.min(.88, v0 + .5), n = Math.max(9, Math.round((v1 - v0) * om / m / .8)), dv = m * .86 / om;
