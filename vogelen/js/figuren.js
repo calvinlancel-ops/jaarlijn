@@ -11,5 +11,7 @@ const FIG = {
   evert: { petk: 'plat:#5c5f64', vorm: 2, stuk: 'wol', stukk: '#7d8186', stuko: 1, dwing: { jas: '#c9c4b6', effen: 1 }, broek: '#3a3c40', huid: 0 },
   kees: { haar: 1, vorm: 0, bril: 0, baard: 5, petk: 'vissers:#5c5a44', jas: '#5a5a3c', broek: '#4a4436', huid: 2 },
 };
+// buiten in de kou gaat er een jas over de vaste kleren, in dezelfde kleuren
+const KOU = { riet: { stuk: 'parka', stuko: 0, sjaal: '#7a2f2a' }, harm: { stuk: 'parka', stukk: '#3a4a34', stuko: 0 }, samira: { stuk: 'parka', stukk: '#34503f', stuko: 0, sjaal: '#b8a88a' }, bram: { stuko: 0 }, ilse: { stuko: 0 }, winston: { stuk: 'wol', stukk: '#1c2c40', stuko: 0 }, evert: { stuko: 0 }, kees: { stuk: 'parka', stukk: '#4f4f38', stuko: 0 } };
 /** vult aan wat er over een vaste figuur bekend is */
-export function figuur(o) { const f = FIG[o.vast]; if (!f || o.kind) return o; const { petk, dwing, ...q } = f; for (const k in q) o[k] ??= q[k]; o.effen ??= 1; /* altijd dezelfde trui, ook in een filmpje */ if (dwing) Object.assign(o, dwing); if (o.pet && petk) o.pet = petk; return o; }
+export function figuur(o, koud) { const f = FIG[o.vast]; if (!f || o.kind) return o; if (koud && o.buiten) for (const k in KOU[o.vast]) o[k] ??= KOU[o.vast][k]; const { petk, dwing, ...q } = f; for (const k in q) o[k] ??= q[k]; o.effen ??= 1; /* altijd dezelfde trui, ook in een filmpje */ if (dwing) Object.assign(o, dwing); if (o.pet && petk) o.pet = petk; return o; }
