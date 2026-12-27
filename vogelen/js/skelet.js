@@ -41,6 +41,9 @@ export function nekstand(mesh, m, bukMax) {
 }
 // Zet een voet neer: dx naar voren, dy omhoog, teen = hoe ver de tenen dichtknijpen, zak = hoeveel het lijf door de poten zakt
 export function voetstand(mesh, kant, dx, dy, teen = 0, zak = 0) {
-  const J = mesh.rig.J[kant], o = 1 + kant * 3, B = mesh.B, [hx, hy] = J.heup, tx = J.voet[0] + dx - hx, ty = J.voet[1] + dy + zak - hy, r = cl(Math.hypot(tx, ty), Math.abs(J.a - J.b) + .001, (J.a + J.b) * .9995), h = Math.atan2(ty, tx), c = Math.acos(cl((J.a * J.a + r * r - J.b * J.b) / (2 * J.a * r), -1, 1)), h1 = h - c, kx = hx + Math.cos(h1) * J.a, ky = hy + Math.sin(h1) * J.a, h2 = Math.atan2(hy + Math.sin(h) * r - ky, hx + Math.cos(h) * r - kx), d1 = h1 - J.h1, d2 = h2 - J.h2;
+  { const q = mesh.vst ??= new Float32Array(8), i = kant * 4; q[i] = dx; q[i + 1] = dy; q[i + 2] = teen; q[i + 3] = zak; }
+  const J = mesh.rig.J[kant], o = 1 + kant * 3, B = mesh.B, [hx, hy] = J.heup, tx = J.voet[0] + dx - hx, ty = J.voet[1] + dy + zak - hy - (mesh.sch ? mesh.sch * J.voet[2] : 0), r = cl(Math.hypot(tx, ty), Math.abs(J.a - J.b) + .001, (J.a + J.b) * .9995), h = Math.atan2(ty, tx), c = Math.acos(cl((J.a * J.a + r * r - J.b * J.b) / (2 * J.a * r), -1, 1)), h1 = h - c, kx = hx + Math.cos(h1) * J.a, ky = hy + Math.sin(h1) * J.a, h2 = Math.atan2(hy + Math.sin(h) * r - ky, hx + Math.cos(h) * r - kx), d1 = h1 - J.h1, d2 = h2 - J.h2;
   B[o].rotation.z = d1; B[o + 1].rotation.z = d2 - d1; B[o + 2].rotation.z = -d2 - teen;
 }
+/** mesh.sch: hoe schuin de tak of stengel onder de voeten loopt (elke stand houdt daar rekening mee). Hiermee staan de voeten meteen goed na een verandering */
+export const nazet = mesh => { const q = mesh.vst ??= new Float32Array(8); for (const i of [0, 1]) voetstand(mesh, i, q[i * 4], q[i * 4 + 1], q[i * 4 + 2], q[i * 4 + 3]); };
