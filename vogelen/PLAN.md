@@ -291,3 +291,13 @@ A. **Mensen**: haar groeit uit de huid (haarlijn, slapen, nek, dichtheid), sched
 B. **Vogels**: look en details, dichtbij en in vlucht
 C. **Gebouwen, bomen, natuur**: rondgang langs alle plekken, lege stukken vullen, details
 D. **Fouten**: verhaal, schermen, voertuigen, plekken, bewaren, laptop en telefoon
+
+Wat er gebouwd is:
+- Mensen: haar met een echte haarlijn, slapen en nek; schedel en gezicht opnieuw gevormd; handen zichtbaar aan stuur, peddel en kijker; schoenen heel op straat (`voetdruk.js`).
+- Vogels: `fier.js` (houding per bouw en per soort: rechtop kijken, lange hals), tenen niet meer in de weg, schaduw in vogelvorm tot 64 cm, licht van de grond op de buik (`bodemlicht.js`), gras rond de poten (`voetgras.js`), gladde vleugeldekveren, details bij acht soorten.
+- Natuur: `ruigte.js`, `strooi.js`, `puin.js`: hoog gras, distels, netels, vloedlijn, wrakhout, schelpen, knotwilgen, wortels, bosbodem, kweldervegetatie, plassen na regen.
+- Gebouwen en lege plekken: `goed.js`, `vulling.js`: dorpsplein Elzerdorp, haven van Zilt, markt en torens van Merelstad, voorplein Valkenhorst, fort, vuilstort, sportpark, erven van boerderijen.
+Hersteld: stammen en takken stonden binnenstebuiten, kuilbult lag op zijn kop, uitlaat van de trekker los, kano's lagen met de boeg tegen de kant, fietspad bij de eendenkooi hield op, een kapot getal kon het spel vastzetten, lammetjes sprongen door de ooi, slootkanten glinsterden, geluidslabels over elkaar (telefoon).
+Nagelopen: 47 plekken in alle maanden met vijf weertypen, drie verhaalpaden tot het einde, alle schermen op laptop en telefoon, oude opslag.
+Gemeten (driehoeken, vorige ronde tussen haakjes): dorp 2,87M (2,79), polder 2,67M (2,59), bos 3,91M (3,93), strand 1,04M (1,03), geheugen 820 MB (832).
+Nog zwak: boomkronen tussen 40 en 150 m wat klonterig, sneeuw vlak, zeehaven en westkant marktplein Merelstad nog leeg, sommige boerderijen zonder oprit, natte rand op zwemmende vogels, oogleden, ijsvogel mist lichte stipjes, 34 van de 417 soorten naast een foto gelegd.
