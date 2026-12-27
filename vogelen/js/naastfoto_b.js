@@ -123,4 +123,30 @@ export function naastfoto_b(V, KIJK) {
   Z('roodkeelpieper', { m: KIJK('roodkeelpieper').m.replace('w 4.6 6.4 0 .5 e4bd92 .8', 'Z 4.2 .1 1.2 .5 b8694a .85;w 4.9 6.4 0 .5 e4bd92 .8') });
   Z('duinpieper', { tk: gelaat({ os: ['4a3c2c', .7, .055, .6, 1.3], wk: ['f3e7ce', .95, .07, .07, 1.05, .21], ring: ['f3e7ce', .3, .5, .1, .2, .5] }) });
   Z('bosgors', { oogring: '241e1a' }); Z('cirlgors', { oogring: '2a2418' });
+  // ── leeuweriken, sneeuw- en ijsgors, klauwieren en zwaluwen
+  for (const id of 'veldleeuwerik boomleeuwerik grauwe-gors sneeuwgors ijsgors strandleeuwerik kuifleeuwerik kortteenleeuwerik kalanderleeuwerik klapekster grauwe-klauwier roodkopklauwier kleine-klapekster bruine-klauwier turkestaanse-klauwier daurische-klauwier'.split(' ')) V(id, { eye: DONKER });
+  for (const [id, l, h] of [['grauwe-gors', .056, .05], ['sneeuwgors', .044, .038], ['ijsgors', .048, .04], ['kortteenleeuwerik', .045, .034], ['kalanderleeuwerik', .066, .052]]) V(id, { bill: [l, h, KIJK(id).bill[2], 0, 'vinkbek'] });
+  const kopleeuw = (id, brauw, st, dik, lang, ring = .35) => Z(id, { m: KIJK(id).m.replace(/l \.\d+ \.7\d* \d(\.\d)? \.7\d* \.\d+ \w{6};/g, '').replace(/e 1\.42 \.62 \.32 \.115 \w{6};/, ''), tk: gelaat({ wk: [brauw, st, dik, dik, lang, .22], ring: [brauw, ring, ring + .15, .1, .2, .5] }) });
+  kopleeuw('veldleeuwerik', 'e6d5b0', .9, .08, 1.1); kopleeuw('boomleeuwerik', 'f2e6c9', 1, .1, 1.5, .45); kopleeuw('grauwe-gors', 'c8ba9a', .7, .07, 1); kopleeuw('ijsgors', 'cfa877', .85, .1, 1.2, .3); kopleeuw('kuifleeuwerik', 'e2d4b4', .85, .08, 1); kopleeuw('kortteenleeuwerik', 'f3e8d0', 1, .1, 1.2); kopleeuw('kalanderleeuwerik', 'efe3c8', .95, .09, .9, .5);
+  Z('veldleeuwerik', { k: ['los', .02], tk: KIJK('veldleeuwerik').tk + ';s 34281a .8 .1 .75 1.1 .3' });
+  Z('ijsgors', { m: KIJK('ijsgors').m.replace('w 0 3.7 .2 1 c08e54 1', 'w 0 3.7 .2 1 b08a5c 1').replace('cb9a5e', 'b8946a') });
+  Z('strandleeuwerik', { k: ['oor', .004, '171513'] });
+  Z('kortteenleeuwerik', { m: ruil('kortteenleeuwerik', 'm', 'e 3.95 .43 .26 .1 3a2c1c', 'Z 3.95 .42 .34 .1 4a3a28 .8', 'w .4 2.7 .86 1 a86a3e .9', 'w .4 2.9 .82 1 a4693f .9') });
+  Z('kalanderleeuwerik', { m: ruil('kalanderleeuwerik', 'm', 'e 3.75 .3 .5 .2 171310;w 3.3 4.2 .12 .42 171310 1', 'Z 3.7 .4 .3 .13 1b1612 1;Z 3.82 .28 .34 .13 1b1612 1;Z 3.95 .16 .3 .1 1b1612 .8') });
+  for (const [id, c, r] of [['klapekster', '1d1d1f/333335', '1c1a1a'], ['roodkopklauwier', '26262a/4a4c52', '241c1a'], ['bruine-klauwier', '2a2626/5a5658', '2c2018'], ['turkestaanse-klauwier', '242022/444244', '201715'], ['daurische-klauwier', '4a3e38/6e6058', '3a2c22'], ['grauwe-klauwier', '19191b/333335', '151314']]) V(id, { oogring: r, bill: KIJK(id).bill.map((q, i) => i === 2 ? c : q) });
+  for (const id of ['boerenzwaluw', 'huiszwaluw', 'oeverzwaluw', 'roodstuitzwaluw', 'rotszwaluw']) V(id, { eye: DONKER, leg: [id[0] === 'h' ? .026 : .018, KIJK(id).leg[1]] });
+  Z('huiszwaluw', { b: '191f33', m: ruil('huiszwaluw', 'm', '172140', '181e33', '1a2546', '1a2035') }); Z('boerenzwaluw', { b: '141d33', w: '161e33' }); Z('roodstuitzwaluw', { b: '1c2640', w: '1d253b', m: ruil('roodstuitzwaluw', 'm', '1e2c50', '1c2640', '1c2848', '1b243c') });
+  { const m = KIJK('grote-bonte-specht').m; V('grote-bonte-specht', { m: m.replace('l .15 .4 3.4 .34 .1 161618', 'l .15 .42 3.5 .34 .13 161618') }); }
+  Z('groene-specht', { b: '70784a', w: '6e7546', u: 'cfcdb4', m: ruil('groene-specht', 'm', 'cdd0ad', 'cbcab0', '717c3c', '6e7646', '9ca27c', '979c7e') });
+  // ── spechten, kraaien en duiven
+  Z('gaai', { b: '917568', u: 'b0958a', m: ruil('gaai', 'm', 'a98573', '9c8074', 'a37f6e', '957a6e', 'bf9a88', 'b2968a', 'cfb3a4', 'c4aea4') });
+  Z('kauw', { bill: [.044, .046, '17171a/2e2e32', -.02, 'spits'], m: ruil('kauw', 'm', '484b54', '34363e') });
+  Z('zwarte-kraai', { b: '141519', u: '16171b', w: '131419', m: ruil('zwarte-kraai', 'm', '2f323e', '282b36', '26272e', '1f2026') });
+  Z('raaf', { b: '14151a', u: '16171b', w: '13141a', m: ruil('raaf', 'm', '353a4c', '2a2e3e', '2b2d36', '212329', '4a4e5e', '363a48') });
+  Z('kleine-bonte-specht', { m: ruil('kleine-bonte-specht', 'm', 'l .4 .3 3.3 .24 .07 1b1a1b', 'l .3 .36 3.4 .28 .09 1b1a1b') });
+  Z('holenduif', { m: KIJK('holenduif').m });
+  // zomertortel: oranjebruine veren met een klein zwart hart, niet donker met een oranje randje; rode huid rond het oog
+  Z('zomertortel', { b: 'a88c70', m: ruil('zomertortel', 'm', 'c 4.3 7 .56 1 1d1815 .62;f 4.3 7 .56 1 c58a55 1', 'c 4.3 7 .56 1 241c17 .36;f 4.3 7 .56 1 c08a58 1', 'e 1.42 .62 .2 .075 b5545a', 'e 1.42 .62 .3 .1 a8505a'), wm: ruil('zomertortel', 'wm', 'c 0 .72 .16 1 1d1815 .6', 'c 0 .72 .16 1 241c17 .36', 'b98a5c .9', 'c08e5e 1') });
+  Z('halsbandparkiet', { m: ruil('halsbandparkiet', 'm', 'l 3 .68 3.35 .99 .055 d9909c', 'l 3.02 .5 3.5 .99 .1 d08a98') });
+  Z('groene-bijeneter', { });
 }
