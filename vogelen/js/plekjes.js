@@ -1,4 +1,5 @@
 // Vaste vogelplekjes, de kolonie in het moerasbos, de zwaluwwand in de groeve, sporen die je kunt lezen en duizenden ganzen die op het meer slapen
+import { bouwVee, veeStap } from './veespoor.js';
 import * as G from './game.js';
 import * as geluid from './audio.js';
 import { bouw, buis, doos, cil, bol, gevelMat } from './modellen.js';
@@ -95,6 +96,6 @@ function ganzenStap(dt) {
   let i = 0; for (let q = inkomst.length; q--;) { const f = inkomst[q]; f.u += dt * f.v; if (f.u >= 1) { inkomst.splice(q, 1); continue; } const e = f.u, x = f.a.x + (f.b.x - f.a.x) * e, Z = f.a.z + (f.b.z - f.a.z) * e, daal = avond ? 1 - Math.max(0, (e - .45) / .55) ** 1.4 : Math.min(1, e / .5) ** .8, y = 1 + ((avond ? f.a.y : f.b.y) - 1) * daal, r = Math.atan2(-(f.b.z - f.a.z), f.b.x - f.a.x), c = Math.cos(r), s = Math.sin(r), los = avond ? 1 - daal : 0; for (let j = 0; j < f.n && i < 420; j++) { const g = Math.ceil(j / 2), kant = j % 2 ? 1 : -1, bx = -g * 1.15 - los * hash(j, 3) * 14, bz = kant * g * 1.05 * (1 + f.z * .3) + los * (hash(j, 5) - .5) * 26; OO.position.set(x + bx * c + bz * s, y + Math.sin(u.uT.value * .8 + j) * .25 + los * hash(j, 7) * 7, Z - bx * s + bz * c); OO.rotation.set(los * (hash(j, 2) - .5) * 1.2, r, los * -.15); OO.scale.setScalar(1.1); OO.updateMatrix(); v.setMatrixAt(i++, OO.matrix); } if (Math.random() < dt * .35) roepOp(kies(['kolgans', 'grauwe-gans', 'brandgans']), x, Z, .7, 130, 'v'); }
   v.count = i; v.visible = i > 0; v.instanceMatrix.needsUpdate = true; if (k > .1 && d < 700 && Math.random() < dt * (.25 + k * .35)) roepOp(kies(['kolgans', 'grauwe-gans', 'brandgans']), MEER[0] + rnd(-140, 140), MEER[1] + rnd(-60, 60), .55, 160);
 }
-export function bouwPlek(W) { bouwPlekjes(W); bouwKolonie(W); bouwWand(W); bouwSporen(); }
-let sT = 0; export function stap(dt) { T += dt; vastStap(dt); kolStap(dt); wandStap(dt); ganzenStap(dt); if ((sT -= dt) < 0) { sT = .8; sporenStap(); } }
+export function bouwPlek(W) { bouwPlekjes(W); bouwKolonie(W); bouwWand(W); bouwSporen(); bouwVee(W); }
+let sT = 0; export function stap(dt) { T += dt; vastStap(dt); kolStap(dt); wandStap(dt); ganzenStap(dt); if ((sT -= dt) < 0) { sT = .8; sporenStap(); veeStap(); } }
 export const test = { VAST, NEST, get kol() { return kol; }, get zwal() { return zwal; }, get SP() { return SP; }, get gz() { return gz; }, inkomst };

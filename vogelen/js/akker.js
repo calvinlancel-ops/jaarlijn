@@ -42,7 +42,7 @@ export function maand(m) { nuM = m; for (let i = 0; i < 8; i++) { const s = staa
 export function kleur(x, z, m, uitK, grond) { const p = perceel(x, z); if (p.t < 0) return false; const s = staat(p.t, p.half, m); K1.set(s.k); uitK.copy(grond).multiplyScalar(s.g === 1 ? .8 : 1).lerp(K1, s.g === 3 ? .7 : s.d * .92); return s.d > .5 || s.g === 3 ? 1 : 2; }
 const K1 = new THREE.Color(); let M = null;
 function akkerMat() {
-  const m = new THREE.MeshLambertMaterial({ map: plaat('g_aarde', { ruw: 1 }), polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -2 }); m.defines = { WITM: 'gWM' };
+  const m = new THREE.MeshLambertMaterial({ map: plaat('g_aarde', { ruw: 1 }), polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -2 }); m.defines = { WITM: 'gWM', SNGROND: '0.' };
   m.onBeforeCompile = s => { Object.assign(s.uniforms, licht, fijnU, { uA, uK, uM, uT: wind }); s.uniforms.tGr = { value: plaat('g_gras', { ruw: 1 }) };
     s.vertexShader = 'attribute vec4 aP; varying vec4 vQ; varying vec3 vP; varying vec2 vPn;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vP = position; vQ = aP; vPn = position.xz - floor(cameraPosition.xz / 53.) * 53.;');
     s.fragmentShader = `uniform sampler2D tGr; uniform vec4 uA[8]; uniform vec3 uK[8]; uniform vec2 uM, uWk; uniform float uT; varying vec4 vQ; varying vec3 vP; varying vec2 vPn; float gWM = 1.; vec2 gFijn = vec2(0.);

@@ -162,7 +162,7 @@ export function naastfoto_b(V, KIJK) {
   Z('kleine-bonte-specht', { tk: 'l 1b1a1b .95 .95 -.42 -1.55 -.82 .13 .19 .1' });
   // tortels: drie duidelijke zwarte streepjes met wit ertussen in de hals, een rode kale plek rond het oog
   const hals = (id, wit) => KIJK(id).m.replace(/;l 3\.\d+ \.[45]\d* 3\.\d+ \.8\d* \.02\d* [0-9a-f]{6}/g, '') + `;l 3.52 .46 3.44 .82 .032 ${wit};l 3.8 .48 3.72 .82 .032 ${wit}`;
-  Z('zomertortel', { oogring: '9c3f4a', m: hals('zomertortel', 'f4f4f6'), tk: 'r a04a54 .85 .7 .7 .9 .9 1' });
+  Z('zomertortel', { fly: '8c7a68 7f8a96 332c27', fm: 'c 0 .46 .46 1 241c17 .34;f 0 .46 .46 1 c08e5e .95;r .4 .86 .6 1 8f9aa6 .8;r 0 .5 .36 .5 98a2ac .6', oogring: '9c3f4a', m: hals('zomertortel', 'f4f4f6'), tk: 'r a04a54 .85 .7 .7 .9 .9 1' });
   Z('oosterse-tortel', { oogring: '9c3f4a', m: hals('oosterse-tortel', 'a9b8ca'), tk: 'r 9c4650 .6 .5 .5 .6 .6 .8' });
   // nachtzwaluw: ligt plat op tak of grond, de pootjes zie je niet; kop met zwarte schorstekening
   Z('nachtzwaluw', { pootl: .03, m: ruil('nachtzwaluw', 'm', 'w 1.4 3.2 .34 .62 6a4e36 .7;', ''), tk: 'o 6a4e36 .4 -.3 -.2 .8 .34;o 5a4030 .5 -.2 -.18 .6 .22;s 1c1611 .95 -.4 .8 1.2 .22;s 2f251c .7 -.5 -.3 .9 .5;s d8c4a0 .5 -.5 -.45 .8 .3' });
