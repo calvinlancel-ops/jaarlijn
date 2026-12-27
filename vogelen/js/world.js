@@ -19,6 +19,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { Kudde, vachtMat, veeMat } from './dieren.js';
 import { Aankleding } from './aankleding.js';
 import { naambord } from './goed.js';
+import { DORPSHUIZEN, dorpsopritten } from './dorpsplan.js';
 import * as pad from './pad.js';
 import * as flora from './flora.js';
 import * as bosvloer from './bosvloer.js';
@@ -212,7 +213,7 @@ export const opIjs = (x, z) => { if (!ijs.hard || z > -1450 || x < 1050) return 
 export function dekHoogte(x, z, y = 99) { let h = ijs.hard && opIjs(x, z) ? .03 : -99; for (const d of DEK) if (x > d[0] && x < d[2] && z > d[1] && z < d[3]) { const q = dekH(d, z); if (y > q - 2.4) h = Math.max(h, q); } /* y: wie eronder loopt, merkt niets van een viaduct */ for (const b of BRUGGEN) if (Math.abs(x - b) < 4) { const r = Math.abs(z - rivierZ(b)); if (r < 47) h = Math.max(h, 2.45); else if (r < 62) h = Math.max(h, mix(2.45, vlak(x, z), (r - 47) / 15)); } return h; }
 // Het wegdek ligt een stukje boven het terrein: vogels lopen eroverheen, niet erin. De driehoeken staan per vak van 8 meter klaar.
 const WEGVAK = new Map(), vakje = (x, z) => Math.floor(x / 8) * 8192 + Math.floor(z / 8);
-function legWegvlak(p, ix) { for (let i = 0; i < ix.length; i += 3) { const t = [ix[i], ix[i + 1], ix[i + 2]].flatMap(q => [p[q * 3], p[q * 3 + 1], p[q * 3 + 2]]), X = [t[0], t[3], t[6]], Z = [t[2], t[5], t[8]]; for (let a = Math.floor(Math.min(...X) / 8); a <= Math.floor(Math.max(...X) / 8); a++) for (let b = Math.floor(Math.min(...Z) / 8); b <= Math.floor(Math.max(...Z) / 8); b++) { const k = a * 8192 + b; (WEGVAK.get(k) ?? WEGVAK.set(k, []).get(k)).push(t); } } }
+export function legWegvlak(p, ix) { for (let i = 0; i < ix.length; i += 3) { const t = [ix[i], ix[i + 1], ix[i + 2]].flatMap(q => [p[q * 3], p[q * 3 + 1], p[q * 3 + 2]]), X = [t[0], t[3], t[6]], Z = [t[2], t[5], t[8]]; for (let a = Math.floor(Math.min(...X) / 8); a <= Math.floor(Math.max(...X) / 8); a++) for (let b = Math.floor(Math.min(...Z) / 8); b <= Math.floor(Math.max(...Z) / 8); b++) { const k = a * 8192 + b; (WEGVAK.get(k) ?? WEGVAK.set(k, []).get(k)).push(t); } } }
 export function wegHoogte(x, z) { let h = -99; for (const t of WEGVAK.get(vakje(x, z)) ?? []) { const d = (t[5] - t[8]) * (t[0] - t[6]) + (t[6] - t[3]) * (t[2] - t[8]); if (!d) continue; const a = ((t[5] - t[8]) * (x - t[6]) + (t[6] - t[3]) * (z - t[8])) / d, b = ((t[8] - t[2]) * (x - t[6]) + (t[0] - t[6]) * (z - t[8])) / d; if (a >= -.001 && b >= -.001 && a + b <= 1.001) h = Math.max(h, a * t[1] + b * t[4] + (1 - a - b) * t[7]); } return h; }
 export const vloer = (x, z) => Math.max(grond(x, z), dekHoogte(x, z), wegHoogte(x, z));
 export const peil = (x, z) => { const i = Math.round((x - SX) / 90); return slootDip(x, z) > 0 ? vlak(SX + i * 90, z) - .52 : beekPeil(x, z) ?? zeepeil(x, z); }; // waterspiegel: in een sloot hoger dan in de plas
@@ -501,7 +502,7 @@ export class World {
   botstRuw(x, z, r) { return this.binnen?.bezet(x, z, r) || this.muren.some(m => { const e = m.matrixWorld.elements; return m.geometry === this.unit && Math.abs(e[12] - x) < Math.abs(e[0]) / 2 + Math.abs(e[8]) / 2 + r && Math.abs(e[14] - z) < Math.abs(e[2]) / 2 + Math.abs(e[10]) / 2 + r; }) || (this.obst ?? []).some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + r) || (this.lantaarns ?? []).some(o => Math.hypot(o[0] - x, o[1] - z) < r); }
   stof(kl) { // kleur → materiaal: baksteen, dakpan, hout of effen
     const M = this.mm ??= {}; if (M[kl]) return M[kl]; const st = [0x94705c, 0x9c7864, 0x7c6052, 0x947464, 0x8c6c5c, 0xa08070, 0xac9080], dk = [0xa4745a, 0x5a5c60, 0x946a54, 0x50545a], ho = [0xa38a66, 0xa38a67, 0x7c6448, 0x977d5a, 0x5a4430, 0x8a6a48, 0x9a8260], c = f => C(kl).multiplyScalar(f);
-    return M[kl] = st.includes(kl) ? steenMat('baksteen', 1.7, { color: c(1.75) }) : dk.includes(kl) ? steenMat('pannen', 2.1, { color: c(2.1) }) : ho.includes(kl) ? steenMat('planken', 1.3, { color: c(2.2) }) : kl === 0x9a7061 ? steenMat('klinkers', 1.7, { color: new THREE.Color(1.5, 1.2, 1.1) }) : kl === 0x77787a ? steenMat('asfalt', 3, { color: c(2) }) : new THREE.MeshLambertMaterial({ color: kl });
+    return M[kl] = st.includes(kl) ? steenMat('baksteen', 1.7, { color: c(1.75) }) : dk.includes(kl) ? steenMat('pannen', 2.1, { color: c(2.1) }) : ho.includes(kl) ? steenMat('planken', 1.3, { color: c(2.2) }) : kl === 0x9a7061 ? steenMat('klinkers', 1.7, { color: new THREE.Color(1.36, 1.12, 1.02) }) : kl === 0x77787a ? steenMat('asfalt', 3, { color: c(2) }) : new THREE.MeshLambertMaterial({ color: kl });
   }
   doos(g, w, h, d, x, y, z, kl, ry = 0) { const m = new THREE.Mesh(this.unit ??= new THREE.BoxGeometry(1, 1, 1), this.stof(kl)); m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); if (w * h * d > .3) this.muren.push(m); return m; }
   dak(g, w, h, d, y, kl, gevel) { // zadeldak, nok langs z
@@ -516,7 +517,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); huisFijn(this, g, fijn, k, w, d, h); fijn
   }
   gebouwen() {
     this.mm = {}; const { x: dx, z: dz } = DORP; let i = 0;
-    for (const [a, b, r] of [[-60, 28, 0], [-34, 32, .1], [-60, -26, 3.1], [-32, -24, 3.2], [40, 30, -.1], [66, 28, .05], [44, -30, 3.1], [72, -28, 3.2], [92, 24, 0], [-26, 62, 1.6], [22, 66, -1.5], [-24, 96, 1.5], [24, 100, -1.6], [-92, 26, .2], [-26, -66, 1.5], [22, -70, -1.6]]) this.huis(dx + a, dz + b, r, i++);
+    for (const [a, b, r] of DORPSHUIZEN) this.huis(dx + a, dz + b, r, i++); dorpsopritten(this, { wegAf, nat, slootDip }); /* met de voorkant naar de straat, zie dorpsplan.js */
     // kerk
     const k = new THREE.Group(), kx = dx + 34, kz = dz - 62; k.position.set(kx, grond(kx, kz), kz); this.doos(k, 9, 7, 18, 0, 3.5, 5, 0x947464); this.dak(k, 10, 6, 18.02, 7, 0x50545a, 0x947464); k.children.at(-1).position.z = -4.01; this.doos(k, 6, 19, 6, 0, 9.5, -7, 0x8c6c5c); const sp = new THREE.Mesh(new THREE.ConeGeometry(4.6, 13, 4), new THREE.MeshLambertMaterial({ color: 0x50545a })); sp.position.set(0, 25.5, -7); sp.rotation.y = Math.PI / 4; sp.castShadow = true; k.add(sp); k.add(kerkGevel()); this.g.add(k); this.daken.push(new THREE.Vector3(kx + 2.9, grond(kx, kz) + 19.05, kz - 9.9), new THREE.Vector3(kx - 2.9, grond(kx, kz) + 19.05, kz - 4.1));
     // molen
