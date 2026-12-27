@@ -133,7 +133,7 @@ export function naastfotoA(V0, KIJK) {
   // kleine zwaan: het geel is een korte ronde vlek die vóór het neusgat ophoudt (bij de wilde zwaan loopt het er voorbij)
   V0('kleine-zwaan', { gsn: { grijns: .03, neus: 1.2, vlak: [['151413', '.14 1.02 .18 .92 .25 .84 .31 .7 .3 .57 .23 .5 .17 .42 -.1 .36 -.1 -.2 1.2 -.2 1.2 1.2 .5 1.1']] } });
   // ooievaar: alle slagpennen en grote dekveren zijn zwart, op de dichte vleugel één doorlopende baan van de boeg tot over de staart
-  V0('ooievaar', { flankdek: [.02, .3], schr: 2, wm: 'f 0 .42 .3 1 dcd6c6 .6;r .16 1 0 .4 17171a;r .26 1 0 .6 17171a;r .5 1 0 1 17171a;f .18 .46 0 .4 2c2e33 .6;f .4 .72 0 .8 2c2e33 .6' });
+  V0('ooievaar', { flankdek: [.02, .3], schr: 2, lans: ['7 4.72 .7 5.5 .6 5.2 .78 6.2 .7 .045 .004 efebe0 f7f4ec .03 1 .4'], wm: 'f 0 .42 .3 1 dcd6c6 .6;r .16 1 0 .4 17171a;r .26 1 0 .6 17171a;r .5 1 0 1 17171a;f .18 .46 0 .4 2c2e33 .6;f .4 .72 0 .8 2c2e33 .6' });
   // parelduiker: de witte vlek achter op de flank steekt boven het water uit, in winter en zomer
   { const P = KIJK('parelduiker'), wit = ';e 6.85 .4 .55 .14 fdfdfb;e 6.95 .48 .38 .09 fdfdfb'; V0('parelduiker', { m: P.m + wit, ...(P.zo ? { zo: { ...P.zo, m: (P.zo.m ?? P.m) + wit } } : {}) }); }
   // breedbekstrandloper: de gesplitste wenkbrauw, een tweede dunne lichte streep door de zijkant van de donkere kruin
