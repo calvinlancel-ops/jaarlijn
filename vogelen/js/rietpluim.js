@@ -1,0 +1,19 @@
+// De rietpluim, takje voor takje getekend: een as die naar de lijkant doorbuigt, dunne zijtakjes die eerst meelopen en dan hangen, en daaraan de aartjes met hun zijdeharen.
+// In de winter zijn de aartjes uitgewaaid en blijft er grijs pluis over waar je doorheen kijkt; in de nazomer is de pluim dicht en paarsbruin. Gebruikt door de plaat voor verderop (rietplaat.js) en de losse stengels om je heen (rietveld.js).
+import { plantTex } from './krimp.js';
+import { kl } from './schorplant.js';
+let sd = 17; const R = (a = 0, b = 1) => { sd = sd * 48271 % 2147483647; return a + (b - a) * sd / 2147483647; };
+/** X, Y: waar de pluim aan de stengel zit · kant: -1 of 1, naar de lijkant · l, b: lengte en breedte in punten · k: kleur · wol 0..1: hoe ver uitgewaaid · fijn: 1 vlakbij */
+export function pluim(x, X, Y, kant, l, b, k, L, wol, fijn = 0, zaad = 0) {
+  if (zaad) sd = 1 + zaad * 7919 % 2147483000; x.save(); x.lineCap = 'round'; const va = fijn ? 1 : .8, bocht = R(.1, .3), as = t => [X + kant * l * (.06 * t + bocht * t * t * t), Y - l * (t - (.02 + bocht * .3) * t * t * t)], d = l / 330, N = fijn ? 120 : 52, K = q => kl(...k, L * q);
+  const haar = (x0, y0, x1, y1, x2, y2, w, a, q) => { x.globalAlpha = a * va; x.strokeStyle = K(q); x.lineWidth = w; x.beginPath(); x.moveTo(x0, y0); x.quadraticCurveTo(x1, y1, x2, y2); x.stroke(); };
+  for (let i = 0; i <= 10; i++) { const [a, c] = as(i / 10), [e, f] = as(Math.max(0, i / 10 - .1)); haar(e, f, e, f, a, c, Math.max(.7, 3.2 * d * (1 - i / 13)), .95, .72); }
+  if (wol > .3) for (let i = 0; i < 12; i++) { const t = .06 + i * .076, [a, c] = as(t), r = b * (.35 + .5 * Math.sin(Math.PI * Math.min(1, t + .1))) * .8, A = a + kant * r * .22, C = c - r * .3, g = x.createRadialGradient(A, C, 0, A, C, r); x.globalAlpha = .34 * wol * va * va; g.addColorStop(0, K(.88)); g.addColorStop(1, K(.9).replace('rgb', 'rgba').replace(')', ',0)')); x.fillStyle = g; x.fillRect(A - r, C - r, r * 2, r * 2); } /* dons in het hart */
+  for (let i = 0; i < N; i++) { const t = (i + R(0, .7)) / N, [x0, y0] = as(t), s = R() < .72 ? kant : -kant, vorm = Math.pow(Math.sin(Math.PI * Math.min(1, .16 + t * .86) ** .8), .8), h = b * (.2 + .8 * vorm) * R(.35, 1.1) * (s === kant ? 1 : .62), ho = h * R(1, 2.1) * (1 - .3 * t) + b * .12, hang = s === kant ? R(-.2, .8) : R(-.5, .3), x1 = x0 + s * h * .3, y1 = y0 - ho * .8, x2 = x0 + s * h, y2 = y0 - ho * .72 + h * hang * 1.3, li = R(.74, 1.12) * (.8 + .3 * t);
+    haar(x0, y0, x1, y1, x2, y2, Math.max(.55, 1.25 * d), .7, li * .82);
+    const n = fijn ? 10 + h / (4.6 * d) | 0 : 5 + h / 4 | 0; for (let j = 0; j < n; j++) { const u = R(.18, 1.02), v = 1 - u, px = v * v * x0 + 2 * v * u * x1 + u * u * x2, py = v * v * y0 + 2 * v * u * y1 + u * u * y2, a = kant * R(-.2, .95) + (s === kant ? 0 : -kant * .3), m = R(8, 16) * d * (fijn ? 1 : 1.5), ex = px + Math.sin(a) * m, ey = py + Math.cos(a) * m * R(.55, 1), q = li * R(.8, 1.22);
+      if (R() > wol * .55) { x.globalAlpha = va * R(.6, .95) * (1 - wol * .35); x.fillStyle = K(q * .86); x.beginPath(); x.ellipse((px + ex) / 2, (py + ey) / 2, m * .5, Math.max(.6, (1.5 - .5 * wol) * d), Math.atan2(ey - py, ex - px), 0, 7); x.fill(); }
+      const hn = fijn ? 3 + wol * 5 | 0 : wol > .5 ? 2 : 1; for (let e = 0; e < hn; e++) { const g = a + R(-.75, .75), c = m * R(.7, 1.25) * (.7 + .5 * wol); haar(px, py, px + Math.sin(g) * c * .5, py + Math.cos(g) * c * .3, px + Math.sin(g) * c, py + Math.cos(g) * c * .8, Math.max(.45, .62 * d), R(.2, .5) * (.7 + .3 * wol), q * 1.18); } } }
+  x.restore(); }
+/** plaat voor de stengels vlak om je heen: drie pluimen naast elkaar, links uitgewaaid, midden half, rechts dicht. In grijs, de kleur komt van het seizoen */
+export const vlakbij = () => plantTex(768, 512, x => { for (let i = 0; i < 3; i++) pluim(x, i * 256 + 96, 508, 1, 440, 74, [236, 232, 224], .92, [1, .7, .15][i], 1, 31 + i * 7); }, 3);
