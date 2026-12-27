@@ -146,7 +146,7 @@ function stof(mat, i, o) {
 }
 const BASIS = new URL('../media/mens/', import.meta.url).href, M = [], AANTAL = 8, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), Y = V(0, 1, 0), X = V(1, 0, 0), Z = V(0, 0, 1);
 const TW = .03; /* draai van onderarm en hand: hangende armen met de duim naar voren, niet met de handrug */ export const oog = V(); // waar de camera staat, voor het detailniveau
-let geladen = null; export const laadMensen = mnd => { if (mnd) { mode.koud = mnd > 10 || mnd < 3; mode.warm = mnd > 5 && mnd < 9; } return geladen ??= laad().then(() => { if (LAPTOP) M.forEach((m, i) => setTimeout(() => haren.halen(i), 4000 + i * 700)); }).catch(e => { geladen = null; throw e; }); };
+let geladen = null; export const laadMensen = mnd => { if (mnd) { mode.koud = mnd > 10 || mnd < 3; mode.warm = mnd > 5 && mnd < 9; } return geladen ??= laad().then(() => { haren.zakLeeg('lijven.txt'); if (LAPTOP) setTimeout(haren.halen, 4000); }).catch(e => { geladen = null; throw e; }); };
 // haargrens: aX.w is op de huid hoe dicht het haar erbij zit, en op het haar hoe dicht de rand is. Daar worden het losse haartjes in plaats van een harde lijn
 function haarrand(P, ax, ix, n, kin) {
   const H = [], C = .024, D = C * 2, vak = (x, y, z) => ((x + 64) * 256 + y + 64) * 256 + z + 64, raster = L => { const R = new Map(); for (const v of L) { const k = vak(Math.floor(P[v * 3] / D), Math.floor(P[v * 3 + 1] / D), Math.floor(P[v * 3 + 2] / D)); (R.get(k) ?? R.set(k, []).get(k)).push(v); } return R; };
@@ -168,7 +168,7 @@ function halsglad(P, ax, T, n, y) { const G = new Map(), g = new Int32Array(n).f
 async function laad() {
   maakWeefsel();
   const lader = new THREE.TextureLoader(); await Promise.all(Array.from({ length: AANTAL }, async (_, i) => {
-    const [h, t] = await Promise.all([fetch(BASIS + `m${i}.json`).then(r => r.json()), lader.loadAsync(BASIS + `m${i}.webp`)]), b = Uint8Array.from(atob(h.b), c => c.charCodeAt(0)).buffer, n0 = h.n; h.b = 0; let o = 0; const lees = (T, k) => { const a = new T(b, o, k); o += a.byteLength; return a; };
+    const [h, t] = await Promise.all([haren.stuk('lijven.txt', i), lader.loadAsync(BASIS + `m${i}.webp`)]), b = Uint8Array.from(atob(h.b), c => c.charCodeAt(0)).buffer, n0 = h.n; h.b = 0; let o = 0; const lees = (T, k) => { const a = new T(b, o, k); o += a.byteLength; return a; };
     const q = lees(Uint16Array, n0 * 3); let uv = lees(Uint16Array, n0 * 2); const IX = h.i.map(k => lees(Uint16Array, k)), mi = h.vorm.map(v => lees(Uint16Array, v[1])); let si = lees(Uint8Array, n0 * 4), sw = lees(Uint8Array, n0 * 4); const nr = lees(Int8Array, n0 * 3), dl = lees(Uint8Array, n0 * 2), md = h.vorm.map(v => lees(Int8Array, v[1] * 3)); let P = new Float32Array(n0 * 3), nor = new Int8Array(n0 * 4), ax = new Uint8Array(n0 * 4); for (let v = 0; v < n0; v++) { for (let k = 0; k < 3; k++) { P[v * 3 + k] = h.mn[k] + q[v * 3 + k] / 65535 * (h.mx[k] - h.mn[k]); nor[v * 4 + k] = nr[v * 3 + k]; } ax[v * 4] = dl[v * 2]; ax[v * 4 + 1] = dl[v * 2 + 1]; }
     if (i === 3) for (let v = 0; v < n0; v++) { const a = uv[v * 2] / 65535 * 1536, b = uv[v * 2 + 1] / 65535 * 1024; if (ax[v * 4] === 1 && a > 385 && a < 540 && b > 268 && P[v * 3 + 1] < 1.0) ax[v * 4] = 2; } // een reep broek bij het kruis stond te boek als trui en kreeg daardoor een zigzagrand en de verkeerde kleur
     { const I0 = {}; h.namen.forEach((q, k) => I0[q] = k); sorteer(P, ax, IX, n0, h.kop, I0); }

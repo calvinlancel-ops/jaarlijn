@@ -301,3 +301,4 @@ Hersteld: stammen en takken stonden binnenstebuiten, kuilbult lag op zijn kop, u
 Nagelopen: 47 plekken in alle maanden met vijf weertypen, drie verhaalpaden tot het einde, alle schermen op laptop en telefoon, oude opslag.
 Gemeten (driehoeken, vorige ronde tussen haakjes): dorp 2,87M (2,79), polder 2,67M (2,59), bos 3,91M (3,93), strand 1,04M (1,03), geheugen 820 MB (832).
 Nog zwak: boomkronen tussen 40 en 150 m wat klonterig, sneeuw vlak, zeehaven en westkant marktplein Merelstad nog leeg, sommige boerderijen zonder oprit, natte rand op zwemmende vogels, oogleden, ijsvogel mist lichte stipjes, 34 van de 417 soorten naast een foto gelegd.
+Let op: één versie van het spel mag hoogstens 512 bestanden hebben. Daarom zitten de acht lijven en de acht haardossen nu elk in één bestand (`media/mens/lijven.txt`, `haren.txt`, zie `stuk()` in `haren.js`). Nu 507; wie er meer dan vijf bijmaakt, moet eerst kleine modules samenvoegen.
