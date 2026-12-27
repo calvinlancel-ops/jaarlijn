@@ -1,6 +1,6 @@
 // Bouwt per soort een 3D-vogel: lijf, kop, snavel, vleugels, staart en poten, met een per veer geschilderde textuur.
 // Een lijf loopt langs 9 stations: 0 snavelbasis · 1 voorhoofd/teugel · 2 oog en kruin · 3 achterkop · 4 hals · 5 borst/schouder · 6 buik · 7 anaalstreek · 8 staartbasis
-import { VANAF } from './borstglad.js'; import { stand as zithouding } from './zithouding.js'; import { stijl, vleugelstand } from './vlucht.js';
+import { VANAF, flanklijn } from './borstglad.js'; import { stand as zithouding } from './zithouding.js'; import { stijl, vleugelstand } from './vlucht.js';
 import { nekwegen, pootwegen, lijfmesh, nekstand, voetstand, bukhoek } from './skelet.js';
 import { vouwmaat } from './vouwen.js';
 import * as THREE from '../vendor/three.module.min.js';
@@ -320,7 +320,7 @@ function* atlas(sp, L, ar) {
   const fill = (r, col) => { x.fillStyle = hex(col); x.fillRect(r[0], r[1], r[2], r[3]); }, fijn = sp.cm < 17 ? 1.25 : sp.cm < 30 ? 1.05 : sp.cm < 60 ? .85 : .7, [, , LW, LH] = REG.lijf;
   const vb = L.vb ?? .45, zacht = 22, KT = {}; let m = ar.uil ? L.m ?? '' : gezicht(L.m ?? '', KT); if (ar.uil) m = m.replace(/r 0 1\.\d+ 0 1 (\w+)/, 'e 1.95 0 1.04 .4 $1');
   levend = L.lv ?? (L.gl || ['ijsvogel', 'bijeneter', 'wielewaal', 'scharrelaar', 'hop'].includes(sp.id) ? .8 : .7); const lv = levend; /* lv: hoe fel de verf is */ fill(REG.lijf, L.b); paint(x, 'lijf', `r 0 8 0 ${vb} ${L.u}`, R); const g = x.createLinearGradient(0, LH * (1 - vb) - zacht, 0, LH * (1 - vb) + zacht); g.addColorStop(0, hex(L.b)); g.addColorStop(1, hex(L.u)); x.fillStyle = g; x.fillRect(0, LH * (1 - vb) - zacht, LW, zacht * 2); yield;
-  paint(x, 'lijf', m, R, 1); vlekje(x, LW * .75, LH * .98, LW * .3, LH * .28, .13); // teugel, oorstreek, schaduw onder de buik
+  paint(x, 'lijf', m, R, 1); flanklijn(x, LW, LH, ar, vb, hex(L.b).slice(1), vlak); vlekje(x, LW * .75, LH * .98, LW * .3, LH * .28, .13); // teugel, oorstreek, schaduw onder de buik
   yield; levend = lv; c.ruw = { lijf: ruwe(x, 'lijf') }; yield; levend = lv; yield* bevederen(x, 'lijf', m, fijn, (L.glad ?? (ar.gk > 1 ? .3 : ar.gk ? .55 : 1)) * .5); paint(x, 'lijf', m, R, 2); yield; if (ar.uil) yield* uilvel(x, REG.lijf, 1, L.kid ?? sp.id, stations(ar), skin, klok, STAP); yield* ar.uil ? uilgezicht(x, REG.lijf, 1, sp.id, stations(ar), skin, klok, STAP) : kopschilder(x, stations(ar), ar, L, KT); if (L.bd) banden(x, REG.lijf, L.bd); yield;
   yield; if (L.gl) { x.globalCompositeOperation = 'screen'; const q = x.createLinearGradient(0, 0, 0, LH); q.addColorStop(0, hex(L.gl) + '16'); q.addColorStop(.35, hex(L.gl) + '08'); q.addColorStop(1, hex(L.gl) + '00'); x.fillStyle = q; x.fillRect(0, 0, LW * (L.gls ?? 1), LH); x.globalCompositeOperation = 'source-over'; } // metaalglans
   fill(REG.vleugel, L.w ?? L.b); paint(x, 'vleugel', L.wp === 0 ? '' : `r .62 1 0 .34 ${L.hp ?? donker(L.w ?? L.b)}`, R); paint(x, 'vleugel', zonder('vleugel', L.wm), R); yield; if (!L.geenrug) rug(x, ar.uil ? L.w : undefined); yield; levend = lv; c.ruw.vleugel = ruwe(x, 'vleugel'); yield* bevederen(x, 'vleugel', L.wm, fijn, sp.cm < 22 ? .9 : 1.25); toppen(x, 'vleugel', L.wm);
