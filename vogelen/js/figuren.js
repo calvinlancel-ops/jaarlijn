@@ -1,7 +1,7 @@
 // De vaste mensen uit het verhaal: ieder een eigen hoofd, haar, hoofddeksel en kleren, overal in het spel dezelfde (gesprek, filmpje, oude foto).
 // Wat iemand al meekrijgt gaat voor; hier staat alleen wat er nog niet gekozen is.
 const FIG = {
-  riet: { kapsel: 'bob', haar: 1, vorm: 0, bril: 2, lijf: 'gewoon', jas: '#6a5a78', broek: '#3a4250', stuk: 'vest', stukk: '#5a4a34', stuko: 1, sjaal: 0, huid: 0 },
+  riet: { kapsel: 'knot', haar: 1, vorm: 0, bril: 2, lijf: 'gewoon', jas: '#6a5a78', broek: '#3a4250', stuk: 'vest', stukk: '#5a4a34', stuko: 1, sjaal: 0, huid: 0 },
   harm: { haar: 5, vorm: 0, bril: 0, baard: 1, baardkleur: '#6a5236', petk: 'klep:#3a5a34', stuk: '', broek: '#33404e', huid: 2 },
   samira: { kapsel: 'krullos', haar: 4, vorm: 1, huid: 7, bril: 0, jas: '#2f4a3a', broek: '#3c4034', petk: 0 },
   bram: { kapsel: 'warrig', haar: 9, vorm: 0, bril: 0, baard: 3, stuk: 'puffer', stukk: '#c8501e', stuko: 1, dwing: { jas: '#3a3f46', effen: 1 }, broek: '#2c3036', huid: 1 },
