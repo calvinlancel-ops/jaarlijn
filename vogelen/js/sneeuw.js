@@ -82,7 +82,7 @@ export const LAAG = `#if defined(USE_FOG) && !defined(GEENWIT)
    vec3 wit = mix(vec3(.75, .79, .85), vec3(.83, .86, .90), .5 + .5 * smoothstep(.3, .7, groot));
    #ifdef SNGROND
    snPad = smoothstep(.12, .8, snPad * (.5 + .55 * snn(p / 1.9 + 21.) + .35 * snn(p * 2.7 + 5.))); float kaal = smoothstep(.66, .9, snn(p / 11. + 3.) * .6 + snn(p / 3.1 + 5.) * .3 + fijn * .22) * (1. - smoothstep(.9, .995, up3.y) * .55); /* de wind veegt bulten en hellingen schoon */ k *= 1. - .82 * kaal * (1. - snPad);
-   if (snPad > .01) { float vt = snn(p * 3.1) * .5 + snn(p * 8.7 + 4.) * .5; wit = mix(wit, mix(vec3(.42, .42, .43), vec3(.68, .71, .75), smoothstep(.25, .7, vt)), snPad * .85); k *= mix(1., smoothstep(.26, .4, vt + .3 * (1. - snPad)), snPad * .85); snNat = max(snNat, snPad * .6 * (1. - k)); }
+   if (snPad > .01) { float vt = snn(p * 3.1) * .5 + snn(p * 8.7 + 4.) * .5; wit = mix(wit, mix(vec3(.42, .42, .43), vec3(.68, .71, .75), smoothstep(.25, .7, vt)), snPad * .85); k *= mix(1., smoothstep(.19, .47, vt + (fijn - .5) * .3 + .3 * (1. - snPad)), snPad * .85); snNat = max(snNat, snPad * .6 * (1. - k)); }
    #endif
    if (DOOIT) wit = mix(wit * vec3(.8, .84, .88), wit * .95, smoothstep(.04, .4, wi * 1.25 - groot));
    ${RUW ? `if (up3.y > .5 && ver < 190. && k > .3) { vec3 v = snVlak(p, ver); float s = smoothstep(190., 60., ver) * smoothstep(.5, .85, up3.y) * smoothstep(.3, .8, k);
