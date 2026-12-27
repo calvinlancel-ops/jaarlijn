@@ -766,7 +766,7 @@ export function bergKit(k) { vergroof(k); k.bezig = null; for (const L of [k.zp,
 export const klaarKit = (sp, kleed = '') => cache.has(sp.id + (kan(sp, kleed) ? kleed : ''));
 
 const HEET = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
-const takMat = new THREE.MeshLambertMaterial({ color: 0x6e5a48, vertexColors: true }), rietMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+const takMat = new THREE.MeshLambertMaterial({ color: 0x6e5a48, vertexColors: true }), rietMat = Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { onBeforeCompile: q => { /* blad en pluim vangen het licht van boven, ook van onderaf gezien */ q.fragmentShader = q.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); } });
 
 // kringen en weerspiegeling om een zwemmende vogel
 let kringMat, kringGeo; function maakKring() {
