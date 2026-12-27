@@ -12,7 +12,7 @@ G.op('soort', (sp, p, hoe) => { const d = nu(); if (!d.nw.some(q => q[0] === sp.
 G.op('foto', r => { if (!r.beter) return; const d = nu(); if (!d.f || r.ster >= d.f[1]) d.f = [r.sp.id, r.ster]; });
 G.op('ring', v => zin(`Een ${naamVan(v.sp.id)} droeg een ring. ${v.ring.code} stond erop, uit ${v.ring.waar}.`));
 G.op('toren', t => zin(`${t.naam} beklommen. Wat een uitzicht.`)); G.op('regenboog', () => zin('Er stond een regenboog.'));
-G.op('trekeind', t => { if (t.n > 20) zin(`Een grote trekdag: ${t.n.toLocaleString('nl')} vogels geteld van ${Object.keys(t.S).length} soorten.`); });
+G.op('trekeind', t => { if (t.n > 20) zin(`Een grote trekdag: ${t.n.toLocaleString('nl')} vogels geteld van ${Object.keys(t.S).length === 1 ? 'één soort' : Object.keys(t.S).length + ' soorten'}.`); });
 G.op('klus', (w, k) => { if (w === 'klaar') zin(`Klus gedaan: ${klein(k.titel)}.`); }); G.op('blad', id => { const p = PLEKKEN.find(q => q.id === id); if (p) zin(`Een bladzijde van Kees gevonden, bij ${inZin(p)}.`); });
 G.op('dagboek', t => zin(t, 9)); G.op('ontdekt', p => { const d = nu(); if (!(d.on ??= []).includes(p.id)) d.on.push(p.id); });
 let t = 0, lx = null, lz = 0; export function stap(dt) {
