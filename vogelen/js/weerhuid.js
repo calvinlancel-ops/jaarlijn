@@ -29,4 +29,4 @@ export const GEZICHT = `
     c *= 1. - .1 * nat; diffuseColor.rgb = c; }
 `;
 // licht door de oren als de zon erachter staat (in het stuk waar het licht is opgeteld)
-export const DOORSCHIJN = `if (huid && vA < .001 && vP.y > uGez.z) { float oor = smoothstep(.069, .079, abs(vP.x)) * smoothstep(-.08, -.05, vP.y - uGez.x) * smoothstep(.045, .02, vP.y - uGez.x), ach = max(0., dot(-normal, l)) * smoothstep(-.35, .55, dot(-V, l) + .25); outgoingLight += lk * oor * ach * (diffuseColor.rgb * vec3(1.25, .3, .16) + vec3(.04, .006, .002)) * .4; }\n`;
+export const DOORSCHIJN = `if (huid && vA < .001 && vP.y > uGez.z) { float oor = smoothstep(.069, .079, abs(vP.x)) * smoothstep(-.08, -.05, vP.y - uGez.x) * smoothstep(.045, .02, vP.y - uGez.x), ach = max(0., dot(-normal, l)) * smoothstep(-.35, .55, dot(-V, l) + .25); outgoingLight += min(lk * oor * ach * .3, vec3(.42)) * (diffuseColor.rgb * vec3(1.15, .42, .24) + vec3(.04, .008, .003)); /* warm, nooit verkeerslichtrood */ }\n`;
