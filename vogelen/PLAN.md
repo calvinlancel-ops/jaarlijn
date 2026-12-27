@@ -335,4 +335,21 @@ Wat er gebouwd is:
 - **Dorpen en steden**: Elzerdorp als echt dorp (`dorpsplan.js`, `dorpsstraat.js`), kijkhut ingericht (`hutinrichting.js`), pad van de hut naar het dorp (`hutweg.js`), Markt van Merelstad (`draaimolen.js`, `centrumplein.js`, `stadsgroen.js`, `achterkant.js`), geparkeerde auto's (`stadsparkeren.js`), ronde cabines (`kabine.js`), Zilt met vissershuizen en rokerij (`zilt.js`), camping (`kampeerveld.js`), bakstenen op ware grootte.
 - **Mensen en dieren**: verhaalfiguren met een eigen gezicht, haar en kleren (`figuren.js`), petten en hoeden (`petten.js`), kinderen met een eigen lijf, ogen, baarden, jassen en mouwen die passen, katten (`katten.js`), honden, paard, haas en konijn, schapenwol.
 - **Hersteld in spel en verhaal**: een lift geven liet het spel hangen; een zijverhaal zette de telling van het hoofdverhaal op nul; de maandsprong sloeg soms een jaar over; telefoon opende ook het menu; berichten kwamen tijdens de film en vlak achter elkaar; tellingen en namen in krant, radio en trektelling; kano en boot hadden de uitleg van een auto; een leeggemaakt spel wint nu ook als de opslag laat antwoordt.
+- **Eigen vogelaar op maat**: in het opgeslagen spel kan `ik.trek` maten voor het gezicht hebben en `ik.eigen` een vast uiterlijk; de paskamer toont dan de knop Ikzelf. `trek.jong` zet het gezicht van model 0 op het lijf van model 2 (`jong()` in `mens.js`, zelfde mal, alleen gemaakt als iemand het nodig heeft). Nieuw voor iedereen: lijf Gespierd, kapsel Langer opzij, rij Mouwen met T-shirt voor model 2. Opnieuw beginnen laat het uiterlijk staan. Wat van een speler zelf is staat alleen in zijn eigen opgeslagen spel, nooit hier.
+- **Lichter**: geparkeerde auto's in Merelstad van ver met de helft van de vlakken, eenvoudige schaduw van de draaimolen, wegvlakken en vogelbouw houden minder vast in het geheugen.
+- **Vlek op de rug van een trui** (model 7): de schaduw van het lange haar uit het oude model stond nog in de kleding. Weg.
+
+Nagelopen:
+- Het hele verhaal drie keer uitgespeeld met steeds andere keuzes, op de gebundelde versie; opnieuw beginnen; een oud spel openen; 47 plekken te voet; auto, fiets, kano, boot; winkel, klussen, meldingen; 19 schermen op laptop en telefoon.
+- Leegzetten van een bestaand spel met reservekopie.
+
+Gemeten (vlakken in beeld, ronde 15 tussen haakjes): dorp 3,0 mln (2,9), polder 2,6 (2,6), bos 3,8 (3,9), strand 1,1 (1,1), Merelstad 4,1 (3,5). Geheugen ongeveer 2 procent hoger.
+
+Nog zwak:
+- Hoe het loopt op een laptop met een echte videokaart is hier niet te meten. Merelstad is zwaarder dan in ronde 15.
+- Clubs, bijzondere dagen en dorpspraatjes zijn gelezen en deels gespeeld, niet allemaal.
+- Het havenplein van Zilt is nog een grote vlakte klinkers; het terras van het bezoekerscentrum is 's nachts donker op een telefoon.
+- Klein zwart driehoekje bij de achterstijl van de SUV; een sjaal kan door een dikke jas prikken; strepen op een trui verspringen bij de schoudernaad; wie op straat loopt als het winter wordt houdt zijn zomerkleren tot je even weg bent.
+- Handen en gezichten zijn voorbij twintig meter grof; varens van dichtbij eenvoudig; oktoberriet nogal geel; puin op de groevewand is niet vernieuwd.
+- De zoom van de korte mouw is van heel dichtbij kartelig, en in de hals is bij het T-shirt een flauwe naad te zien.
 
