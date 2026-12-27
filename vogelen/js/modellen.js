@@ -2,13 +2,13 @@
 import { inzittende } from './chauffeur.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { licht as zonlicht, VUIL, plaat, RELIEF, RELIEF_N } from './groen.js';
-import { cabine } from './cabine.js';
+import { cabine } from './cabine.js'; import { LICHT } from './stand.js';
 import { KORST } from './korst.js';
 import { luiDoek } from './krimp.js';
 THREE.MeshLambertMaterial.prototype.defines ??= null; THREE.MeshPhongMaterial.prototype.defines ??= null; // zo mag een materiaal GEENWIT meekrijgen: geen sneeuwlaag
 // Elk voorwerp zonder eigen glans vangt toch de lucht: droog alleen een randje strijklicht, en nat hout, metaal en steen gaan glimmen
 const GLIMU = 'uniform vec3 uLh, uLt, uZon, uZonK; uniform float uNat;\n', GLIM = `#ifndef GEENGLIM
-{ vec3 gV = normalize(vViewPosition), gN = normalize(normal), gR = (vec4(reflect(-gV, gN), 0.) * viewMatrix).xyz; float gF = pow(1. - max(0., dot(gV, gN)), 4.5), gW = uNat * mix(.3, 1., smoothstep(-.2, .9, (vec4(gN, 0.) * viewMatrix).y)); vec3 gL = mix(uLh, uLt, smoothstep(0., .8, max(0., gR.y))) * mix(.3, 1., smoothstep(-.1, .1, gR.y)); outgoingLight = mix(outgoingLight * (1. - .25 * gW), gL, .004 + .07 * gF + (.025 + .5 * gF) * gW) + uZonK * (pow(max(0., dot(gR, uZon)), 90.) * gW * .1); }
+${LICHT ? 'if (uNat > .01) ' : ''}{ vec3 gV = normalize(vViewPosition), gN = normalize(normal), gR = (vec4(reflect(-gV, gN), 0.) * viewMatrix).xyz; float gF = pow(1. - max(0., dot(gV, gN)), 4.5), gW = uNat * mix(.3, 1., smoothstep(-.2, .9, (vec4(gN, 0.) * viewMatrix).y)); vec3 gL = mix(uLh, uLt, smoothstep(0., .8, max(0., gR.y))) * mix(.3, 1., smoothstep(-.1, .1, gR.y)); outgoingLight = mix(outgoingLight * (1. - .25 * gW), gL, .004 + .07 * gF + (.025 + .5 * gF) * gW) + uZonK * (pow(max(0., dot(gR, uZon)), 90.) * gW * .1); }
 #endif
 #include <opaque_fragment>`;
 const glimU = () => ({ uLh: zonlicht.uLh, uLt: zonlicht.uLt, uZon: zonlicht.uZon, uZonK: zonlicht.uZonK, uNat: zonlicht.uNat }), glimmen = s => { Object.assign(s.uniforms, glimU()); s.fragmentShader = GLIMU + s.fragmentShader.replace('#include <opaque_fragment>', GLIM); };

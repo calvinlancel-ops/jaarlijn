@@ -368,4 +368,17 @@ Het spel zette bij het laden twee laptops vast, met Claude erbij. Oorzaken en wa
 
 Gemeten zonder echte videokaart: laden van 67 naar 27 seconden, dorp van 2,9 naar 1,9 miljoen vlakken in de lichte versie, bos van 3,1 naar 1,6.
 
+### Tweede slag (27 december, avond)
+
+De laptop (Intel UHD, lichte versie) stuurde een meting terug: helft van de beelden 83 ms op een klein vlak, met uitschieters tot 2,8 seconden.
+- `hoekpunt.js`: Windows rekent WebGL om naar Direct3D. Hele getallen die in de tekening een kommagetal worden (welk bot) dwingen daar een tweede tekenprogramma af, midden in het spel; drie kleine getallen op een rij (richting, kleur) worden door de processor omgerekend. Beide komen niet meer voor (`attr.js`: 0 over, was 7 soorten).
+- `licht.js`: in de lichte versie zachte schaduw met 4 in plaats van veel meer metingen, wolkschaduw per hoekpunt, lampen buiten bereik overgeslagen, de lucht op een draaiende plaat die in stroken ververst.
+- `grondlicht.js`: de grond in de lichte versie ongeveer 8 keer lichter, met voorgemengde platen.
+- `nabewerk.js`: het doek krijgt zelf de maat waarop getekend wordt; kleinere beeldopslag.
+- `poort.js`: eigen snelle matrixberekening in de lichte versie (107.415 vergeleken, 0 verschil).
+- `world.js`: botsen en vloerhoogte zoeken via vakken in plaats van alles langs te lopen.
+- `meting.js`: stuurt al na 12 en 40 tellen spelen, met rekentijd per beeld en een korte proef van de processor.
+
+Zonder videokaart gemeten, lichte versie: steiger 1025 naar 267 ms, dorp 824 naar 348 ms per beeld. Op een echte videokaart is dat nog niet gemeten.
+
 Nog open: hoe het loopt op een echte laptop. Het spel bewaart daarvoor `laden` en `meting` in de eigen opslag van de speler.

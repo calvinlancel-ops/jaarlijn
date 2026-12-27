@@ -1,6 +1,7 @@
 // Vogels op voorraad: het lijf van een soort (vel, veren, geraamte) wordt in stapjes van een paar milliseconden gemaakt, tussen twee beelden door, zodat er nooit iets hapert.
 // Een vogel van wie het lijf nog niet klaar is krijgt zolang een onzichtbare plaatsvervanger: hij doet al mee, maar je ziet hem pas als hij helemaal af is.
 // Wie op weg is naar een andere plek krijgt de soorten van die plek alvast klaargezet. Van soorten die weg zijn blijven er een paar bewaard, de rest wordt opgeruimd.
+import { LICHT } from './stand.js';
 import { BirdMesh, birdKit, bouwBegin, bouwStap, klaarKit, kitVan, kitSleutel, dropKit, bergKit, overKit } from './birdmodel.js';
 const wacht = [], straks = [], over = []; let T = null, schok = 0, dT = 0, reisT = 0; const LEVEN = 75; // seconden dat een ongebruikte soort bewaard blijft
 export const test = { wacht, straks, over, langste: 0 };
@@ -27,7 +28,7 @@ function werk() { // één stapje; geeft onwaar als er niets te doen is
 let vrij = 0; const inVrij = d => { vrij = 0; while (d.timeRemaining() > 4 && !schok && werk()); }; // heeft de browser nog tijd over in dit beeld, dan gaat het vanzelf sneller
 export function stap(dt) {
   if (!T) return; reisT -= dt; if ((dT -= dt) < 0) { dT = 1; ruim(); } schok = 0; if (oudeWacht()) return; if (!wacht.length && !straks.length) return;
-  const t = performance.now(), ms = (reisT > 0 ? 10 : wacht.length > 2 ? 7 : wacht.length ? 5 : 3) * (T.TOUCH ? .7 : 1); do if (!werk()) return; while (!schok && performance.now() - t < ms); if (!vrij && globalThis.requestIdleCallback) vrij = requestIdleCallback(inVrij, { timeout: 200 });
+  const t = performance.now(), ms = (reisT > 0 ? 10 : wacht.length > 2 ? 7 : wacht.length ? 5 : 3) * (LICHT ? .55 : T.TOUCH ? .7 : 1); do if (!werk()) return; while (!schok && performance.now() - t < ms); if (!vrij && globalThis.requestIdleCallback) vrij = requestIdleCallback(inVrij, { timeout: 200 });
 }
 // bij een sprong naar een andere plek: maak de dichtstbijzijnde alvast af, zolang het mag duren. De rest volgt terwijl het beeld opengaat
 export function meteen(ms = 450) { const t = performance.now(); while (wacht.length && performance.now() - t < ms) { werk(); while (oudeWacht()); } }

@@ -1,7 +1,7 @@
 // Sneeuw als een echte laag: opgewaaide duinen en windribbels, een korrel die dichtbij fonkelt, blauwe schaduw, kale plekken waar de wind hem wegblaast, modder waar gelopen wordt,
 // en een begin en een einde. De eerste vlokken blijven als poeder liggen; bij dooi blijven er vlekken over met een natte rand. Alles zit in het gedeelde licht van weer.js,
 // dus elk materiaal krijgt het vanzelf. De hoeveelheid zit in de breuk van fogFar, en is het gehele deel oneven, dan dooit het.
-import { LAPTOP } from './stand.js';
+import { LAPTOP, LICHT as ZUINIG } from './stand.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, h5 = n => { const s = Math.sin(n * 127.13 + 5 * 311.7) * 43758.5453; return s - Math.floor(s); };
 const maandVan = d => ((((d - 1) >> 1) + 2) % 12 + 12) % 12 + 1, dagWit = d => { const m = maandVan(d); return m === 1 ? 1 : (m === 12 || m === 2) && h5(d) < .55 ? .8 : 0; };
 /** hoeveel sneeuw er op dit uur ligt: wit 0…1, val: het valt nu omdat de winter invalt, dooi 0…1 */
@@ -76,13 +76,13 @@ export const LAAG = `#if defined(USE_FOG) && !defined(GEENWIT)
   #ifdef SNDIK
   if (vSn.y > .002 && wi > .02 && up < .8) { vec2 gw = vec2(dFdx(vSn.y), dFdy(vSn.y)), gy = vec2(dFdx(snP.y), dFdy(snP.y)); float r = dot(gw, gy) / max(1e-10, dot(gy, gy)); if (r > .01) { float s = (1. - vSn.y) / r, L = vSn.x / vSn.y * (.82 + .36 * snn(snP.xz * 6. + snP.y)), z = smoothstep(L + .006, L - .004, s); k = max(k, z); normal = normalize(mix(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz, z * .7 * smoothstep(L, 0., s))); } }
   #endif
-  if (k > .004) { vec2 p = snP.xz; float fijn = snn(p * 31.) * .3 + snn(p * 9.7 + snP.y * 6.) * .4 + snn(p * 2.1 + snP.y) * .3, groot = snn(p / 4.7) * .5 + snn(p / 1.7 + 9.) * .3 + snn(p / .55) * .2, rand = 1.;
+  if (k > .004) { vec2 p = snP.xz; float fijn = ${ZUINIG ? 'snn(p * 9.7 + snP.y * 6.) * .7 + .15, groot = snn(p / 2.9) * .7 + .15' : 'snn(p * 31.) * .3 + snn(p * 9.7 + snP.y * 6.) * .4 + snn(p * 2.1 + snP.y) * .3, groot = snn(p / 4.7) * .5 + snn(p / 1.7 + 9.) * .3 + snn(p / .55) * .2'}, rand = 1.;
    if (DOOIT) { float d = wi * 1.25 - groot + (fijn - .5) * .2; rand = smoothstep(-.02, .035, d); snNat = smoothstep(-.2, -.02, d) * smoothstep(.2, .7, up); k *= rand; }
    else k *= smoothstep(fijn * .8 - .26, fijn * .8 + .32, wi * 1.2); /* eerst alleen poeder, dan loopt het dicht */
    vec3 wit = mix(vec3(.75, .79, .85), vec3(.83, .86, .90), .5 + .5 * smoothstep(.3, .7, groot));
    #ifdef SNGROND
-   snPad = smoothstep(.12, .8, snPad * (.5 + .55 * snn(p / 1.9 + 21.) + .35 * snn(p * 2.7 + 5.))); float kaal = smoothstep(.66, .9, snn(p / 11. + 3.) * .6 + snn(p / 3.1 + 5.) * .3 + fijn * .22) * (1. - smoothstep(.9, .995, up3.y) * .55); /* de wind veegt bulten en hellingen schoon */ k *= 1. - .82 * kaal * (1. - snPad);
-   if (snPad > .01) { float vt = snn(p * 3.1) * .5 + snn(p * 8.7 + 4.) * .5; wit = mix(wit, mix(vec3(.42, .42, .43), vec3(.68, .71, .75), smoothstep(.25, .7, vt)), snPad * .85); k *= mix(1., smoothstep(.19, .47, vt + (fijn - .5) * .3 + .3 * (1. - snPad)), snPad * .85); snNat = max(snNat, snPad * .6 * (1. - k)); }
+   snPad = smoothstep(.12, .8, snPad * (.5 + ${ZUINIG ? '.9 * groot' : '.55 * snn(p / 1.9 + 21.) + .35 * snn(p * 2.7 + 5.)'})); float kaal = smoothstep(.66, .9, snn(p / 11. + 3.) * .6 + ${ZUINIG ? 'groot' : 'snn(p / 3.1 + 5.)'} * .3 + fijn * .22) * (1. - smoothstep(.9, .995, up3.y) * .55); /* de wind veegt bulten en hellingen schoon */ k *= 1. - .82 * kaal * (1. - snPad);
+   if (snPad > .01) { float vt = ${ZUINIG ? 'fijn' : 'snn(p * 3.1) * .5 + snn(p * 8.7 + 4.) * .5'}; wit = mix(wit, mix(vec3(.42, .42, .43), vec3(.68, .71, .75), smoothstep(.25, .7, vt)), snPad * .85); k *= mix(1., smoothstep(.19, .47, vt + (fijn - .5) * .3 + .3 * (1. - snPad)), snPad * .85); snNat = max(snNat, snPad * .6 * (1. - k)); }
    #endif
    if (DOOIT) wit = mix(wit * vec3(.8, .84, .88), wit * .95, smoothstep(.04, .4, wi * 1.25 - groot));
    ${RUW ? `if (up3.y > .5 && ver < 190. && k > .3) { vec3 v = snVlak(p, ver); float s = smoothstep(190., 60., ver) * smoothstep(.5, .85, up3.y) * smoothstep(.3, .8, k);

@@ -3,7 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { LAPTOP, VOL, uFr } from './stand.js';
 const M = 61, VAK = 430, C = THREE.ShaderChunk; export const RONDE = M * VAK, HOOG = 760;
-const VELD = `float wlk(vec2 c){ c = mod(c, 61.); return mod(mod(c.x * c.x, 61.) * 11. + mod(c.x * c.y, 61.) * 17. + mod(c.y * c.y, 61.) * 7. + c.x * 23. + c.y * 41., 61.) / 60.; }
+export const VELD = `float wlk(vec2 c){ c = mod(c, 61.); return mod(mod(c.x * c.x, 61.) * 11. + mod(c.x * c.y, 61.) * 17. + mod(c.y * c.y, 61.) * 7. + c.x * 23. + c.y * 41., 61.) / 60.; }
 float wln(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(wlk(i), wlk(i + vec2(1., 0.)), f.x), mix(wlk(i + vec2(0., 1.)), wlk(i + vec2(1., 1.)), f.x), f.y); }
 float wolkveld(vec2 p){ p /= ${VAK}.; return wln(p) * .7 + wln(p * 3. + 7.) * .3; }`;
 

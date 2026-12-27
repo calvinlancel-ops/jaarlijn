@@ -1,5 +1,6 @@
 // Bouwt per soort een 3D-vogel: lijf, kop, snavel, vleugels, staart en poten, met een per veer geschilderde textuur.
 // Een lijf loopt langs 9 stations: 0 snavelbasis · 1 voorhoofd/teugel · 2 oog en kruin · 3 achterkop · 4 hals · 5 borst/schouder · 6 buik · 7 anaalstreek · 8 staartbasis
+import './hoekpunt.js';
 import { VANAF, flanklijn } from './borstglad.js'; import { stand as zithouding } from './zithouding.js'; import { stijl, vleugelstand } from './vlucht.js';
 import { nekwegen, pootwegen, lijfmesh, nekstand, voetstand, bukhoek } from './skelet.js';
 import { vouwmaat } from './vouwen.js';

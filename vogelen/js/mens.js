@@ -1,4 +1,5 @@
 // Mensen: vrije MakeHuman-modellen (CC0) met botten. Lopen, rennen, fietsen, stilstaan en door een kijker kijken worden uitgerekend, niet afgespeeld.
+import './hoekpunt.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { RELIEF, RELIEF_N, wind, licht } from './groen.js';
 import { gelaat, U as gelU } from './gelaat.js';

@@ -9,12 +9,13 @@ export const WAAI = [.93, -.36], scheef = (x, z) => .3 * Math.max(cl((-640 - x) 
 const WAAI_G = 'float scheef(vec2 p) { return .3 * max(clamp((-640. - p.x) / 260., 0., 1.), p.x < 700. ? clamp((-1500. - p.y) / 200., 0., 1.) * .7 : 0.); }\n';
 import * as THREE from '../vendor/three.module.min.js';
 import { GLSL as ZEE, uGetij } from './getij.js';
-import { LAPTOP, VOL, uFr } from './stand.js';
+import { LAPTOP, LICHT, VOL, uFr } from './stand.js';
 import { FIJN, fijnU, maakFijn } from './fijn.js';
 import { KAMER, kamerU } from './kamer.js';
 import { verMat, verMat2, verDiepte2, VORMUIT, VERPLAAT } from './verboom.js';
 import { weiU, WEI, WEISTIP, WEIGROND } from './weide.js';
 import { VLOED } from './vloedlijn.js';
+import { GRONDLICHT, KOP as GROND_KOP, tGm, mengPlaat } from './grondlicht.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 const BASIS = new URL('../media/w/', import.meta.url).href, lader = new THREE.TextureLoader(), bak = {};
 export const wind = { value: 0 }, licht = { uDauw: { value: 0 }, uPl: { value: 0 }, uDroog: { value: 0 }, uAar: { value: 1 }, uStr: { value: 0 }, uStrY: { value: 0 }, tSp: { value: null }, uSpM: { value: new THREE.Matrix4() }, uZon: { value: new THREE.Vector3(0, 1, 0) }, uZonK: { value: new THREE.Color() }, uLh: { value: new THREE.Color(.7, .8, .9) }, uLt: { value: new THREE.Color(.25, .45, .75) }, uNat: { value: 0 }, uWk: { value: new THREE.Vector2(1, 0) } }; // uNat: natheid na regen, uWk: kracht van het wiegen en van de windvlagen
@@ -30,7 +31,7 @@ export function plaat(naam, o = {}) { // één keer laden, daarna delen
 }
 const vergeet = naam => { delete bak[naam]; };
 const GROND = ['g_gras', 'g_blad', 'g_zand', 'g_aarde'], REST = ['schors_oak', 'schors_birch', 'schors_pine', 'schors_willow', 'schors_beech', 'planken', 'rots', 'baksteen', 'pannen', 'gevel', 'asfalt', 'klinkers'];
-export function laadGroen(S) { if (LAPTOP) maakFijn(); GROND.forEach(n => plaat(n, { ruw: 1 })); REST.forEach(n => plaat(n)); plaat('halmen', { los: 1 }); plaat('bosplant', { los: 1 }); plaat('blad' + S, { los: 1 }); return Promise.all(Object.values(bak).map(t => t.belofte)); }
+export function laadGroen(S) { if (LICHT) Promise.all(GROND.map(n => plaat(n, { ruw: 1 }).belofte)).then(() => mengPlaat(GROND.map(n => plaat(n).image))); if (LAPTOP) maakFijn(); GROND.forEach(n => plaat(n, { ruw: 1 })); REST.forEach(n => plaat(n)); plaat('halmen', { los: 1 }); plaat('bosplant', { los: 1 }); plaat('blad' + S, { los: 1 }); return Promise.all(Object.values(bak).map(t => t.belofte)); }
 export function gemiddeld(t, cx, cy, nx, ny) { // gemiddelde (lineaire) kleur van een vak, gewogen naar dekking
   const n = 32, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d', { willReadFrequently: true }), b = t.image; if (!b) return new THREE.Color(.2, .25, .12); x.drawImage(b, cx * b.width / nx, cy * b.height / ny, b.width / nx, b.height / ny, 0, 0, n, n); const d = x.getImageData(0, 0, n, n).data; let r = 0, g = 0, l = 0, w = 0; for (let i = 0; i < d.length; i += 4) { const a = d[i + 3]; r += d[i] * a; g += d[i + 1] * a; l += d[i + 2] * a; w += a; } return new THREE.Color().setRGB(r / w / 255, g / w / 255, l / w / 255, THREE.SRGBColorSpace);
 }
@@ -56,7 +57,7 @@ const DEKKING = `#ifdef USE_MAP
   vec4 sampledDiffuseColor = texture2D(map, vMapUv); { vec2 q = vMapUv * vec2(textureSize(map, 0)); float l = max(0., .5 * log2(max(dot(dFdx(q), dFdx(q)), dot(dFdy(q), dFdy(q))))); sampledDiffuseColor.a = min(1., sampledDiffuseColor.a * (1. + l * KORREL)); } diffuseColor *= sampledDiffuseColor;
 #endif`;
 // halfopen kronen: vier meetpunten per beeldpunt, elk wel of niet bedekt. Zo wordt een ijle kroon grijs in plaats van een raster van stippen; de ruis vult alleen nog de stap van een kwart op
-const DEKSTAP = (c, n) => `{ gDek = ${c} + (ign(gl_FragCoord.xy + ${n}.) - .5) * .25; if (gDek < .125) discard; gDek = min(1., gDek); }`, DEKUIT = '#include <dithering_fragment>\n gl_FragColor.a = gDek;', dekking = m => { m.alphaToCoverage = true; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.ZeroFactor; m.blendSrcAlpha = m.blendDstAlpha = THREE.OneFactor; return m; };
+const DEKSTAP = (c, n) => LICHT ? /* zonder korrel: niets veegt die hier nog glad. Dicht, half of open */ `{ gDek = ${c}; if (gDek < .2) discard; gDek = gDek < .55 ? .5 : 1.; }` : `{ gDek = ${c} + (ign(gl_FragCoord.xy + ${n}.) - .5) * .25; if (gDek < .125) discard; gDek = min(1., gDek); }`, DEKUIT = '#include <dithering_fragment>\n gl_FragColor.a = gDek;', dekking = m => { m.alphaToCoverage = true; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.ZeroFactor; m.blendSrcAlpha = m.blendDstAlpha = THREE.OneFactor; return m; };
 const DOORSCHIJN = `#include <lights_fragment_end>
   { vec3 zv = normalize((viewMatrix * vec4(uZon, 0.)).xyz); reflectedLight.directDiffuse += diffuseColor.rgb * uZonK * gWolk * (pow(max(dot(-normalize(vViewPosition), zv), 0.), 4.) * .3 + max(0., .55 - .45 * dot(normal, zv)) * .075); }`;
 // boomkronen: licht dat door het blad heen komt, ook in de schaduwkant van de kroon. Zonder dit is elke boom van onderen zwart
@@ -205,6 +206,7 @@ export function grondMat() {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.defines = { WITM: 'gWM', SNGROND: '0.' }; m.onBeforeCompile = s => { Object.assign(s.uniforms, licht, { uGetij, uT: wind }, bedU, fijnU, zodeU, weiU); GROND.forEach((n, i) => s.uniforms['tG' + i] = { value: plaat(n, { ruw: 1 }) }); s.uniforms.tG4 = { value: plaat('klinkers') };
     s.vertexShader = 'attribute float aNb; varying float vNb;\nattribute vec4 aG; varying vec4 vG; varying vec3 vP; varying vec2 vPn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vG = aG; vNb = aNb; vP = position; vPn = position.xz - floor(cameraPosition.xz / 53.) * 53.;');
+    if (LICHT) { s.uniforms.tGm = tGm; s.fragmentShader = 'uniform sampler2D tG0, tG1, tG2, tG3, tG4; varying float vNb; varying vec4 vG; varying vec3 vP; float gWM = 1.;\n' + WEI + GROND_KOP + ZEE + NATS + RELIEF + s.fragmentShader.replace('#include <opaque_fragment>', NATGLANS).replace('#include <normal_fragment_maps>', RELIEF_N).replace('#include <color_fragment>', '#include <color_fragment>\n' + GRONDLICHT); return; }
     s.fragmentShader = 'uniform sampler2D tG0, tG1, tG2, tG3, tG4, tWv; uniform float uT; float gCau = 0., gRag = 0.; uniform vec4 uZo; varying float vNb; varying vec4 vG; varying vec2 vPn; varying vec3 vP; float gWM = 1., gVee = 0.; vec2 gFijn = vec2(0.);\n' + WEI + WEISTIP + ZEE + NATS + RELIEF + FIJN + s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += reflectedLight.directDiffuse * (gCau + gRag / max(.03, diffuseColor.g));\n' + NATGLANS).replace('#include <normal_fragment_maps>', RELIEF_N + '\n normal = normalize(normal - (viewMatrix * vec4(gFijn.x, 0., gFijn.y, 0.)).xyz * (1. - gPlas));').replace('#include <color_fragment>', `#include <color_fragment>
       { vec2 p = vP.xz; vec3 gr = texture2D(tG0, p / 2.3).rgb, bl = texture2D(tG1, p / 2.1).rgb, za = texture2D(tG2, p / 3.1).rgb, aa = texture2D(tG3, p / 2.7).rgb;
       gr = mix(gr, texture2D(tG0, p.yx / 7.9 + .37).rgb, .4); aa = mix(aa, texture2D(tG3, p.yx / 9.7).rgb, .4); za = mix(za, texture2D(tG2, p.yx / 11.3).rgb, .35);

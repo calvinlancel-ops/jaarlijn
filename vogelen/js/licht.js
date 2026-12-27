@@ -1,0 +1,57 @@
+// De lichte versie, voor een laptop met een kleine ingebouwde videochip. Zo'n chip rekent vooral lang aan elk beeldpunt: aan de schaduwrand, de wolken, de grond en de laatste bewerking.
+// Hier staan goedkope uitvoeringen van wat elk materiaal deelt, en een lucht die in stukjes op een plaat wordt getekend in plaats van elk beeld opnieuw. Vogels en mensen houden hun eigen, volle tekening.
+import * as THREE from '../vendor/three.module.min.js';
+import { LICHT } from './stand.js';
+import './weer.js'; import './modellen.js'; import './waterlijn.js';
+import { HOOG, VELD } from './wolken.js';
+import { hemelGlsl } from './hemel.js';
+const C = THREE.ShaderChunk;
+if (LICHT) {
+  // ── zonneschaduw: vier meetpunten die in elkaar overlopen. Geen korrel, dus ook geen beelden over elkaar nodig om die weer weg te poetsen
+  { const a = C.shadowmap_pars_fragment, i = a.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'), j = a.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )'); if (i > 0 && j > i) C.shadowmap_pars_fragment = a.slice(0, i) + `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+			vec2 tx = 1. / shadowMapSize, sq = shadowCoord.xy * shadowMapSize - .5, sf = fract(sq), s0 = (floor(sq) + .5) * tx; vec4 sv = vec4(texture2DCompare(shadowMap, s0, shadowCoord.z), texture2DCompare(shadowMap, s0 + vec2(tx.x, 0.), shadowCoord.z), texture2DCompare(shadowMap, s0 + vec2(0., tx.y), shadowCoord.z), texture2DCompare(shadowMap, s0 + tx, shadowCoord.z));
+			shadow = mix(mix(sv.x, sv.y, sf.x), mix(sv.z, sv.w, sf.x), sf.y); vec2 rnd2 = abs(shadowCoord.xy - .5); shadow = mix(shadow, 1., smoothstep(.40, .498, max(rnd2.x, rnd2.y)));
+		` + a.slice(j); }
+  // ── schaduw van de wolken: een wolk is honderden meters breed, dus per hoekpunt rekenen is genoeg
+  C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(VELD, '').replace('float getShadow(', '\n#ifdef USE_SHADOWMAP\nvarying float vWolk;\n#endif\n\tfloat getShadow(');
+  C.shadowmap_pars_vertex = '#ifdef USE_SHADOWMAP\nvarying float vWolk;\n' + VELD + '\n#endif\n' + C.shadowmap_pars_vertex;
+  C.shadowmap_vertex += `\n#ifdef USE_SHADOWMAP\n vWolk = 1.;\n #if NUM_DIR_LIGHT_SHADOWS > 0\n { float dk = fract(directionalLightShadows[ 0 ].shadowRadius); if (dk > .01) { mat4 zm = directionalShadowMatrix[ 0 ]; vec3 zr = -normalize(vec3(zm[0][2], zm[1][2], zm[2][2])); vWolk = 1. - .8 * smoothstep(dk - .02, dk + .12, wolkveld(worldPosition.xz + zr.xz / max(zr.y, .16) * ${HOOG}. + vec2(floor(directionalLightShadows[ 0 ].shadowRadius), 0.))); } }\n #endif\n#endif`;
+  // ── lampen: wat uit staat of te ver weg is telt niet mee, en het is één lus in plaats van zes keer dezelfde tekst
+  { let f = C.lights_fragment_begin; const i = f.indexOf('#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )'), j = f.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'), RE = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );'; if (i > 0 && j > i) f = f.slice(0, i) + ['Point', 'Spot'].map(n => `#if ( NUM_${n.toUpperCase()}_LIGHTS > 0 ) && defined( RE_Direct )
+	for ( int i = 0; i < NUM_${n.toUpperCase()}_LIGHTS; i ++ ) { ${n}Light ll = ${n.toLowerCase()}Lights[ i ]; if ( ll.color.r + ll.color.g + ll.color.b < .0001 ) continue; vec3 la = ll.position - geometryPosition; if ( ll.distance > 0. && dot( la, la ) > ll.distance * ll.distance ) continue; get${n}LightInfo( ll, geometryPosition, directLight ); ${RE} }
+#endif
+`).join('') + f.slice(j);
+    C.lights_fragment_begin = f.replace(/\{ float dk = fract\(directionalLightShadow\.shadowRadius\);.*\n?/, 'gWolk = vWolk; directLight.color *= vWolk;\n'); }
+}
+/** platen scherp van opzij kosten op zo'n chip het meest van alles: twee stappen is genoeg */
+export const lichtRen = ren => { if (LICHT) ren.capabilities.getMaxAnisotropy = () => 2; };
+
+// ── de lucht op een plaat: rondom in de breedte, naar de einder toe steeds fijner. Elk beeld komt er een strook bij van een nieuwe lucht (met stilgezette wolken en plek, anders zie je naden);
+// is die rond, dan vloeit de vorige erin over. Zon, maan, vallende ster en bliksem komen er elk beeld scherp overheen.
+const B = 2048, H = 512, ST = 32; let R = null, sc = null, vast = null, bronU = null, uLu = null, strook = 0, vol = 1; const nu0 = { x: 0, z: 0, u: 0, w: '' };
+const cam0 = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); cam0.matrixWorldAutoUpdate = false;
+export function luchtPlaat(hemel) {
+  if (!LICHT) return; const m = hemel.material, u = bronU = m.uniforms, bron = m.fragmentShader; R = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(B, H, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping }));
+  const op = bron.replace('varying vec3 d;', 'varying vec2 d; vec3 rich(vec2 q) { float a = q.x * 6.2831853, y = q.y * q.y, l = sqrt(max(0., 1. - y * y)); return vec3(cos(a) * l, y, sin(a) * l); }').replace('vec3 r=normalize(d);', 'vec3 r=rich(d); float wa=0.;').replace('+smoothstep(.99955,.9998,s)*6.', '').replace('c=vonk(r,maanlicht(r,c,nacht));', 'c=maanlicht(r,c,nacht);').replace('c=maanschijf(r,c,nacht);', '').replace('c=mix(c,w,w4.a*.97);', 'c=mix(c,w,w4.a*.97); wa=w4.a;').replace(/c\+=flits\*vec3\([^;]*;/, '').replace(/gl_FragColor=vec4\(c,1\.\);[\s\S]*$/, 'gl_FragColor=vec4(max(c,0.),wa);\n  }');
+  vast = {}; for (const k in u) { const v = u[k].value; vast[k] = { value: v?.isTexture ? v : v?.clone?.() ?? v }; }
+  const vl = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, fog: false, uniforms: vast, vertexShader: 'varying vec2 d; void main(){ d=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: op })); vl.frustumCulled = false; sc = new THREE.Scene(); sc.add(vl);
+  uLu = { tL0: { value: R[1].texture }, tL1: { value: R[2].texture }, uLm: { value: 1 } }; const ruis = bron.match(/float h\(vec2 p\)\{[^\n]*/)[0];
+  hemel.material = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { ...u, ...uLu }, vertexShader: m.vertexShader, fragmentShader: `precision highp float; varying vec3 d; uniform sampler2D tL0,tL1; uniform float uLm; uniform vec3 zonr,zonk; uniform float nacht,flits;
+  ${ruis}
+  ${hemelGlsl}
+  void main(){ vec3 r=normalize(d); float y=max(r.y,0.); vec2 q=vec2(atan(r.z,r.x)*.15915494,sqrt(y)*.998+.001); vec4 l=mix(textureLod(tL0,q,0.),textureLod(tL1,q,0.),uLm); vec3 c=l.rgb; float open=1.-l.a; c+=zonk*(smoothstep(.99955,.9998,dot(r,zonr))*6.*open);
+   if(nacht>.02&&vsT>=0.) c=mix(c,vonk(r,c),open); if(dot(r,maan)>.9996) c=mix(c,maanschijf(r,c,nacht),open); if(flits>.002) c+=flits*vec3(.7,.76,1.)*(.5+.8*n(r.xz*3.+2.));
+   gl_FragColor=vec4(c,1.);
+   #include <tonemapping_fragment>
+   #include <colorspace_fragment>
+  }` });
+}
+// is de kleur aan de einder of bovenin merkbaar anders dan op de plaat (net gereisd, of het uur versprong)?
+let sinds = 0; const KL = ['hor', 'top'], anders = () => KL.some(k => { const a = bronU[k]?.value, b = vast[k]?.value; return a && b && Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) > .05; });
+/** elk beeld een strook lucht. Is de plek, het uur of het weer in één keer veranderd, dan de hele lucht opnieuw */
+export function luchtBij(ren, cam, uur, weer = '') {
+  if (!R) return; const p = cam.position, du = Math.abs(uur - nu0.u); if (Math.abs(p.x - nu0.x) + Math.abs(p.z - nu0.z) > 200 || du > .12 || weer !== nu0.w || ++sinds > 12 && anders()) vol = 1; nu0.x = p.x; nu0.z = p.z; nu0.u = uur; nu0.w = weer; const w = B / ST; let n = vol ? ST : Math.min(ST - strook, Math.max(1, Math.ceil(du * 900)));
+  if (vol) strook = sinds = 0; if (!strook) { cam0.matrixWorld.makeTranslation(p.x, p.y, p.z); for (const k in vast) { const v = bronU[k].value; if (v?.isTexture) vast[k].value = v; else if (v?.copy) vast[k].value.copy(v); else vast[k].value = v; } vast.uFr.value = 0; }
+  const a = ren.autoClear, s = ren.shadowMap.autoUpdate, nu = ren.shadowMap.needsUpdate; ren.autoClear = false; ren.shadowMap.autoUpdate = ren.shadowMap.needsUpdate = false; const r = R[0]; r.scissorTest = true; r.scissor.set(strook * w, 0, n * w, H); ren.setRenderTarget(r); ren.render(sc, cam0); ren.setRenderTarget(null); ren.autoClear = a; ren.shadowMap.autoUpdate = s; ren.shadowMap.needsUpdate = nu;
+  strook += n; if (strook >= ST) { strook = 0; R = [R[1], R[2], R[0]]; if (vol) { vol = 0; uLu.tL0.value = uLu.tL1.value = R[2].texture; } else { uLu.tL0.value = R[1].texture; uLu.tL1.value = R[2].texture; } } uLu.uLm.value = strook / ST;
+}

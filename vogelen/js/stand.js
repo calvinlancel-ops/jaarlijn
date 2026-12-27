@@ -25,11 +25,11 @@ export const TRAP = LAPTOP ? [
   { naam: 'zuinig', s: .64, mp: .8, ao: 0, gl: 0, sch: 3, sp: 0, ta: 0, lp: 0, gr: .4, bo: .5, ver: .6, ms: 2, px: 1.6 },
   { naam: 'heel licht', s: .5, mp: .45, ao: 0, gl: 0, sch: 6, sp: 0, ta: 0, lp: 0, gr: .3, bo: .4, ver: .4, ms: 0, px: 2.4 }]
   : LICHT ? [
-  { naam: 'hoog', s: 1, mp: 2.1, ao: 1, gl: 1, sch: 2, sp: .4, ta: 1, gr: .9, bo: .8, ver: .9, px: 1 },
-  { naam: 'middel', s: 1, mp: 1.5, ao: 0, gl: 1, sch: 2, sp: .3, ta: 1, gr: .75, bo: .68, ver: .75, ms: 2, px: 1.2 },
-  { naam: 'licht', s: .9, mp: 1.1, ao: 0, gl: 1, sch: 3, sp: .25, ta: 1, gr: .6, bo: .58, ver: .6, ms: 2, px: 1.5 },
+  { naam: 'hoog', s: 1, mp: 2.1, ao: 1, gl: 1, sch: 2, sp: .4, ta: 0, gr: .9, bo: .8, ver: .9, px: 1 },
+  { naam: 'middel', s: 1, mp: 1.5, ao: 0, gl: 1, sch: 2, sp: .3, gr: .75, bo: .68, ver: .75, ms: 2, px: 1.2 },
+  { naam: 'licht', s: .9, mp: 1.1, ao: 0, gl: 1, sch: 3, sp: .25, gr: .6, bo: .58, ver: .6, ms: 2, px: 1.5 },
   { naam: 'zuinig', s: .72, mp: .7, ao: 0, gl: 0, sch: 4, sp: 0, gr: .45, bo: .5, ver: .48, ms: 2, px: 2 },
-  { naam: 'heel licht', s: .55, mp: .45, ao: 0, gl: 0, sch: 8, sp: 0, gr: .3, bo: .4, ver: .36, ms: 0, px: 3 }]
+  { naam: 'heel licht', s: .55, mp: .45, ao: 0, gl: 0, sch: 8, sp: 0, gr: .3, bo: .4, ver: .36, ms: KAART.soort ? 2 : 0, px: 3 }]
   : [{ s: 1, ao: 1, gl: 1, sch: 2, sp: .3 }, { s: .86, ao: 1, gl: 1, sch: 2, sp: .3 }, { s: .8, ao: 0, gl: 1, sch: 2, sp: .3 }, { s: .68, ao: 0, gl: 1, sch: 3, sp: 0 }, { s: .56, ao: 0, gl: 0, sch: 4, sp: 0 }];
 export const KEUZE = LICHT ? { ultra: 0, hoog: 0, middel: 1, licht: 3, scherp: 0, soepel: 3 } : LAPTOP ? { ultra: 0, hoog: 1, middel: 2, licht: 3, scherp: 0, soepel: 3 } : { scherp: 0, soepel: 3, ultra: 0, hoog: 0, middel: 1, licht: 3 };
 export const BEGIN = LICHT ? (KAART.soort ? 2 : 4) : LAPTOP ? KAART.soort > 2 ? 1 : 2 : 0;
