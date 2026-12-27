@@ -351,5 +351,5 @@ Nog zwak:
 - Het havenplein van Zilt is nog een grote vlakte klinkers; het terras van het bezoekerscentrum is 's nachts donker op een telefoon.
 - Klein zwart driehoekje bij de achterstijl van de SUV; een sjaal kan door een dikke jas prikken; strepen op een trui verspringen bij de schoudernaad; wie op straat loopt als het winter wordt houdt zijn zomerkleren tot je even weg bent.
 - Handen en gezichten zijn voorbij twintig meter grof; varens van dichtbij eenvoudig; oktoberriet nogal geel; puin op de groevewand is niet vernieuwd.
-- De zoom van de korte mouw is van heel dichtbij kartelig, en in de hals is bij het T-shirt een flauwe naad te zien.
+- De zoom van de korte mouw is van heel dichtbij kartelig.
 
