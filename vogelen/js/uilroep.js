@@ -35,3 +35,4 @@ function stap(dt) {
 const oud = haak.speler; haak.speler = dt => { oud?.(dt); stap(dt); };
 export const knop = () => stilT > 3 && (G.TOUCH || (G.S.uilfluit ?? 0) < 4) && kan() ? { tekst: 'Fluit als een uil', toets: 'KeyJ', f: fluit } : null;
 export const test = { stand: () => ({ beurt, uil, dichtbij, plan: plan.length, klok }), antwoord, stap };
+geluid.klaarzetten([toon]);

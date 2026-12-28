@@ -64,3 +64,4 @@ let spT = 0; export function stap(dt) {
   if (s.stap >= 2 && schemer() && !P.voertuig && G.weer.mist < .5) { geduld = P.snel < .5 ? geduld + .5 : Math.max(0, geduld - (P.snel > 4 ? 6 : 1)); const nodig = s.stap < 3 ? 60 : 150; if (geduld > nodig && (s.stap < 3 || s.gezien !== G.S.dag)) { if (!zetRoedel()) geduld = nodig - 8; } } else geduld = 0;
 }
 const wind = (x, z) => ['noorden', 'noordoosten', 'oosten', 'zuidoosten', 'zuiden', 'zuidwesten', 'westen', 'noordwesten'][Math.round((Math.atan2(x, -z) + 6.2832) / .7854) % 8];
+geluid.klaarzetten(STEM.map(a => () => huil(...a)));

@@ -3,7 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { enkel } from './lui.js';
 import { dekvlak, dikker } from './sneeuw.js';
-const klaar = new WeakSet(), LEEG = { a: globalThis.leegbak ?? new Float32Array(0) }, los = function () { this.array = LEEG.a; }, HAP = 6000;
+const PP = new THREE.Vector3(), klaar = new WeakSet(), LEEG = { a: globalThis.leegbak ?? new Float32Array(0) }, los = function () { this.array = LEEG.a; }, HAP = 6000;
 const DEEL = { position: 3, normal: 3, color: 3, uv: 2 }, vast = g => { const a = g.attributes, k = Object.keys(a); return a.position && a.normal && !g.groups.length && g.drawRange.count === Infinity && !g.morphAttributes.position && k.every(n => a[n].isBufferAttribute && !a[n].isInstancedBufferAttribute && a[n].itemSize === DEEL[n] && a[n].array instanceof Float32Array && a[n].usage === THREE.StaticDrawUsage && !a[n].version); };
 let tab = new Int32Array(1 << 16);
 /** pakt één vorm in, in hapjes: na elk hapje mag er iets anders tussendoor. o: { fijn: lak spiegelt, dus een fijnere richting; houd: de vorm wordt later nog gelezen } */
@@ -26,23 +26,27 @@ let bezet = false; const alles = f => { while (!f.next().done); };
 export const nu = (g, o) => { alles(pak(g, o)); return g; };
 // nieuwe vormen in de wereld opzoeken: bij het begin meteen allemaal, daarna in een rij die tussen de beelden door wordt weggewerkt
 const RIJ = []; let werk = null, gezien = new WeakSet(); const wens = (o, straal) => ({ fijn: (o.material?.shininess ?? 0) > 50, houd: straal.has(o.geometry) });
-export function krimp(scene, W, direct = true, P = null) { const straal = new Set(W?.muren.map(m => m.geometry)); for (const c of W?.chunks ?? []) gezien.add(c.geometry); /* de grond verandert nog */ scene.traverse(o => { const g = o.geometry; if (P && o.material) enkel(o); if (o.isMesh && o.material) dikker(o.material); if (P && LUI.size && g && o.material) luiKijk(o, P.x, P.z); if (!g || gezien.has(g)) return; gezien.add(g); if (!o.isMesh || o.isSkinnedMesh || o.userData.v || g.userData.v || klaar.has(g) || !vast(g)) return; if (direct) nu(g, wens(o, straal)); else RIJ.push([g, wens(o, straal)]); }); }
+/** direct: bij het begin alles binnen kijkafstand van deze plekken [[x, z], …] meteen, de rest achteraf tussen de beelden door */
+const VER = 700, dichtbij = (o, L) => { if (L === true) return true; const b = o.boundingSphere ?? (o.geometry.boundingSphere ?? (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere)); PP.copy(b.center).applyMatrix4(o.matrixWorld); return L.some(([x, z]) => Math.hypot(PP.x - x, PP.z - z) < VER + b.radius); };
+export function krimp(scene, W, direct = true, P = null) { const straal = new Set(W?.muren.map(m => m.geometry)); for (const c of W?.chunks ?? []) gezien.add(c.geometry); /* de grond verandert nog */ scene.traverse(o => { const g = o.geometry; if (P && o.material) enkel(o); if (o.isMesh && o.material) dikker(o.material); if (P && LUI.size && g && o.material) luiKijk(o, P.x, P.z); if (!g || gezien.has(g)) return; gezien.add(g); if (!o.isMesh || o.isSkinnedMesh || o.userData.v || g.userData.v || klaar.has(g) || !vast(g)) return; if (direct && dichtbij(o, direct)) nu(g, wens(o, straal)); else RIJ.push([g, wens(o, straal)]); }); }
+export const nogTe = () => RIJ.length;
 export function krimpStap(ms = 1.2) { if (!werk) { const q = RIJ.shift(); if (!q) return; werk = pak(...q); } const t0 = performance.now(); do { if (werk.next().done) { werk = null; return; } } while (performance.now() - t0 < ms); }
 /** een plaat die één keer getekend wordt en daarna nooit meer verandert: het doek leegmaken zodra de videokaart hem heeft */
 export function eenmalig(t) { t.onUpdate = () => { const v = t.version; setTimeout(() => { if (t.version !== v || t.houd) return; t.onUpdate = null; const c = t.image; if (c?.getContext) c.width = c.height = 1; else if (c?.data) t.source.data = { data: null, width: c.width, height: c.height, depth: c.depth }; }, 900); }; return t; }
 /** een plaat die pas getekend wordt als hij nodig is: vlak voor je er bent, of anders bij het eerste beeld waar hij in staat. Zo kost een plek waar je nooit komt niets */
-const LUI = new Set(), ZO = []; let om = 0;
+const LUI = new Set(), ZO = [], DEELS = new Map(); let om = 0; /* f mag een function* zijn: dan tekent hij in hapjes tussen de beelden door, en wie hem eerder nodig heeft maakt hem ineens af */
 export function luiDoek(b, h, f) {
   const t = new THREE.CanvasTexture(null), bron = t.source, zet = v => Object.defineProperty(bron, 'data', { value: v, writable: true, configurable: true, enumerable: true });
-  const teken = () => { LUI.delete(t); const c = document.createElement('canvas'); c.width = b; c.height = h; zet(c); f(c.getContext('2d'), b, h); return c; };
+  let c = null, g = null; const begin = () => { if (!c) { c = document.createElement('canvas'); c.width = b; c.height = h; const r = f(c.getContext('2d'), b, h); if (r?.next) g = r; } }, stap = ms => { begin(); const t0 = performance.now(); while (g) { if (g.next().done) g = null; else if (performance.now() - t0 > ms) return false; } return true; };
+  const teken = () => { LUI.delete(t); DEELS.delete(t); stap(1e9); const k = c; c = null; zet(k); return k; };
   if (globalThis.velproef) globalThis.velproef(t, b, h, f);
-  Object.defineProperty(bron, 'data', { get: teken, set: v => { LUI.delete(t); zet(v); }, configurable: true, enumerable: true }); LUI.add(t); return eenmalig(t);
+  Object.defineProperty(bron, 'data', { get: teken, set: v => { LUI.delete(t); zet(v); }, configurable: true, enumerable: true }); LUI.add(t); DEELS.set(t, stap); return eenmalig(t);
 }
-const PP = new THREE.Vector3(); function luiKijk(o, x, z) { // komt deze plaat eraan?
+function luiKijk(o, x, z) { // komt deze plaat eraan?
   for (const m of o.material.length ? o.material : [o.material]) for (const t of [m.map, m.emissiveMap, m.alphaMap]) if (t && LUI.has(t) && !ZO.includes(t)) { const b = o.boundingSphere ?? o.geometry.boundingSphere; if (b) PP.copy(b.center).applyMatrix4(o.matrixWorld); else o.getWorldPosition(PP); if (Math.hypot(PP.x - x, PP.z - z) - (b?.radius ?? 0) < 420) ZO.push(t); }
 }
 /** af en toe eentje klaarzetten op de videokaart, liefst als je stilstaat */
-export function luiStap(ren, stil) { if (!ZO.length || ++om % (stil ? 8 : 40)) return; const t = ZO.shift(); if (LUI.has(t)) ren.initTexture(t); }
+let half = null; export function luiStap(ren, stil) { if (half) { if (!LUI.has(half)) half = null; else if (!DEELS.get(half)(1.5)) return; else { const t = half; half = null; om = 0; ren.initTexture(t); return; } } if (!ZO.length || ++om % (stil ? 8 : 40)) return; const t = ZO.shift(); if (LUI.has(t)) half = t; }
 export const test = { RIJ, klaar, LEEG, LUI, ZO };
 // plant op een doorzichtige ondergrond: de lege punten krijgen de gemiddelde kleur van hun rij in hun eigen vak (kol: aantal vakken naast elkaar), anders trekt er een zwart randje om elk blad. Pas getekend als hij in beeld komt
 export function plantTex(w, h, f, kol = 1) {

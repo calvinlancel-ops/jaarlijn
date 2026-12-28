@@ -106,3 +106,4 @@ function adder(dt) {
 const sis = () => geluid.klankje('adder', 1.3, sr => { let l = 0; return t => { const w = Math.random() * 2 - 1; l += (w - l) * .5; return (w - l) * .5 * sm(0, .15, t) * sm(1.3, .6, t); }; });
 export function stap(dt) { tijd += dt; kikkers(dt); hagedis(dt); adder(dt); if (K.length && voorK()) gezien('kikker', 'Groene kikker', 'In mei kwaken de mannetjes met een blaas aan elke kant van de kop.'); }
 const voorK = () => K.some(k => k.m?.visible && k.wat !== 'weg' && voor(k.x, k.z, 3.8));
+geluid.klaarzetten([sis]);

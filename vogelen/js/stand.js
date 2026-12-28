@@ -1,13 +1,14 @@
 // Wat dit toestel aankan. Op een laptop staat alles hoger: schaduw tot ver weg, gras tot de einder, scherpe spiegeling en een rustig beeld.
 const grof = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 // Welke videokaart zit erin? soort 0: geen (de processor tekent), 1: gewone laptop, 2: vlot, 3: losse kaart. Onbekend telt als gewone laptop
-export const KAART = (() => { let naam = '', soort = 1; try { const g = document.createElement('canvas').getContext('webgl2'); const e = g.getExtension('WEBGL_debug_renderer_info'); naam = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); } catch { }
+const WERKER = typeof document === 'undefined' || !document.body && typeof WorkerGlobalScope === 'function'; // de tweede rekenkern (hulpwerk.js) tekent niet zelf
+export const KAART = (() => { let naam = '', soort = 1; if (WERKER) return { naam, soort }; try { const g = document.createElement('canvas').getContext('webgl2'); const e = g.getExtension('WEBGL_debug_renderer_info'); naam = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); } catch { }
   if (/swiftshader|llvmpipe|basic render|software|\bwarp\b/i.test(naam)) soort = 0; else if (/geforce (gt ?[1-9]|mx)|nvidia.*\bmx ?\d/i.test(naam)) soort = 2; else if (/nvidia|geforce|quadro|radeon (rx \d{4}|pro)|arc\(tm\) [ab]\d/i.test(naam)) soort = 3; else if (/apple (m\d|gpu)/i.test(naam)) soort = 2; return { naam, soort }; })();
 // wat de speler koos ('licht' of 'mooi') of wat het spel vorige keer merkte: bleef het laden steken, dan begint het de volgende keer licht
 const lees = k => { try { return localStorage.getItem(k); } catch { return null; } }, zet = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } };
 let wens = null; try { if (self.name.startsWith('sjk:')) { wens = self.name.slice(4); self.name = ''; zet('sj-kaart', wens || null); } } catch { } try { wens = new URLSearchParams(location.search).get('beeld') ?? wens; } catch { } wens ||= lees('sj-kaart');
 const vast_ = lees('sj-laadt') === '1'; if (vast_ && !grof) { const n = +(lees('sj-vast') ?? 0) + 1; zet('sj-vast', n); if (n > 1 && !wens) zet('sj-kaart', wens = 'licht'); } /* twee keer blijven steken: voortaan licht, tot je zelf iets anders kiest */ export const LICHT = !grof && (wens === 'licht' || wens !== 'mooi' && (KAART.soort < 2 || vast_));
-if (!grof) zet('sj-laadt', '1'); export const geladen = () => { zet('sj-laadt', null); if (!LICHT) zet('sj-vast', null); }, KEUS = wens || 'vanzelf';
+if (!grof && !WERKER) zet('sj-laadt', '1'); export const geladen = () => { zet('sj-laadt', null); if (!LICHT) zet('sj-vast', null); }, KEUS = wens || 'vanzelf';
 /** andere versie: 'licht', 'mooi' of '' (vanzelf). Het spel opent opnieuw, want de lichte versie heeft eigen tekenprogramma's */
 export function kiesKaart(k) { zet('sj-kaart', k || null); try { self.name = 'sjk:' + k; } catch { } location.reload(); }
 export const LAPTOP = !grof && !LICHT;

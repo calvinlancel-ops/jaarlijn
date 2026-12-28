@@ -12,7 +12,7 @@ export const onderweg = () => bezig.size, ruimte = () => MAX - bezig.size;
 /** kijkt welke programma's af zijn en rondt er een paar af. Vaker dan eens per 40 ms heeft geen zin: elke vraag houdt de videokaart even op */
 export function kijk(om = 40) { const t = performance.now(); if (t - klok < om) return; klok = t; mag = 1; let n = 0; for (const p of bezig) { if (!p.program) { bezig.delete(p); continue; } if (par ? !p.isReady() : n) continue; p.af = true; vrij++; try { p.getUniforms(); } finally { vrij--; bezig.delete(p); } if (++n > 2) break; } }
 export function poort(ren, wereld) {
-  hoekpunten(ren); par = !!ren.getContext().getExtension('KHR_parallel_shader_compile'); MAX = par ? Math.max(3, Math.min(8, (navigator.hardwareConcurrency ?? 4) - 1)) : 1; ren.debug.checkShaderErrors = /^(localhost|127\.)/.test(location.hostname);
+  dun(ren, wereld); hoekpunten(ren); par = !!ren.getContext().getExtension('KHR_parallel_shader_compile'); MAX = par ? Math.max(3, Math.min(8, (navigator.hardwareConcurrency ?? 4) - 1)) : 1; ren.debug.checkShaderErrors = /^(localhost|127\.)/.test(location.hostname);
   const L = ren.info.programs, duw = L.push, echt = ren.renderBufferDirect;
   L.push = function (p) { const haal = p.getUniforms; bezig.add(p); p.getUniforms = function () { if (!vrij) { if (par ? !p.af : !mag) throw WACHT; mag = par ? 1 : 0; } bezig.delete(p); p.getUniforms = haal; return haal.call(p); }; return duw.call(this, p); };
   // de losse vlakken van de nabewerking en kleine hulpbeelden mogen wel wachten: zonder die is er geen beeld
@@ -29,11 +29,35 @@ export async function maakKlaar(L, pak, zeg, ms = 25000) {
 }
 // ───── wat je niet ziet hoeft ook niet elk beeld doorgerekend ─────
 // three rekent van elk voorwerp de plek in de wereld uit, ook van wat ver weg is en uit staat. Dat kostte in het dorp een kwart van alle rekentijd.
-const P = THREE.Object3D.prototype, reken = P.updateMatrixWorld; let binnen = false, nr = 0;
-P.updateMatrixWorld = function (dwing) { if (binnen && !this.visible && (nr + this.id) % 24) { if (dwing) this.matrixWorldNeedsUpdate = true; return; } if (!binnen || !LICHT || this.isBone || !this.matrixAutoUpdate || !this.matrixWorldAutoUpdate || this.updateMatrixWorld !== vlug) return reken.call(this, dwing);
-  const p = this.position, q = this.quaternion, s = this.scale, o = this.wasM ??= new Float64Array(10).fill(NaN); /* wie stil staat houdt zijn matrix: vergelijken kost veel minder dan uitrekenen */
-  if (p.x !== o[0] || p.y !== o[1] || p.z !== o[2] || q._x !== o[3] || q._y !== o[4] || q._z !== o[5] || q._w !== o[6] || s.x !== o[7] || s.y !== o[8] || s.z !== o[9]) { o[0] = p.x; o[1] = p.y; o[2] = p.z; o[3] = q._x; o[4] = q._y; o[5] = q._z; o[6] = q._w; o[7] = s.x; o[8] = s.y; o[9] = s.z; this.updateMatrix(); }
-  if (this.wasP !== this.parent) { this.wasP = this.parent; this.matrixWorldNeedsUpdate = true; } if (this.matrixWorldNeedsUpdate || dwing) { if (this.parent === null) this.matrixWorld.copy(this.matrix); else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix); this.matrixWorldNeedsUpdate = false; dwing = true; }
-  const C = this.children; for (let i = 0, n = C.length; i < n; i++) C[i].updateMatrixWorld(dwing); };
+// Op de lichte versie slaapt bovendien alles wat een tijd stil heeft gestaan: daar kijken we om de twaalf beelden naar, in plaats van elk beeld naar vijftienduizend dingen.
+const P = THREE.Object3D.prototype, reken = P.updateMatrixWorld, erbij = P.add; let binnen = false, nr = 0, tel = 0, wek = 0;
+// wat we van een voorwerp onthouden zit in één bakje van steeds dezelfde vorm: dat leest een stuk vlugger dan losse velden op duizenden verschillende dingen
+class Stand { constructor(o) { this.id = o.id % 24; this.wak = nr; this.uit = 0; this.zicht = 0; this.ouder = null; this.p = o.position; this.q = o.quaternion; this.s = o.scale; this.eigen = o.updateMatrixWorld !== vlug; this.fig = !!o.isFiguur; const n = NaN; this.a = n; this.b = n; this.c = n; this.d = n; this.e = n; this.f = n; this.g = n; this.h = n; this.i = n; this.j = n; } }
+const stand = o => o.stand_ ??= new Stand(o);
+if (LICHT) P.add = function (...L) { for (const o of L) if (o?.stand_ && o.stand_.wak !== Infinity) o.stand_.wak = nr; return erbij.apply(this, L); };
+P.updateMatrixWorld = function (dwing) { if (this.isBone) { tel++; return reken.call(this, dwing); } if (!binnen) return reken.call(this, dwing); if (!LICHT) { if (!this.visible && (nr + this.id) % 24) { if (dwing) this.matrixWorldNeedsUpdate = true; return; } return reken.call(this, dwing); }
+  const r = this.stand_ ?? stand(this), zie = this.visible; if (!zie && (nr + r.id) % 24) { if (dwing) this.matrixWorldNeedsUpdate = true; r.uit = 1; return; }
+  if (nr - r.wak > 90 && !dwing && !wek && (nr + r.id) % 12) return;
+  if (r.fig && nr > 60 && (nr + r.id) % 5 && buitenBeeld(this.matrixWorld.elements)) { if (dwing) this.matrixWorldNeedsUpdate = true; r.uit = 1; tel++; return; }
+  const t0 = tel, wk = zie && r.uit; if (wk) { r.uit = 0; wek++; } /* net weer in beeld: alles eronder meteen nakijken */
+  if (r.eigen || !this.matrixAutoUpdate || !this.matrixWorldAutoUpdate) { tel++; reken.call(this, dwing); }
+  else { const { p, q, s } = r; /* wie stil staat houdt zijn matrix: vergelijken kost veel minder dan uitrekenen */
+    if (p.x !== r.a || p.y !== r.b || p.z !== r.c || q._x !== r.d || q._y !== r.e || q._z !== r.f || q._w !== r.g || s.x !== r.h || s.y !== r.i || s.z !== r.j) { if (nr - r.wak > 90) r.wak = Infinity; /* bleek toch te bewegen: die laten we niet meer slapen */ r.a = p.x; r.b = p.y; r.c = p.z; r.d = q._x; r.e = q._y; r.f = q._z; r.g = q._w; r.h = s.x; r.i = s.y; r.j = s.z; this.updateMatrix(); }
+    const ou = this.parent; if (r.ouder !== ou) { r.ouder = ou; this.matrixWorldNeedsUpdate = true; } if (this.matrixWorldNeedsUpdate || dwing) { if (ou === null) this.matrixWorld.copy(this.matrix); else this.matrixWorld.multiplyMatrices(ou.matrixWorld, this.matrix); this.matrixWorldNeedsUpdate = false; dwing = true; tel++; }
+    const C = this.children; for (let i = 0, n = C.length; i < n; i++) C[i].updateMatrixWorld(dwing); }
+  if (wk) wek--; if (tel !== t0 && r.wak !== Infinity) r.wak = nr; };
+// mensen, dieren en vogels hebben elk tientallen botten. Wie achter je staat of buiten de kijker valt, rekenen we maar om de vijf beelden helemaal door
+const KK = { x: 0, z: 0, fx: 0, fz: 0, t: 0, aan: false }, kd = new THREE.Vector3(); const buitenBeeld = e => { if (!KK.aan) return false; const x = e[12] - KK.x, z = e[14] - KK.z, v = x * KK.fx + z * KK.fz; return v < -5 || Math.abs(x * KK.fz - z * KK.fx) > Math.max(0, v) * KK.t + 5; };
+const kijkt = cam => { const e = cam.matrixWorld.elements; cam.getWorldDirection(kd); const l = Math.hypot(kd.x, kd.z); if (!(KK.aan = !!cam.isPerspectiveCamera && l > .8)) return; KK.x = e[12]; KK.z = e[14]; KK.fx = kd.x / l; KK.fz = kd.z / l; KK.t = Math.tan(cam.fov * .00873) * cam.aspect / l + .06; };
+/** dit gaat zo bewegen: elk beeld meenemen */
+export const wakker = o => { if (o) stand(o).wak = Infinity; };
 const vlug = P.updateMatrixWorld;
-export function spaar(scene) { let n = 0; scene.updateMatrixWorld = function (dwing) { nr++; binnen = n++ > 30; /* de eerste beelden alles, dan staat alles op zijn plek */ try { reken.call(this, dwing); } finally { binnen = false; } }; }
+// De wereld is één groep met zevenduizend dingen, waarvan er een paar honderd aan staan. Bij het tekenen krijgt de videokaart alleen die te zien; om de paar beelden kijken we wie erbij komt.
+let bak = null, kort = [], sinds = 99, vlag = 0; export const vol = g => { if (LICHT) { bak = g; sinds = 99; } };
+function tel_(alle) { sinds = 0; vlag++; const L = []; for (let i = 0, n = alle.length; i < n; i++) { const c = alle[i]; if (!c.visible) continue; const r = c.stand_ ?? stand(c); if (r.zicht !== vlag - 1) { r.uit = 1; if (r.wak !== Infinity) r.wak = nr; } r.zicht = vlag; L.push(c); } kort = L; }
+/** wordt de korte lijst bij het volgende beeld opnieuw gemaakt? Alleen dan kan er in de wereld iets bij komen */
+export const straks = g => !bak || g !== bak || nr < 41 || sinds >= 3 || g.children.length !== lang;
+export function dun(ren, wereld) { if (!LICHT) return; const echt = ren.render; ren.render = function (sc, cam) { if (sc !== wereld || !bak || nr < 40) return echt.call(this, sc, cam); kijkt(cam); const alle = bak.children; if (++sinds > 3 || alle.length !== lang) tel_(alle); lang = alle.length; const L = kort, n = L.length; bak.children = L;
+  try { echt.call(this, sc, cam); } finally { KK.aan = false; bak.children = alle; if (L.length > n) alle.push(...L.splice(n)); } }; }
+let lang = -1;
+export function spaar(scene) { let n = 0; scene.updateMatrixWorld = function (dwing) { nr++; wek = 0; binnen = n++ > 30; /* de eerste beelden alles, dan staat alles op zijn plek */ try { reken.call(this, dwing); } finally { binnen = false; } }; }

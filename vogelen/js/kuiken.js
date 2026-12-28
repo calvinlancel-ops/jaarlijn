@@ -175,7 +175,7 @@ export function kuikenSoort(id, oud) {
   const nek = kat(K, .53), c = Math.cos(p.kant), s = Math.sin(p.kant); q = { id, oud, p, K, k, vorm, been: p.been, voet: voet(p), nek: [nek[0], nek[1]], sch: [.17 * c - .055 * s, .17 * s + .055 * c], ...materiaal(plaat(id, oud, tek, C, J)) }; SOORT.set(key, q); return q;
 }
 const deel = (q, n, f) => q['_' + n] ??= f();
-export class Kuiken extends THREE.Group {
+export class Kuiken extends THREE.Group { get isFiguur() { return true; }
   constructor(id, oud, heet = null) { super(); this.q = kuikenSoort(id, oud); this.z = new Float32Array(16); this.n = -1; this.heet = heet; this.kopk = this.kopo = this.kops = 0; this.ver(9); this.zet(); }
   // schillen naar afstand: d in meters, door de kijker telt als dichterbij
   ver(d, heet) {

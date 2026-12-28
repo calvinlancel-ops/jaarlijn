@@ -1,6 +1,7 @@
 // Niets springt in beeld. Wat dichtbij genoeg komt, wordt in een halve seconde zichtbaar; wat te ver weg raakt, verdwijnt net zo rustig.
 // Elk beeldpunt bestaat uit vier meetpunten. Wat opkomt vult er eerst één, dan twee, drie en vier. Dat doet de videokaart zelf: geen enkel materiaal hoeft ervoor te veranderen.
 // Wisselt een grove vorm met een fijne, dan vult de ene precies de meetpunten die de andere vrijlaat, zodat je er nooit doorheen kijkt.
+import { straks } from './poort.js';
 const bezig = new Map(), DUUR = .55; let direct = true;
 const teken = (o, q) => { // hangt het deels tekenen aan elk los onderdeel
   const L = q.L = []; o.traverse(m => { if (!m.isMesh && !m.isLine && !m.isPoints) return; const v = Object.hasOwn(m, 'onBeforeRender') ? m.onBeforeRender : null, n = Object.hasOwn(m, 'onAfterRender') ? m.onAfterRender : null; L.push([m, v, n]);

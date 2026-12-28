@@ -136,3 +136,4 @@ export function blokken(L) { if (speler) L.push({ x: speler.x, z: speler.z, r: .
 export const inWeg = () => [[SPEL[0], SPEL[1], 1.1, 1.3], [ORGEL[0] + .6, ORGEL[1], 2.1, 3]];
 export function luister() { if (!speler && !orgel) return null; const [x, z, h] = orgel ? ORGEL : SPEL, a = (Math.random() - .5) * 1.9, r = orgel ? 4.4 + Math.random() * 2 : 3 + Math.random() * 1.8, f = orgel ? h : h + Math.PI, X1 = x + Math.sin(f + a) * r, Z1 = z + Math.cos(f + a) * r; return [X1, Z1, Math.atan2(-(x - X1), -(z - Z1))]; }
 export const test = { stukG, stukO, SPEL, ORGEL, TOREN, WIJS, GIT, ORG, bakGitaar, bakOrgel, SR, klok, speelWijs: () => { spel = { L: WIJS[beurt++ % 3], t: 0, i: 0, n: 3 }; }, get speler() { return speler; }, get orgel() { return orgel; }, get kast() { return kast; } };
+geluid.klaarzetten([() => klok(false), () => klok(true)]);

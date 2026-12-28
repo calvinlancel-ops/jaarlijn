@@ -382,3 +382,15 @@ De laptop (Intel UHD, lichte versie) stuurde een meting terug: helft van de beel
 Zonder videokaart gemeten, lichte versie: steiger 1025 naar 267 ms, dorp 824 naar 348 ms per beeld. Op een echte videokaart is dat nog niet gemeten.
 
 Nog open: hoe het loopt op een echte laptop. Het spel bewaart daarvoor `laden` en `meting` in de eigen opslag van de speler.
+
+### Derde slag (28 december, nacht)
+
+De speler: "nog steeds heel traag, lopen en verrekijker ook". De processorproef in de meting was ruim vijf keer te traag voor die laptop. Dat past bij een browser waarin de snelle vertaler van JavaScript uit staat (de extra beveiliging van Edge). Nagebootst met `--js-flags=--jitless`: laden 140+ naar 58 tellen, en geen haperingen van een halve seconde meer.
+- `vlug.js`: `remt()` herkent zo'n browser. Het beginscherm zegt dan wat je eraan kunt doen, en `rustig()` zet minder vogels, verkeer en publiek neer.
+- `hulp.js` en `hulpwerk.js`: een tweede (en derde) rekenkern maakt vogels, haar, jassen, dierenhuiden en het reliëf van de veren. `inpak.js` stuurt vormen heen en weer. Lukt het niet, dan doet het spel het zelf. In de bundel is `hulpwerk.js` een eigen startpunt.
+- `voorwerk.js` en `gereedschap/voorwerk.mjs`: de hoogtekaart en alles wat vaststaat zijn vooraf uitgerekend (`media/w/`). Na een verandering in het landschap opnieuw draaien: eerst `land`, dan `licht` en `mooi`. `kantcheck` vergelijkt met zelf rekenen.
+- `poort.js`: wat stilstaat slaapt, en per beeld gaat de tekenaar alleen langs wat zichtbaar is in plaats van langs alle zevenduizend dingen. Figuren buiten beeld bewegen eens per vijf beelden mee.
+- `lussen.js`: de rekenlussen van three rechtstreeks over de getallen (getal voor getal gelijk).
+- Grond, gras, kaart, platen en lange geluiden worden in hapjes van een paar milliseconden gemaakt.
+
+Gemeten zonder videokaart, 36 tellen spelen in de lichte versie: 152 beelden werden er ruim 1100.

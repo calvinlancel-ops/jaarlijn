@@ -1,5 +1,6 @@
 // Losse haren op het hoofd: kapsel, haargrens, wenkbrauwen en wimpers, haar voor haar. Alleen van dichtbij en alleen op een laptop.
 // De loop van elk haartje is vooraf uitgerekend uit het haarplaatje van het model (media/mens/haren.txt); hier krijgt het zijn kleur, glans en vorm.
+import { bytes } from './voorwerk.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { NATU } from './weerhuid.js';
 import { LAPTOP } from './stand.js';
@@ -19,7 +20,7 @@ export class Bundel { // n haren: K stuurpunten (meters), N richting van de huid
 }
 const pasM = new Map(), past = np => { let W = pasM.get(np); if (!W) { const c = new Float32Array(np * 4); let aa = 0, ab = 0, bb = 0; for (let q = 0; q < np; q++) { const u = q / (np - 1), v = 1 - u; c[q * 4] = v * v * v; c[q * 4 + 1] = 3 * v * v * u; c[q * 4 + 2] = 3 * v * u * u; c[q * 4 + 3] = u * u * u; if (q && q < np - 1) { aa += c[q * 4 + 1] ** 2; ab += c[q * 4 + 1] * c[q * 4 + 2]; bb += c[q * 4 + 2] ** 2; } } pasM.set(np, W = { c, aa, ab, bb, D: aa * bb - ab * ab }); } return W; };
 function* maak(h, m) { // in hapjes, zodat er niets hapert: van stroken punten naar haren met botten en, in het gezicht, de beweging van de huid eronder
-  const b = Uint8Array.from(atob(h.b), c => c.charCodeAt(0)), { n, np } = h, w = new Uint16Array(b.buffer, 0, n * 3), d = new Int8Array(b.buffer, n * 6, n * (np - 1) * 3), o1 = n * 6 + n * (np - 1) * 3, n0 = new Int8Array(b.buffer, o1, n * 3), n1 = new Int8Array(b.buffer, o1 + n * 3, n * 3), e = new Uint8Array(b.buffer, o1 + n * 6, n * 3); h.b = 0;
+  const b = bytes(h.b), { n, np } = h, w = new Uint16Array(b.buffer, 0, n * 3), d = new Int8Array(b.buffer, n * 6, n * (np - 1) * 3), o1 = n * 6 + n * (np - 1) * 3, n0 = new Int8Array(b.buffer, o1, n * 3), n1 = new Int8Array(b.buffer, o1 + n * 3, n * 3), e = new Uint8Array(b.buffer, o1 + n * 6, n * 3); h.b = 0;
   const G = m.geo[0], P = G.attributes.position.array, A = G.attributes.aX.array, SI = G.attributes.skinIndex.array, SW = G.attributes.skinWeight.array, ix = G.index.array, mo = G.morphAttributes.position, ho = m.I.hoofd, kap = [], huid = [], kin = [], al = new Uint8Array(P.length / 3); for (const v of ix) { if (al[v]) continue; al[v] = 1; const s = A[v * 4]; if (s === 4) kap.push(v); else if (s === 0 && P[v * 3 + 2] > m.kop[m.I.og_l].z - .1) { const y = P[v * 3 + 1]; if (y > m.gez.x - .02 && y < m.gez.x + .04 && P[v * 3 + 2] > m.kop[m.I.og_l].z - .03) huid.push(v); if (h.baard && y < m.gez.x && y > m.gez.z - .05) kin.push(v); } }
   const bij = (L, x, y, z) => { let k = L[0], q = 9; for (let i = 0; i < L.length; i++) { const v = L[i] * 3, a = P[v] - x, s = P[v + 1] - y, t = P[v + 2] - z, r = a * a + s * s + t * t; if (r < q) { q = r; k = L[i]; } } return k; };
   const deel = function* (van, tot, gez) { const N = tot - van, L = new Bundel(N), X = new Float32Array(np * 3), M = gez ? new Int16Array(256 * Math.ceil(N * 6 / 64) * 4) : null;
