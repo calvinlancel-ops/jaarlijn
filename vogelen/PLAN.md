@@ -385,7 +385,7 @@ Nog open: hoe het loopt op een echte laptop. Het spel bewaart daarvoor `laden` e
 
 ### Derde slag (28 december, nacht)
 
-De speler: "nog steeds heel traag, lopen en verrekijker ook". De processorproef in de meting was ruim vijf keer te traag voor die laptop. Dat past bij een browser waarin de snelle vertaler van JavaScript uit staat (de extra beveiliging van Edge). Nagebootst met `--js-flags=--jitless`: laden 140+ naar 58 tellen, en geen haperingen van een halve seconde meer.
+De speler: "nog steeds heel traag, lopen en verrekijker ook". Het bouwen van het landschap duurde op die laptop (130 tellen laden) vijf tot zeven keer zo lang als op de testcomputer, terwijl de processor niet trager is. Dat past bij een browser waarin de snelle vertaler van JavaScript uit staat (de extra beveiliging van Edge), maar bewezen is het niet: de proef `cpu.deel` in `laden` laat het zien bij de volgende keer spelen. Nagebootst met `--js-flags=--jitless`: laden 140+ naar 58 tellen, en geen haperingen van een halve seconde meer.
 - `vlug.js`: `remt()` herkent zo'n browser. Het beginscherm zegt dan wat je eraan kunt doen, en `rustig()` zet minder vogels, verkeer en publiek neer.
 - `hulp.js` en `hulpwerk.js`: een tweede (en derde) rekenkern maakt vogels, haar, jassen, dierenhuiden en het reliëf van de veren. `inpak.js` stuurt vormen heen en weer. Lukt het niet, dan doet het spel het zelf. In de bundel is `hulpwerk.js` een eigen startpunt.
 - `voorwerk.js` en `gereedschap/voorwerk.mjs`: de hoogtekaart en alles wat vaststaat zijn vooraf uitgerekend (`media/w/`). Na een verandering in het landschap opnieuw draaien: eerst `land`, dan `licht` en `mooi`. `kantcheck` vergelijkt met zelf rekenen.
