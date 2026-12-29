@@ -76,7 +76,7 @@ import { bouwZilt } from './zilt.js';
 import { bouwCentrumplein } from './centrumplein.js';
 import { bouwStadsparkeren } from './stadsparkeren.js';
 import { bouwKadewerk } from './kadewerk.js';
-import { bouwOpritten } from './oprit.js';
+import { bouwOpritten } from './oprit.js'; import { klus } from './pot.js';
 const { THREE, P, S: S0, uit, invoer, geluid, meld, spel, scene, TOUCH, haak, vogels } = G;
 haak.koplampen = () => { const o = []; for (const e of verkeer) if (e.soort === 'auto' && e.x !== undefined) { const a = Math.hypot(e.x - P.x, e.z - P.z), s = Math.sin(e.m.rotation.y), c = Math.cos(e.m.rotation.y); if (a < 95) o.push({ x: e.x - s * 2.2, y: e.m.position.y + .68, z: e.z - c * 2.2, r: 42, k: [150, 138, 112], d: [-s, -.05, -c], hoek: .86, a: a * .8 }); } return o; }; haak.handen = handen.stap; haak.tilt = handen.bezig; haak.voetstap = stof.voetstap;
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), kies = l => l[Math.random() * l.length | 0], hoek = a => Math.atan2(Math.sin(a), Math.cos(a)), af = (a, b, c, d) => Math.hypot(a - c, b - d), S = () => G.S;
@@ -290,7 +290,7 @@ haak.speler = dt => speler(dt); let lgT = 0, sDag = 0; /* eerst het weer, dan pa
 // de eerste keer heeft elk onderdeel het druk (mensen, wagens en planten maken). Alles tegelijk geeft een hapering na het begin, dus er komt elk beeld een groep bij
 const GROEPEN = [
   dt => { if ((lgT -= dt) < 0) { lgT = .5; meerVerkeer(tijd < 4); meerVolk(); vogelaars(); mo.glans(cl(G.dag * 1.15 + .03)); vul(G.dag, G.uit.g === 'warmte'); mo.licht.color.setScalar(G.dag < .5 ? 1.25 : .62); for (const v of voertuigen) if (v !== P.voertuig) v.m.visible = af(v.x, v.z, P.x, P.z) < 700; for (const L of [voertuigen, verkeer]) for (const v of L) wakker(v.m), v.m?.wielen && (v.m.wielen.castShadow = af(v.x, v.z, P.x, P.z) < 40); } },
-  dt => { geluid.klankStap(1); regenklank.stap(dt); plu.stap(dt); vogelwerk.stap(dt); krant.stap(dt); verkeerStap(dt); zittersStap(dt); volkStap(dt); reacties.stap(dt); vogeltonelen.stap(dt); muziek.stap(dt); },
+  dt => { klus('klank', 1, geluid.klankStap); regenklank.stap(dt); plu.stap(dt); vogelwerk.stap(dt); krant.stap(dt); verkeerStap(dt); zittersStap(dt); volkStap(dt); reacties.stap(dt); vogeltonelen.stap(dt); muziek.stap(dt); },
   dt => { tips.stap(dt); vogelaarsStap(dt); boswachter(dt); klusStap(dt); telMee(dt); ontdek(dt); navStap(dt); },
   dt => { G.W.kudde.dag = G.dag; G.W.kudde.maand = G.maand(); G.W.kudde.stap(dt, P); wildStap(dt); (klein ??= new Klein(scene, G.TOUCH)).stap(dt, P, G.W, { S: G.W.S, dag: G.dag, maand: G.maand(), uur: S().uur, grond, zone, warm: G.uit.g === 'warmte' }); dierbij.stap(dt); massief(); G.W.kudde.bij(P, G.W.los); },
   dt => { verte.stap(dt); verder.stap(dt); haak.verhaal?.(dt); gebied.stap(dt); plekleven.stap(dt); seizoenen.stap(dt); geheimStap(dt); dorpsleven.stap(dt, overtreding); },

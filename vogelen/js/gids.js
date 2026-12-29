@@ -50,7 +50,7 @@ const kleuren = new Map(), kleurVan = s => { let k = kleuren.get(s.id); if (!k) 
 const past = (s, F, z) => (!F.nu || G.kansHier(s, z) > 0) && (!F.maat || (m => s.cm > m[2] && s.cm <= m[3])(MAATF.find(m => m[0] === F.maat))) && [...F.kleur].every(k => kleurVan(s).has(k)) && (!F.groep || groep(s) === F.groep) && (!F.q || (s.naam + ' ' + s.latijn).toLowerCase().includes(F.q));
 
 // ───── plaatjes pas tekenen als je ze ziet ─────
-let rij = [], bezig = false, io; const werk = () => { if (bezig || !rij.length) return; bezig = true; setTimeout(() => { const e = rij.shift(); if (e.isConnected) e.src = plaatje(BY_ID[e.dataset.i], false, e.dataset.k ?? ''); bezig = false; werk(); }, 0); };
+let rij = [], bezig = false, io; const werk = () => { if (bezig || !rij.length) return; bezig = true; setTimeout(() => { try { const e = rij.shift(); if (e?.isConnected) e.src = plaatje(BY_ID[e.dataset.i], false, e.dataset.k ?? ''); } catch (e) { console.error(e); } finally { bezig = false; } /* één plaatje dat mislukt mag de rest nooit tegenhouden */ werk(); }, 0); };
 export function lui(el) { io ??= new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); rij.push(e.target); } werk(); }, { rootMargin: '200px' }); rij = rij.filter(e => e.isConnected); el.querySelectorAll('img[data-i]:not([src])').forEach(i => io.observe(i)); }
 
 export function maakGids(ui) {

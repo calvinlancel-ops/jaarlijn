@@ -5,7 +5,7 @@ import * as G from './game.js';
 import { Mens, kleurig } from './mens.js';
 import { bouw, doos, bol, cil, buis } from './modellen.js';
 import { STAD, vloer } from './world.js';
-import { weekdag } from './sportpark.js';
+import { weekdag } from './sportpark.js'; import { klus } from './pot.js';
 const { P, geluid } = G, V = (x, y, z) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), af = (a, b, c, d) => Math.hypot(a - c, b - d), D90 = Math.PI / 2, T2 = Math.PI * 2, X = STAD.x, Z = STAD.z, SR = 22050, hoek = a => Math.atan2(Math.sin(a), Math.cos(a));
 const TOREN = [X - 20, 42, Z - 28], SPEL = [X + 27.5, Z - 38.5, Math.PI - .25], ORGEL = [X + 1.5, Z + 9.5, D90];
 // ───── noten: 'C5:1 F#4:.5 -:1' is toon met duur in tellen, een streepje is rust ─────
@@ -54,7 +54,7 @@ function* bakOrgel(d) {
 // ───── een speelstuk: rustig uitrekenen in kleine hapjes, dan rondspelen op zijn plek ─────
 class Stuk {
   constructor(L, bak, ver, vol) { this.L = L; this.bak = bak; this.ver = ver; this.vol = vol; this.t = 0; this.k = 0; }
-  stap(dt, pos, aan) { const K = geluid.keten(); if (K && !this.b && !this.w) { this.w = K.ctx.createBuffer(1, Math.ceil(this.L.duur * SR), SR); this.g = this.bak(this.w.getChannelData(0)); } if (this.g) { const t0 = performance.now(); while (performance.now() - t0 < 2.5) if (this.g.next().done) { this.g = null; this.b = this.w; break; } }
+  stap(dt, pos, aan) { const K = geluid.keten(); if (K && !this.b && !this.w) { this.w = K.ctx.createBuffer(1, Math.ceil(this.L.duur * SR), SR); this.g = this.bak(this.w.getChannelData(0)); } if (this.g) klus('muziek', 2.5, m => { const t0 = performance.now(); while (performance.now() - t0 < m) if (this.g.next().done) { this.g = null; this.b = this.w; break; } });
     this.k += ((aan ? 1 : 0) - this.k) * Math.min(1, dt * (aan ? 1.6 : 4)); if (this.b && !this.l && aan) { this.t = 0; this.l = geluid.lus(this.b, { ...G.vanaf(pos, this.ver), vol: 0 }, 1, 0); } if (this.l) { const p = G.vanaf(pos, this.ver); p.vol *= this.vol * this.k * (G.spel.praat || G.spel.film ? .35 : 1); this.l.zet(p); this.t = this.l.tijd(); } else this.t = (this.t + dt) % this.L.duur; if (!aan && this.k < .02 && this.l) { this.l.weg(); this.l = null; } }
   weg() { this.l?.weg(); this.l = null; this.k = 0; }
   sinds(f) { let u = 9, e = null; for (const n of this.L) { if (n[0] > this.t) break; if (this.t - n[0] < 1.2 && f(n)) { u = this.t - n[0]; e = n; } } return [u, e]; } // hoelang geleden klonk de laatste noot van deze soort

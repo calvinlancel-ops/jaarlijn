@@ -6,7 +6,7 @@ export const ACTIES = [
   ['Onderweg', [['KeyB', 'Fiets'], ['KeyH', 'Claxon of fietsbel'], ['KeyV', 'Jezelf van achteren zien, of een selfie'], ['KeyU', 'Op een bankje: de uren laten lopen']]],
   ['Schermen', [['KeyG', 'Vogelboek'], ['KeyM', 'Kaart'], ['KeyN', 'Tijd en seizoen'], ['KeyI', 'Telefoon'], ['KeyP', 'Volledig scherm']]],
 ];
-const ALLE = ACTIES.flatMap(g => g[1].map(a => a[0])), VASTE = new Set(['Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'F5', 'F11', 'F12', 'MetaLeft', 'MetaRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'CapsLock']);
+const ALLE = ACTIES.flatMap(g => g[1].map(a => a[0])), VASTE = new Set(['Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab', 'F5', 'F11', 'F12', 'MetaLeft', 'MetaRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'CapsLock']);
 const eigen = () => G.S?.opties.toets ?? {};
 export const van = a => eigen()[a] ?? a;
 export function naar(c) { const m = eigen(); for (const a in m) if (m[a] === c) return a; return m[c] ? '' : c; }

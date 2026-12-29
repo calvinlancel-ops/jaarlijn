@@ -1,6 +1,7 @@
 // Bewaart het spel buiten de browser, bij de pagina zelf: privé per speler. De app gooit het geheugen van de browser soms weg.
 // Regel één: er gaat pas iets de lucht in als zeker is wat er al stond, anders wist een leeg spel het echte.
-const SLEUTEL = 'soortenjager-1', sessie = Math.random().toString(36).slice(2), wacht = ms => new Promise(r => setTimeout(r, ms));
+import { adem } from './even.js';
+const SLEUTEL = 'soortenjager-1', sessie = Math.random().toString(36).slice(2), wacht = adem;
 let db = null, map = '', zeker = false, bezig = false, klaar = null, vuil = null, laatst = '', laatstT = 0, klok = 0, dicht = false, weg = 0, vast = {};
 // een spel dat na het herladen meteen geladen moet worden reist mee in de naam van het venster: dat werkt ook als de browser niets bewaart
 let over = null; try { if (self.name.startsWith('sj:')) { over = JSON.parse(self.name.slice(3)); self.name = ''; } } catch { }

@@ -3,20 +3,23 @@
 import * as G from './game.js';
 import * as geluid from './audio.js';
 import { zone, grond, nat, opWeg, loopHoogte } from './world.js';
-const { P } = G, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = (a, b) => a + Math.random() * (b - a), SR = 24000, DUUR = 2.6;
+const { P } = G, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = (a, b) => a + Math.random() * (b - a), SR = 24000, DUUR = 4.7;
 
-// n: druppels per tel · f: hoe helder de tik · t: hoe lang hij naklinkt · r: toon van wat er meetrilt [laag, hoog, sterkte, lengte] · p: kans op een plinkje in het water · v: hoe hard het geheel is
+// ruis: [van, tot] de gelijkmatige sluier van duizenden druppels samen, in hertz · n: losse druppels per tel die je er net bovenuit hoort · d: hun toon [laag, hoog] · t: hoe lang zo'n tik duurt · l: hoe hard de tikken naast de sluier zijn
+// r: wat er heel licht meetrilt [laag, hoog, sterkte, lengte] · p: kans op een klein plinkje in het water · v: hoe hard het geheel is. Vooral ruis en nauwelijks tonen: echte regen zingt niet
 const STOF = {
-  gras: { n: 420, f: [.1, .22], t: [.0016, .004], v: .5 }, blad: { n: 300, f: [.25, .55], t: [.0012, .0035], r: [900, 2100, .25, .004], v: .85 }, zand: { n: 460, f: [.05, .1], t: [.0014, .003], v: .4 },
-  steen: { n: 640, f: [.6, .95], t: [.0008, .003], v: .8 }, water: { n: 330, f: [.4, .75], t: [.001, .003], p: .4, v: .9 }, hout: { n: 230, f: [.3, .6], t: [.0012, .003], r: [230, 520, .9, .022], v: 1 },
-  doek: { n: 260, f: [.2, .42], t: [.0014, .004], r: [150, 330, 1.1, .016], v: 1.15 }, blik: { n: 250, f: [.55, .9], t: [.0008, .002], r: [620, 1900, .7, .03], v: 1 }, glas: { n: 170, f: [.6, .95], t: [.0007, .002], r: [1700, 3600, .4, .009], v: .7 }, pannen: { n: 380, f: [.16, .34], t: [.0014, .004], r: [420, 780, .35, .01], v: .6 },
+  gras: { ruis: [350, 3200], n: 60, d: [700, 2600], t: [.002, .005], l: .35, v: .5 }, blad: { ruis: [600, 4200], n: 90, d: [1300, 4800], t: [.0015, .005], l: .7, v: .75 }, zand: { ruis: [300, 2200], n: 40, d: [500, 1600], t: [.002, .005], l: .3, v: .42 },
+  steen: { ruis: [900, 6500], n: 90, d: [2200, 8000], t: [.0008, .0028], l: .5, v: .7 }, water: { ruis: [700, 4600], n: 55, d: [1800, 6000], t: [.001, .003], l: .4, p: .16, v: .7 }, hout: { ruis: [220, 3000], n: 55, d: [500, 2400], t: [.002, .006], l: .75, r: [170, 380, .05, .012], v: .8 },
+  doek: { ruis: [450, 3800], n: 45, d: [600, 2800], t: [.002, .005], l: .8, r: [170, 330, .035, .01], v: .8 }, blik: { ruis: [500, 5000], n: 60, d: [1200, 6000], t: [.0012, .004], l: .75, r: [500, 1500, .03, .012], v: .75 }, glas: { ruis: [1200, 6500], n: 40, d: [2400, 8000], t: [.0008, .003], l: .7, v: .55 }, pannen: { ruis: [300, 2600], n: 50, d: [500, 2200], t: [.002, .006], l: .5, r: [300, 600, .025, .01], v: .55 },
 };
-export function reken(k) { // één rondlopend stukje: elke druppel is een tikje, met wat er meetrilt
-  const q = STOF[k], N = DUUR * SR | 0, d = new Float32Array(N), M = q.n * DUUR | 0;
-  for (let i = 0; i < M; i++) { const a = rnd(0, N) | 0, s = Math.random() ** 3.2 * .92 + .08, f = rnd(...q.f), t = rnd(...q.t) * SR, L = Math.min(N, t * 6 | 0); let l = 0; for (let j = 0; j < L; j++) { l += (Math.random() * 2 - 1 - l) * f; d[(a + j) % N] += l * s * Math.exp(-j / t); }
-    if (q.r) { const w = rnd(q.r[0], q.r[1]) / SR * 6.2832, e = q.r[3] * SR * rnd(.7, 1.3), h = Math.min(N, e * 5 | 0), u = s * q.r[2] * .32; for (let j = 0; j < h; j++) d[(a + j) % N] += Math.sin(w * j) * u * Math.exp(-j / e) * Math.min(1, j / 6); }
-    if (q.p && Math.random() < q.p) { const f0 = rnd(900, 3100), e = rnd(.008, .03) * SR, b = a + rnd(60, 340) | 0, h = e * 5 | 0; let fz = 0; for (let j = 0; j < h; j++) { fz += f0 * (1 + .32 * j / e) / SR * 6.2832; d[(b + j) % N] += Math.sin(fz) * s * .42 * Math.exp(-j / e) * Math.min(1, j / 10); } } }
-  let r = 0; for (const x of d) r += x * x; r = Math.sqrt(r / N) || 1; let top = 0; for (let i = 0; i < N; i++) { d[i] *= .1 / r; d[i] = Math.tanh(d[i] * 1.2) / 1.2; top = Math.max(top, Math.abs(d[i])); } return d; // alles even hard, uitschieters zacht afgetopt
+const kan = f => 1 - Math.exp(-6.2832 * f / SR);
+export function reken(k) { // één rondlopend stukje: een zachte sluier van ruis met losse tikjes erin
+  const q = STOF[k], N = DUUR * SR | 0, d = new Float32Array(N), w = new Float32Array(N), M = q.n * DUUR | 0, hoog = kan(q.ruis[1]), laag = kan(q.ruis[0]); let a = 0, b = 0, c = 0, r = 0;
+  for (let i = 0; i < N; i++) w[i] = Math.random() * 2 - 1; for (let i = -4000; i < N; i++) { a += (w[(i + N) % N] - a) * hoog; b += (a - b) * hoog; c += (b - c) * laag; if (i >= 0) { const u = i / N * 6.2832, x = (b - c) * (1 + .1 * Math.sin(u * 2 + 1) + .07 * Math.sin(u * 5 + 3)); d[i] = x; r += x * x; } } r = Math.sqrt(r / N); // het filter loopt eerst door het eind heen, dan sluit de lus naadloos
+  for (let i = 0; i < M; i++) { const o = Math.random() * N | 0, s = (.25 + .75 * Math.random() ** 4) * r * q.l * 17, f = q.d[0] * (q.d[1] / q.d[0]) ** Math.random(), hi = kan(f * 1.5), lo = kan(f * .6), t = rnd(...q.t) * SR, L = t * 6 | 0; let g = 0, h = 0; for (let j = 0; j < L; j++) { g += (Math.random() * 2 - 1 - g) * hi; h += (g - h) * lo; d[(o + j) % N] += (g - h) * s * Math.exp(-j / t) * Math.min(1, j / 5); }
+    if (q.r) { const w2 = rnd(q.r[0], q.r[1]) / SR * 6.2832, e = q.r[3] * SR * rnd(.6, 1.2), n = e * 5 | 0; for (let j = 0; j < n; j++) d[(o + j) % N] += Math.sin(w2 * j) * s * q.r[2] * Math.exp(-j / e) * Math.min(1, j / 12); }
+    if (q.p && Math.random() < q.p) { const w2 = rnd(1700, 4200) / SR * 6.2832, e = rnd(.003, .008) * SR, z = o + rnd(100, 500) | 0, n = e * 5 | 0; for (let j = 0; j < n; j++) d[(z + j) % N] += Math.sin(w2 * j) * s * .07 * Math.exp(-j / e) * Math.min(1, j / 14); } }
+  let z = 0; for (const x of d) z += x * x; z = Math.sqrt(z / N) || 1; for (let i = 0; i < N; i++) d[i] = Math.tanh(d[i] * .11 / z) / 1.1; return d; // alles even hard, uitschieters zacht afgetopt
 }
 
 // ───── waar valt hij op? ─────

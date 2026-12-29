@@ -38,10 +38,11 @@ const riet1 = async (z, v) => {
   if (a === 1) await z.zeg('Kees Verhoef. Veertig jaar lang telde hij hier elke vogel. Weer of geen weer.');
   if (a === 2) await z.zeg('Zo begon Kees ook. En toen bleef hij veertig jaar.');
   await z.zeg('Ik ben Riet. Ik vang vogels op in Elzerdorp, die met een kapotte vleugel. Kees bracht ze altijd binnen in zijn jaszak.');
-  const b = await z.kies(['Waar is hij nu?', 'Er zijn bladzijden uit zijn boekje gescheurd.']);
+  const b = await z.kies(['Waar is hij nu?', 'Er zijn bladzijden dichtgeplakt in zijn boekje.']);
   if (b === 0) await z.zeg('Vorige winter hing hij zijn kijker aan de spijker en deed hij de deur dicht. Meer mag ik niet zeggen.');
-  else await z.zeg('Gescheurd? Nee joh, verstopt. Zestien houten kistjes, op elke plek één. Met een witte uil erop geschilderd.');
-  if (b === 0) await z.zeg('Maar zijn bladzijden zijn er nog. Hij verstopte ze in zestien houten kistjes, op elke plek één. Met een witte uil erop.');
+  else await z.zeg('Dat is echt Kees. Zestien stuks. Op de buitenkant staat een plek en een vogel. Wat hij erover schreef, mag je pas lezen als je hem zelf hebt gezien.');
+  if (b === 0) await z.zeg('Maar kijk maar in zijn boekje. Zestien bladzijden zijn dichtgeplakt. Op de buitenkant staat een plek en een vogel. Pas als je die zelf hebt gezien, mag hij open.');
+  await z.zeg('Naar zee, het moeras in, ’s nachts de hei op. Hij stuurt je overal heen. Zo leerde hij het mij ook.');
   await z.zeg('Weet je wat hij tegen elke beginner zei? Eerst kijken, dan pas praten. Zoek maar eens vijf soorten bij elkaar.');
   const c = await z.kies(['Vijf? Dat lukt vanmiddag nog.', 'Ik ken er nog bijna geen.']);
   await z.zeg(c === 0 ? 'Ha! Die bravoure had hij ook.' : 'Des te beter. Dan kijk je tenminste nog echt.');
@@ -54,10 +55,10 @@ const riet0 = async (z, v) => {
   await z.vertel('Ze haalt een oud veldboekje onder haar jas vandaan. De hoeken zijn rond gesleten.');
   await z.zeg('Het is van Kees Verhoef. Veertig jaar lang telde hij hier elke vogel. Weer of geen weer. Nu is het voor jou.');
   if (a !== 1) await z.zeg('Ik ben Riet trouwens. Ik vang vogels op in Elzerdorp. Kees bracht ze altijd binnen in zijn jaszak.');
-  const b = await z.kies(['Waar is hij nu?', 'Er zijn bladzijden uit gescheurd.']);
+  const b = await z.kies(['Waar is hij nu?', 'Er zijn bladzijden dichtgeplakt.']);
   if (b === 0) await z.zeg('Vorige winter hing hij zijn kijker aan de spijker en deed hij de deur dicht. Meer mag ik niet zeggen.');
-  await z.zeg(b === 0 ? 'Maar er missen bladzijden. Die verstopte hij in zestien houten kistjes, op elke plek één. Met een witte uil erop.' : 'Gescheurd? Nee joh, verstopt. Zestien houten kistjes, op elke plek één. Met een witte uil erop geschilderd.');
-  await z.zeg('Kijken kun je al, zie ik. Het eerste kistje staat in de Gruttopolder. Volg de gele lijn maar.');
+  await z.zeg(b === 0 ? 'Maar er zijn zestien bladzijden dichtgeplakt. Op de buitenkant staat een plek en een vogel. Pas als je die zelf hebt gezien, mag hij open.' : 'Dat is echt Kees. Zestien stuks, elk met een plek en een vogel erop. Wat hij erover schreef, mag je pas lezen als je hem zelf hebt gezien.');
+  await z.zeg('Kijken kun je al, zie ik. Begin met de grutto, in de Gruttopolder. Volg de gele lijn maar.');
 };
 const harm1 = async (z, v) => {
   await z.zeg('Staan blijven. Je loopt zo het land in waar mijn grutto’s zitten.');
@@ -70,7 +71,8 @@ const harm1 = async (z, v) => {
   const b = await z.kies(['Hoe komt dat?', 'Doe je er zelf iets aan?']);
   if (b === 0) await z.zeg('Droger land, eerder maaien, minder insecten. En ja, ik deed daar zelf aan mee. Van de lucht kan ik mijn koeien niet voeren.');
   else { await z.zeg('Ik laat een stuk nat en ik maai laat. Dat kost me geld. Maar toen Kees wegbleef, wilde ik niet degene zijn die ermee stopte.'); z.band('harm', 1); }
-  await z.zeg('Als je echt wilt snappen wat hij zag, ga dan naar de kust en het bos. Maar zorg eerst dat je een stuk of acht soorten kent.');
+  await z.zeg('Als je echt wilt snappen wat hij zag, ga dan morgenvroeg eens in het riet staan, bij die hut van hem. Daar zit iets wat klinkt als een schip in de mist.');
+  await z.zeg('En daarna naar de kust en het bos. Maar zorg eerst dat je een stuk of acht soorten kent.');
 };
 const riet2 = async (z, v) => {
   await z.zeg('Kom binnen, kijk niet naar de rommel. Er zit een torenvalk in het fietsschuurtje.');
@@ -304,20 +306,29 @@ const kees1 = async (z, v) => {
 
 // ───── de stappen ─────
 export const JOU = [{ id: 'riet0', t: 'praat', wie: 'riet', bij: 'jou', lang: 'Riet heeft Kees’ boekje uit de hut meegenomen. Ze staat vlak bij je te zwaaien.', scene: riet0, geef: 1 }, { id: 'riet0b', t: 'praat', wie: 'riet', bij: 'jou', lang: 'Riet kende Kees. Ze staat vlak bij je te zwaaien.', scene: riet1 }];
+// t: 'vogel' is een zoektocht naar één soort op één plek. Wat Kees erover schreef staat in BLAD en gaat open zodra je hem hebt gezien
+const storm = async (z, v) => {
+  await z.vertel('Ver boven de golven hangt hij even stil. Dan klapt hij zijn vleugels in en valt als een speer in het water.');
+  await z.vertel('Achter je legt Winston een touw recht. Hij keek al een tijdje mee.');
+  const a = await z.kies(['Zag je dat?', '(blijven kijken)']);
+  await z.vertel(a ? 'Hij knikt langzaam. “Goed zo”, zegt hij. “Wie blijft kijken, mag bij mij aan boord.”' : '“Elke dag”, zegt hij. “Maar de meesten kijken naar hun telefoon. Jij mag bij mij aan boord.”');
+};
 export const STAPPEN = [null, [
   { id: 'boek', t: 'boek', kort: 'Pak het boekje in de hut', lang: 'Op de plank voor het raam van de kijkhut ligt een oud veldboekje. Loop ernaartoe en pak het.' },
   { id: 'riet1', t: 'praat', wie: 'riet', bij: 'hut', lang: 'Achter de hut, aan het eind van het houten pad, staat iemand op je te wachten.', scene: riet1 },
   { id: 'vijf', t: 'soorten', n: 5, lang: 'Eerst kijken, dan pas praten. Breng vijf soorten op naam. Rond de hut, in de polder en in het dorp zit genoeg.' },
-  { id: 'blad1', t: 'blad', plek: 'polder', kort: 'Zoek Kees’ kistje in de Gruttopolder', lang: 'Kees verstopte zijn bladzijden in houten kistjes met een witte uil erop. De eerste ligt in de Gruttopolder.' },
+  { id: 'blad1', t: 'vogel', sp: 'grutto', plek: 'polder', kort: 'Zoek de grutto', lang: 'Op de eerste dichtgeplakte bladzijde staat: Gruttopolder, grutto. Vind hem en bekijk hem door je kijker, dan mag de bladzijde open.' },
   { id: 'harm1', t: 'praat', wie: 'harm', lang: 'In de Gruttopolder staat een boer naar je te kijken. Hij kende Kees.', scene: harm1 },
+  { id: 'moeras', t: 'vogel', sp: 'roerdomp', plek: 'hut', kort: 'Het moeras in: zoek de roerdomp', lang: 'De volgende bladzijde gaat over het riet bij de kijkhut. Daar zit een vogel die je bijna nooit ziet. Hem herkennen aan zijn geluid telt ook.' },
   { id: 'acht', t: 'soorten', n: 8, lang: 'Met acht soorten op je lijst ben je klaar voor de kust en het bos.' },
 ], [
   { id: 'riet2', t: 'praat', wie: 'riet', lang: 'Riet wil je spreken bij haar vogelopvang in Elzerdorp.', scene: riet2 },
   { id: 'samira1', t: 'praat', wie: 'samira', maanden: [4, 5, 6, 7], naar: 5, lang: 'Zoek boswachter Samira op in de Blonde Duinen.', scene: samira1 },
   { id: 'kust', t: 'tel', n: 4, ids: KUST, wat: 'kustvogels', lang: 'Bekijk vier soorten die bij strand of wad horen door je kijker. Soorten die je al kent tellen ook. Het strand, de haven en de Wierdijk zijn goede plekken.' },
+  { id: 'zee', t: 'vogel', sp: 'drieteenstrandloper', plek: 'strand', kort: 'Naar zee: zoek de drieteenstrandloper', lang: 'Kees stond hele dagen op Strand Zilt om naar één klein vogeltje te kijken. Het rent voor elke golf uit. Zoek langs de waterlijn.' },
   { id: 'bram1', t: 'praat', wie: 'bram', bij: 'strand', maanden: [4, 5, 6, 7], naar: 5, lang: 'Op Strand Zilt staat iemand druk te filmen. Hij wil jou spreken.', scene: bram1 },
-  { id: 'leeg', t: 'zoek', bij: 'landgoed', kort: 'Zoek het kistje bij het kasteel', lang: 'Riet belde. In het park van Landgoed Valkenhorst staat een kistje dat niemand kent. Ga kijken.', scene: leeg },
-  { id: 'blad4', t: 'blad', n: 4, lang: 'Zoek verder naar Kees’ kistjes. Bij elke bladzijde die je mist staat een aanwijzing.' },
+  { id: 'leeg', t: 'zoek', bij: 'landgoed', kort: 'Ga kijken bij het kasteel', lang: 'Riet belde. In het park van Landgoed Valkenhorst staat iets van Kees dat niemand kent. Volg de pijl, die brengt je erheen.', scene: leeg },
+  { id: 'bos', t: 'vogel', sp: 'zwarte-specht', plek: 'bos', kort: 'Het bos in: zoek de zwarte specht', lang: 'In het Hollebos hakt iets gaten waar je hand in past. Loop langzaam en luister. Je hoort hem eerder dan je hem ziet.' },
   { id: 'twintig', t: 'soorten', n: 20, lang: 'Kees telde overal. Ga op pad langs de kust en door het bos, tot er twintig soorten op je lijst staan.' },
   { id: 'samira2', t: 'praat', wie: 'samira', maanden: [4, 5, 6, 7], naar: 5, lang: 'Samira heeft nieuws over het nest.', scene: samira2 },
 ], [
@@ -325,15 +336,19 @@ export const STAPPEN = [null, [
   { id: 'weide', t: 'tel', n: 5, ids: WEIDE, wat: 'weidevogels', bij: 'polder', maanden: [3, 4, 5, 6, 7], naar: 6, lang: 'Bekijk vijf soorten weidevogels door je kijker. In de Gruttopolder en langs andere weilanden.' },
   { id: 'wfoto', t: 'foto', ids: WEIDE, ster: 3, maanden: [3, 4, 5, 6, 7], naar: 6, kort: 'Foto van een weidevogel, 3 sterren', lang: 'Maak een foto van minstens drie sterren van een weidevogel. Een grutto, een kievit, een tureluur: alles telt.' },
   { id: 'uil', t: 'uil', kort: 'Vind of hoor een uil, ’s nachts', lang: 'Ga ’s nachts op pad en vind of herken een uil. In het dorp, bij boerderijen en in het bos roepen ze. De warmtekijker en de lamp helpen.' },
+  { id: 'heide', t: 'vogel', sp: 'nachtzwaluw', plek: 'heide', maanden: [5, 6, 7, 8], naar: 6, kort: '’s Nachts de hei op: zoek de nachtzwaluw', lang: 'Als het donker is ratelt er iets op de Stuifheide, minutenlang. Overdag zit hij plat op de grond en zie je hem niet. Neem je lamp of je warmtekijker mee. Hem herkennen aan zijn geluid telt ook.' },
   { id: 'licht', t: 'licht', bij: 'hut', kort: 'Ga terug naar de hut', lang: 'Harm reed langs de kijkhut en zag er licht branden. Jij bent hier, dus jij bent het niet. Ga kijken.', scene: licht },
   { id: 'ilse1', t: 'praat', wie: 'ilse', lang: 'Breng je bewijs naar wethouder Ilse van Loon in Merelstad, over de brug.', scene: ilse1 },
+  { id: 'toren', t: 'vogel', sp: 'slechtvalk', plek: 'stad', kort: 'Kijk omhoog: zoek de slechtvalk', lang: 'De gemeente denkt na. Blijf nog even in Merelstad. Hoog boven de tram woont de snelste vogel van de wereld, en niemand kijkt omhoog.' },
   { id: 'tweeendertig', t: 'soorten', n: 32, lang: 'De gemeente denkt na. Verken intussen de overkant van de rivier tot je tweeëndertig soorten hebt.' },
   { id: 'harm3', t: 'praat', wie: 'harm', maanden: [7, 8, 9, 10], naar: 8, lang: 'De brief van de gemeente is er. Harm wacht op je.', scene: harm3 },
 ], [
   { id: 'riet3', t: 'praat', wie: 'riet', maanden: [8, 9, 10, 11], naar: 9, lang: 'Riet heeft groot nieuws gehoord. Ga naar Elzerdorp.', scene: riet3 },
   { id: 'bram2', t: 'praat', wie: 'bram', bij: 'heide', maanden: [8, 9, 10, 11], naar: 9, lang: 'Bram staat op de Stuifheide, met een foto die niet klopt.', scene: bram2 },
+  { id: 'arend', t: 'vogel', sp: 'zeearend', plek: 'meer', kort: 'Naar het Wijde Meer: zoek de zeearend', lang: 'De arend van Bram klopte niet. Kees zag er een die wel klopte, boven het Wijde Meer. Zoek een vogel zo groot als een deur.' },
   { id: 'trek', t: 'tel', n: 4, ids: TREK, wat: 'trekvogels', maanden: [9, 10, 11], naar: 10, lang: 'Het is trektijd. Bekijk vier soorten trekvogels door je kijker. Kijk ook eens omhoog.' },
-  { id: 'blad8', t: 'blad', n: 8, lang: 'Kees’ boekje is bijna half vol. Vind acht bladzijden.' },
+  { id: 'wad', t: 'vogel', sp: 'kanoet', plek: 'wad', kort: 'Naar het wad: zoek de kanoeten', lang: 'In de herfst zitten er duizenden op het slik onder de Wierdijk. Bij hoogwater schuiven ze jouw kant op.' },
+  { id: 'storm', t: 'vogel', sp: 'jan-van-gent', ook: ['noordse-stormvogel', 'drieteenmeeuw'], plek: 'pier', maanden: [8, 9, 10, 11, 12, 1, 2, 3, 4], naar: 10, kort: 'Uitkijken over zee: zoek een jan-van-gent', lang: 'Winston wil weten of je over zee kunt kijken. Ga naar het eind van de pier en zoek ver boven het water. Een noordse stormvogel of een drieteenmeeuw is ook goed.', scene: storm },
   { id: 'vijfenveertig', t: 'soorten', n: 45, lang: 'Winston neemt alleen mensen mee die weten waar ze naar kijken. Zorg dat je vijfenveertig soorten hebt.' },
   { id: 'riet4', t: 'praat', wie: 'riet', lang: 'Riet wil je iets over Kees vertellen.', scene: riet4 },
   { id: 'evert1', t: 'praat', wie: 'evert', bij: 'haven', lang: 'Winston belde ook nog. De man met de grijze jas staat al een week op de kade van de haven.', scene: evert1 },
@@ -360,23 +375,24 @@ export const LOS = {
 export const MEE = { samira: 'Ik heb nog niets gezien. Maar de meeuwen zijn onrustig. Dan zit er iets.', bram: 'Ik film niet, kijk maar. Handen leeg. Jij gaat voor.' };
 
 // ───── Kees' bladzijden, op elke plek één ─────
+// plek: [soort, jaar, wat Kees schreef, waar je moet kijken en waaraan je hem herkent]
 export const BLAD = {
-  hut: ['roerdomp', 1982, 'Vanochtend de sleutel gekregen. Om zes uur een roerdomp, als een misthoorn. Ik heb niets opgeschreven. Ik was vergeten dat ik een pen had.'],
-  polder: ['grutto', 1984, 'Zestig paar grutto’s. Ze schreeuwen de hele polder bij elkaar als er een kraai overkomt. Harm maait om de nesten heen en doet alsof hij dat niet doet.'],
-  dorp: ['huismus', 1985, 'Ze zeggen: een mus, die kent iedereen. Ik heb er een uur naar gekeken. Niemand kent een mus.'],
-  strand: ['drieteenstrandloper', 1986, 'Drieteentjes rennen voor de golf uit en er weer achteraan. De hele dag. Riet zegt dat ik ook zo ben.'],
-  wad: ['kanoet', 1988, 'Duizenden kanoeten tegelijk de lucht in. Het klonk als één grote ademhaling. Aan de overkant ligt Vlierplaat. Ik heb er niet naar gekeken.'],
-  duin: ['strandplevier', 1990, 'Drie eieren in een kuiltje. Je ziet ze pas als je er bijna op staat. Ik ben achteruit teruggelopen, in mijn eigen voetstappen.'],
-  haven: ['steenloper', 1991, 'Steenlopers op de kade, tussen de visnetten. Ze keren alles om wat ze vinden. Goede gewoonte.'],
-  bos: ['zwarte-specht', 1993, 'Het gat van een zwarte specht is ovaal, dat van een grote bonte rond. Wie dat weet, leest een bos als een boek.'],
-  naald: ['kruisbek', 1995, 'Kruisbekken broeden al in februari, met sneeuw op de rug. Iedereen wacht op de lente. Zij niet.'],
-  heide: ['nachtzwaluw', 1996, 'Vroeger zat hier het korhoen. Nu niet meer. Maar vannacht ratelde er een nachtzwaluw, en ik was even niet boos.'],
-  rivier: ['ooievaar', 1998, 'Een ooievaar op het nest bij de rivier. Toen ik begon waren ze bijna weg uit Nederland. Schrijf ook op wat er terugkomt, Kees.'],
-  meer: ['zeearend', 2007, 'Een zeearend boven het meer. Vleugels als een deur. Hier had ik mijn hele leven niet op durven hopen.'],
-  akker: ['veldleeuwerik', 2001, 'Eén leeuwerik, zo hoog dat ik hem niet kon vinden. In ’84 hoorde ik er twintig tegelijk. Je mist ze pas als je het stil vindt.'],
-  groeve: ['oehoe', 2004, 'Een oehoe in de groevewand. Ogen als koplampen. Hij was hier eeuwen weg en hij doet alsof er niets gebeurd is.'],
-  stad: ['slechtvalk', 2011, 'Een slechtvalk op de toren van Merelstad. Beneden rijdt de tram, boven valt er iets uit de hemel. Niemand kijkt omhoog.'],
-  eiland: ['sneeuwuil', 1987, 'Vlierplaat, winter. Wit, groot, stil. Niemand gelooft me.'],
+  hut: ['roerdomp', 1982, 'Vanochtend de sleutel gekregen. Om zes uur een roerdomp, als een misthoorn. Ik heb niets opgeschreven. Ik was vergeten dat ik een pen had.', { waar: 'In het riet, langs de rand', hint: 'Een bruine reiger die doet alsof hij riet is. In de lente hoor je hem het best: een diepe toon, alsof iemand over een fles blaast.' }],
+  polder: ['grutto', 1984, 'Zestig paar grutto’s. Ze schreeuwen de hele polder bij elkaar als er een kraai overkomt. Harm maait om de nesten heen en doet alsof hij dat niet doet.', { waar: 'In het natte gras', hint: 'Lange poten, lange snavel, oranjebruine borst. Hij staat vaak met alleen zijn kop boven het gras, of op een paal.', maanden: [3, 4, 5, 6, 7] }],
+  dorp: ['huismus', 1985, 'Ze zeggen: een mus, die kent iedereen. Ik heb er een uur naar gekeken. Niemand kent een mus.', { waar: 'Op een dakrand of in een heg', hint: 'Een grijs petje en een zwart befje. Ze zitten met een heel stel bij elkaar en maken ruzie.' }],
+  strand: ['drieteenstrandloper', 1986, 'Drieteentjes rennen voor de golf uit en er weer achteraan. De hele dag. Riet zegt dat ik ook zo ben.', { waar: 'Vlak langs de golven', hint: 'Klein, bijna wit, en altijd aan het rennen. Kijk langs de waterlijn.' }],
+  wad: ['kanoet', 1988, 'Duizenden kanoeten tegelijk de lucht in. Het klonk als één grote ademhaling. Aan de overkant ligt Vlierplaat. Ik heb er niet naar gekeken.', { waar: 'Op het slik onder de dijk', hint: 'Grijs en gedrongen, dicht op elkaar. In de lente en zomer zijn ze steenrood.' }],
+  duin: ['strandplevier', 1990, 'Drie eieren in een kuiltje. Je ziet ze pas als je er bijna op staat. Ik ben achteruit teruggelopen, in mijn eigen voetstappen.', { waar: 'Op kaal zand, bij Samira', hint: 'Zo groot als een mus, met een zwart vlekje opzij van de hals. Blijf op afstand als hij onrustig wordt.', maanden: [4, 5, 6, 7, 8] }],
+  haven: ['steenloper', 1991, 'Steenlopers op de kade, tussen de visnetten. Ze keren alles om wat ze vinden. Goede gewoonte.', { waar: 'Op de kade en de stenen', hint: 'Korte oranje poten en een bont pak. Hij keert steentjes en stukken wier om.' }],
+  bos: ['zwarte-specht', 1993, 'Het gat van een zwarte specht is ovaal, dat van een grote bonte rond. Wie dat weet, leest een bos als een boek.', { waar: 'Tegen een dikke stam', hint: 'Zo groot als een kraai, helemaal zwart, met een rode pet. Luister naar een lange, klagende roep.' }],
+  naald: ['kruisbek', 1995, 'Kruisbekken broeden al in februari, met sneeuw op de rug. Iedereen wacht op de lente. Zij niet.', { waar: 'Boven in een den', hint: 'Een groepje dat aan dennenappels hangt. Van dichtbij zie je dat de snavelpunten langs elkaar heen steken.' }],
+  heide: ['nachtzwaluw', 1996, 'Vroeger zat hier het korhoen. Nu niet meer. Maar vannacht ratelde er een nachtzwaluw, en ik was even niet boos.', { waar: 'Laag boven de hei, als het donker is', hint: 'Hij ratelt minutenlang achter elkaar, als een motortje. Overdag zit hij stil op de grond.', maanden: [5, 6, 7, 8] }],
+  rivier: ['ooievaar', 1998, 'Een ooievaar op het nest bij de rivier. Toen ik begon waren ze bijna weg uit Nederland. Schrijf ook op wat er terugkomt, Kees.', { waar: 'In het gras langs de rivier', hint: 'Groot, wit en zwart, met een rode snavel. Hij stapt rustig door het gras.', maanden: [2, 3, 4, 5, 6, 7, 8, 9] }],
+  meer: ['zeearend', 2007, 'Een zeearend boven het meer. Vleugels als een deur. Hier had ik mijn hele leven niet op durven hopen.', { waar: 'Boven het water of op de oever', hint: 'Reusachtig, met brede vleugels als een deur en een zware gele snavel.' }],
+  akker: ['veldleeuwerik', 2001, 'Eén leeuwerik, zo hoog dat ik hem niet kon vinden. In ’84 hoorde ik er twintig tegelijk. Je mist ze pas als je het stil vindt.', { waar: 'Boven het open land', hint: 'Een zingend stipje, heel hoog. Of een streperig bruin vogeltje op de grond, met een klein kuifje.' }],
+  groeve: ['oehoe', 2004, 'Een oehoe in de groevewand. Ogen als koplampen. Hij was hier eeuwen weg en hij doet alsof er niets gebeurd is.', { waar: 'Op een richel, als het donker is', hint: 'De grootste uil die er is, met oranje ogen en oorpluimen. Overdag slaapt hij, dus ga in de schemer of ’s nachts.' }],
+  stad: ['slechtvalk', 2011, 'Een slechtvalk op de toren van Merelstad. Beneden rijdt de tram, boven valt er iets uit de hemel. Niemand kijkt omhoog.', { waar: 'Op de toren en de hoogste daken', hint: 'Een stevige valk met een donkere snor. Hij zit graag op de hoogste rand en kijkt naar de duiven.' }],
+  eiland: ['sneeuwuil', 1987, 'Vlierplaat, winter. Wit, groot, stil. Niemand gelooft me.', { waar: 'Op het hoogste duin', hint: 'Wit, groot en stil. Alleen in de winter.', maanden: [11, 12, 1, 2, 3] }],
 };
-export const BRIEF = 'Voor wie de sleutel heeft.<br><br>Dit is mijn boekje. Veertig jaar vogels. Er zitten bladzijden uit, die heb ik teruggebracht naar waar ze horen. Wie ze vindt, heeft goed gekeken.<br><br>Ga niet te snel. Begin met wat dichtbij zit.';
-export const NAWOORD = 'Zestien bladzijden. Je hebt ze allemaal.<br><br>Ik dacht dat dit boekje over vogels ging. Maar het gaat over opletten. Dat kun jij.<br><br>Mijn oude kijker hangt aan de spijker in de hut. Een 12×50. Hij is nu van jou.';
+export const BRIEF = 'Voor wie de sleutel heeft.<br><br>Dit is mijn boekje. Veertig jaar vogels. Zestien bladzijden heb ik dichtgeplakt. Op de buitenkant staat een plek en een vogel. Zoek hem eerst zelf. Pas daarna lees je wat ik zag.<br><br>Ga niet te snel. Begin met wat dichtbij zit.';
+export const NAWOORD = 'Zestien bladzijden. Ze zijn allemaal open.<br><br>Ik dacht dat dit boekje over vogels ging. Maar het gaat over opletten. Dat kun jij.<br><br>Mijn oude kijker hangt aan de spijker in de hut. Een 12×50. Hij is nu van jou.';

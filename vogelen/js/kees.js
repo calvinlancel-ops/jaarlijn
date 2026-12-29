@@ -11,7 +11,7 @@ const { THREE, P, scene, haak } = G, af = (a, b, c, d) => Math.hypot(a - c, b - 
 export { VONDST };
 // ───── vondsten ─────
 export const heb = (s = V_.v()) => s.kv ??= {}, aantal = () => Object.keys(heb()).length;
-export const kan = (id, s = V_.v()) => (s.h > 1 || s.s > 2) && (s.h >= VONDST[id].h || id === 'cafe' && s.h > 3 && s.k.grijs !== 2) && V_.open(VONDST[id].plek);
+export const kan = (id, s = V_.v()) => V_.voorbij('vijf', s) && (s.h >= VONDST[id].h || id === 'cafe' && s.h > 3 && s.k.grijs !== 2) && V_.open(VONDST[id].plek);
 const bak = new Map(); export function waar(id) { if (!bak.has(id)) { const o = VONDST[id], p = plek(o.plek), i = Object.keys(VONDST).indexOf(id), k = V_.BLAD[o.plek] ? V_.kistPlek(o.plek) : { x: 1e6, z: 0 }; bak.set(id, V_.plekBij(p.x, p.z, 19 + i * 5 % 13, id === 'cafe' ? 2 : o.hoek, (x, z) => af(x, z, k.x, k.z) > 9 && (p.zones.includes(zone(x, z)) || o.plek === 'hut' || o.plek === 'rivier'))); } return bak.get(id); }
 export const hint = id => { const o = VONDST[id], p = plek(o.plek), q = waar(id); return `Vanaf het midden van ${inZin(p)} zo’n ${Math.round(af(p.x, p.z, q.x, q.z) / .75 / 10) * 10} passen naar het ${richting(p.x, p.z, q.x, q.z)}.`; };
 let stof; export function trommel(open) { // koektrommel op een afgezaagd paaltje

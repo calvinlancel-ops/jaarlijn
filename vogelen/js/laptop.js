@@ -3,12 +3,14 @@ import * as G from './game.js';
 const el = document.documentElement;
 export const vol = () => !!(document.fullscreenElement ?? document.webkitFullscreenElement);
 export const kanVol = () => !!(el.requestFullscreen ?? el.webkitRequestFullscreen) && document.fullscreenEnabled !== false;
-// Alleen vanuit een klik of een toets. In volledig scherm opent Esc gewoon het menu; lang indrukken sluit het beeld
+// Alleen vanuit een klik of een toets. Mag het spel Esc zelf afhandelen, dan opent die in volledig scherm gewoon het menu en sluit lang indrukken het beeld.
+// Mag dat niet, zoals in een venster van Claude, dan sluit de browser bij Esc altijd zelf het volledige scherm. escUit onthoudt wanneer, zodat die ene druk niet ook nog iets anders doet
+let zelf = false; export let escUit = -1e9;
 export async function volledig(aan = !vol()) {
-  try { if (!aan) { await (document.exitFullscreen ?? document.webkitExitFullscreen).call(document); return true; } await (el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen()); navigator.keyboard?.lock?.(['Escape']).catch(() => { }); return true; }
+  try { if (!aan) { zelf = true; await (document.exitFullscreen ?? document.webkitExitFullscreen).call(document); return true; } await (el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen()); navigator.keyboard?.lock?.(['Escape']).catch(() => { }); return true; }
   catch { return false; }
 }
-for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { document.body.classList.toggle('vol', vol()); if (G.S) { G.S.opties.vol = vol(); if (!G.spel.titel) G.bewaar(); } if (!vol()) navigator.keyboard?.unlock?.(); G.meld('volscherm', vol()); });
+for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { document.body.classList.toggle('vol', vol()); if (!vol()) { if (!zelf) { escUit = performance.now(); G.meld('escuit'); } } zelf = false; if (G.S) { G.S.opties.vol = vol(); if (!G.spel.titel) G.bewaar(); } if (!vol()) navigator.keyboard?.unlock?.(); G.meld('volscherm', vol()); });
 
 // Installeren als programma via de Claude-app. stand: '' (kan hier niet), 'kan', 'heeft' of 'in' (we draaien er nu in)
 let api = null; export let stand = '';

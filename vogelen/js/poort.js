@@ -1,7 +1,7 @@
 // De poort naar de videokaart. Een nieuw tekenprogramma klaarmaken kost de kaart soms seconden. Vroeg het spel er te vroeg naar, dan stond alles stil: het spel, en ook de app eromheen.
 // Daarom: er zijn er nooit meer dan een paar tegelijk onderweg, en wat nog niet klaar is slaan we dat beeld gewoon over. Het verschijnt zodra het kan.
 import * as THREE from '../vendor/three.module.min.js';
-import { LICHT } from './stand.js';
+import { LICHT } from './stand.js'; import { adem, achter as weg } from './even.js';
 import { hoekpunten } from './hoekpunt.js'; import { sluitKorrel, wijs } from './korrel.js';
 /** k: tot hoeveel keer zijn eigen straal je iets nog ziet (0: alles tekenen), s: kleinste ding dat schaduw geeft */
 export const klein = { k: 0, s: 0 };
@@ -29,8 +29,8 @@ export function poort(ren, wereld) {
 }
 /** maakt de programma's van een lijst voorwerpen klaar, een paar tegelijk. zeg(deel) meldt hoe ver het is; na ms stopt het wachten, de rest komt vanzelf */
 export async function maakKlaar(L, pak, zeg, ms = 25000) {
-  const t0 = performance.now(), N = L.length; let i = 0; for (;;) { kijk(10); const t = performance.now(); while (i < N && bezig.size < MAX && performance.now() - t < 50) pak([L[i++]]);
-    zeg?.(N ? (i - bezig.size * .8) / N : 1); if (i >= N && !bezig.size || t - t0 > ms) break; await new Promise(r => setTimeout(r, 8)); } return L.slice(i);
+  let t0 = performance.now(), i = 0; const N = L.length; for (;;) { kijk(10); const t = performance.now(); while (i < N && bezig.size < MAX && performance.now() - t < 50) pak([L[i++]]);
+    zeg?.(N ? (i - bezig.size * .8) / N : 1); if (i >= N && !bezig.size || t - t0 > ms) break; await adem(8); if (weg()) t0 += performance.now() - t; /* op de achtergrond wacht er niemand: rustig alles afmaken */ } return L.slice(i);
 }
 // ───── wat je niet ziet hoeft ook niet elk beeld doorgerekend ─────
 // three rekent van elk voorwerp de plek in de wereld uit, ook van wat ver weg is en uit staat. Dat kostte in het dorp een kwart van alle rekentijd.

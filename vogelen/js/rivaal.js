@@ -6,7 +6,7 @@ import { grond, vloer } from './world.js';
 const { P, scene, haak } = G, kies = l => l[Math.random() * l.length | 0], af = (a, b, c, d) => Math.hypot(a - c, b - d);
 export const stand = () => G.S.rivaal ??= { jij: 0, bram: 0, nu: null, rust: 150 };
 const ROEP = ['Ik ben al onderweg. Wie is er eerst?', 'Volgers, hou je vast. Dit wordt hem.', 'Deze is van mij. Of ben jij sneller?', 'Ik zit al in de auto. Jij ook?'], WINT = ['Oké. Jij was eerst. Hij is wel mooier van dichtbij, zeker?', 'Hoe doe je dat toch? Volgende keer ben ik er vroeger bij.', 'Ik stond bij de verkeerde boom. Knap gedaan.'], VERLIES = ['Gezien! Ik heb hem. Ga ook kijken, hij zit er nog.', 'Te laat! Maar hij zit er mooi bij, dus kom gerust.', 'Deze is voor mij. Ik zeg niks tegen je volgers. O nee, die heb je niet.'];
-let bram = null, wT = 0, dwing = false; const mag = () => { const v = G.S.verhaal; return v && (v.h > 2 || v.h === 2 && v.s > 3); };
+let bram = null, wT = 0, dwing = false; const mag = () => { const v = G.S.verhaal; return v && (v.h > 2 || v.h === 2 && v.s > 4) /* na het gesprek met Bram */; };
 const zoekM = n => G.meldingen.find(m => m.sp.id === n?.id);
 function begin(m) { const s = stand(), d = af(m.x, m.z, P.x, P.z); m.bekend = 1; s.nu = { id: m.sp.id, t: Math.round(Math.min(660, Math.max(330, 260 + d / 6))), klaar: 0 }; G.meld('rivaal', 'begin', m, kies(ROEP)); G.bewaar(); }
 export const duel = () => { dwing = true; };

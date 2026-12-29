@@ -19,8 +19,8 @@ export const WEET = [ // wat je samen van hem te weten komt, na zoveel vondsten
 
 // ───── de man met de grijze jas ─────
 export const leeg = async (z, v) => {
-  await z.vertel('Een zeventiende kistje. Riet had het over zestien. Er staat geen uil op, maar twee letters: K.V.');
-  await z.vertel('Het slotje is opengebroken. Binnen ligt niets, alleen een papiertje van een pepermuntje. Het ruikt nog.');
+  await z.vertel('Onder een oude beuk staat een houten kistje. Er staan twee letters op: K.V. In het deksel is gekrast: de zeventiende.');
+  await z.vertel('Zestien bladzijden, zei Riet. Dus dit is er een te veel. En het slotje is opengebroken. Binnen ligt niets, alleen een papiertje van een pepermuntje. Het ruikt nog.');
   const a = await z.kies(['(naar de grond kijken)', '(om je heen kijken)']);
   await z.vertel(a ? 'Aan het eind van de oprijlaan staat iemand in een grijze jas. Hij kijkt jouw kant op. Dan loopt hij weg, zonder haast.' : 'Verse afdrukken van nette schoenen. Hier was vandaag nog iemand. Aan het eind van de laan slaat een portier dicht.');
   await z.vertel('Je bent dus niet de enige die naar de bladzijden van Kees zoekt.');
