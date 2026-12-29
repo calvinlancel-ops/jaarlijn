@@ -6,6 +6,8 @@ import * as G from './game.js';
 import { LAPTOP } from './stand.js';
 const { P } = G, N = 88, C = 1.5, M = N * C, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), half = THREE.DataUtils.toHalfFloat, ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const uKo = { x: 1e6, y: 1e6, z: 1 / M, w: 0 }, uKb = { x: 1, y: 1, z: 1 }, D = new Uint16Array(LAPTOP ? N * 2 * N * 4 : 8), T = new THREE.DataTexture(D, LAPTOP ? N * 2 : 2, LAPTOP ? N : 1, THREE.RGBAFormat, THREE.HalfFloatType); T.minFilter = T.magFilter = THREE.LinearFilter; T.isTexture = false; // zo delen alle materialen dezelfde kaart in plaats van een kopie
+// de zaklamp schijnt vooruit: je eigen hand eromheen blijft donker, en wat vlakbij staat wordt niet wit uitgebeten
+THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replace('light.color = spotLight.color * spotAttenuation;', 'light.color = spotLight.color * spotAttenuation * smoothstep(.7, 14., lightDistance);');
 if (LAPTOP) {
   Object.assign(THREE.ShaderLib.lambert.uniforms, { tKa: { value: T }, uKo: { value: uKo }, uKb: { value: uKb } }); T.needsUpdate = true; const K = THREE.ShaderChunk;
   K.lights_pars_begin = '#ifdef LAMBERT\n uniform sampler2D tKa; uniform vec4 uKo; uniform vec3 uKb;\n#endif\n' + K.lights_pars_begin;
