@@ -3,7 +3,7 @@ import { inzittende } from './chauffeur.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { licht as zonlicht, VUIL, plaat, RELIEF, RELIEF_N } from './groen.js';
 import { cabine } from './cabine.js'; import { LICHT } from './stand.js';
-import { KORST } from './korst.js';
+import { KORST } from './korst.js'; import { samen } from './poort.js';
 import { luiDoek } from './krimp.js';
 THREE.MeshLambertMaterial.prototype.defines ??= null; THREE.MeshPhongMaterial.prototype.defines ??= null; // zo mag een materiaal GEENWIT meekrijgen: geen sneeuwlaag
 // Elk voorwerp zonder eigen glans vangt toch de lucht: droog alleen een randje strijklicht, en nat hout, metaal en steen gaan glimmen
@@ -192,7 +192,7 @@ export function auto(soort = 'hatch', verf = '#b0b4b8', opschrift) { // één vo
     }
     return [bouw(L), bouw(G), bouw(D), bouw(licht), X.length ? bouw(X) : null];
   });
-  kast.add(mesh(delen[0], lakVan(verf)), mesh(delen[1], bus ? glas : ruitglas), mesh(delen[2], mat), mesh(delen[3], licht)); kast.children[1].renderOrder = 1; if (opschrift) kast.add(mesh(delen[4], lak)); kast.add(nummerbord(a.y + .2, -a.v - .054, bus ? .85 : a.y + .42, a.a + .036)); g.add(kast); const bw = a.ruw ? .23 : .2, x = a.b - .1; g.wielen = new Wielen(eens('wiel' + a.R, () => wielGeo(a.R, bw, a.ruw ? '#6d7276' : '#c3c8cc')), [[x, a.R, zv, 1], [-x, a.R, zv, 1], [x, a.R, za, 0], [-x, a.R, za, 0]], a.R); g.add(g.wielen); g.kast = kast; g.rotation.order = kast.rotation.order = 'YXZ'; return g;
+  kast.add(mesh(delen[0], lakVan(verf)), mesh(delen[1], bus ? glas : ruitglas), mesh(delen[2], mat), mesh(delen[3], licht)); kast.children[1].renderOrder = 1; if (opschrift) kast.add(mesh(delen[4], lak)); kast.add(nummerbord(a.y + .2, -a.v - .054, bus ? .85 : a.y + .42, a.a + .036)); g.add(kast); const bw = a.ruw ? .23 : .2, x = a.b - .1; g.wielen = new Wielen(eens('wiel' + a.R, () => wielGeo(a.R, bw, a.ruw ? '#6d7276' : '#c3c8cc')), [[x, a.R, zv, 1], [-x, a.R, zv, 1], [x, a.R, za, 0], [-x, a.R, za, 0]], a.R); g.add(g.wielen); g.kast = kast; g.rotation.order = kast.rotation.order = 'YXZ'; return samen(g);
 }
 export const slang = (P, r, k, n = 14, q = 7) => [new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(...p))), n, r, q), k]; // gebogen buis
 export const schoon = spiegel(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x222222 }), '.05', '.55', '.05', .22); // lak zonder modderspatten

@@ -17,6 +17,7 @@ Een los 3D-spel over vogels kijken in een open wereld die op Nederland lijkt: ku
 - `js/birdmodel.js`: maakt van die gegevens een 3D-vogel. `js/world.js`: landschap. `js/audio.js`: vogelzang.
 - `js/maten.js`: spanwijdte, snavel, loopbeen en staart per soort; `js/birdmodel.js` bouwt daar de vogels mee.
 - `js/dieren.js`: koeien, schapen, koniks, reeën, hazen, konijnen en honden. `js/mens.js`: mensen. `js/modellen.js`: voertuigen. `js/groen.js` en `js/water.js`: planten en water. `js/gids.js`: veldgids en vogelboek.
+- Stemmen: `media/s/` is gemaakt met Supertonic 3 (Supertone Inc., OpenRAIL-M). Tekst veranderd? `ACORN=… node gereedschap/zinnen.mjs lijst.json`, dan `spreek.py` en `stempak.py`. Wat niet is ingesproken, zegt de stem van het toestel.
 - Bronnen: ambientCG en Poly Haven (texturen, CC0), MakeHuman (mensen, CC0), three.js (MIT), Overpass (OFL).
 - `js/data.js`: maanden, zeldzaamheid, kenmerken en bronvermelding per soort. `js/soorten2.js`: uiterlijk van de extra soorten en verenkleden.
 - `js/leven.js`: voertuigen, verkeer, mensen, klussen, winkel en boswachter. `js/modellen.js`: hun 3D-vormen.

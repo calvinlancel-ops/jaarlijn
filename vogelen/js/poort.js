@@ -13,16 +13,23 @@ export const rustigAan = () => { if (LICHT) MAX = Math.min(MAX, 2); };
 export const onderweg = () => bezig.size, ruimte = () => MAX - bezig.size;
 /** kijkt welke programma's af zijn en rondt er een paar af. Vaker dan eens per 40 ms heeft geen zin: elke vraag houdt de videokaart even op */
 export function kijk(om = 40) { const t = performance.now(); if (t - klok < om) return; klok = t; mag = 1; let n = 0; for (const p of bezig) { if (!p.program) { bezig.delete(p); continue; } if (par ? !p.isReady() : n) continue; p.af = true; vrij++; try { p.getUniforms(); } finally { vrij--; bezig.delete(p); } if (++n > 2) break; } }
+// Een auto bestaat uit lak, glas, lampen en banden, elk met een eigen tekenprogramma. Kwamen die één voor één binnen, dan stond er een tijd een auto zonder carrosserie. Zo'n groep komt daarom in één keer in beeld
+const ziet = (m, g) => { for (let o = m; o; o = o.parent) { if (!o.visible) return false; if (o === g) return true; } return true; };
+/** deze groep pas tekenen als alles ervan klaar is; klaar() mag dan weghalen wat er zolang stond */
+export function samen(g, klaar) { const q = g.samenK ??= { g, L: [], K: [], t: 0 }; if (klaar) q.K.push(klaar); if (q.op) { klaar?.(); return g; } if (!q.L.length) g.traverse(m => { if (m.isMesh) { q.L.push(m); m.samen_ = q; } }); return g; }
+const samenAf = (ren, q) => { q.t ||= performance.now(); if (performance.now() - q.t < 90000) for (const m of q.L) if (ziet(m, q.g)) for (const a of Array.isArray(m.material) ? m.material : [m.material]) { const p = ren.properties.get(a).currentProgram; if (!p || bezig.has(p)) return false; } q.op = true; for (const m of q.L) m.samen_ = null; for (const f of q.K) f(); q.K = []; return true; };
 export function poort(ren, wereld) {
   dun(ren, wereld); hoekpunten(ren); sluitKorrel(ren); par = !!ren.getContext().getExtension('KHR_parallel_shader_compile'); { const k = navigator.hardwareConcurrency ?? 4; MAX = !par ? 1 : LICHT ? Math.max(2, Math.min(5, k >> 1)) /* de helft: op een kleine laptop delen browser, Windows en videochip dezelfde kernen */ : Math.max(3, Math.min(8, k - 1)); } ren.debug.checkShaderErrors = /^(localhost|127\.)/.test(location.hostname);
   const L = ren.info.programs, duw = L.push, echt = ren.renderBufferDirect;
   L.push = function (p) { const haal = p.getUniforms; bezig.add(p); p.getUniforms = function () { if (!vrij) { if (par ? !p.af : !mag) throw WACHT; mag = par ? 1 : 0; } bezig.delete(p); p.getUniforms = haal; const u = haal.call(p); wijs(ren, p); return u; }; return duw.call(this, p); };
+  /* wel vast laten klaarmaken, nog niet tekenen */ const alvast = (r, cam, sc, geo, mat, obj, deel) => { const d = geo.drawRange, n = d.count; d.count = 0; try { echt.call(r, cam, sc, geo, mat, obj, deel); } catch (e) { if (e !== WACHT) throw e; } finally { d.count = n; } };
   // de losse vlakken van de nabewerking en kleine hulpbeelden mogen wel wachten: zonder die is er geen beeld
   ren.renderBufferDirect = function (cam, sc, geo, mat, obj, deel) {
     if (sc !== null && sc !== wereld) { vrij++; try { echt.call(this, cam, sc, geo, mat, obj, deel); } finally { vrij--; } return; }
     if (obj.pasNa) { /* een pet wacht op het hoofd, en lijf en jas wachten op elkaar: anders zweven er petten en jassen door het dorp zolang de rest nog niet af is */
       const na = obj.pasNa, q = ren.properties.get(na.material).currentProgram; if ((!q || bezig.has(q) || na.pasNa && na.pasNa !== obj) && performance.now() - (obj.pasT ??= performance.now()) < 45000) {
-        if (bezig.size < MAX && !ren.properties.get(mat).currentProgram) { const d = geo.drawRange, n = d.count; d.count = 0; /* wel vast laten klaarmaken, nog niet tekenen */ try { echt.call(this, cam, sc, geo, mat, obj, deel); } catch (e) { if (e !== WACHT) throw e; } finally { d.count = n; } } return; } obj.pasNa = null; }
+        if (bezig.size < MAX && !ren.properties.get(mat).currentProgram) alvast(this, cam, sc, geo, mat, obj, deel); return; } obj.pasNa = null; }
+    if (obj.samen_ && !samenAf(ren, obj.samen_)) { if (bezig.size < MAX && !ren.properties.get(mat).currentProgram) alvast(this, cam, sc, geo, mat, obj, deel); return; }
     if (klein.k && teKlein(cam, geo, obj)) return; if ((bezig.size >= MAX || mat.straks && mat.straks > performance.now()) && !ren.properties.get(mat).currentProgram) return;
     try { echt.call(this, cam, sc, geo, mat, obj, deel); } catch (e) { if (e !== WACHT) throw e; }
   };

@@ -6,7 +6,7 @@ import { Dier } from './dieren.js';
 import { stofje } from './gewoonte.js';
 const P = G.P, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), af = (a, b, c, d) => Math.hypot(a - c, b - d), rnd = (a, b) => a + Math.random() * (b - a), hoek = a => Math.atan2(Math.sin(a), Math.cos(a)), kies = L => L[Math.random() * L.length | 0], naar = (x, z, a, b) => Math.atan2(-(a - x), -(b - z));
 export const alle = new Set(), nieuw = (a, b) => { const h = new Dier(Math.random() < .34 ? 'collie' : 'hond', Math.random() * 4 | 0, rnd(a, b)); for (const q of alle) if (!q.parent && q.t > q.t0 + 20) alle.delete(q); h.t0 = h.t; alle.add(h); return h; }; // een van de rassen; alle: wie er nu rondloopt, voor schapen en vogels
-const NAAM = ['Moos', 'Saar', 'Takkie', 'Boris', 'Pip', 'Luna', 'Bram', 'Guus', 'Doortje', 'Tommie'], los = new Set(); let tijd = 0;
+const NAAM = ['Moos', 'Saar', 'Takkie', 'Boris', 'Pip', 'Luna', 'Beer', 'Guus', 'Doortje', 'Tommie'], los = new Set(); let tijd = 0;
 const vrij = (x, z) => { const y = vloer(x, z); return y > .1 && !nat(x, z) && slootDip(x, z) < .05 && !G.W.botst(x, z, .28, y, false); };
 function klank(song, x, z, vol, ver) { const a = af(x, z, P.x, P.z); if (a > ver) return; const h = Math.atan2(-(x - P.x), -(z - P.z)) - P.yaw; zing(song, vol * cl(7 / (a + 5)), cl(-Math.sin(h) * .85, -1, 1), cl(a / 80)); }
 export function blaf(e, H, x, z, n = 1) { // elke hond zijn eigen stem: een kleine hond hoog, een grote laag. n keer achter elkaar

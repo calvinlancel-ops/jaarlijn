@@ -8,9 +8,10 @@ const REP = {
   bosrietzanger: { z: .55, r: 0, L: [['boerenzwaluw', 'r'], ['huismus', 'r'], ['koolmees', 'r'], ['merel', 'r'], ['spreeuw', 'r'], ['putter', 'r'], ['grasmus', 'z'], ['tureluur', 'r']] },
 };
 export const REPERTOIRE = REP; let dwing = null; export const test = { dwing: id => { dwing = id; } };
+let verbod = () => false, dag = -1, wie = null; export const zetVerbod = f => verbod = f; // één vogel per dag mag je voor de gek houden
 export function kies(v, soort) { // welke soort speelt hij nu, of null: zijn eigen stem. Hij zit altijd: wie schrikt, roept als zichzelf
-  const R = REP[v.sp.id]; if (!R || v.kleed?.[0] === 'j' || v.st !== 'zit' || v.onrust) return null; if (v.naKeus) return v.naKeus; // de opname wordt nog geladen
-  if (!dwing && (v.naEigen || Math.random() > R[soort])) { v.naEigen = 0; return null; } const [id, s] = dwing ? [dwing, 'r'] : (v.naLijst ??= [kies1(R.L), kies1(R.L), kies1(R.L)])[Math.random() * 3 | 0]; return BY_ID[id] ? v.naKeus = [BY_ID[id], s] : null; // elke vogel heeft een eigen klein repertoire
+  const R = REP[v.sp.id]; if (!R || v.kleed?.[0] === 'j' || v.st !== 'zit' || v.onrust) return null; if (v.naKeus) return v.naKeus; if (!dwing && T && dag === T.S.dag && wie !== v) return null; // de opname wordt nog geladen
+  if (!dwing && (v.naEigen || Math.random() > R[soort])) { v.naEigen = 0; return null; } const [id, s] = dwing ? [dwing, 'r'] : (v.naLijst ??= [kies1(R.L), kies1(R.L), kies1(R.L)])[Math.random() * 3 | 0]; if (!dwing && verbod(id)) return null; if (T) { dag = T.S.dag; wie = v; } return BY_ID[id] ? v.naKeus = [BY_ID[id], s] : null; // elke vogel heeft een eigen klein repertoire
 }
 export function gezongen(v, na, t, duur) { v.naKeus = null; v.naEigen = 1; v.nadoet = { sp: na, tot: t + duur + 9 }; return Object.create(v, { sp: { value: na }, nep: { value: v.sp }, echt: { value: v } }); } // het scherm hoort de vogel die hij nadoet
 let T, hT = 0; export function start(ctx) { T = ctx; }
