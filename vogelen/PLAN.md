@@ -394,3 +394,14 @@ De speler: "nog steeds heel traag, lopen en verrekijker ook". Het bouwen van het
 - Grond, gras, kaart, platen en lange geluiden worden in hapjes van een paar milliseconden gemaakt.
 
 Gemeten zonder videokaart, 36 tellen spelen in de lichte versie: 152 beelden werden er ruim 1100.
+
+### Vierde slag (29 december)
+
+- `lui.js`: het beginscherm wacht alleen op wat je daar echt groot in beeld ziet, en maakt daarna de plek klaar waar je verder speelt.
+- `korrel.js`, `grondlicht.js`, `schaduw`: minder en kortere tekenprogramma's in de lichte versie (geschat 36 naar 17 seconden werk op de vertaler van Windows).
+- Verrekijker en telescoop tekenen per beeld ruim een derde minder. Bos en dorp ook ongeveer een derde.
+- `media/w/kaart.webp`: de wandelkaart is vooraf getekend (`gereedschap/voorwerk.mjs <poort> kaart`). Na een nieuwe weg of een nieuw gebouw opnieuw draaien.
+- Op het beginscherm worden geluid, bestuurders en de eerste mensen klaargemaakt; het eerste werk van alle onderdelen is over acht beelden verdeeld (`leven.js`, `GROEPEN`).
+- Uiterlijk: fijnere wolken, boomkronen met echte randen, bosvloer, plassen, winterjassen, nachtkijker met meer contrast, zaklamp, mergelwand met ribben, stammen die in de herfst grijs blijven.
+
+Let op: een nieuw vast ding in de wereld, hoe klein ook, maakt `vast_l.txt` en `vast_m.txt` ongeldig. Het spel rekent het dan zelf uit en laadt trager. `voorwerk past niet bij de wereld` in de console zegt dat het opnieuw moet.

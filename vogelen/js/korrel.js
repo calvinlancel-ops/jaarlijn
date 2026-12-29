@@ -21,4 +21,4 @@ export function sluitKorrel(ren) {
   const gl = ren.getContext(), bron = gl.shaderSource; plek = gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS) - 1; if (plek < 16) return; hang(gl); ren.domElement.addEventListener('webglcontextrestored', () => hang(gl)); gl.shaderSource = (s, t) => bron.call(gl, s, korrel(t));
 }
 /** een programma dat net af is, weten laten waar het plaatje hangt */
-export function wijs(ren, p) { if (plek < 16) return; const gl = ren.getContext(), l = gl.getUniformLocation(p.program, 'tKorrel'); if (!l) return; const nu = gl.getParameter(gl.CURRENT_PROGRAM); gl.useProgram(p.program); gl.uniform1i(l, plek); gl.useProgram(nu); }
+export function wijs(ren, p) { if (plek < 16) return; const gl = ren.getContext(), l = gl.getUniformLocation(p.program, 'tKorrel'); if (!l) return; const nu = gl.getParameter(gl.CURRENT_PROGRAM); gl.useProgram(p.program); gl.uniform1i(l, plek); if (ren.info.programs.some(q => q.program === nu)) gl.useProgram(nu); /* het vorige kan net opgeruimd zijn */ }
