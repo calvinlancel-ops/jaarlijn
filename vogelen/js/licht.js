@@ -7,22 +7,32 @@ import { HOOG, VELD } from './wolken.js';
 import { hemelGlsl } from './hemel.js';
 const C = THREE.ShaderChunk;
 if (LICHT) {
-  // ── zonneschaduw: vier meetpunten die in elkaar overlopen. Geen korrel, dus ook geen beelden over elkaar nodig om die weer weg te poetsen
+  // ── zonneschaduw: vier meetpunten die in elkaar overlopen, door de videochip zelf vergeleken en gemengd (zie schaduwKaart). Geen korrel, dus ook geen beelden over elkaar nodig om die weer weg te poetsen
   { const a = C.shadowmap_pars_fragment, i = a.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'), j = a.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )'); if (i > 0 && j > i) C.shadowmap_pars_fragment = a.slice(0, i) + `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
-			vec2 tx = 1. / shadowMapSize, sq = shadowCoord.xy * shadowMapSize - .5, sf = fract(sq), s0 = (floor(sq) + .5) * tx; vec4 sv = vec4(texture2DCompare(shadowMap, s0, shadowCoord.z), texture2DCompare(shadowMap, s0 + vec2(tx.x, 0.), shadowCoord.z), texture2DCompare(shadowMap, s0 + vec2(0., tx.y), shadowCoord.z), texture2DCompare(shadowMap, s0 + tx, shadowCoord.z));
-			shadow = mix(mix(sv.x, sv.y, sf.x), mix(sv.z, sv.w, sf.x), sf.y); vec2 rnd2 = abs(shadowCoord.xy - .5); shadow = mix(shadow, 1., smoothstep(.40, .498, max(rnd2.x, rnd2.y)));
+			shadow = texture(shadowMap, shadowCoord.xyz); vec2 rnd2 = abs(shadowCoord.xy - .5); shadow = mix(shadow, 1., smoothstep(.40, .498, max(rnd2.x, rnd2.y)));
 		` + a.slice(j); }
+  C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace('uniform sampler2D directionalShadowMap[', 'uniform highp sampler2DShadow directionalShadowMap[').replace('float getShadow( sampler2D shadowMap', 'float getShadow( highp sampler2DShadow shadowMap');
   // ── schaduw van de wolken: een wolk is honderden meters breed, dus per hoekpunt rekenen is genoeg
   C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(VELD, '').replace('float getShadow(', '\n#ifdef USE_SHADOWMAP\nvarying float vWolk;\n#endif\n\tfloat getShadow(');
   C.shadowmap_pars_vertex = '#ifdef USE_SHADOWMAP\nvarying float vWolk;\n' + VELD + '\n#endif\n' + C.shadowmap_pars_vertex;
   C.shadowmap_vertex += `\n#ifdef USE_SHADOWMAP\n vWolk = 1.;\n #if NUM_DIR_LIGHT_SHADOWS > 0\n { float dk = fract(directionalLightShadows[ 0 ].shadowRadius); if (dk > .01) { mat4 zm = directionalShadowMatrix[ 0 ]; vec3 zr = -normalize(vec3(zm[0][2], zm[1][2], zm[2][2])); vWolk = 1. - .8 * smoothstep(dk - .02, dk + .12, wolkveld(worldPosition.xz + zr.xz / max(zr.y, .16) * ${HOOG}. + vec2(floor(directionalLightShadows[ 0 ].shadowRadius), 0.))); } }\n #endif\n#endif`;
   // ── lampen: wat uit staat of te ver weg is telt niet mee, en het is één lus in plaats van zes keer dezelfde tekst
   { let f = C.lights_fragment_begin; const i = f.indexOf('#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )'), j = f.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'), RE = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );'; if (i > 0 && j > i) f = f.slice(0, i) + ['Point', 'Spot'].map(n => `#if ( NUM_${n.toUpperCase()}_LIGHTS > 0 ) && defined( RE_Direct )
+	#if NUM_SPOT_LIGHTS > 0
+	if ( spotLights[ 0 ].distance > - .5 )
+	#endif
 	for ( int i = 0; i < NUM_${n.toUpperCase()}_LIGHTS; i ++ ) { ${n}Light ll = ${n.toLowerCase()}Lights[ i ]; if ( ll.color.r + ll.color.g + ll.color.b < .0001 ) continue; vec3 la = ll.position - geometryPosition; if ( ll.distance > 0. && dot( la, la ) > ll.distance * ll.distance ) continue; get${n}LightInfo( ll, geometryPosition, directLight ); ${RE} }
 #endif
 `).join('') + f.slice(j);
     C.lights_fragment_begin = f.replace(/\{ float dk = fract\(directionalLightShadow\.shadowRadius\);.*\n?/, 'gWolk = vWolk; directLight.color *= vWolk;\n'); }
 }
+/** de schaduwkaart als echte dieptekaart: dan mengt de videochip vier meetpunten in één keer, in plaats van vier keer uitpakken en vergelijken in elk materiaal */
+export function schaduwKaart(ren, zon) {
+  if (!LICHT) return; const s = zon.shadow, n = s.mapSize.x, d = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter;
+  const k = s.map = new THREE.WebGLRenderTarget(n, n, { depthTexture: d, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), T = k.textures; Object.defineProperty(k, 'texture', { get: () => ren.getRenderTarget() === k ? T[0] : d, set: v => { T[0] = v; } }); s.camera.updateProjectionMatrix();
+}
+/** brandt er ergens een lamp? Zo niet, dan slaat elk materiaal de hele lampenlus in één keer over (afstand -1 van de zaklamp is het sein) */
+let LMP = null, lampN = 0; export function lampSein(scene, zak) { if (!LICHT) return; if (!LMP || ++lampN % 120 === 0) { LMP = []; scene.traverse(o => { if ((o.isPointLight || o.isSpotLight) && o !== zak) LMP.push(o); }); } let aan = zak.intensity > 0; for (const l of LMP) if (l.intensity > 0 && l.visible) { aan = true; break; } zak.distance = aan ? 90 : -1; }
 /** platen scherp van opzij kosten op zo'n chip het meest van alles: twee stappen is genoeg */
 export const lichtRen = ren => { if (LICHT) ren.capabilities.getMaxAnisotropy = () => 2; };
 

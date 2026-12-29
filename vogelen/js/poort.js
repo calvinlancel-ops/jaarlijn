@@ -2,19 +2,21 @@
 // Daarom: er zijn er nooit meer dan een paar tegelijk onderweg, en wat nog niet klaar is slaan we dat beeld gewoon over. Het verschijnt zodra het kan.
 import * as THREE from '../vendor/three.module.min.js';
 import { LICHT } from './stand.js';
-import { hoekpunten } from './hoekpunt.js';
+import { hoekpunten } from './hoekpunt.js'; import { sluitKorrel, wijs } from './korrel.js';
 /** k: tot hoeveel keer zijn eigen straal je iets nog ziet (0: alles tekenen), s: kleinste ding dat schaduw geeft */
 export const klein = { k: 0, s: 0 };
 const teKlein = (cam, geo, obj) => { const b = geo.boundingSphere; if (!b || obj.isInstancedMesh || obj.isSkinnedMesh || obj.isSprite || obj.isPoints || obj.isLine) return false; const e = obj.matrixWorld.elements, r = b.radius * Math.sqrt(Math.max(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], e[4] * e[4] + e[5] * e[5] + e[6] * e[6], e[8] * e[8] + e[9] * e[9] + e[10] * e[10])); if (!cam.isPerspectiveCamera) return r < klein.s; if (r > 8) return false;
   const c = b.center, p = cam.matrixWorld.elements, x = e[0] * c.x + e[4] * c.y + e[8] * c.z + e[12] - p[12], y = e[1] * c.x + e[5] * c.y + e[9] * c.z + e[13] - p[13], z = e[2] * c.x + e[6] * c.y + e[10] * c.z + e[14] - p[14]; return x * x + y * y + z * z > r * r * klein.k * klein.k; };
 const WACHT = { wacht: 1 }, bezig = new Set(); let mag = 1, vrij = 0, klok = 0, MAX = 1, par = false;
+/** onder het spelen hooguit twee tegelijk op een kleine laptop, anders krijgt het spel zelf te weinig van de processor */
+export const rustigAan = () => { if (LICHT) MAX = Math.min(MAX, 2); };
 export const onderweg = () => bezig.size, ruimte = () => MAX - bezig.size;
 /** kijkt welke programma's af zijn en rondt er een paar af. Vaker dan eens per 40 ms heeft geen zin: elke vraag houdt de videokaart even op */
 export function kijk(om = 40) { const t = performance.now(); if (t - klok < om) return; klok = t; mag = 1; let n = 0; for (const p of bezig) { if (!p.program) { bezig.delete(p); continue; } if (par ? !p.isReady() : n) continue; p.af = true; vrij++; try { p.getUniforms(); } finally { vrij--; bezig.delete(p); } if (++n > 2) break; } }
 export function poort(ren, wereld) {
-  dun(ren, wereld); hoekpunten(ren); par = !!ren.getContext().getExtension('KHR_parallel_shader_compile'); MAX = par ? Math.max(3, Math.min(8, (navigator.hardwareConcurrency ?? 4) - 1)) : 1; ren.debug.checkShaderErrors = /^(localhost|127\.)/.test(location.hostname);
+  dun(ren, wereld); hoekpunten(ren); sluitKorrel(ren); par = !!ren.getContext().getExtension('KHR_parallel_shader_compile'); { const k = navigator.hardwareConcurrency ?? 4; MAX = !par ? 1 : LICHT ? Math.max(2, Math.min(5, k >> 1)) /* de helft: op een kleine laptop delen browser, Windows en videochip dezelfde kernen */ : Math.max(3, Math.min(8, k - 1)); } ren.debug.checkShaderErrors = /^(localhost|127\.)/.test(location.hostname);
   const L = ren.info.programs, duw = L.push, echt = ren.renderBufferDirect;
-  L.push = function (p) { const haal = p.getUniforms; bezig.add(p); p.getUniforms = function () { if (!vrij) { if (par ? !p.af : !mag) throw WACHT; mag = par ? 1 : 0; } bezig.delete(p); p.getUniforms = haal; return haal.call(p); }; return duw.call(this, p); };
+  L.push = function (p) { const haal = p.getUniforms; bezig.add(p); p.getUniforms = function () { if (!vrij) { if (par ? !p.af : !mag) throw WACHT; mag = par ? 1 : 0; } bezig.delete(p); p.getUniforms = haal; const u = haal.call(p); wijs(ren, p); return u; }; return duw.call(this, p); };
   // de losse vlakken van de nabewerking en kleine hulpbeelden mogen wel wachten: zonder die is er geen beeld
   ren.renderBufferDirect = function (cam, sc, geo, mat, obj, deel) {
     if (sc !== null && sc !== wereld) { vrij++; try { echt.call(this, cam, sc, geo, mat, obj, deel); } finally { vrij--; } return; }

@@ -1,6 +1,6 @@
 // Pas bouwen als je in de buurt komt: fijn werk (en alles wat veel tijd kost) staat in een rij te wachten en komt er in kleine stukjes bij, het dichtstbijzijnde eerst. Zo hoeft het laden er niet op te wachten en hapert er onderweg niets.
 import * as THREE from '../vendor/three.module.min.js';
-import { maakKlaar, ruimte } from './poort.js';
+import { maakKlaar, ruimte, onderweg, rustigAan } from './poort.js'; import { LICHT } from './stand.js';
 const RIJ = []; let vorigX = 0, vorigZ = 0, nr = 0, bezig = null;
 // maak() bouwt en geeft eventueel een generator terug: die loopt dan stap voor stap door
 export const later = (x, z, r, maak, eerst = 0) => { const t = { x, z, r, maak, eerst }; RIJ.push(t); return t; };
@@ -17,6 +17,13 @@ export const enkel = o => { for (const m of [o.material].flat()) if (m?.transpar
 export async function eersteBeeld(ren, scene, cam, rt, zeg) {
   const nu_ = [], M = new Set(), soort = o => (o.isInstancedMesh ? o.instanceColor ? 'k' : 'i' : '') + (o.isSkinnedMesh ? 's' : '') + (o.geometry?.morphAttributes?.position ? 'm' : ''), /* hetzelfde materiaal op een los ding en op een rij kopieën vraagt twee programma's */ nieuw = o => { let n = 0; const t = soort(o); for (const m of [o.material].flat()) if (m && !M.has(m.uuid + t)) { M.add(m.uuid + t); n++; } return n; }, bol = new THREE.Sphere(), blik = new THREE.Frustum(); cam.updateMatrixWorld(); scene.updateMatrixWorld(); blik.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
   const inBeeld = o => { if (o.isSprite || !o.geometry || o.frustumCulled === false) return true; try { if (o.isInstancedMesh) { o.boundingSphere ?? o.computeBoundingSphere(); bol.copy(o.boundingSphere); } else { o.geometry.boundingSphere ?? o.geometry.computeBoundingSphere(); bol.copy(o.geometry.boundingSphere); } bol.applyMatrix4(o.matrixWorld); return blik.intersectsSphere(bol); } catch { return true; } };
-  scene.traverse(o => { if (o.material) enkel(o); }); scene.traverseVisible(o => { if (o.material && inBeeld(o) && nieuw(o)) nu_.push(o); }); const doe = L => { const oud = ren.getRenderTarget(); ren.setRenderTarget(rt); pak(ren, scene, cam, L); ren.setRenderTarget(oud); };
+  scene.traverse(o => { if (o.material) enkel(o); }); scene.traverseVisible(o => { if (o.material && inBeeld(o) && nieuw(o)) nu_.push(o); }); const doe = L => { const oud = ren.getRenderTarget(); ren.setRenderTarget(rt); pak(ren, scene, cam, L); ren.setRenderTarget(oud); }; doeMee = doe;
   scene.traverse(o => { if (o.material && nieuw(o)) rest.push(o); }); rest.push(...(await maakKlaar(nu_, doe, zeg)).reverse());
-  klaarmaken = () => { if (ruimte() < 2) return; const o = rest.pop(); if (!o) { klaarmaken = null; return; } if (o.parent) doe([o]); }; }
+  rustigAan(); klaarmaken = () => { if (LICHT ? onderweg() : ruimte() < 2) return; const o = rest.pop(); if (!o) { klaarmaken = null; return; } if (o.parent) doe([o]); }; }
+
+// ───── het winterkleed: komt er sneeuw of rijp aan, dan maken we van elk programma eerst rustig de versie met sneeuw. Pas als ze er allemaal zijn, gaan ze in één keer aan ─────
+let doeMee = null, kleedRij = null;
+export function winterkleed(scene, winter, koud) {
+  if (!koud || scene.fog === winter) return; if (!doeMee) { scene.fog = winter; return; } /* nog niets gemaakt: meteen goed beginnen */
+  if (!kleedRij) { const M = new Set(); kleedRij = []; scene.traverse(o => { let n = 0; for (const m of [o.material].flat()) if (m?.fog) { const k = m.uuid + (o.isInstancedMesh ? o.instanceColor ? 'k' : 'i' : '') + (o.isSkinnedMesh ? 's' : '') + (o.geometry?.morphAttributes?.position ? 'm' : ''); if (!M.has(k)) { M.add(k); n++; } } if (n) kleedRij.push(o); }); return; }
+  if (onderweg() > 1) return; const o = kleedRij.pop(); if (!o) { scene.fog = winter; return; } if (!o.parent) return; const f = scene.fog; scene.fog = winter; try { doeMee([o]); } finally { scene.fog = f; } }

@@ -34,8 +34,13 @@ C.fog_pars_vertex = '#ifdef USE_FOG\n varying float vFogDepth; varying float vFo
 C.fog_vertex = '#ifdef USE_FOG\n vFogDepth = - mvPosition.z; vFogY = dot(viewMatrix[1].xyz, mvPosition.xyz) + cameraPosition.y;\n#endif';
 C.fog_pars_fragment = `#ifdef USE_FOG
  // onder de helft is het sneeuw, daarboven rijp
+ #ifdef FOG_EXP2
  #define WITSN (fract(fogFar) < .5 ? fract(fogFar) * 2.04 : 0.)
  #define WITRP (fract(fogFar) < .5 ? 0. : (fract(fogFar) - .5) * 2.04)
+ #else
+ #define WITSN 0.
+ #define WITRP 0.
+ #endif
  uniform vec3 fogColor; varying float vFogDepth; varying float vFogY; uniform float fogNear; uniform float fogFar;
  float laagMist(float m, float y0, float y1, float d) { float a = max(y0, 0.) / 7., b = max(y1, 0.) / 7., e = abs(b - a) < .01 ? exp(-a) : (exp(-a) - exp(-b)) / (b - a); return 1. - exp(-m * m * .034 * d * e); }
 #endif`;

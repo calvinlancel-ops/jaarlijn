@@ -4,6 +4,11 @@
 import { LAPTOP, LICHT as ZUINIG } from './stand.js';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, h5 = n => { const s = Math.sin(n * 127.13 + 5 * 311.7) * 43758.5453; return s - Math.floor(s); };
 const maandVan = d => ((((d - 1) >> 1) + 2) % 12 + 12) % 12 + 1, dagWit = d => { const m = maandVan(d); return m === 1 ? 1 : (m === 12 || m === 2) && h5(d) < .55 ? .8 : 0; };
+// Al die sneeuwcode maakt elk tekenprogramma een derde zwaarder, ook in juli. Daarom zit ze er alleen in als het koud genoeg kan worden. Dat staat in de mist: FOG_EXP2 betekent hier 'winterkleed' (zie weer.js en lui.js)
+/** kan er vandaag of morgen sneeuw of rijp liggen? */
+export const koud = dag => [dag > 1 ? dag - 1 : dag, dag, dag + 1].some(d => { const m = maandVan(d); return m > 10 || m < 3; });
+/** dezelfde mist, maar dan met het winterkleed aan: near, far en kleur blijven van de gewone */
+export const winterMist = f => Object.defineProperties({ isFog: true, isFogExp2: true, name: 'winter', color: f.color }, { near: { get: () => f.near, set: v => { f.near = v; } }, far: { get: () => f.far, set: v => { f.far = v; } } });
 /** hoeveel sneeuw er op dit uur ligt: wit 0…1, val: het valt nu omdat de winter invalt, dooi 0…1 */
 export function pak(dag, uur) {
   const nu = dagWit(dag), was = dag > 1 ? dagWit(dag - 1) : nu;
@@ -28,10 +33,10 @@ const DIK = new WeakSet();
 /** dit materiaal doet mee met de dikte */
 export const dikker = m => { if (!LAPTOP) return; for (const a of Array.isArray(m) ? m : [m]) if (!DIK.has(a)) { DIK.add(a); const d = a.defines; if (a.transparent) { if (d?.GEENWIT === undefined && d?.WITM === undefined && (a.polygonOffset || a.map) && a.isMeshLambertMaterial) { a.defines = { ...d, SNWEG: '' }; a.needsUpdate = true; } continue; } /* een vlek op de grond verdwijnt onder de sneeuw */ if (d?.GEENWIT !== undefined || d?.SNGROND !== undefined || d?.WITM !== undefined || !(a.isMeshLambertMaterial || a.isMeshPhongMaterial && d?.WITG)) continue; a.defines = { ...d, SNDIK: '' }; a.needsUpdate = true; } };
 export const PARSV = `
-#if defined(USE_FOG) && defined(SNDIK)
+#if defined(USE_FOG) && defined(SNDIK) && defined(FOG_EXP2)
  uniform float fogFar; attribute float aSn; varying vec2 vSn;
 #endif`;
-export const VLAKV = `#if defined(USE_FOG) && defined(SNDIK)
+export const VLAKV = `#if defined(USE_FOG) && defined(SNDIK) && defined(FOG_EXP2)
  { float wi = fract(fogFar); wi = wi < .5 ? wi * 2.04 : 0.; float sdk = 1.;
  #ifdef USE_INSTANCING
  sdk = smoothstep(.015, .04, length(instanceMatrix[1].xyz));
@@ -40,7 +45,7 @@ export const VLAKV = `#if defined(USE_FOG) && defined(SNDIK)
 #endif`;
 // ── gereedschap, komt bij de mist in elk materiaal
 export const PARS = `
-#ifndef GEENWIT
+#if !defined(GEENWIT) && defined(FOG_EXP2)
 #define DOOIT (mod(floor(fogFar), 2.) > .5)
 float snh(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float snn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(snh(i), snh(i + vec2(1., 0.)), f.x), mix(snh(i + vec2(0., 1.)), snh(i + 1.), f.x), f.y); }
@@ -57,7 +62,7 @@ vec3 snVlak(vec2 p, float ver) {
   return vec3(h, g * W); }
 #endif`;
 // ── vlak voor het licht: waar ligt sneeuw, hoe loopt het vlak, welke kleur heeft hij. WITM: wat een materiaal zelf tegenhoudt. SNGROND: grond en wegen (duinen, kale plekken); snPad: hoe erg er gelopen of gereden is
-export const LAAG = `#if defined(USE_FOG) && !defined(GEENWIT)
+export const LAAG = `#if defined(USE_FOG) && defined(FOG_EXP2) && !defined(GEENWIT)
  #define SNEEUW_AAN
  float snK = 0., snNat = 0.; vec3 snP = vec3(0.);
  #ifdef SNGROND
