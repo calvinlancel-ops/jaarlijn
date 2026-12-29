@@ -44,7 +44,7 @@ function deel(t, key, extra, f) { if (kapsel.later.nu && (t === 'haar' || t === 
   if (o.B) { const B = o.B; delete o.B; if (!NR.has(B)) NR.set(B, ++lijven); o.b = NR.get(B); let q = bij.get(VAST); if (!q || !W.includes(q)) { q = W.filter(e => e.op).at(-1); bij.set(VAST, q); } q.lijf ??= new Set(); if (!q.lijf.has(o.b)) { q.lijf.add(o.b); q.w.postMessage({ t: 'lijf', b: o.b, geo: kaalLijf(B.geo[0]), kop: B.kop.map(v => [v.x, v.y, v.z]), I: B.I, namen: B.namen }); } } vraag(t, VAST, null, '', o, af); return true; }
 const kaalLijf = g => { const a = g.attributes; return { P: a.position.array, X: a.aX.array, SI: a.skinIndex.array, SW: a.skinWeight.array, ix: g.index.array }; };
 /** iemand blijft onzichtbaar tot zijn haar en jas er zijn: nooit eerst kaal en dan pas aangekleed */
-function wachtMens(mens, zet, d) { return q => { const g = d(q); try { zet(g); } finally { if (!--mens.bouwt) mens.wrap.visible = true; } }; }
+function wachtMens(mens, zet, d) { return q => { const g = d(q); try { zet(g); } finally { mens.samen?.(); if (!--mens.bouwt) mens.wrap.visible = true; } }; }
 function mensDeel(mens, t, key, extra, d, zet) { if (!deel(t, key, extra, wachtMens(mens, zet, d))) return false; mens.bouwt = (mens.bouwt ?? 0) + 1; mens.wrap.visible = false; return true; }
 kapsel.later.f = (mens, key, m, E, stijl, nr, vf, zet) => mensDeel(mens, 'haar', key, { B: m, E: [...E], stijl, nr, vf: vf ? { id: vf.id, inham: vf.inham, kruin: vf.kruin } : null }, q => q && kapsel.uitDeel(q, uitpak), zet);
 kapsel.later.lijn = (L, m, E, stijl, nr, vf) => deel('lijn', nr + stijl + (vf?.id ?? '') + (vf?.inham ?? 0), { B: m, E: [...E], stijl, nr, vf: vf ? { id: vf.id, inham: vf.inham, kruin: vf.kruin } : null }, q => L.set(q ?? kapsel.lijnNu(m, E, stijl, nr, vf)));

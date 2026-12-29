@@ -5,6 +5,6 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { VOL } from './stand.js';
 const P = THREE.BufferGeometry.prototype, zet = P.setAttribute, HEEL = new Set([Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array]);
-if (VOL) P.setAttribute = function (naam, a) { if (a?.isBufferAttribute && !a.normalized && !a.isFloat16BufferAttribute && !a.version && HEEL.has(a.array?.constructor)) a.array = new Float32Array(a.array); return zet.call(this, naam, a); };
+if (VOL) P.setAttribute = function (naam, a) { if (a?.isBufferAttribute && !a.normalized && !a.isFloat16BufferAttribute && !a.version && HEEL.has(a.array?.constructor)) { const oud = a.array; a.array = new Float32Array(oud); globalThis.hoekproef?.push([naam, a, oud, new Error().stack.split('\n').slice(2, 5).join(' ').replace(/http\S*\/js\//g, '')]); } return zet.call(this, naam, a); };
 const MAAT = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5131: 2 };
 export function hoekpunten(ren) { const gl = ren.getContext(), echt = gl.vertexAttribPointer; gl.vertexAttribPointer = function (i, n, soort, norm, stap, van) { return echt.call(this, i, n === 3 && stap === MAAT[soort] * 4 && van % stap === 0 ? 4 : n, soort, norm, stap, van); }; }

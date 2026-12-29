@@ -20,6 +20,9 @@ export function poort(ren, wereld) {
   // de losse vlakken van de nabewerking en kleine hulpbeelden mogen wel wachten: zonder die is er geen beeld
   ren.renderBufferDirect = function (cam, sc, geo, mat, obj, deel) {
     if (sc !== null && sc !== wereld) { vrij++; try { echt.call(this, cam, sc, geo, mat, obj, deel); } finally { vrij--; } return; }
+    if (obj.pasNa) { /* een pet wacht op het hoofd, en lijf en jas wachten op elkaar: anders zweven er petten en jassen door het dorp zolang de rest nog niet af is */
+      const na = obj.pasNa, q = ren.properties.get(na.material).currentProgram; if ((!q || bezig.has(q) || na.pasNa && na.pasNa !== obj) && performance.now() - (obj.pasT ??= performance.now()) < 45000) {
+        if (bezig.size < MAX && !ren.properties.get(mat).currentProgram) { const d = geo.drawRange, n = d.count; d.count = 0; /* wel vast laten klaarmaken, nog niet tekenen */ try { echt.call(this, cam, sc, geo, mat, obj, deel); } catch (e) { if (e !== WACHT) throw e; } finally { d.count = n; } } return; } obj.pasNa = null; }
     if (klein.k && teKlein(cam, geo, obj)) return; if (bezig.size >= MAX && !ren.properties.get(mat).currentProgram) return;
     try { echt.call(this, cam, sc, geo, mat, obj, deel); } catch (e) { if (e !== WACHT) throw e; }
   };
