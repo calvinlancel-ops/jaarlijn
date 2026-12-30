@@ -225,7 +225,8 @@ export function legWegvlak(p, ix) { for (let i = 0; i < ix.length; i += 3) { con
 export function wegHoogte(x, z) { let h = -99; for (const t of WEGVAK.get(vakje(x, z)) ?? []) { const d = (t[5] - t[8]) * (t[0] - t[6]) + (t[6] - t[3]) * (t[2] - t[8]); if (!d) continue; const a = ((t[5] - t[8]) * (x - t[6]) + (t[6] - t[3]) * (z - t[8])) / d, b = ((t[8] - t[2]) * (x - t[6]) + (t[0] - t[6]) * (z - t[8])) / d; if (a >= -.001 && b >= -.001 && a + b <= 1.001) h = Math.max(h, a * t[1] + b * t[4] + (1 - a - b) * t[7]); } return h; }
 export const vloer = (x, z) => Math.max(grond(x, z), dekHoogte(x, z), wegHoogte(x, z));
 export const peil = (x, z) => { const i = Math.round((x - SX) / 90); return slootDip(x, z) > 0 ? vlak(SX + i * 90, z) - .52 : beekPeil(x, z) ?? zeepeil(x, z); }; // waterspiegel: in een sloot hoger dan in de plas
-export function loopHoogte(x, z, y) { return Math.max(grond(x, z), dekHoogte(x, z, y)); }
+let hoop = null; /** bultjes die los op het strand liggen (zandhoop.js) */ export const zetHoop = f => { hoop = f; };
+export function loopHoogte(x, z, y) { return Math.max(grond(x, z) + (hoop !== null && x < -925 ? hoop(x, z) : 0), dekHoogte(x, z, y)); }
 // hier kun je niet staan: open water, dieper dan je enkels
 export const ondiep = (x, z) => slootDip(x, z) < .3 && dekHoogte(x, z) < -9 && (beekPeil(x, z) ?? zeepeil(x, z)) - vlak(x, z) < .62; // hier kun je nog doorheen waden
 export function nat(x, z) { if (dekHoogte(x, z) > -9) return false; if (slootDip(x, z) > .36) return true; const d = (beekPeil(x, z) ?? zeepeil(x, z)) - vlak(x, z); return d > .1 && (d > .32 || !['wad', 'strand'].includes(zone(x, z))); }

@@ -3,6 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { WEISTIP } from './weide.js';
 import { VLOED } from './vloedlijn.js';
+import { ZAND } from './zandrelief.js';
 export const tGm = { value: null };
 /** beelden: gras, blad, zand, aarde. Alleen hun helderheid telt, elk in een eigen kleurkanaal */
 export function mengPlaat(L) {
@@ -41,8 +42,9 @@ export const GRONDLICHT = `{ vec2 p = vP.xz, dgx = dFdx(p), dgy = dFdy(p), da = 
       gWM = clamp(.72 + gv * .4, 0., 1.) * (1. - .8 * w.y * smoothstep(.95, 1.25, m2.w + m1.x + bl.g * .35)); gDof = 1. - (1. - pv) * (.76 * w.y + .78 * w.x); gGlad = .55 + .3 * w.y + .3 * pv; float lu = dot(diffuseColor.rgb, vec3(.3, .6, .1)); if (uDauw > .01) diffuseColor.rgb = mix(diffuseColor.rgb, lu * vec3(1.2, 1.3, 1.34) + .025, uDauw * .42 * w.x * (1. - pv));
       float PL = max(uNat, uPl); if (PL > .01) { float pd = (1. - PL) * .14 + pv * (.05 + .07 * (1. - PL)); gPlas = max(pv, (1. - w.x) * (1. - .92 * w.y) * .5) * smoothstep(1.06, .86, gv + pd) * smoothstep(0., .25, PL) * smoothstep(.88, .965, vlN); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))) * vec3(.4, .38, .35), gPlas * (.4 + .45 * pv)); /* een plas is donker en laat de kleur van de steen maar half zien; met alleen de weerschijn erop werd het paarse waas */ }
       if (uDroog > .01) diffuseColor.rgb = mix(diffuseColor.rgb, lu * vec3(1.42, 1.14, .62), uDroog * .62 * w.x * (1. - step(p.x, -940.) * step(3500., p.y)) * (1. - pv) * smoothstep(.62, 1.12, gv + .16)); diffuseColor.rgb *= mix(1., .66 - .16 * gPlas, uNat);
-      if (bz > .01) { float wd = bz * (1. - w.x) * smoothstep(.62, .3, vP.y), nz = wd * mix(1., smoothstep(.75, .02, vP.y - uGetij), .45), pl = wd * smoothstep(1.02, .84, m1.w + m2.x); diffuseColor.rgb *= 1. - .34 * nz; wNat = max(nz * .55, pl); gPlas = max(gPlas, pl); gH *= 1. - pl; if (wd > .02) { float rq = dot(p, vec2(.42, .91)) * 52. + (m3.w * 5. + m1.x * 9.) * 6.28, rz = smoothstep(1.25, .4, fwidth(rq)) * wd * smoothstep(.66, .86, m3.w + m4.x) * (1. - pl), rs = sin(rq) * .5 + .5; gH += (rs - .5) * .012 * rz; diffuseColor.rgb *= 1. + (rs - .5) * .34 * rz; float ge = smoothstep(.34, .12, rs) * rz * nz; gPlas = max(gPlas, ge * .85); wNat = max(wNat, ge * .8); } }
-      if (af < 24. && w.z > .02) { float rb = w.z * (1. - w.x) * (1. - gPlas) * smoothstep(24., 5., af), rq = dot(p, vec2(.83, .56)) * 34. + m2.w * 9. + m1.x * 14., rs; rb *= smoothstep(1.1, .35, fwidth(rq)); rs = sin(rq) * .5 + .5; rs = rs * rs * .6 + rs * .4; gH += (rs - .4) * .0055 * rb; diffuseColor.rgb *= 1. + (rs - .5) * .13 * rb; }
+      if (bz > .01) { float wd = bz * (1. - w.x) * smoothstep(.62, .3, vP.y), nz = wd * mix(1., smoothstep(.75, .02, vP.y - uGetij), .45), pl = wd * smoothstep(1.02, .84, m1.w + m2.x); diffuseColor.rgb *= 1. - .34 * nz; wNat = max(nz * .55, pl); gPlas = max(gPlas, pl); gH *= 1. - pl; if (wd > .02) { float rq = dot(p, vec2(.42, .91)) * 52. + (m3.w * 5. + m1.x * 9.) * 6.28, rz = smoothstep(1.25, .4, fwidth(rq)) * wd * smoothstep(.56, .78, m3.w + m4.x) * (1. - pl), rs = sin(rq) * .5 + .5; gHel += vec2(.42, .91) * cos(rq) * .3 * rz; diffuseColor.rgb *= 1. + (rs - .5) * .34 * rz; float ge = smoothstep(.34, .12, rs) * rz * nz; gPlas = max(gPlas, ge * .85); wNat = max(wNat, ge * .8); } }
+      if (af < 24. && w.z > .02) { float rb = w.z * (1. - w.x) * (1. - gPlas) * smoothstep(24., 5., af), rq = dot(p, vec2(.83, .56)) * 34. + m2.w * 9. + m1.x * 14., rs; rb *= smoothstep(1.1, .35, fwidth(rq)); rs = sin(rq) * .5 + .5; rs = rs * rs * .6 + rs * .4; gHel += vec2(.83, .56) * cos(rq) * .13 * rb; diffuseColor.rgb *= 1. + (rs - .5) * .13 * rb; }
+      ${ZAND}
       ${WEI} ${VLOED}
       gH *= (1. - gPlas) * (1. - .9 * WITSN); { float gv2 = smoothstep(3., 13., af), st = smoothstep(.95, .8, vlN); gGlad = max(gGlad, .92 * gv2); gDof *= 1. - .85 * st * gv2; wNat *= 1. - .7 * st * gv2; gH *= 1. - .8 * st * gv2; }
       ${BED} }`;
