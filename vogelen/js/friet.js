@@ -26,7 +26,7 @@ export function bouw(W) {
   (W.afstand ??= []).push([g, x, z, 420, 0]); W.g.add(g); DEK.push(Object.assign([x - 3.4, z - 3.7, x + 3.4, z + 1.6, y, y], { kaal: 1 })); const s = -1; /* gedraaid: voorkant kijkt naar -z */ kr = { x, z, y, g, vx: x, vz: z + s * 1.8 }; for (const X of [-1.4, 0, 1.4]) W.obst.push([x + X, z, 1.05]); W.obst.push([x + 2.75, z - 1.6, .26], [x - 3.1, z - 2.7, .2]); if (W.kaal) for (let u = -3; u <= 3; u += .4) for (let v = -3.4; v <= 1.4; v += .4) W.kaal.add(Math.round((x + u) * 2) * 16384 + Math.round((z + v) * 2));
 }
 const open = () => G.S.uur > 10.5 && G.S.uur < 20.5 && G.weer.wind < .85; export const vraag = () => kr && open() && !P.voertuig && af(P.x, P.z, kr.vx, kr.vz) < 1.9;
-export function actie() { return vraag() && !eetNu() ? { t: 'verhaal', tekst: 'Koop een bakje friet (€ 3)', f: koop } : null; }
+export function actie() { return vraag() && !eetNu() ? { t: 'verhaal', tekst: 'Koop een bakje friet (€ 3)', f: koop } : null; }
 const eetNu = () => MAAL.friet.o?.visible; function koop() { if ((G.S.geld ?? 0) < 3) { G.meld('toast', '<b>Te weinig geld</b>Help iemand met een klus, dan heb je zo weer wat.'); return; } G.S.geld -= 3; G.meld('geld', -3, 'friet'); G.geluid.tik.kassa(); eet('friet'); G.meld('toast', '<b>Een bakje friet</b>‘Eet smakelijk,’ zegt de bakker. ‘En kijk af en toe achterom.’', '', 6500); }
 
 // ───── het bakje in je hand ─────

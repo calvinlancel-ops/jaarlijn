@@ -107,7 +107,7 @@ const bram1 = async (z, v) => {
   if (a === 2) await z.zeg('Recht op de man af. Prima.');
   await z.zeg('Luister. Er zit hier ergens een strandplevier op eieren. Ik heb één goede opname nodig. Samira zegt niks, maar jij was bij haar.');
   await z.zeg('Honderdvijftig euro als je me de plek wijst. En ik noem je naam. Ik blijf op afstand, erewoord.');
-  const b = await z.kies(['Hier, ik wijs het je op de kaart. (€ 150)', 'Nee. Die plek vertel ik aan niemand.', 'Zeker. Helemaal aan de andere kant van de pier.']);
+  const b = await z.kies(['Hier, ik wijs het je op de kaart. (€ 150)', 'Nee. Die plek vertel ik aan niemand.', 'Zeker. Helemaal aan de andere kant van de pier.']);
   if (b === 0) {
     await z.zeg('Held. Dit wordt mijn beste filmpje ooit.');
     const c = await z.kies(['Je blijft echt op afstand, hè?', 'Laat het geld maar zien.']);

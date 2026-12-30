@@ -80,7 +80,7 @@ import { bouwOpritten } from './oprit.js'; import { klus } from './pot.js';
 const { THREE, P, S: S0, uit, invoer, geluid, meld, spel, scene, TOUCH, haak, vogels } = G;
 haak.koplampen = () => { const o = []; for (const e of verkeer) if (e.soort === 'auto' && e.x !== undefined) { const a = Math.hypot(e.x - P.x, e.z - P.z), s = Math.sin(e.m.rotation.y), c = Math.cos(e.m.rotation.y); if (a < 95) o.push({ x: e.x - s * 2.2, y: e.m.position.y + .68, z: e.z - c * 2.2, r: 42, k: [150, 138, 112], d: [-s, -.05, -c], hoek: .86, a: a * .8 }); } return o; }; haak.handen = handen.stap; haak.tilt = handen.bezig; haak.voetstap = stof.voetstap;
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), kies = l => l[Math.random() * l.length | 0], hoek = a => Math.atan2(Math.sin(a), Math.cos(a)), af = (a, b, c, d) => Math.hypot(a - c, b - d), S = () => G.S;
-const euro = n => '€ ' + Math.round(n).toLocaleString('nl-NL');
+const euro = n => '€ ' + Math.round(n).toLocaleString('nl-NL');
 export { euro };
 export function verdien(n, waarom) { S().geld = Math.max(0, S().geld + Math.round(n)); meld('geld', Math.round(n), waarom); if (n > 0) geluid.tik.kassa(); }
 
