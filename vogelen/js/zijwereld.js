@@ -8,6 +8,7 @@ import { grond, nat, vloer, loopHoogte, PLEKKEN } from './world.js';
 import { zeepeil } from './getij.js';
 import { vleugelstand } from './vlucht.js';
 import { OLIE } from './zijtekst2.js';
+import { vraag } from './voorraad.js';
 const { THREE, P, spel, haak, scene, BY_ID } = G, af = (a, b, c = P.x, d = P.z) => Math.hypot(a - c, b - d), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), hoek = a => Math.atan2(Math.sin(a), Math.cos(a)), rnd = (a, b) => a + Math.random() * (b - a), plek = id => PLEKKEN.find(p => p.id === id);
 let W = null, nu = null; const eenmaal = {}, mk = (k, f) => eenmaal[k] ??= f(), stof = () => mk('stof', () => new THREE.MeshLambertMaterial({ vertexColors: true }));
 const rond = (sc, na = W.volgende) => W.voer('', sc, null, na);
@@ -35,8 +36,9 @@ function doos(open) { const D = [[mo.doos, KARTON, [0, .02, 0], , [.56, .03, .4]
   x.fillStyle = x.strokeStyle = '#0c0906'; x.lineWidth = 2; x.lineJoin = 'round'; x.globalAlpha = .5; x.stroke(vlak); x.globalAlpha = .93; x.fill(vlak); const t = t0.clone(); t.image = c; t.source = new THREE.Source(c); t.needsUpdate = true; const mat = bron.clone(); mat.onBeforeCompile = bron.onBeforeCompile; mat.customProgramCacheKey = bron.customProgramCacheKey; mat.map = t; for (const q of [m.mDob, m.mZit]) if (q) q.material = mat; return () => { t.dispose(); mat.dispose(); };
 }
 /* hoe hij op zijn buik ligt: helling, en hoe diep in het zand */ const LIG = { zeekoet: [-.05, -.03], alk: [-.05, -.03], 'jan-van-gent': [-.04, -.05], roodkeelduiker: [-.2, -.02] };
+/* het lijf van een vogel wordt in stapjes gemaakt: pas neerzetten als het klaar is */ const pak = id => { const L = BY_ID[id].look; return id === 'zwarte-zee-eend' && L.v ? 'v' : L.w ? 'w' : ''; }, klaarLijf = id => vraag(BY_ID[id], pak(id));
 /* een vogel die er niet voor zijn rust ligt: plat op zijn borst, of op zijn zij */ function vuil(id, dood) {
-  const sp = BY_ID[id], g = new THREE.Group(), m = new BirdMesh(sp, G.kleedVan(sp)), l = sp.cm / 100; m.houding(dood ? 'grond' : 'water'); if (m.kring) m.kring.visible = false; g.add(m, vlek(l * 1.15, l * .7, .62)); g.weg = olieverf(m); const lig = LIG[id] ?? [0, 0]; if (dood) { m.rotation.set(1.42, 0, 0); m.position.y = l * .13; } g.userData = { m, dood, f: rnd(0, 9), l, z: lig[0], y: lig[1] * l }; return g;
+  const sp = BY_ID[id], g = new THREE.Group(), m = new BirdMesh(sp, pak(id)), l = sp.cm / 100; m.houding(dood ? 'grond' : 'water'); if (m.kring) m.kring.visible = false; g.add(m, vlek(l * 1.15, l * .7, .62)); g.weg = olieverf(m); const lig = LIG[id] ?? [0, 0]; if (dood) { m.rotation.set(1.42, 0, 0); m.position.y = l * .13; } g.userData = { m, dood, f: rnd(0, 9), l, z: lig[0], y: lig[1] * l }; return g;
 }
 function leef(g, dt, t) { const { m, dood, f, z, y } = g.userData; if (dood) return; m.leef(dt); /* rillen, en af en toe een poging om overeind te komen */ const k = Math.max(0, Math.sin(t * .5 + f)) ** 12; m.rotation.z = z + Math.sin(t * 34 + f) * .006 + k * .09 * Math.sin(t * 9); m.position.y = y + k * .015; }
 
@@ -45,16 +47,16 @@ const Z_OLIE = [['zeekoet', 160], ['alk', 189], ['zwarte-zee-eend', 214], ['jan-
 const SOORT = {
   // vijf vogels langs de vloedlijn
   olie: {
-    stap(n, dt) { if (!n.L) { if (af(-1035, 150) > 260) return; n.L = Z_OLIE.map(([id, z], i) => { const x = opHoogte(z, .95) + (i % 3) * 1.2, w = op().includes(id), dood = id === 'zwarte-zee-eend'; const g = w ? dood ? null : doos() : vuil(id, dood); if (g) neer(n, g, x, z, i * 1.9 + .4); return { id, x, z, g, w }; }); } for (const q of n.L) if (!q.w) leef(q.g, dt, n.t); },
+    stap(n, dt) { if (!n.L) { if (af(-1035, 150) > 260) return; n.L = Z_OLIE.map(([id, z], i) => { const x = opHoogte(z, .95) + (i % 3) * 1.2, w = op().includes(id), dood = id === 'zwarte-zee-eend'; const g = w && !dood ? doos() : null; if (g) neer(n, g, x, z, i * 1.9 + .4); return { id, x, z, g, w, dood, ry: i * 1.9 + .4 }; }); } for (const q of n.L) if (!q.w && !q.g && klaarLijf(q.id)) { q.g = neer(n, vuil(q.id, q.dood), q.x, q.z, q.ry); break; } for (const q of n.L) if (!q.w && q.g) leef(q.g, dt, n.t); },
     doel(n) { const L = n.L?.filter(q => !q.w); if (!L?.length) return null; const q = L.sort((a, b) => af(a.x, a.z) - af(b.x, b.z))[0]; return { x: q.x, z: q.z, naam: 'Een vogel op het strand' }; },
-    actie(n) { const q = n.L?.find(q => !q.w && af(q.x, q.z) < 2.6); return q && { tekst: q.id === 'zwarte-zee-eend' ? 'Kijk naar de zee-eend' : `Help ${WIE_[q.id]}`, f: () => rond(OLIE[q.id], () => { q.w = true; const s = W.v(); (s.zij.op ??= []).push(q.id); q.g.removeFromParent(); if (q.id !== 'zwarte-zee-eend') neer(n, doos(), q.x, q.z, rnd(0, 3)); G.geluid.tik.goed(); if (s.zij.op.length >= Z_OLIE.length) W.volgende(); else { G.bewaar(); G.meld('verhaal'); } }) }; },
+    actie(n) { const q = n.L?.find(q => !q.w && q.g && af(q.x, q.z) < 2.6); return q && { tekst: q.id === 'zwarte-zee-eend' ? 'Kijk naar de zee-eend' : `Help ${WIE_[q.id]}`, f: () => rond(OLIE[q.id], () => { q.w = true; const s = W.v(); (s.zij.op ??= []).push(q.id); q.g.removeFromParent(); if (q.id !== 'zwarte-zee-eend') neer(n, doos(), q.x, q.z, rnd(0, 3)); G.geluid.tik.goed(); if (s.zij.op.length >= Z_OLIE.length) W.volgende(); else { G.bewaar(); G.meld('verhaal'); } }) }; },
     kort: () => { const n = Z_OLIE.length - op().length; return `Raap de vogels op, nog ${['', 'één', 'twee', 'drie', 'vier', 'vijf'][n] ?? n}`; },
   },
   // de dozen open, en terug naar zee
   zee: {
-    stap(n, dt) { const x = waterrand(150); if (!n.B) { if (af(x, 150) > 260) return; n.B = [146.2, 150, 153.6].map((z, i) => ({ id: ['alk', 'zeekoet', 'zeekoet'][i], x: x + 4.4, z, g: neer(n, doos(), x + 4.4, z, 1.5 + i * .2) })); } if (!n.los_) return; n.zt = (n.zt ?? 0) + dt; for (const [i, q] of n.V.entries()) zeewaarts(q, dt, n.zt - i * 1.7); if (n.zt > 17 && !n.af) { n.af = 1; W.volgende(true); } },
+    stap(n, dt) { const x = waterrand(150); if (!n.B) { if (af(x, 150) > 260) return; n.B = [146.2, 150, 153.6].map((z, i) => ({ id: ['alk', 'zeekoet', 'zeekoet'][i], x: x + 4.4, z, g: neer(n, doos(), x + 4.4, z, 1.5 + i * .2) })); } if (!n.los_) { for (const q of n.B) if (!q.m && klaarLijf(q.id)) { q.m = new BirdMesh(BY_ID[q.id], pak(q.id)); break; } return; } n.zt = (n.zt ?? 0) + dt; for (const [i, q] of n.V.entries()) zeewaarts(q, dt, n.zt - i * 1.7); if (n.zt > 17 && !n.af) { n.af = 1; W.volgende(true); } },
     doel: n => n.los_ ? null : { x: waterrand(150) + 5.4, z: 150, naam: 'De dozen' },
-    actie(n) { return n.B && !n.los_ && af(n.B[1].x, n.B[1].z) < 5.5 ? { tekst: 'Doe de dozen open', f: () => { n.los_ = 1; geluid.tik.klik(); n.V = n.B.map(q => { q.g.removeFromParent(); neer(n, doos(1), q.x, q.z, q.g.rotation.y); const sp = BY_ID[q.id], m = new BirdMesh(sp, G.kleedVan(sp)); m.rotation.y = Math.PI; neer(n, m, q.x - .55, q.z, Math.PI); return { m, x: q.x - .55, z: q.z, v: 0, k: Math.PI, f: rnd(0, 6) }; }); } } : null; },
+    actie(n) { return n.B && !n.los_ && af(n.B[1].x, n.B[1].z) < 5.5 ? { tekst: 'Doe de dozen open', f: () => { n.los_ = 1; geluid.tik.klik(); n.V = n.B.map(q => { q.g.removeFromParent(); neer(n, doos(1), q.x, q.z, q.g.rotation.y); const sp = BY_ID[q.id], m = q.m ?? new BirdMesh(sp, pak(q.id)); m.rotation.y = Math.PI; neer(n, m, q.x - .55, q.z, Math.PI); return { m, x: q.x - .55, z: q.z, v: 0, k: Math.PI, f: rnd(0, 6) }; }); } } : null; },
     kort: n => n?.los_ ? 'Kijk ze na' : null,
     ruim(n) { if (n.V) nazwemmen.push({ V: n.V, t: 0 }), n.los = n.los.filter(g => !n.V.some(q => q.m === g)); },
   },
@@ -66,13 +68,13 @@ const nazwemmen = []; function zeewaarts(q, dt, t) {
 }
 
 // ───── de korhaan op de Stuifheide ─────
-const HEI = { x: 1020, z: -684 }, KIJK = { x: 969, z: -683 }, BORD = { x: 949, z: -677 }, TENT = { x: 1001.5, z: -687 }, TOUW = { x: 999.6, z: -687.6 };
+const HEI = { x: 1018, z: -696 }, KIJK = { x: 969, z: -683 }, BORD = { x: 949, z: -677 }, TENT = { x: 1018, z: -680.1, ry: Math.PI / 2 }, TOUW = { x: 1018, z: -679 }; /* deze plek is uitgezocht: vanaf hier en vanaf het touw staat er geen hei voor */
 /* het eerste licht, tot een uur of tien */ export const vroeg = () => { const s = G.SEIZOEN[G.seizoen()]; return G.S.uur > s.op - 1.7 && G.S.uur < s.op + 4; };
 const hk = { v: null, wacht: 0 }, haanWeg = () => { if (hk.v) hk.v.klaar = true; hk.v = null; };
 function haanStap(dt, o) {
   let v = hk.v; if (v && (v.klaar || !v.m.parent)) v = hk.v = null; const d = af(HEI.x, HEI.z); if (!v) {
     if ((hk.wacht -= dt) > 0 || d > 330 || d < o.schrik + 6) return; const h = Math.atan2(HEI.z - P.z, HEI.x - P.x) + rnd(-.4, .4), r = o.vlieg || hk.kwam ? 105 : 0, x = HEI.x + Math.cos(h) * r, z = HEI.z + Math.sin(h) * r; hk.kwam = 1; for (const q of G.vogels) if (q.sp.id === 'korhoen') q.klaar = true; /* hij is hier de enige */
-    v = hk.v = G.nieuweVogel(BY_ID.korhoen, { pos: new THREE.Vector3(x, vloer(x, z), z), soort: 'grond', gebied: 'heide' }, { vast: 1 }); v.mak = 0; if (r) { const p = new THREE.Vector3(HEI.x, vloer(HEI.x, HEI.z), HEI.z); v.plek = { ...v.plek, pos: p }; v.vlucht(p, 'zit'); }
+    v = hk.v = G.nieuweVogel(BY_ID.korhoen, { pos: new THREE.Vector3(x, vloer(x, z), z), soort: 'grond', gebied: 'heide' }, { vast: 1, kleed: '' }); v.mak = 0; if (r) { const p = new THREE.Vector3(HEI.x, vloer(HEI.x, HEI.z), HEI.z); v.plek = { ...v.plek, pos: p }; v.vlucht(p, 'zit'); }
   }
   hk.o = o; v.regie ??= (dt_, d_) => { if (v.st !== 'zit') return false; const w = hk.o; if (d_ < w.schrik * (P.voertuig ? 1.5 : 1)) { v.regie = () => false; hk.v = null; hk.wacht = 13; v.opvliegen(true); G.meld('toast', `<b>Te dichtbij</b>Hij vliegt weg. ${w.terug}`, '', 5500); return true; } baltst(v, dt_, w); return true; };
 }
@@ -80,13 +82,13 @@ function haanStap(dt, o) {
   const q = v.bl ??= { t: rnd(0, 4), d: 0 }, m = v.m, f = q.t % 11; q.t += dt; const dans = f < 7.7, s = f > 7 && f < 7.7 ? Math.sin((f - 7) / .7 * Math.PI) : 0, kijkt = f > 8.1; q.d += ((dans ? 1 : 0) - q.d) * Math.min(1, dt * 3.4);
   const a = q.t * (o.baan ? .17 : .23), tx = HEI.x + Math.sin(a) * (o.baan ?? 1.5), tz = HEI.z + (o.baan ? Math.sin(a * 2) * .5 : Math.cos(a * 1.3) * 1.5), dx = tx - v.pos.x, dz = tz - v.pos.z, l = Math.hypot(dx, dz), w = kijkt && !o.baan ? 0 : Math.min(.75, l * 1.6), ox = v.pos.x, oz = v.pos.z; if (l > .02) { v.pos.x += dx / l * Math.min(l, w * dt); v.pos.z += dz / l * Math.min(l, w * dt); }
   const wil = l > .12 && w > .1 ? Math.atan2(-dz, dx) : v.kop + (kijkt ? 0 : .5 * Math.sin(q.t * .7)); v.kop += hoek(wil + (dans ? Math.sin(q.t * 1.3) * .35 : 0) - v.kop) * Math.min(1, dt * 2.6); v.pos.y = v.bodem(); v.dein = m.stap(Math.hypot(v.pos.x - ox, v.pos.z - oz), 0, 0) + s * .4;
-  m.vlwip = 1.6 * q.d; m.stwip = .35 + .7 * q.d; m.buk = .22 * q.d; m.steek = .7 * q.d; m.opDoel = .15 * q.d + (kijkt ? .35 : 0); m.draaiDoel = kijkt ? Math.sin((f - 8.1) * 2.1) * .95 : 0; m.lijf.rotation.z = -.1 * q.d + (kijkt ? .12 : 0) * (1 - q.d) + Math.sin(q.t * 27) * .008 * q.d; if (s) { m.open(s); vleugelstand(m, v.S, v.t * 60, .9, .1, 0); } else m.open(0);
+  m.vlwip = 1.6 * q.d; /* staart omhoog en open als een lier, met het witte kussen erachter */ m.stwip = -.25 - .8 * q.d; m.stf = q.d * .8; if (m.zst) m.waaierstand(m.zst.userData.B, .25 + .7 * q.d, 0); m.zsw = undefined; m.buk = .22 * q.d; m.steek = .7 * q.d; m.opDoel = .15 * q.d + (kijkt ? .35 : 0); m.draaiDoel = kijkt ? Math.sin((f - 8.1) * 2.1) * .95 : 0; m.lijf.rotation.z = -.1 * q.d + (kijkt ? .12 : 0) * (1 - q.d) + Math.sin(q.t * 27) * .008 * q.d; if (s) { m.open(s); vleugelstand(m, v.S, v.t * 60, .9, .1, 0); } else m.open(0);
   if ((q.z = (q.z ?? 1) - dt) < 0 && f < 6) { q.z = rnd(4.5, 7); G.klinkt(v, 'z'); }
 }
 /* een net op de grond, en als je trekt klapt het om */ function net() { const D = [], K = '#6d6a55'; for (let i = 0; i <= 12; i++) D.push([mo.doos, K, [1, 0, i * .25 - 1.5], , [2, .012, .012]]); for (let i = 0; i <= 8; i++) D.push([mo.doos, K, [i * .25, 0, 0], , [.012, .012, 3]]); D.push([mo.doos, '#4a4030', [2, .01, 0], , [.035, .035, 3.05]]); return bouw(D); }
 const bordje = () => { const g = new THREE.Group(), D = []; for (const x of [-.42, .42]) D.push([mo.doos, '#7c6448', [x, .55, -.03], , [.07, 1.25, .07]]); /* en een touw, aan drie paaltjes */ for (const [x, z] of [[-3.4, .2], [3.4, .2], [6.4, .9]]) D.push([mo.cil, '#7c6448', [x, .35, z], , [.035, .95, .035]]); const T = [[-3.4, .2], [-.42, -.03], [.42, -.03], [3.4, .2], [6.4, .9]]; for (let i = 0; i < 4; i++) { if (i === 1) continue; const [a, b] = [T[i], T[i + 1]], m = [(a[0] + b[0]) / 2, .6, (a[1] + b[1]) / 2]; D.push(mo.buis([a[0], .74, a[1]], m, .012, '#cfc6ae'), mo.buis(m, [b[0], .74, b[1]], .012, '#cfc6ae')); } g.add(bouw(D)); const v = new THREE.Mesh(new THREE.PlaneGeometry(1, .62), new THREE.MeshLambertMaterial({ map: W.doek(500, 310, x => { x.fillStyle = '#f3efe2'; x.fillRect(0, 0, 500, 310); x.strokeStyle = '#1f5a3a'; x.lineWidth = 9; x.strokeRect(10, 10, 480, 290); x.fillStyle = '#1f3a2a'; x.textAlign = 'center'; x.font = '800 44px Overpass, Arial'; x.fillText('Hier danst een korhaan', 250, 88); x.font = '600 30px Overpass, Arial'; x.fillText('Hij is alleen.', 250, 146); x.fillText('Blijf achter het touw,', 250, 200); x.fillText('dan danst hij morgen weer.', 250, 242); }) })); v.position.set(0, .98, .012); g.add(v); const r = new THREE.Mesh(mo.doos, mk('achterkant', () => new THREE.MeshLambertMaterial({ color: '#8a7a5c' }))); r.scale.set(1.02, .64, .02); r.position.set(0, .98, -.002); g.add(r); return g; };
 const bordNeer = () => { const g = bordje(); g.position.set(BORD.x, loopHoogte(BORD.x, BORD.z), BORD.z); g.rotation.y = -Math.PI / 2; scene.add(g); return g; };
-PLEK['@hei'] = () => ({ ...KIJK, kijk: Math.atan2(-(HEI.x - KIJK.x), -(HEI.z - KIJK.z)) }); PLEK['@tent'] = () => ({ x: TENT.x - 1.7, z: TENT.z + 1.3, kijk: -Math.PI / 2 });
+PLEK['@hei'] = () => ({ ...KIJK, kijk: Math.atan2(-(HEI.x - KIJK.x), -(HEI.z - KIJK.z)) }); PLEK['@tent'] = () => ({ x: TOUW.x + 2, z: TOUW.z + .1, kijk: .1 });
 /* heb je hem in je kijker? */ const kv = new THREE.Vector3(), kr = new THREE.Vector3(), kijktNaar = v => G.uit.g !== 'oog' && (G.doelwit === v || kv.copy(v.pos).sub(G.cam.position).normalize().dot(G.cam.getWorldDirection(kr)) > .9985);
 const TERUG = 'Ga terug naar Samira, dan komt hij zo weer.';
 SOORT.balts = {
@@ -101,7 +103,7 @@ SOORT.net = {
   stap(n, dt) {
     if (!n.net) { if (af(HEI.x, HEI.z) > 260) return; const y = q => loopHoogte(q.x, q.z), D = [], N = 14; n.net = neer(n, net(), HEI.x + 1, HEI.z, 0, y(HEI) + .04); n.net.scale.x = .12; for (const k of [-1.65, 1.65]) neer(n, bouw([[mo.cil, '#d8cfae', [0, .22, 0], , [.018, .55, .018]], [mo.bol, '#c8402a', [0, .5, 0], , [.035, .035, .035]]]), HEI.x, HEI.z + k);
       let v = null; for (let i = 0; i <= N; i++) { const x = TOUW.x + (HEI.x + 1 - TOUW.x) * i / N, z = TOUW.z + (HEI.z - TOUW.z) * i / N, p = [x, loopHoogte(x, z) + (i ? .05 : .32), z]; if (v) D.push(mo.buis(v, p, .012, '#c9b98a')); v = p; } D.push([mo.cil, '#7c6448', [TOUW.x, loopHoogte(TOUW.x, TOUW.z) + .16, TOUW.z], , [.03, .42, .03]]); neer(n, bouw(D), 0, 0, 0, 0);
-      /* het tentje: vier stokken, groen doek, en een kier om door te kijken */ const K = '#4f5a3a', K2 = '#434d31'; neer(n, bouw([[mo.doos, K, [0, .42, 0], , [.02, .84, 1.5]], [mo.doos, K, [0, 1.2, 0], , [.02, .3, 1.5]], [mo.doos, K2, [-.6, .67, .75], , [1.2, 1.36, .02]], [mo.doos, K2, [-.6, .67, -.75], , [1.2, 1.36, .02]], [mo.doos, '#59643f', [-.6, 1.37, 0], [0, 0, .06], [1.3, .02, 1.56]], ...[[0, .75], [0, -.75], [-1.2, .75], [-1.2, -.75]].map(([x, z]) => [mo.cil, '#2f3424', [x, .7, z], , [.02, 1.42, .02]])]), TENT.x, TENT.z); }
+      /* een laag scherm van doek en takken: je kijkt eroverheen */ const S = []; for (let i = -3; i <= 3; i++) { const u = i * .4, w = .14 * Math.abs(i) * Math.abs(i) * .12; S.push([mo.doos, i % 2 ? '#4f5a3a' : '#59643f', [-w, .58 + (i % 2) * .02, u], [0, -i * .06, 0], [.018, 1.1, .42]], [mo.cil, '#5a4630', [-w + .02, .62, u + .2], [.05 * i, 0, .06], [.012, 1.28, .012]]); for (let q = 0; q < 4; q++) S.push([mo.doos, ['#6b4a42', '#5d6a3c', '#7a5a4c'][(i + 3 + q) % 3], [-w + .035, .34 + q * .24, u + Math.sin(i * 5 + q * 2) * .16], [.5 * Math.sin(i * 3 + q), 0, .2], [.02, .34, .035]]); } neer(n, bouw(S), TENT.x, TENT.z, TENT.ry); }
     if (n.trek) { n.trek += dt; const u = Math.min(1, n.trek / .32); n.net.scale.x = Math.max(.12, Math.sin(u * Math.PI / 2)); n.net.rotation.z = Math.PI * (1 - u) * .9 + .02; if (u >= 1) { n.net.rotation.z = 0; n.net.position.x = HEI.x - 1; if (!n.af) { n.af = 1; haanWeg(); rond(n.st.scene); } } return; }
     if (!vroeg()) { haanWeg(); return; } const bij = af(TOUW.x, TOUW.z) < 3.4; n.zit = bij ? (n.zit ?? 0) + dt : 0; if (hk.v || n.zit > 1.5) haanStap(dt, { schrik: bij ? 6 : 24, baan: 3.6, vlieg: 1, terug: 'Ga weer bij het touw zitten, dan komt hij terug.' });
   },
@@ -134,4 +136,4 @@ export const actie = () => { const a = nu && !spel.praat && nu.k.actie?.(nu); re
 export const kort = st => SOORT[st.soort]?.kort?.(nu) ?? null;
 /* voor gesprekken onderweg */ export const extra = { geraapt: () => op().length };
 export function koppel(w) { W = w; }
-export const test = { get nu() { return nu; }, SOORT, PLEK, vuil, doos, hk, bouwsel };
+export const test = { get nu() { return nu; }, SOORT, PLEK, vuil, doos, hk, bouwsel, HEI, KIJK, TOUW, TENT, BORD };
