@@ -886,6 +886,7 @@ const r2 = () => { const d = diep.value; diep.value = 0; R2.render(sc2, cam2); d
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `vec3 CustomToneMapping( vec3 color ) { /* KLEURTROUW */
   color *= toneMappingExposure; float l = max(dot(color, vec3(.3, .59, .11)), 1e-5); color *= 1. - .8 * (l < .08 ? l - 6.25 * l * l : .04) / l; /* donker blijft donker, in dezelfde kleur */ float p = max(color.r, max(color.g, color.b)); if (p < .72) return color; float d = .28, n = 1. - d * d / (p + d - .72); color *= n / p; return mix(color, vec3(n), 1. - 1. / (.15 * (p - n) + 1.)); }`);
 let R2, sc2, cam2, plaat = new Map(), P2D;
+export const plaatAl = (sp, vlucht = false, kleed = '') => plaat.get(sp.id + kleed + (vlucht ? '~' : '')); // al eerder getekend?
 export function plaatje(sp, vlucht = false, kleed = '') {
   const key = sp.id + kleed + (vlucht ? '~' : ''); if (plaat.has(key)) return plaat.get(key); atelier();
   const m = opTafel(sp, vlucht, kleed), bs = m.kit.mat.bumpScale; m.kit.mat.bumpScale = .011;
