@@ -2,6 +2,7 @@
 // en natte of beslagen ramen in de gebouwen. De druppels zitten vast op het glas: draai je je hoofd in de auto, dan blijven ze op hun plek.
 import * as THREE from '../vendor/three.module.min.js';
 import * as G from './game.js';
+import { LICHT } from './stand.js';
 
 import { grond, peil } from './world.js';
 import { klink } from './dorpsleven.js';
@@ -25,7 +26,7 @@ function begin() {
 }
 // na het tekenen van de wereld: de druppels op hun eigen plaat, het eindbeeld kijkt erdoorheen
 export function pas({ hoofd, camera, e, pas, w, h }) {
-  const v = P.voertuig, auto = v && !v.vaart && !v.open && !(P.cam > .05) && G.uit.g !== 'warmte', kijk = !auto && ['kijker', 'scope', 'camera'].includes(G.uit.g) && !(P.cam > .05); aanNu = auto ? nat > .02 || waas > .02 : kijk && (lens > .03 || waas > .5); U.uRt.value = aanNu ? 1 : 0; if (!aanNu) return; if (!m) begin(); { const f = G.TOUCH ? 1 : 0; if (rt.width !== w >> f || rt.height !== h >> f) rt.setSize(w >> f, h >> f); }
+  const v = P.voertuig, auto = v && !v.vaart && !v.open && !(P.cam > .05) && G.uit.g !== 'warmte', kijk = !auto && ['kijker', 'scope', 'camera'].includes(G.uit.g) && !(P.cam > .05); aanNu = auto ? nat > .02 || waas > .02 : kijk && (lens > .03 || waas > .5); U.uRt.value = aanNu ? 1 : 0; if (!aanNu) return; if (!m) begin(); { const f = G.TOUCH || w * h > 9e5 || LICHT && w * h > 5e5 ? 1 : 0; /* op een groot beeld op halve maat: een druppel op glas is toch nooit haarscherp */ if (rt.width !== w >> f || rt.height !== h >> f) rt.setSize(w >> f, h >> f); }
   const q = m.uniforms; q.tD.value = hoofd.depthTexture; q.uP.value.set(e[0], e[5], e[10], e[14]); if (auto) { M4.makeRotationY(-v.h).multiply(M5.extractRotation(camera.matrixWorld)); q.uR.value.setFromMatrix4(M4); q.uO.value.set(-.36, 0, 0); } q.uN.value.set(auto ? nat : lens, auto ? waas * .85 : 0, tijd, auto ? 1 : 2); q.uV.value.set(wt, wAan, loop, zijL); q.uL.value.set(lens, wZ, 0, wPt); q.uAs.value = w / h; pas(m, rt); U.uRk.value = auto ? .05 : .085; U.uRl.value = .35 + .65 * G.dag;
 }
 const M4 = new THREE.Matrix4(), M5 = new THREE.Matrix4();

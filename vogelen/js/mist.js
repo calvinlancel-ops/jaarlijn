@@ -36,7 +36,7 @@ function begin() {
 const zk = new THREE.Vector3();
 // tussen de wereld en het tot rust brengen van het beeld
 export function pas({ bron, hoofd, camera, e, pas, w, h, rust, fr }) {
-  if (!rust || sterk < .02 || !klaar) return; if (!mLoop) begin(); if (vol.width !== w || vol.height !== h) { vol.setSize(w, h); rt.setSize(w >> 1, h >> 1); }
+  if (!rust || sterk < .02 || !klaar) return; if (!mLoop) begin(); if (vol.width !== w || vol.height !== h) { vol.setSize(w, h); const n = w * h > 1.2e6 ? 3 : 2; /* mist is zacht: op een groot beeld is een derde fijn genoeg */ rt.setSize(w / n | 0, h / n | 0); }
   const q = mLoop.uniforms, W = G.weer, L = G.licht0(); q.tD.value = hoofd.depthTexture; q.tM.value = kaart; q.uP.value.set(e[0], e[5], e[10], e[14]); q.uK.value.set(ox, oz, 1 / M, 0); q.uD.value.set(dx, dz, dt2, 0); q.uR.value.setFromMatrix4(camera.matrixWorld); q.uC.value.setFromMatrixPosition(camera.matrixWorld); q.uF.value = fr; q.uMax.value = camera.fov < 30 ? 420 : 280; let y = grond(P.x, P.z); q.uV.value.set(.525 + .16 * W.slierO, .24 * sterk * (1 - .55 * W.slierO), 1 - .45 * W.slierO, Math.max(y, 0) + 16);
   q.uL.value.copy(L.mist).lerp(zk2.setScalar(L.mist.g * 1.12), .6).multiplyScalar(1.32); q.uZ.value.copy(L.zon.color).multiplyScalar(L.zon.intensity * .1 * (1 - .7 * W.bew)); q.uZr.value.copy(L.richting).normalize(); pas(mLoop, rt);
   const g = mLeg.uniforms; g.tK.value = bron.texture; g.tS.value = rt.texture; g.tD.value = hoofd.depthTexture; g.uP.value.copy(q.uP.value); g.px.value.set(1 / rt.width, 1 / rt.height); pas(mLeg, vol); return vol;

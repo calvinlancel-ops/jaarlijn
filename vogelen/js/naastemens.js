@@ -2,8 +2,8 @@
 // Daarom wordt wie vlak bij je komt een heel mens: hetzelfde postuur, dezelfde jas, broek en haarkleur, met een echt gezicht, eigen gebaren en voeten die op de stenen staan.
 import * as THREE from '../vendor/three.module.min.js';
 import { Mens, HAARK } from './mens.js';
-import { LAPTOP } from './stand.js';
-const MAX = LAPTOP ? 9 : 2, BIN = LAPTOP ? 8.5 : 4, BUFFER = LAPTOP ? 16 : 3, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), K = new THREE.Color(), H1 = i => { const q = Math.sin(i * 127.1 + 3.7) * 43758.5453; return q - Math.floor(q); }; const PET = ['#4c5a40', '#8a7a58', '#2c3a30']; let rust = 0, T = 0; const echt = [], bewaard = [];
+import { LAPTOP, LICHT } from './stand.js';
+const MAX = LAPTOP ? 12 : LICHT ? 4 : 2, BIN = LAPTOP ? 10.5 : LICHT ? 5.5 : 4, BUFFER = LAPTOP ? 18 : LICHT ? 5 : 3, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), K = new THREE.Color(), H1 = i => { const q = Math.sin(i * 127.1 + 3.7) * 43758.5453; return q - Math.floor(q); }; const PET = ['#4c5a40', '#8a7a58', '#2c3a30']; let rust = 0, T = 0; const echt = [], bewaard = [];
 const HK = HAARK.slice(1).map(k => new THREE.Color(k)), haarNr = c => { let b = 0, bd = 9; HK.forEach((q, i) => { const d = Math.abs(q.r - c.r) + Math.abs(q.g - c.g) + Math.abs(q.b - c.b); if (d < bd) { bd = d; b = i + 1; } }); return b; }, hex = c => '#' + c.getHexString();
 function maak(e, i, model, groep, tas) { const k = bewaard.findIndex(q => q.e === e); if (k >= 0) { const { m } = bewaard.splice(k, 1)[0]; m.visible = true; return m; }
   const [nr, kind] = model, oud = !kind && nr !== 2 && H1(i) < .3 && e.hr.r > .2 && Math.abs(e.hr.r - e.hr.b) < .1, m = new Mens({ nr, ...(kind ? { kind: 1, maat: e.s } : { maat: e.s }), jas: hex(e.top), broek: hex(e.bro), haar: haarNr(e.hr), schouder: 0, tas: 0, ...(oud ? { oud: 1 } : {}), ...(e.vg ? { kijker: e.vg === 2 ? 0 : 1, tas: H1(i + 5) < .3 ? 1 : 0, pet: e.s && H1(i + 7) < .5 ? PET[H1(i + 8) * 3 | 0] : undefined } : {}) }); m.groetT = 6 + 20 * H1(i + 9);

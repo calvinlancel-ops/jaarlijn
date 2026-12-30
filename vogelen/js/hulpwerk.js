@@ -1,7 +1,7 @@
 // De tweede rekenkern: maakt vogels (vormen, verenkleed, losse veren) terwijl het spel gewoon doorloopt. Draait als werker, zonder pagina en zonder videokaart; hulp.js geeft de opdrachten.
 const rij = []; let B = null, P = null, S = null, H = null, J = null, D = null, K = null, bezig = false; self.onmessage = e => { rij.push(e.data); ga(); };
 self.document = { createElement: () => new OffscreenCanvas(1, 1), getElementById: () => null, addEventListener() { } };
-(async () => { try { new OffscreenCanvas(4, 4).getContext('2d').fillRect(0, 0, 1, 1); [B, P, S, H, J, D, K] = await Promise.all([import('./birdmodel.js'), import('./inpak.js'), import('./species.js'), import('./kapsel.js'), import('./kledij.js'), import('./dierhuid.js'), import('./bakwerk.js')]); B.hulpje.hoogte = () => true; /* hier wordt niets getekend, dus het reliëf is hier niet nodig */ postMessage({ t: 'klaar' }); ga(); } catch (e) { postMessage({ t: 'stuk', w: String(e?.stack ?? e).slice(0, 300) }); } })();
+(async () => { try { new OffscreenCanvas(4, 4).getContext('2d').fillRect(0, 0, 1, 1); ({ B, P, S, H, J, D, K } = await import('./hulpdelen.js')); B.hulpje.hoogte = () => true; /* hier wordt niets getekend, dus het reliëf is hier niet nodig */ postMessage({ t: 'klaar' }); ga(); } catch (e) { postMessage({ t: 'stuk', w: String(e?.stack ?? e).slice(0, 300) }); } })();
 const adem = () => new Promise(r => setTimeout(r)), LEEG = { dispose() { }, image: {}, leeg: 1 }, alles = g => { let q; while (!(q = g.next()).done); return q.value; };
 const soort = q => typeof q.sp === 'string' ? S.BY_ID[q.sp] : q.sp, kitVan = q => B.kitVan(q.key) ?? B.birdKit(soort(q), q.kleed), LIJVEN = new Map();
 function stukken(k, heeft, mee) { // de losse veren die het spel nog niet heeft
