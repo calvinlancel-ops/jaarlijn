@@ -45,3 +45,18 @@ export const keesMee = { wie: 'kees', scene: async z => {
   await z.stil(6);
   await z.zeg('Leg hem zachtjes aan. Er liggen vaak zeehonden te slapen, en die hebben ook zondag.');
 } };
+export const winstonMee = { wie: 'winston', scene: async z => {
+  await z.zeg('Rustig aan. Ze heeft het graag voorzichtig, net als ik.');
+  await z.tot(() => z.opHetWater());
+  await z.stil(4);
+  await z.zeg('Zo. Nu ben jij de schipper en ik de vracht. Dat bevalt me.');
+  await z.zeg('Hier zat Kees altijd. Met zijn rug naar me toe. Op de heenweg vertelde hij grapjes, en op de terugweg keek hij naar het water.');
+  const a = await z.kies(['Waarom op de terugweg niet?', 'Wat voor grapjes?']);
+  await z.zeg(a ? 'Slechte. Over een meeuw die bij de dokter komt. Ik kende ze allemaal, en ik lachte toch.' : 'Dat is een lang verhaal. En we varen maar een klein stukje.');
+  await z.stil(8);
+  await z.zeg('Zie je die lucht in het westen? Die was er vanochtend nog niet.');
+  const b = await z.kies(['Moeten we terug?', 'Ziet er mooi uit.']);
+  await z.zeg(b ? 'Dat zei mijn vader ook altijd. En dan zette hij zijn pet vast.' : 'We zijn al bijna over de helft. Dan is terug net zo ver als heen.');
+  await z.tot(() => z.ver() < 420);
+  await z.zeg('Leg hem maar aan de steiger. En maak hem goed vast. Doe maar twee keer.');
+} };
