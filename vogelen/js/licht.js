@@ -6,6 +6,8 @@ import './weer.js'; import './modellen.js'; import './waterlijn.js';
 import { HOOG, VELD } from './wolken.js';
 import { hemelGlsl } from './hemel.js';
 const C = THREE.ShaderChunk;
+// Laag zonlicht dat bijna langs een muur scheert gaf strepen: één beeldpunt van de schaduwkaart beslaat daar een heel stuk diepte, en dan ligt de muur half in zijn eigen schaduw. Rechtopstaande vlakken krijgen daarom meer speling naarmate de zon er schuiner op valt. De grond niet, anders raken voeten los van hun schaduw
+C.shadowmap_vertex = C.shadowmap_vertex.replace('directionalLightShadows[ i ].shadowNormalBias', 'directionalLightShadows[ i ].shadowNormalBias * (1. + (1. - abs(shadowWorldNormal.y)) * (1. - abs(dot(shadowWorldNormal, normalize(vec3(directionalShadowMatrix[ i ][0][2], directionalShadowMatrix[ i ][1][2], directionalShadowMatrix[ i ][2][2]))))))');
 if (LICHT) {
   // ── zonneschaduw: vier meetpunten die in elkaar overlopen, door de videochip zelf vergeleken en gemengd (zie schaduwKaart). Geen korrel, dus ook geen beelden over elkaar nodig om die weer weg te poetsen
   { const a = C.shadowmap_pars_fragment, i = a.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'), j = a.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )'); if (i > 0 && j > i) C.shadowmap_pars_fragment = a.slice(0, i) + `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
