@@ -307,3 +307,8 @@ export function havenlicht(kleur) {
   for (const s of [-.17, .17]) L.push(buis([.56, .6, s], [.47, 4.8, s], .014, '#9a9e9e')); for (let i = 0; i < 14; i++) L.push(buis([.555 - i * .0062, .85 + i * .29, -.17], [.555 - i * .0062, .85 + i * .29, .17], .011, '#9a9e9e')); L.push([doos, '#5c6468', [-.47, 1.55, 0], [0, 0, -.04], [.05, 1.5, .56]], [doos, '#c9c6bd', [-.5, 1.5, .2], , [.05, .04, .1]]);
   const m = new THREE.Mesh(bouw(L), gevelMat); m.castShadow = m.receiveShadow = true; return m;
 }
+/** losse vormen van dezelfde kleur tot één vorm: één tekenopdracht in plaats van een per deel (alleen plek en richting blijven over) */
+export function eenvorm(L) {
+  const p = [], n = [], ix = []; for (const g of L) { const v = p.length / 3, a = g.attributes.position, b = g.attributes.normal; for (let i = 0; i < a.count; i++) { p.push(a.getX(i), a.getY(i), a.getZ(i)); n.push(b.getX(i), b.getY(i), b.getZ(i)); } if (g.index) for (let i = 0; i < g.index.count; i++) ix.push(v + g.index.getX(i)); else for (let i = 0; i < a.count; i++) ix.push(v + i); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex(ix); return g;
+}
