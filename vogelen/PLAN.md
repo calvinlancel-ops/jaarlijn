@@ -405,3 +405,30 @@ Gemeten zonder videokaart, 36 tellen spelen in de lichte versie: 152 beelden wer
 - Uiterlijk: fijnere wolken, boomkronen met echte randen, bosvloer, plassen, winterjassen, nachtkijker met meer contrast, zaklamp, mergelwand met ribben, stammen die in de herfst grijs blijven.
 
 Let op: een nieuw vast ding in de wereld, hoe klein ook, maakt `vast_l.txt` en `vast_m.txt` ongeldig. Het spel rekent het dan zelf uit en laadt trager. `voorwerk past niet bij de wereld` in de console zegt dat het opnieuw moet.
+
+
+## Ronde 21: de lijst van 30 december
+
+Van de vijftig voorstellen zei de speler ja tegen 34. Wat er per onderdeel gebouwd is en waar het staat:
+
+Snelheid en laden
+- `achtermuur.js` en `snoei.js`: wat achter een huizenrij staat wordt overgeslagen, en delen van een figuur die je toch niet ziet ook. three zelf is op één plek aangepast (`vendor/three.module.min.js`, functie `Gt`: `leeg_` en `snoei_` op een voorwerp slaan zijn kinderen over). Bij een nieuwe versie van three moet dat opnieuw.
+- `vastschaduw.js`: in de lichte versie wordt de schaduw van alles wat stilstaat bewaard en maar af en toe opnieuw getekend.
+- `aankleding.js`, `dijk.js`: een windmolen is twee tekenopdrachten in plaats van zes (`eenvorm` in `modellen.js`).
+- `binnen.js`: de opgezette vogels in museum en bezoekerscentrum komen één voor één, gemaakt op de andere rekenkern. Dat was de grootste haper in het dorp: zes vogels in één beeld.
+- `lui.js` (`aankomst`): na een reis vraagt het spel de tekenprogramma's van wat je daar groot ziet aan terwijl de wolk er nog voor hangt. Eerder stond je even bij een kerk zonder muren of een kust zonder zee.
+- `gereedschap/klanken.mjs` en `media/klanken.bin`: twintig lange geluiden zijn vooraf gemaakt; de browser pakt ze uit buiten het spel om. Na een verandering in zo'n geluid opnieuw draaien met het spel op een poort: `node gereedschap/klanken.mjs 8130`.
+- `nabewerk.js` (`N.vol`): zakt de scherpte, dan wordt de laatste stap toch op volle grootte getekend, met scherpe randen.
+- `weer.js`: regen en sneeuw hangen voor je ogen in plaats van rondom, dus de helft van de druppels bij dezelfde dichtheid. Mist en druppels op de ruit rekenen op een groot scherm op halve of derde maat.
+- `game.js` (`kloksnel`): draait de laptop op de accu of schroeft hij zichzelf terug, dan gaat het beeld een stap eerder omlaag en later weer terug. De beeldstand die goed liep wordt onthouden (`opties.trL`, `opties.trM`).
+- `herstel.js`: na slaapstand of een weggevallen videokaart sta je weer waar je was, zonder beginscherm.
+- `gpuproef.js`: proef met WebGPU, eenmalig in een pauze. Uitkomst staat als `gpu` in `meting`. Pas beslissen als die er is.
+- Toets 0 meldt een foutje: plek, tijd, meting en een klein beeld komen in `foutjes` en `foutje-*` in de opslag van de speler.
+
+Uiterlijk
+- `graslicht.js`, `zode.js`: echte sprieten tot achttien meter in de lichte versie. Winterbomen met taps toelopende takken (`boom.js`, `verboom.js`). Wolken met zachte rand (`licht.js`, `wolken.js`).
+- `zandrelief.js`, `zandhoop.js`: strand met voetstappen, ribbels, geulen, stuifzand en kuilen.
+- `nacht.js`, `world.js`: straatlantaarns gaan één voor één aan; één per groep hapert.
+- `schepen.js`: containerschepen, coasters en een tanker aan de horizon, 's nachts alleen hun lichten.
+- `naastemens.js`: ook van dichtbij gewone mensen, meer tegelijk met volle details.
+- Schermen als bladzijden van het boekje, die rustig opengaan. Hortensia's zijn 's winters bruin.
