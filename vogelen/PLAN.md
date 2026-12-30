@@ -432,3 +432,11 @@ Uiterlijk
 - `schepen.js`: containerschepen, coasters en een tanker aan de horizon, 's nachts alleen hun lichten.
 - `naastemens.js`: ook van dichtbij gewone mensen, meer tegelijk met volle details.
 - Schermen als bladzijden van het boekje, die rustig opengaan. Hortensia's zijn 's winters bruin.
+- `licht.js`: rechtopstaande vlakken krijgen meer speling in de schaduwkaart naarmate de zon er schuiner op valt. Zonder dat kregen muren strepen bij laag zonlicht.
+- `world.js`, `stadsdetail.js`: kozijnen, luifels en winkelborden wachten op het tekenprogramma van hun muur (`pasNa`, zie `poort.js`), zodat ze nooit los in de lucht hangen.
+
+Verhaal
+- `doorspoelen.js`: spatie of vinger ingedrukt houden spoelt gesprekken door die je al eens hoorde. Bij een nieuwe zin of een keuze stopt het. Wat je moet onthouden staat per stap in `ONTHOUD` en komt in het boekje.
+- `samen.js`, `meetekst.js`: iemand loopt, fietst of rijdt een stuk met je mee en praat door. Jij houdt de besturing, antwoorden gaat met 1, 2 of 3 en niets zeggen mag ook.
+- `zijtekst2.js` (tekst en stappen) en `zijwereld.js` (wat er in de wereld bij staat): vijf nieuwe zijverhalen. Olie op het strand, de laatste korhaan, een nacht vast op Vlierplaat, de nachtbeller en de verkiezingen in Merelstad. De uitslag van de verkiezingen blijft zichtbaar in de polder en op de hei.
+- Nieuwe mensen: Fenna en Dorien Kuiper. Hun stem staat in `gereedschap/spreek.py`; na een tekstwijziging `zinnen.mjs`, `spreek.py` en `stempak.py` opnieuw draaien.
