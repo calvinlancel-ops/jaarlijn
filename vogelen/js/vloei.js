@@ -2,7 +2,7 @@
 // Is dat zo, dan houdt het gewricht zijn oude stand én snelheid, en loopt het restant met een gedempte veer naar nul. Een gewone beweging (pikken, kwikken, slaan) gaat er ongemoeid doorheen: er is dus geen vertraging.
 // Wisselt de vogel van lijf (zitten, zwemmen, vliegen), dan worden romp, hals, kop en staart vergeleken zoals je ze ziet, niet zoals ze in het nieuwe lijf heten.
 // voor(vogels) zet vóór het gedrag de ruwe standen terug, na(vogels, dt) legt er daarna het restant bij.
-import * as THREE from '../vendor/three.module.min.js';
+import * as THREE from '../vendor/three.module.min.js'; import { nietTeZien } from './zicht.js';
 const wr = x => x > 3.1416 || x < -3.1416 ? Math.atan2(Math.sin(x), Math.cos(x)) : x, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 const nieuw = () => ({ r: 0, v: 0, o: 0, w: 0, n: 0, j: 0 }); // ruwe stand, snelheid daarvan, restant, snelheid van het restant, al gezien, net versprongen
 // eigen veer per grootte: een mees is in een oogwenk klaar, een reiger neemt de tijd. En elke vogel is een tikje anders, zodat een groep nooit in de maat loopt
@@ -24,7 +24,7 @@ export function voor(L) { for (const v of L) { if (v.vkz?.length) { for (const [
 const wis = v => { v.vkn = null; for (const n in v.vk) v.vk[n].n = 0; v.vkb = 0; };
 export function na(L, dt) { if (dt > 0) for (const v of L) if (!v.klaar) stap(v, Math.min(dt, .06)); }
 function stap(v, dt) {
-  const m = v.m, K = v.vk ??= {}; v.vlo ??= []; v.vln = 0; if (v.afst > 120 || !m.visible || v.vkm !== m) { v.vkm = m; wis(v); return; }
+  const m = v.m, K = v.vk ??= {}; v.vlo ??= []; v.vln = 0; if (v.afst > 120 || !m.visible || v.vkm !== m || v.afst > 12 && nietTeZien(m, .8)) { v.vkm = m; wis(v); return; }
   const k = m.kit, S = k.schaal, cm = v.sp.cm, w = hz(cm) * eigen(v), kan = n => K[n] ??= nieuw(), vl = m.vl.visible, zit = !vl, dob = zit && !!m.mDob?.visible, H = vl ? m.mVl : dob ? m.mDob : m.mZit, B = H.B, R = rust(H.rig), r = v.r;
   // plek: bij neerkomen en opvliegen schuift het lijf door in plaats van te verspringen. Verder dan anderhalve meter is het een andere plek
   { const P = m.position, y0 = zit ? (dob ? 0 : m.zit.position.y) * S : 0, ax = K.x; if (ax?.n && Math.hypot(P.x - ax.r, P.z - K.z.r, P.y + y0 - K.y.r) > 1.5 + r * 3) wis(v);

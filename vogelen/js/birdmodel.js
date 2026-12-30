@@ -7,7 +7,7 @@ import { vouwmaat } from './vouwen.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { MATEN, GRAM, BEK } from './maten.js';
 import { buikschaduw, kaarten, vlerkkaarten, vleugelstrepen, KAART_V, KAART_ZET, KAART_DIEP, KAART_F, KAART_BEELD } from './veerkaart.js';
-import { VOL } from './stand.js';
+import { VOL } from './stand.js'; import { nietTeZien } from './zicht.js';
 import { vleugel, staart as staartpennen } from './slagpennen.js';
 import { zitpennen, zitvel } from './zitpennen.js'; import { vel, inBoek, PEN_V, PEN_F, PEN_BEELD, PEN_REL } from './penvel.js';
 import { kuifstand, kuifleef } from './kuif.js'; import { baardjes, BAARD_V, BAARD } from './baardjes.js';
@@ -844,7 +844,7 @@ export class BirdMesh extends THREE.Group { get isFiguur() { return true; }
     if (this.tak) { this.remove(this.tak); this.tak = null; }
     if (h === 'tak' || h === 'stengel') { const m = this.tak = new THREE.Mesh(h === 'tak' ? takje() : halm(), h === 'tak' ? takMat : rietMat); (h === 'tak' ? takmaat : halmmaat)(m, k.schaal, k.pootrig.J[0].voet[0]); this.add(m); } opstengel(this);
   }
-  leef(dt) { this.dtl = dt; if (this.ek && this.ekz !== this.ek) merk(this); if (this.laag && VEREN.dik) { const k = this.kit; if (k.bezig) { const t = performance.now(); do if (k.bezig.next().done) { k.bezig = null; this.donzig(true); break; } while (!k.wacht && performance.now() - t < 2.5); } else if (k.hi && k.kaart[k.wil] && !kaartKlaar(k, 'vl') && (this.rust = (this.rust ?? 0) + dt) > 1.2) { this.rust = 0; k.bezig = hulpje.kaarten?.(k, 'vl') ?? maakKaarten(k, 'vl'); } } // de vlucht ligt klaar voor de vogel opvliegt
+  leef(dt) { if (this.lfN === undefined) { this.lfN = this.id; this.lfT = 0; } if (nietTeZien(this, .8) && this.lfN++ % 4) { this.lfT += dt; return; } dt += this.lfT; this.lfT = 0; /* niet te zien: vier beelden in één keer */ this.dtl = dt; if (this.ek && this.ekz !== this.ek) merk(this); if (this.laag && VEREN.dik) { const k = this.kit; if (k.bezig) { const t = performance.now(); do if (k.bezig.next().done) { k.bezig = null; this.donzig(true); break; } while (!k.wacht && performance.now() - t < 2.5); } else if (k.hi && k.kaart[k.wil] && !kaartKlaar(k, 'vl') && (this.rust = (this.rust ?? 0) + dt) > 1.2) { this.rust = 0; k.bezig = hulpje.kaarten?.(k, 'vl') ?? maakKaarten(k, 'vl'); } } // de vlucht ligt klaar voor de vogel opvliegt
     // kop beweegt in korte, snelle rukken en staat daartussen stil, zoals bij echte vogels
     const leeg = this.draaiDoel + this.opDoel + this.nekDoel + this.scheefDoel; if (leeg !== leeg) for (const d of ['draaiDoel', 'opDoel', 'nekDoel', 'scheefDoel']) if (!Number.isFinite(this[d])) this[d] = 0; /* een lege waarde zou het hele lijf laten verdwijnen */ const cm = this.kit.sp.cm; kopveer(this, dt); this.bek *= Math.exp(-dt * 14);
     this.at += dt * (cm < 25 ? 9 : cm < 60 ? 4.2 : 2.4); this.adem = Math.sin(this.at); const zit = !this.vl.visible, m = zit ? this.mDob?.visible ? this.mDob : this.mZit : this.mVl; if (zit) { // ademen, gewicht verplaatsen, naveren na een ruk met de kop, en af en toe het hele verenkleed uitschudden

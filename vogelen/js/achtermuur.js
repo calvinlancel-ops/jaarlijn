@@ -24,6 +24,7 @@ function bouw() {
   for (let b = 0; b < N; b++) { const o = b * K; for (let k = 1; k < K; k++) if (H[o + k] < H[o + k - 1]) H[o + k] = H[o + k - 1]; } telling.huizen = vol; }
 /** klaarzetten voor deze kijker; onwaar als er geen huizen in de buurt staan of als je te hoog zit */
 export function kijkMuur(cam) { if (!n || !cam.isPerspectiveCamera || cam.view?.enabled) return aan = false; const e = cam.matrixWorld.elements; ex = e[12]; ey = e[13]; ez = e[14]; if (ex !== vx || ey !== vy || ez !== vz) { vx = ex; vy = ey; vz = ez; bouw(); } return aan = vol > 0; }
+export const muurAan = () => aan;
 const toets = (a0, a1, dicht, sl) => { let k = 0; while (k < K && R[k] <= dicht) k++; if (!k--) return false; const b0 = Math.floor(a0 / STAP), b1 = Math.floor(a1 / STAP); for (let b = b0; b <= b1; b++) if (H[(((b % N) + N) % N) * K + k] < sl) return false; return true; };
 /** staat deze bol helemaal achter een huis? */
 export function achterMuur(x, y, z, r) { const dx = x - ex, dz = z - ez, D = Math.sqrt(dx * dx + dz * dz); if (D - r < 6 || r > D * .7) return false; const m = Math.atan2(dz, dx), h = Math.asin(r / D), t = y + r - ey; return toets(m - h, m + h, D - r, t / (t > 0 ? D - r : D + r)); }

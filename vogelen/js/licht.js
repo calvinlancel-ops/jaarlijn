@@ -1,7 +1,7 @@
 // De lichte versie, voor een laptop met een kleine ingebouwde videochip. Zo'n chip rekent vooral lang aan elk beeldpunt: aan de schaduwrand, de wolken, de grond en de laatste bewerking.
 // Hier staan goedkope uitvoeringen van wat elk materiaal deelt, en een lucht die in stukjes op een plaat wordt getekend in plaats van elk beeld opnieuw. Vogels en mensen houden hun eigen, volle tekening.
 import * as THREE from '../vendor/three.module.min.js';
-import { LICHT } from './stand.js';
+import { LICHT } from './stand.js'; import { wandel } from './wandel.js';
 import './weer.js'; import './modellen.js'; import './waterlijn.js';
 import { HOOG, VELD } from './wolken.js';
 import { hemelGlsl } from './hemel.js';
@@ -32,7 +32,7 @@ export function schaduwKaart(ren, zon) {
   const k = s.map = new THREE.WebGLRenderTarget(n, n, { depthTexture: d, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), T = k.textures; Object.defineProperty(k, 'texture', { get: () => ren.getRenderTarget() === k ? T[0] : d, set: v => { T[0] = v; } }); s.camera.updateProjectionMatrix();
 }
 /** brandt er ergens een lamp? Zo niet, dan slaat elk materiaal de hele lampenlus in één keer over (afstand -1 van de zaklamp is het sein) */
-let LMP = null, lampN = 0; export function lampSein(scene, zak) { if (!LICHT) return; if (!LMP || ++lampN % 120 === 0) { LMP = []; scene.traverse(o => { if ((o.isPointLight || o.isSpotLight) && o !== zak) LMP.push(o); }); } let aan = zak.intensity > 0; for (const l of LMP) if (l.intensity > 0 && l.visible) { aan = true; break; } zak.distance = aan ? 90 : -1; }
+let LMP = null, lampN = 0, zoek = null, NW = []; export function lampSein(scene, zak) { if (!LICHT) return; const lamp = o => { if ((o.isPointLight || o.isSpotLight) && o !== zak) NW.push(o); }; if (!LMP) { NW = []; scene.traverse(lamp); LMP = NW; } else if (zoek) { if (zoek()) { LMP = NW; zoek = null; } } else if (++lampN % 90 === 0) { NW = []; zoek = wandel(scene, lamp, 700); } let aan = zak.intensity > 0; for (const l of LMP) if (l.intensity > 0 && l.visible) { aan = true; break; } zak.distance = aan ? 90 : -1; }
 /** platen scherp van opzij kosten op zo'n chip het meest van alles: twee stappen is genoeg */
 export const lichtRen = ren => { if (LICHT) ren.capabilities.getMaxAnisotropy = () => 2; };
 

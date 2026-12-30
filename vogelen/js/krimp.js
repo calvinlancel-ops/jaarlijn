@@ -1,7 +1,7 @@
 // Vormen inpakken: richting en kleur van elk hoekpunt in kleine getallen, gelijke hoekpunten maar één keer, en het werkgeheugen vrijgeven zodra de videokaart zijn eigen kopie heeft.
 // Zo kost de wereld honderden megabytes minder. Alleen voor vaste, samengevoegde vormen (punt, richting en kleur); de rest blijft zoals het is.
 import * as THREE from '../vendor/three.module.min.js';
-import { enkel } from './lui.js';
+import { enkel } from './lui.js'; import { wandel } from './wandel.js';
 import { dekvlak, dikker } from './sneeuw.js';
 const PP = new THREE.Vector3(), klaar = new WeakSet(), LEEG = { a: globalThis.leegbak ?? new Float32Array(0) }, los = function () { this.array = LEEG.a; }, HAP = 6000;
 const DEEL = { position: 3, normal: 3, color: 3, uv: 2 }, vast = g => { const a = g.attributes, k = Object.keys(a); return a.position && a.normal && !g.groups.length && g.drawRange.count === Infinity && !g.morphAttributes.position && k.every(n => a[n].isBufferAttribute && !a[n].isInstancedBufferAttribute && a[n].itemSize === DEEL[n] && a[n].array instanceof Float32Array && a[n].usage === THREE.StaticDrawUsage && !a[n].version); };
@@ -28,9 +28,13 @@ export const nu = (g, o) => { alles(pak(g, o)); return g; };
 const RIJ = []; let werk = null, gezien = new WeakSet(); const wens = (o, straal) => ({ fijn: (o.material?.shininess ?? 0) > 50, houd: straal.has(o.geometry) });
 /** direct: bij het begin alles binnen kijkafstand van deze plekken [[x, z], …] meteen, de rest achteraf tussen de beelden door */
 const VER = 700, dichtbij = (o, L) => { if (L === true) return true; const b = o.boundingSphere ?? (o.geometry.boundingSphere ?? (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere)); PP.copy(b.center).applyMatrix4(o.matrixWorld); return L.some(([x, z]) => Math.hypot(PP.x - x, PP.z - z) < VER + b.radius); };
-export function krimp(scene, W, direct = true, P = null) { const straal = new Set(W?.muren.map(m => m.geometry)); for (const c of W?.chunks ?? []) gezien.add(c.geometry); /* de grond verandert nog */ scene.traverse(o => { const g = o.geometry; if (P && o.material) enkel(o); if (o.isMesh && o.material) dikker(o.material); if (P && LUI.size && g && o.material) luiKijk(o, P.x, P.z); if (!g || gezien.has(g)) return; gezien.add(g); if (!o.isMesh || o.isSkinnedMesh || o.userData.v || g.userData.v || klaar.has(g) || !vast(g)) return; if (direct && dichtbij(o, direct)) nu(g, wens(o, straal)); else RIJ.push([g, wens(o, straal)]); }); }
+let straal = new Set(), straalN = -1; const vooraf = W => { const n = W?.muren.length ?? 0; if (n !== straalN) { straalN = n; straal = new Set(W?.muren.map(m => m.geometry)); } for (const c of W?.chunks ?? []) gezien.add(c.geometry); /* de grond verandert nog */ };
+const kijkNa = (o, direct, P) => { const g = o.geometry; if (P && o.material) enkel(o); if (o.isMesh && o.material) dikker(o.material); if (P && LUI.size && g && o.material) luiKijk(o, P.x, P.z); if (!g || gezien.has(g)) return; gezien.add(g); if (!o.isMesh || o.isSkinnedMesh || o.userData.v || g.userData.v || klaar.has(g) || !vast(g)) return; if (direct && dichtbij(o, direct)) nu(g, wens(o, straal)); else RIJ.push([g, wens(o, straal)]); };
+export function krimp(scene, W, direct = true, P = null) { vooraf(W); scene.traverse(o => kijkNa(o, direct, P)); }
+/** af en toe de hele wereld nalopen, in stukjes van een paar honderd dingen per beeld: in één keer was dat elke vier tellen een schokje */
+let ronde = null; export function krimpRonde(scene, W, P) { if (ronde) return; vooraf(W); ronde = wandel(scene, o => kijkNa(o, false, P), 500); }
 export const nogTe = () => RIJ.length;
-export function krimpStap(ms = 1.2) { if (!werk) { const q = RIJ.shift(); if (!q) return; werk = pak(...q); } const t0 = performance.now(); do { if (werk.next().done) { werk = null; return; } } while (performance.now() - t0 < ms); }
+export function krimpStap(ms = 1.2) { if (ronde?.()) ronde = null; if (!werk) { const q = RIJ.shift(); if (!q) return; werk = pak(...q); } const t0 = performance.now(); do { if (werk.next().done) { werk = null; return; } } while (performance.now() - t0 < ms); }
 /** een plaat die één keer getekend wordt en daarna nooit meer verandert: het doek leegmaken zodra de videokaart hem heeft */
 export function eenmalig(t) { t.onUpdate = () => { const v = t.version; setTimeout(() => { if (t.version !== v || t.houd) return; t.onUpdate = null; const c = t.image; if (c?.getContext) c.width = c.height = 1; else if (c?.data) t.source.data = { data: null, width: c.width, height: c.height, depth: c.depth }; }, 900); }; return t; }
 /** een plaat die pas getekend wordt als hij nodig is: vlak voor je er bent, of anders bij het eerste beeld waar hij in staat. Zo kost een plek waar je nooit komt niets */
