@@ -35,6 +35,6 @@ export function blijver(e, dt, tijd) {
 export function druk(e, dt) {
   if (e.sch) { if (droog()) { e.schD = (e.schD ?? rnd(2, 16)) - dt; if (e.schD < 0) { weg(e.sch); e.sch = null; e.schT = undefined; e.rol = e.kind ? 'loop' : e.rolO; e.wil = e.wilO; e.wacht = 0; return 'klaar'; } } else e.schD = undefined; return ''; }
   if (!nat()) { if (droog() && e.schT !== undefined) { e.schT = undefined; e.plu = 0; } return ''; } if (e.schT === null || (e.schT = (e.schT ?? rnd(.2, 7)) - dt) > 0) return ''; e.schT = null; if (!e.kind && Math.random() < .34) { e.plu = 1; if (e.wacht > 6) e.wacht = 1; return ''; } const s = zoek(e.x, e.z, 60, e); if (!s) { e.plu = e.kind ? 0 : 1; return ''; }
-  e.sch = s; e.rolO = e.rol === 'praat' ? 'loop' : e.rol; e.rol = 'schuil'; e.wilO = e.wil; e.wil = rnd(2.9, 3.9); e.wacht = 0; e.dx = s.x; e.dz = s.z; e.dh = s.h; e.vast = 0; return '';
+  e.sch = s; e.rolO = e.rol === 'praat' ? 'loop' : e.rol; e.rol = 'schuil'; e.wilO = e.wil; e.wil = rnd(2.9, 3.9); e.wacht = 0; e.dx = s.x; e.dz = s.z; e.dh = s.h; e.vast = 0; e.rT = 0; return '';
 }
 export const test = { plekken, STAD };
