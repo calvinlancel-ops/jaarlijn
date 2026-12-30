@@ -1,6 +1,7 @@
 // Hoog gras in de berm en op ruige stukken: glanshaver, kropaar, struisgras, zwenkgras, timotee en kweek op losse, ongelijke stengels, met kruiden ertussen.
 // Eén plaat van 2048 bij 1024 met zestien plukjes van 60 cm breed en 1,2 m hoog. Alle plukjes delen één vorm en één tekenopdracht: het vak zit in het rood van de instantiekleur (rood + 4 × vak).
 // Waar gemaaid is en waar niet, wat er per maand staat en hoe de rand uitdunt, staat onderaan bij 'kies'.
+import { LICHT } from './stand.js';
 import * as ruigte from './ruigte.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { plantTex } from './krimp.js';
@@ -81,8 +82,8 @@ export function kies(g, m, X, Z, wa, b, hei, a, ver, noise, W) {
   if (m < 4 || m > 9) return [v, (.55 + hei * .5) * r, k, hei < .72 ? 15 : 7]; if (m === 4) return [v, .5 + hei * .3, k, 7];
   const p = noise(X / 31 + 70, Z / 31), L = MIX[p < .4 ? 'droog' : p > .62 ? 'vet' : 'gewoon']; let s = 0, q = noise(X / 3.4 + 30, Z / 3.4 + 8) * .55 + (hei * 7.31 % 1) * .45, c = 7; q = ss(.12, .88, q); for (let i = 1; i < L.length; i += 2) s += L[i]; for (let i = 0, t = 0; i < L.length; i += 2) if ((t += L[i] / s) >= q) { c = L[i]; break; }
   const bl = BLOEI[c]; if (bl && (m < bl[0] || m > bl[1])) c = p < .5 ? 5 : 3; if (d0 < .35 && hei < .6) c = 7; const rand = .5 + .5 * ss(0, 1.2, Math.min(d0, d1)), h = (m === 5 ? .72 : 1) * rand * (.62 + .3 * noise(X / 4 + 1, Z / 4) + .34 * (hei * 3.7 % 1)) * (.55 + .45 * r); return [v * (.9 + (a * 17 % 1) * .5), h, c === 8 ? ruigte.ZUUR(k) : k, c]; }
-// losse graspollen: op een gazon bijna geen, in de wei in groepjes waar het vee ze laat staan. Op een telefoon is er geen zode en blijven ze allemaal staan
+// losse graspollen: op een gazon bijna geen, in de wei in groepjes waar het vee ze laat staan. Op een telefoon is er geen zode en blijven ze allemaal staan; de lichte versie heeft graslicht.js
 const KORT = { riet: .64, dorp: .74, park: .68, weiland: .5, rivier: .44, heuvel: .46 };
-export function pol(g, X, Z, b, ver, noise, W) { const k = KORT[g]; if (!k || W.laag) return true; if (BEWEID[g] && noise(X / 64, Z / 64) < .58) { const q = plek(X, Z), l = q[1] < .17 || q[2] === 3 && q[3] > .3 ? 0 : q[0]; return l > (ver ? .1 : .2 + b * .3) || (ver ? b < .3 : b < .05); } /* begraasd: alleen op de plekken die het vee laat staan (weide.js) */ if (ver) return true; return noise(X / 1.7 + 5, Z / 1.7 + 3) * .7 + noise(X / 9, Z / 9 + 12) * .3 > k + (b - .5) * .12; }
+export function pol(g, X, Z, b, ver, noise, W) { const k = KORT[g]; if (!k || W.laag && !LICHT) return true; if (BEWEID[g] && noise(X / 64, Z / 64) < .58) { const q = plek(X, Z), l = q[1] < .17 || q[2] === 3 && q[3] > .3 ? 0 : q[0]; return l > (ver ? .1 : .2 + b * .3) || (ver ? b < .3 : b < .05); } /* begraasd: alleen op de plekken die het vee laat staan (weide.js) */ if (ver) return true; return noise(X / 1.7 + 5, Z / 1.7 + 3) * .7 + noise(X / 9, Z / 9 + 12) * .3 > k + (b - .5) * .12; }
 // een pol heeft de kleur van de grond waar hij op staat, iets donkerder
-let k2 = null, gm = null, gs = null; export function polKleur(c, g, X, Z, W) { k2 ??= new THREE.Color(); if (gs !== W.pal) { gs = W.pal; gm = gs.gras.clone().lerp(gs.gras2, .5); } if (W.laag) return; W.kleur(g, X, Z, W.seiz, k2); const f = .8; c.r *= f * cl(k2.r / gm.r, .5, 1.5); c.g *= f * cl(k2.g / gm.g, .5, 1.5); c.b *= f * cl(k2.b / gm.b, .5, 1.5); }
+let k2 = null, gm = null, gs = null; export function polKleur(c, g, X, Z, W) { k2 ??= new THREE.Color(); if (gs !== W.pal) { gs = W.pal; gm = gs.gras.clone().lerp(gs.gras2, .5); } if (W.laag && !LICHT) return; W.kleur(g, X, Z, W.seiz, k2); const f = .8; c.r *= f * cl(k2.r / gm.r, .5, 1.5); c.g *= f * cl(k2.g / gm.g, .5, 1.5); c.b *= f * cl(k2.b / gm.b, .5, 1.5); }
