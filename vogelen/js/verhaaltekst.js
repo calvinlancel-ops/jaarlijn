@@ -24,6 +24,7 @@ export const MENSEN = {
   winston: { naam: 'Winston', wie: 'Schipper', nr: 3, thuis: 'wad' },
   gerrit: { naam: 'Gerrit', wie: 'Ving vogels in het Hollebos', nr: 0, thuis: 'bos', apart: 1 },
   evert: { naam: 'Evert Kramer', wie: 'Was in 1987 voorzitter van de vogelclub', nr: 1, thuis: 'haven', apart: 1 },
+  dorien: { naam: 'Dorien Kuiper', wie: 'Wil huizen bouwen in Merelstad', nr: 4, thuis: 'stad', apart: 1 },
   fenna: { naam: 'Fenna', wie: 'Dochter van Harm, veertien jaar', nr: 4, thuis: 'polder', apart: 1 },
   kees: { naam: 'Kees', wie: 'Telde hier veertig jaar vogels', nr: 1, thuis: 'hut', kijker: 1 },
 };
