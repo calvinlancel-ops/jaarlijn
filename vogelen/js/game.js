@@ -597,7 +597,7 @@ export async function begin() { waterlijn.koppel({ peil, zeepeil, golfH }); zetS
 export function speel() { Zacht.even(3); spel.titel = false; spel.pauze = false; P.yaw = S.yaw; P.x = S.x; P.z = S.z; P.gy = undefined; P.pitch = 0; kx = ky = zx = 0; staan(); W.nabijKey = null; trekT = 12; ruim(true); for (let i = 0; i < 20 && vogels.length < 5; i++) bevolk(true); vulT = 70; S.opties.rond ??= !TOUCH; geluid.zetRondom(S.opties.rond); geluid.start(); geluid.zet(S.opties.geluid); }
 export const filmPlek = () => { trekT = .4; W.nabijKey = null; ruim(true); for (let i = 0; i < 60 && vogels.length < 26; i++) bevolk(true); };
 export function schaduw(v) { S.opties.schaduw = v; ren.shadowMap.enabled = v; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
-export { SPECIES, BY_ID, PLEKKEN, geluid, zone, grond, tijdvak, plaats, zoekPlek, nieuweMelding, licht, route, dichtstbij, THREE };
+export { SPECIES, BY_ID, PLEKKEN, kleedVan, geluid, zone, grond, tijdvak, plaats, zoekPlek, nieuweMelding, licht, route, dichtstbij, THREE };
 addEventListener('visibilitychange', () => { if (document.hidden && !spel.titel) { bewaar(); O.nu(); } });
 addEventListener('pagehide', () => { if (!spel.titel) { bewaar(); O.nu(); } });
 export const opslag = O;
