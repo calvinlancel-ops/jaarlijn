@@ -1,4 +1,5 @@
 // Het leven na het einde: verhalen die alleen verdergaan als je een bepaald einde koos, en wat mensen daarna zeggen. Zelfde schrijfwijze als verhaaltekst.js.
+import { keesMee } from './meetekst.js';
 export const hier = { v: () => ({ k: {} }) }; // verhaal.js vult dit in: sommige stappen hangen af van wat je koos
 const OP_VLIERPLAAT = ['scholekster', 'zilvermeeuw', 'wulp', 'bonte-strandloper', 'drieteenstrandloper', 'eider', 'bergeend', 'kokmeeuw', 'stormmeeuw', 'graspieper', 'winterkoning', 'torenvalk', 'kleine-mantelmeeuw', 'grote-mantelmeeuw', 'rotgans', 'steenloper', 'tureluur', 'visdief', 'veldleeuwerik', 'roodborst', 'merel', 'velduil', 'tapuit'];
 const OP_DE_KADE = ['steenloper', 'paarse-strandloper', 'scholekster', 'zilvermeeuw', 'kokmeeuw', 'stormmeeuw', 'aalscholver', 'eider', 'grote-mantelmeeuw', 'kleine-mantelmeeuw', 'visdief', 'fuut', 'witte-kwikstaart'];
@@ -11,7 +12,7 @@ export const NA = {
       await z.zeg('Zondag vaart Winston. Ik ga weer. Mijn broodtrommel staat al klaar, en het is nog lang geen zondag.'); await z.zeg('Vijfendertig keer ging ik om hem te vinden. Nu weet ik dat hij er is. Ik weet eigenlijk niet hoe je dan kijkt.');
       const a = await z.kies(['Gewoon. Zonder iets te zoeken.', 'Zal ik meegaan?']); await z.zeg(a ? 'Daar hoopte ik op. Maar ik ging het niet vragen. Vragen is nooit mijn sterkste kant geweest.' : 'Zonder te zoeken. Dat moet ik dan nog leren, op mijn leeftijd. Doe het me maar voor.');
       await z.zeg('We zeggen het tegen niemand. Winston weet het. Winston zegt nooit iets, dat is het voordeel van Winston.'); } },
-    { id: 'zk2', t: 'ga', plek: 'eiland', bij: 'eiland', kort: 'Vaar naar Vlierplaat', lang: 'Stap in de boot aan de steiger bij de Wierdijk en vaar recht naar het noorden. Kees is er al.' },
+    { id: 'zk2', t: 'ga', plek: 'eiland', bij: 'eiland', kort: 'Vaar naar Vlierplaat', lang: 'Stap in de boot aan de steiger bij de Wierdijk en vaar recht naar het noorden. Kees gaat met je mee.', mee: keesMee },
     { id: 'zk3', t: 'stil', n: 40, bij: 'eiland', kort: 'Sta stil op Vlierplaat', lang: 'Kees zit in het duin, met zijn rug tegen het helm. Blijf ook een tijdje op één plek staan. Zoeken hoeft niet.' },
     { id: 'zk4', t: 'praat', wie: 'kees', bij: 'eiland', kort: 'Ga naar Kees in het duin', lang: 'Kees zit nog waar hij zat.', scene: async (z, v) => {
       await z.zeg('En? Heb je hem gezien?'); const a = await z.kies(['Nee.', 'Ik heb niet gezocht.']); await z.zeg(a ? 'Goed zo. Ik ook niet. Er zat wel een winterkoning in het helm. Die weegt ongeveer evenveel als mijn jasknoop.' : 'Ik ook niet. En ik vond het niet erg. Dat is nieuw. Er zat een winterkoning in het helm, die was genoeg.');
