@@ -7,9 +7,10 @@ import { BirdMesh } from './birdmodel.js';
 import { grond, nat, vloer, loopHoogte, PLEKKEN } from './world.js';
 import { zeepeil } from './getij.js';
 import { vleugelstand } from './vlucht.js';
-import { OLIE } from './zijtekst2.js';
+import { OLIE, BELT } from './zijtekst2.js';
+import * as belletje from './belletje.js';
 import { vraag } from './voorraad.js';
-const { THREE, P, spel, haak, scene, BY_ID } = G, af = (a, b, c = P.x, d = P.z) => Math.hypot(a - c, b - d), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), hoek = a => Math.atan2(Math.sin(a), Math.cos(a)), rnd = (a, b) => a + Math.random() * (b - a), plek = id => PLEKKEN.find(p => p.id === id);
+const { THREE, P, spel, haak, scene, BY_ID } = G, af = (a, b, c = P.x, d = P.z) => Math.hypot(a - c, b - d), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), hoek = a => Math.atan2(Math.sin(a), Math.cos(a)), rnd = (a, b) => a + Math.random() * (b - a), greep = L => L[Math.random() * L.length | 0], plek = id => PLEKKEN.find(p => p.id === id);
 let W = null, nu = null; const eenmaal = {}, mk = (k, f) => eenmaal[k] ??= f(), stof = () => mk('stof', () => new THREE.MeshLambertMaterial({ vertexColors: true }));
 const rond = (sc, na = W.volgende) => W.voer('', sc, null, na);
 function bouw(D) { const m = new THREE.Mesh(mo.bouw(D), stof()); m.castShadow = true; return m; }
@@ -161,18 +162,46 @@ SOORT.luister = {
   kort: n => n?.bij > 0 && af(DUIN.x, DUIN.z) < 9 ? 'Blijf staan en luister' : null,
 };
 
+// ───── iemand die 's nachts belt: drie telefoontjes, drie plekken, en een emmer ─────
+const NACHTPLEK = { oehoe: { x: 1018, z: 1030.8, y: 19.83, naam: 'De rand van de groeve', kort: 'Kijk naar de rand van de groeve', van: 46 }, slechtvalk: { x: -909, z: 457, y: 7.36, naam: 'De lantaarn', kort: 'Kijk boven op de lantaarn', van: 24 } }, emmerPlek = () => mk('emmer', () => { const p = plek('wad'); return W.plekBij(p.x + 24, p.z + 1, 1, 1); });
+/* een emmer op zijn kant, met een oude telefoon in een boterhamzakje erin. Het schermpje is het enige licht. ry: waar hij heen open ligt */ const emmervorm = (P, n = 30) => new THREE.LatheGeometry(P.map(([r, y]) => new THREE.Vector2(r, y)), n), emmerG = () => mk('emmervorm', () => [emmervorm([[0, 0], [.112, 0]]), emmervorm([[.114, 0], [.12, .012], [.146, .284]]), emmervorm([[.146, .284], [.153, .286], [.153, .296], [.143, .298], [.14, .29]]), emmervorm([[.14, .29], [.11, .014], [0, .012]])]);
+function emmer(rechtop) { const g = new THREE.Group(), E = emmerG(), D = [[E[0], '#4e1814'], [E[1], '#7c2a22'], [E[2], '#8d352b'], [E[3], '#6a231c']]; for (let i = 0; i < 12; i++) { const a = Math.PI * i / 12, b = Math.PI * (i + 1) / 12, f = q => [Math.cos(q) * .156, .275 - Math.sin(q) * (rechtop ? .17 : .1), Math.sin(q) * .12]; D.push(mo.buis(f(a), f(b), .0035, '#b9b4a4')); } for (const k of [-1, 1]) D.push([mo.doos, '#b9b4a4', [k * .152, .272, 0], , [.012, .03, .03]]);
+  /* de telefoon leunt tegen de bodem, met zijn schermpje naar de opening */ const b = bouw(D), f = new THREE.Group(), s = new THREE.Mesh(mo.doos, mk('scherm', () => new THREE.MeshBasicMaterial({ color: '#9fc4ea' }))), k = new THREE.Group(), V = (x, y) => new THREE.Vector3(x, y, 0).normalize(); s.scale.set(.042, .05, .003); s.position.set(0, .02, .0075); f.add(bouw([[mo.doos, '#23262a', [0, 0, 0], , [.052, .11, .014]]]), s); f.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), rechtop ? V(-1, .3) : V(-1, 1), rechtop ? V(.3, 1) : V(1, 1))); f.position.set(...rechtop ? [.01, .05, 0] : [-.035, .14, 0]); k.add(b, f); if (!rechtop) { k.rotation.set(0, 0, 1.53); k.position.set(.16, .147, 0); } g.add(k, vlek(.62, .5)); return hard(g, [0, 0, .1]); }
+const stilNu = () => G.dag < .3 && !P.voertuig && !spel.praat && !spel.pauze && !spel.film && !spel.titel && !spel.samen && !W.v().uit && !belletje.bezig() && !belletje.wacht(), WIE9 = { naam: 'Onbekend nummer', nr: 4 }; let stilT = 0;
+/* zo begint het: een donkere avond, en even niets te doen. Hooguit één keer per nacht */ function belStap(dt) {
+  const s = W.v(); if (s.h < 6 || s.zij) { stilT = 0; return; } stilT = stilNu() ? stilT + dt : 0; if (stilT < 40 || s.belD === G.S.dag) return;
+  if (W.vrij('stem')) { s.belD = G.S.dag; stilT = 0; belletje.bel(WIE9, BELT[1], af => { if (af && !W.v().zij) W.begin('stem'); }); }
+  else if (s.k.stem === 'geheim' && s.zijaf?.stem && !s.belL && G.maand() > 4 && G.maand() < 8) { s.belL = 1; s.belD = G.S.dag; belletje.bel({ naam: 'Fenna', nr: 4 }, BELT[4]); }
+}
+SOORT.bel = {
+  stap(n, dt) { n.r = stilNu() ? (n.r ?? 0) + dt : 0; if (n.r > 7 && !n.b) { n.b = 1; belletje.bel(WIE9, BELT[n.st.nr], af => { if (af) W.volgende(); else { n.b = 0; n.r = 0; } }); } },
+  kort: () => belletje.bezig() ? 'Luister wie er belt' : null,
+};
+SOORT.oproep = {
+  stap(n, dt) {
+    if (!W.tijdGoed(n.st)) return; const w = n.st.wat, Q = NACHTPLEK[w]; if (!Q) { const e = emmerPlek(), d = af(e.x, e.z); if (!n.g) { if (d > 200) return; n.g = neer(n, emmer(), e.x, e.z, Math.atan2(P.z - e.z, e.x - P.x) - .5); } if (n.af) return; if (d < 60 && (n.tk = (n.tk ?? 2) - dt) < 0) { n.tk = rnd(1.3, 3.2); const m = G.maand(), [id, hoog] = greep(m < 4 || m > 11 ? [['smient', 1], ['smient', 1], ['wulp', 0], ['smient', 0]] : m < 5 ? [['zwarte-zee-eend', 1], ['zwarte-zee-eend', 1], ['wulp', 0]] : m < 6 ? [['rotgans', 1]] : m < 7 ? [['wulp', 1]] : m < 10 ? [['oeverloper', 1], ['groenpootruiter', 1], ['regenwulp', 1]] : [['koperwiek', 1], ['koperwiek', 1], ['zanglijster', 1]]), h = rnd(0, 6.28), r = hoog ? rnd(10, 40) : rnd(50, 120), p = new THREE.Vector3(P.x + Math.cos(h) * r, P.y + (hoog ? rnd(20, 45) : 0), P.z + Math.sin(h) * r); G.klinkt({ sp: BY_ID[id], pos: p, afst: r, st: hoog ? 'vlieg' : 'zit', m: { parent: 1 }, plek: { gebied: 'wad', soort: 'lucht' }, nachts: 1 }, 'r'); } n.bij = d < 7 ? (n.bij ?? 0) + (P.snel < .4 ? dt : 0) : n.bij ?? 0; if (n.bij > 13) { n.af = 1; rond(n.st.scene); } return; }
+    const d = af(Q.x, Q.z); let v = n.v; if (!v) { if (d > 260) return; v = n.v = G.nieuweVogel(BY_ID[w], { pos: new THREE.Vector3(Q.x, Q.y, Q.z), soort: 'grond', gebied: G.zone(Q.x, Q.z) }, { vast: 1, kleed: '' }); v.mak = 0; v.kop = Math.atan2(-(P.z - Q.z), P.x - Q.x); v.regie = () => { const m = v.m; m.buk = 0; m.nekDoel = 0; m.opDoel = 0; m.draaiDoel = Math.sin(n.t * .37) * .9; v.dein = 0; return true; }; }
+    if (n.af) return; if (w === 'oehoe' && d < 200 && (n.r = (n.r ?? 2) - dt) < 0) { n.r = rnd(7, 10); G.klinkt(v, 'z'); } if (kijktNaar(v) && d < 130) n.kijk = (n.kijk ?? 0) + dt; n.bij = d < Q.van ? (n.bij ?? 0) + dt : n.bij ?? 0; if ((n.kijk > 1.6 || n.bij > 22) && !spel.praat) { n.af = 1; rond(n.st.scene); }
+  },
+  doel(n) { const w = n.st.wat, Q = NACHTPLEK[w] ?? { ...emmerPlek(), naam: 'De Wierdijk' }, d = af(Q.x, Q.z); return { x: Q.x, z: Q.z, naam: Q.naam, stil: Q.van ? d < Q.van && (n.bij ?? 0) < 12 : d < 7 }; },
+  kort(n) { if (!n || !W.tijdGoed(n.st)) return null; const Q = NACHTPLEK[n.st.wat]; return Q ? af(Q.x, Q.z) < Q.van + 30 ? Q.kort : null : n.bij > 0 ? 'Blijf staan en luister' : null; },
+  ruim(n) { if (n.v) n.v.klaar = true; },
+};
+PLEK['@hek'] = () => { const p = W.mensPlek('harm', 'polder'), q = W.plekBij(p.x, p.z, 13, p.kijk + 2); return { ...q, kijk: Math.atan2(-(p.x - q.x), -(p.z - q.z)) + 1.9 }; };
+
 // ───── wat er blijft staan: dat hangt af van wat je koos ─────
 const bouwsel = {}; let bT = 0; function gevolg(dt) {
   const s = W.v(), z = s.zij?.id === 'korhaan' ? s.zij.s : -1, rust = s.k.haan === 'rust', m = G.maand(), lente = m > 2 && m < 6; /* hij danst zolang het verhaal loopt, en daarna alleen als jij hem liet zitten */
   if (nu?.k !== SOORT.net) { if (lente && vroeg() && !W.v().uit && (z > 0 && z < 6 || rust && (z > 5 || s.zijaf?.korhaan))) { if (hk.v || af(HEI.x, HEI.z) < 330) haanStap(dt, { schrik: 34, terug: z > 0 ? TERUG : 'Blijf achter het touw, dan komt hij zo weer.' }); } else if (hk.v) haanWeg(); }
   if ((bT -= dt) > 0) return; bT = .9; const zet = (k, aan, q, maak) => { if (aan && !bouwsel[k] && af(q.x, q.z) < 420) bouwsel[k] = maak(); if (bouwsel[k]) bouwsel[k].visible = !!aan; };
   zet('bord', rust && (z > 6 || s.zijaf?.korhaan) || nu?.gezet, BORD, bordNeer);
+  const hek = s.zij?.id === 'stem' && s.zij.s === 6; if (hek || bouwsel.emmer) { const q = W.mensPlek('fenna', '@hek'); zet('emmer', hek, q, () => { const g = emmer(1); g.position.set(q.x - Math.sin(q.kijk) * .7, 0, q.z - Math.cos(q.kijk) * .7); g.position.y = loopHoogte(g.position.x, g.position.z); scene.add(g); return g; }); }
 }
 
 // ───── de lus ─────
 function ruim() { if (!nu) return; nu.k.ruim?.(nu); for (const g of nu.los ?? []) { g.removeFromParent(); g.weg?.(); } nu = null; }
 export function stap(dt) {
-  if (!W) return; gevolg(dt); weerStap(); vastStap(dt); stoot(); for (let i = nazwemmen.length; i--;) { const q = nazwemmen[i]; q.t += dt; for (const b of q.V) zeewaarts(b, dt, 20 + q.t); if (q.t > 70 || af(q.V[0].x, q.V[0].z) > 300) { for (const b of q.V) b.m.removeFromParent(); nazwemmen.splice(i, 1); } }
+  if (!W) return; gevolg(dt); weerStap(); vastStap(dt); belStap(dt); stoot(); for (let i = nazwemmen.length; i--;) { const q = nazwemmen[i]; q.t += dt; for (const b of q.V) zeewaarts(b, dt, 20 + q.t); if (q.t > 70 || af(q.V[0].x, q.V[0].z) > 300) { for (const b of q.V) b.m.removeFromParent(); nazwemmen.splice(i, 1); } }
   const st = W.stapNu(), aan = st?.t === 'eigen' && !W.v().uit ? st : null; if (nu && nu.st !== aan) ruim(); if (!aan || !W.maandGoed(aan)) return; nu ??= { st: aan, k: SOORT[aan.soort], t: 0 }; if (spel.pauze) return; nu.t += dt; nu.k.stap(nu, dt);
 }
 export const doel = () => { if (!nu) return null; const q = nu.k.doel?.(nu), p = plek(nu.st.bij); if (q && af(q.x, q.z) < 330) return { ...q, soort: 'verhaal' }; return p && af(p.x, p.z) > 60 ? { x: p.x, z: p.z, naam: p.naam, soort: 'verhaal', stil: 1 } : null; };

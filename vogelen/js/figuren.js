@@ -9,6 +9,7 @@ const FIG = {
   winston: { vorm: 0, haar: 0, baard: 4, bril: 0, petk: 'schip:#1c2c40', stuk: '', jas: '#24405a', broek: '#2c3440' },
   gerrit: { haar: 6, vorm: 1, bril: 0, baard: 1, petk: 'muts:#33342f', stuk: 'parka', stukk: '#3f4236', stuko: 0, broek: '#33342f', huid: 2 },
   evert: { petk: 'plat:#5c5f64', vorm: 2, stuk: 'wol', stukk: '#7d8186', stuko: 1, dwing: { jas: '#c9c4b6', effen: 1 }, broek: '#3a3c40', huid: 0 },
+  fenna: { kind: 1, gang: 'gewoon', kapsel: 'staart', haar: 6, bril: 0, schouder: 0, stuk: 'parka', stukk: '#7a5a2c', stuko: 0, broek: '#2f3a4c', huid: 0, petk: 0 },
   kees: { haar: 1, vorm: 0, bril: 0, baard: 5, petk: 'vissers:#5c5a44', jas: '#5a5a3c', broek: '#4a4436', huid: 2 },
 };
 // buiten in de kou gaat er een jas over de vaste kleren, in dezelfde kleuren
