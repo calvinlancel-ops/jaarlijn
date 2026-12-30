@@ -1,6 +1,6 @@
 // Pas bouwen als je in de buurt komt: fijn werk (en alles wat veel tijd kost) staat in een rij te wachten en komt er in kleine stukjes bij, het dichtstbijzijnde eerst. Zo hoeft het laden er niet op te wachten en hapert er onderweg niets.
 import * as THREE from '../vendor/three.module.min.js';
-import { maakKlaar, ruimte, onderweg, rustigAan, kijk } from './poort.js'; import { adem, achter } from './even.js'; import { LICHT } from './stand.js'; import { klus } from './pot.js';
+import { maakKlaar, ruimte, onderweg, rustigAan, haast, kijk } from './poort.js'; import { adem, achter } from './even.js'; import { LICHT } from './stand.js'; import { klus } from './pot.js';
 const RIJ = []; let vorigX = 0, vorigZ = 0, nr = 0, bezig = null;
 // Waar ga je heen? De vaart van de laatste tijd, en hoe ver je daarmee in vier tellen komt. Wat langs dat stuk ligt komt eerder aan de beurt, wat achter je ligt later
 let vx = 0, vz = 0, vT = 0; const kant = (dx, dz) => { const t = performance.now(), dt = (t - vT) / 1000; vT = t; if (dt <= 0 || dt > .5) return; const k = Math.min(1, dt * 2.5); vx += (dx / dt - vx) * k; vz += (dz / dt - vz) * k; };
@@ -41,6 +41,15 @@ export async function eersteBeeld(ren, scene, cam, rt, zeg, straks = null) {
     scene.traverse(o => { const g = o.geometry; if (!o.material || !g || o.isSprite || o.count === 0) return; const L = [o.material].flat(), k = L[0].uuid + soort(o); if (L.every(m => nuK.has(m.uuid + soort(o)))) return; try { g.boundingSphere ?? g.computeBoundingSphere(); let q = 0; if (!o.isInstancedMesh) { bol.copy(g.boundingSphere); q = maat(o.matrixWorld); } else for (let i = 0, n = Math.ceil(o.count / 1500); i < o.count && q < .3; i += n) { o.getMatrixAt(i, M4); bol.copy(g.boundingSphere); q = Math.max(q, maat(M4.premultiply(o.matrixWorld))); } if (q > .03 && q > (D.get(k)?.[0] ?? 0)) D.set(k, [q, o]); } catch { } }); rest.push(...[...D.values()].sort((a, b) => a[0] - b[0]).map(a => a[1])); }
   const nuM = new Set(nu_.flatMap(o => [o.material].flat())); rest.push(...(await maakKlaar(nu_, doe, zeg)).reverse()); for (const o of eerst) if (!o.isInstancedMesh) for (const m of [o.material].flat()) if (!nuM.has(m)) m.straks = performance.now() + 5000; /* wat vlak voor je staat gaat voor */ if (globalThis.laadproef) globalThis.laadproef.push(nu_, eerst, tG);
   rustigAan(); klaarmaken = () => { if (LICHT ? onderweg() : ruimte() < 2) return; const o = rest.pop(); if (!o) { klaarmaken = null; return; } if (o.parent) doe([o]); }; stil(); document.addEventListener('visibilitychange', stil); }
+// Net ergens aangekomen: wat je daar groot in beeld krijgt en nog geen tekenprogramma heeft, vragen we aan terwijl de wolk of het naambord er nog voor hangt. Anders sta je even bij een kerk zonder muren of een kust zonder zee
+let AANK = []; export function aankomst(scene, cam, ren) {
+  AANK = []; if (!doeMee) return; const D = new Map(), bol = new THREE.Sphere(), oog = new THREE.Vector3(), blik = new THREE.Frustum(); cam.updateMatrixWorld(); oog.setFromMatrixPosition(cam.matrixWorld); blik.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+  scene.traverseVisible(o => { const g = o.geometry; if (!o.material || !g || o.count === 0) return; const L = [o.material].flat(); if (L.every(m => ren.properties.get(m).currentProgram)) return; let q = 9; if (!o.isSprite && o.frustumCulled !== false) { try { const h = o.isInstancedMesh ? o : g; h.boundingSphere ?? h.computeBoundingSphere(); bol.copy(h.boundingSphere).applyMatrix4(o.matrixWorld); } catch { return; } if (!blik.intersectsSphere(bol)) return; q = bol.radius / Math.max(.3, bol.center.distanceTo(oog) - bol.radius); } if (q < .03) return; const k = L[0].uuid + (o.isInstancedMesh ? 'i' : '') + (o.isSkinnedMesh ? 's' : ''); if (q > (D.get(k)?.[0] ?? 0)) D.set(k, [q, o]); });
+  AANK = [...D.values()].sort((a, b) => b[0] - a[0]).map(q => q[1]); haast();
+}
+/** elk beeld zolang je onderweg bent; geeft hoeveel er nog moeten */
+export function aankStap() { kijk(10); while (AANK.length && ruimte() > 0) { const o = AANK.shift(); if (o.parent) doeMee([o]); } return AANK.length + onderweg(); }
+export const aangekomen = () => { rest.push(...AANK.reverse()); AANK = []; rustigAan(); };
 // staat het spel op de achtergrond, dan loopt er geen beeld en maken we intussen de rest klaar
 let stilT = 0; async function stil() { if (stilT || !klaarmaken) return; stilT = 1; try { while (achter() && rest.length) { const o = rest.pop(); if (o.parent) doeMee([o]); do { await adem(12); kijk(10); } while (achter() && ruimte() < 1); } } finally { stilT = 0; } }
 
