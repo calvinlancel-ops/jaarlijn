@@ -3,6 +3,7 @@
 // z.vertel() is wat je zelf ziet of denkt, z.zet() bewaart iets pas als het gesprek helemaal klaar is.
 
 import { leeg, licht, evert1, keesEvert } from './keestekst.js';
+import { harmMee, rietMee } from './meetekst.js';
 export const HOOFDSTUK = [null,
   { naam: 'De sleutel', wanneer: 'Lente' }, { naam: 'Toen en nu', wanneer: 'Lente' }, { naam: 'De Gruttopolder', wanneer: 'Zomer' },
   { naam: 'De trek', wanneer: 'Herfst' }, { naam: 'Vlierplaat', wanneer: 'Winter' }, { naam: 'Vrij als een vogel', wanneer: 'Altijd' }];
@@ -23,6 +24,8 @@ export const MENSEN = {
   winston: { naam: 'Winston', wie: 'Schipper', nr: 3, thuis: 'wad' },
   gerrit: { naam: 'Gerrit', wie: 'Ving vogels in het Hollebos', nr: 0, thuis: 'bos', apart: 1 },
   evert: { naam: 'Evert Kramer', wie: 'Was in 1987 voorzitter van de vogelclub', nr: 1, thuis: 'haven', apart: 1 },
+  dorien: { naam: 'Dorien Kuiper', wie: 'Wil huizen bouwen in Merelstad', nr: 4, thuis: 'stad', apart: 1 },
+  fenna: { naam: 'Fenna', wie: 'Dochter van Harm, veertien jaar', nr: 4, thuis: 'polder', apart: 1 },
   kees: { naam: 'Kees', wie: 'Telde hier veertig jaar vogels', nr: 1, thuis: 'hut', kijker: 1 },
 };
 
@@ -333,7 +336,7 @@ export const STAPPEN = [null, [
   { id: 'samira2', t: 'praat', wie: 'samira', maanden: [4, 5, 6, 7], naar: 5, lang: 'Samira heeft nieuws over het nest.', scene: samira2 },
 ], [
   { id: 'harm2', t: 'praat', wie: 'harm', maanden: [5, 6, 7], naar: 6, lang: 'Er staan landmeters in de Gruttopolder. Ga naar Harm.', scene: harm2 },
-  { id: 'weide', t: 'tel', n: 5, ids: WEIDE, wat: 'weidevogels', bij: 'polder', maanden: [3, 4, 5, 6, 7], naar: 6, lang: 'Bekijk vijf soorten weidevogels door je kijker. In de Gruttopolder en langs andere weilanden.' },
+  { id: 'weide', t: 'tel', n: 5, ids: WEIDE, wat: 'weidevogels', bij: 'polder', maanden: [3, 4, 5, 6, 7], naar: 6, lang: 'Bekijk vijf soorten weidevogels door je kijker. In de Gruttopolder en langs andere weilanden.', mee: harmMee },
   { id: 'wfoto', t: 'foto', ids: WEIDE, ster: 3, maanden: [3, 4, 5, 6, 7], naar: 6, kort: 'Foto van een weidevogel, 3 sterren', lang: 'Maak een foto van minstens drie sterren van een weidevogel. Een grutto, een kievit, een tureluur: alles telt.' },
   { id: 'uil', t: 'uil', kort: 'Vind of hoor een uil, ’s nachts', lang: 'Ga ’s nachts op pad en vind of herken een uil. In het dorp, bij boerderijen en in het bos roepen ze. De warmtekijker en de lamp helpen.' },
   { id: 'heide', t: 'vogel', sp: 'nachtzwaluw', plek: 'heide', maanden: [5, 6, 7, 8], naar: 6, kort: '’s Nachts de hei op: zoek de nachtzwaluw', lang: 'Als het donker is, klinkt er op de Stuifheide iets wat geen vogel lijkt. Neem je lamp of je warmtekijker mee. Hem herkennen aan zijn geluid telt ook.' },
@@ -344,7 +347,7 @@ export const STAPPEN = [null, [
   { id: 'harm3', t: 'praat', wie: 'harm', maanden: [7, 8, 9, 10], naar: 8, lang: 'De brief van de gemeente is er. Harm wacht op je.', scene: harm3 },
 ], [
   { id: 'riet3', t: 'praat', wie: 'riet', maanden: [8, 9, 10, 11], naar: 9, lang: 'Riet heeft groot nieuws gehoord. Ga naar Elzerdorp.', scene: riet3 },
-  { id: 'bram2', t: 'praat', wie: 'bram', bij: 'heide', maanden: [8, 9, 10, 11], naar: 9, lang: 'Bram staat op de Stuifheide, met een foto die niet klopt.', scene: bram2 },
+  { id: 'bram2', t: 'praat', wie: 'bram', bij: 'heide', maanden: [8, 9, 10, 11], naar: 9, lang: 'Bram staat op de Stuifheide, met een foto die niet klopt.', scene: bram2, mee: rietMee },
   { id: 'arend', t: 'vogel', sp: 'zeearend', plek: 'meer', kort: 'Naar het Wijde Meer: zoek de zeearend', lang: 'De arend van Bram klopte niet. Kees zag er een die wel klopte, boven het Wijde Meer. Zoek een vogel zo groot als een deur.' },
   { id: 'trek', t: 'tel', n: 4, ids: TREK, wat: 'trekvogels', maanden: [9, 10, 11], naar: 10, lang: 'Het is trektijd. Bekijk vier soorten trekvogels door je kijker. Kijk ook eens omhoog.' },
   { id: 'wad', t: 'vogel', sp: 'kanoet', plek: 'wad', kort: 'Naar het wad: zoek de kanoeten', lang: 'In de herfst zitten er duizenden op het slik onder de Wierdijk. Bij hoogwater schuiven ze jouw kant op.' },

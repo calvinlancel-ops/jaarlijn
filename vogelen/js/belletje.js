@@ -5,7 +5,7 @@ const { spel } = G; let nu = null, el = null; const rij = [];
 export const bezig = () => !!nu, wacht = () => rij.length;
 /** wie: { naam, nr }, zinnen: [tekst…], klaar(af): af = helemaal uitgepraat */
 export function bel(wie, zinnen, klaar) { rij.push({ wie, zinnen, klaar }); }
-const kan = () => !spel.praat && !spel.pauze && !spel.film && !spel.titel;
+const kan = () => !spel.praat && !spel.pauze && !spel.film && !spel.titel && (nu || !spel.samen) /* loopt er iemand met je mee, dan wacht het telefoontje */;
 function toon(naam, tekst) { if (!el) { el = document.createElement('div'); el.id = 'gebeld'; el.setAttribute('aria-live', 'polite'); document.body.append(el); } if (!naam) { el.classList.remove('aan'); return; } el.innerHTML = '<b></b><span></span>'; el.firstChild.textContent = naam; el.lastChild.textContent = tekst; el.classList.add('aan'); }
 function zin() { const n = nu, i = n.i, t = n.zinnen[i]; toon(n.wie.naam, t); n.t = 0; n.af = null; n.min = 1.1 + t.length * .052; /* zonder geluid moet je hem ook kunnen lezen */ stem.zeg(t, n.wie.naam, n.wie.nr ?? 0, () => { if (nu === n && n.i === i && n.af === null) n.af = n.t; }, { radio: 1, hard: .95, bel: 1 }); }
 const uit = () => { nu = null; stem.zetBelt(0); toon(); };
