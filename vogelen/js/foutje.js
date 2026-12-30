@@ -1,0 +1,25 @@
+// Eén toets (0) als er iets niet klopt: bewaart waar je stond, wat er in beeld was, wie er in de buurt liep en hoe soepel het ging, en kijkt nog zes tellen mee. Dat staat bij je eigen spel; niemand anders ziet het.
+import * as G from './game.js';
+import * as publiek from './publiek.js';
+import * as verhaal from './verhaal.js';
+const P = G.P, MAX = 12, N = 360, T = new Float32Array(N); let tn = 0, vorig = 0, bezig = false, nr = 0; const fouten = [], r1 = (x, k = 10) => Math.round(x * k) / k, wacht = ms => new Promise(f => setTimeout(f, ms));
+G.op('beeld', () => { const t = performance.now(); if (vorig) T[tn++ % N] = Math.min(9999, t - vorig); vorig = t; });
+addEventListener('error', e => { if (fouten.length < 8) fouten.push(`${e.message} ${String(e.filename).split('/').pop()}:${e.lineno}`.slice(0, 200)); }); addEventListener('unhandledrejection', e => { if (fouten.length < 8) fouten.push(String(e.reason?.stack ?? e.reason).slice(0, 200)); });
+// het beeld zoals het nu is, klein. Direct na het tekenen: daarna is het doek leeg
+let telling = null; function plaat(b = 720) { try { const i = G.ren.info, a = i.autoReset; i.autoReset = false; i.reset(); G.teken(); telling = [i.render.calls, i.render.triangles, i.programs?.length]; i.autoReset = a; const c = document.createElement('canvas'), w = G.canvas.width, h = G.canvas.height, k = Math.min(1, b / w); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(G.canvas, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .62); } catch { return null; } }
+const tempo = () => { const L = []; for (let i = Math.max(0, tn - N); i < tn; i++) L.push(T[i % N]); const S = [...L].sort((a, b) => a - b), q = f => r1(S[Math.min(S.length - 1, S.length * f | 0)] ?? 0); return { n: L.length, p50: q(.5), p95: q(.95), top: q(1), laatste: L.slice(-60).map(Math.round) }; };
+const nr_ = new WeakMap(); let teller = 0; const naam = o => { if (!nr_.has(o)) nr_.set(o, ++teller); return nr_.get(o); };
+// wie loopt er in de buurt? [soort, nummer, x, z, kant]
+let lopers = [], mk = 0; function mensen(r = 28) { const L = []; if (mk++ % 6 === 0) { lopers = []; G.scene.traverse(o => { if (typeof o.loop === 'function' && o.bot) lopers.push(o); }); } for (const o of lopers) if (o.visible && o.parent) { const e = o.matrixWorld.elements, d = Math.hypot(e[12] - P.x, e[14] - P.z); if (d < r) L.push([d, ['m', naam(o), r1(e[12], 100), r1(e[14], 100), r1(Math.atan2(e[8], e[10]), 100), r1(e[13], 100)]]); } for (const e of publiek.test.L ?? []) { const d = Math.hypot(e.x - P.x, e.z - P.z); if (d < r) L.push([d, ['p', naam(e), r1(e.x, 100), r1(e.z, 100), r1(e.h ?? 0, 100), e.st ?? '']]); } return L.sort((a, b) => a[0] - b[0]).slice(0, 14).map(q => q[1]); }
+const ik = () => [r1(P.x, 100), r1(P.y, 100), r1(P.z, 100), r1(P.yaw, 100), r1(P.pitch, 100), r1(P.snel ?? 0)];
+const opScherm = () => { const p = document.getElementById('paneel'), L = []; if (p && !p.hidden) L.push(p.innerText.slice(0, 500)); for (const id of ['meldbalk', 'praat', 'tel', 'opdracht']) { const e = document.getElementById(id); if (e && !e.hidden && e.innerText?.trim()) L.push(id + ': ' + e.innerText.trim().slice(0, 200)); } return L; };
+function stand() { const S = G.S, i = G.ren.info, b = G.beeldStand(), foto = plaat(); return { d: new Date().toISOString().slice(0, 19), waar: `${G.zone(P.x, P.z)} ${Math.round(P.x)},${Math.round(P.z)}`, ik: ik(), dag: S.dag, uur: r1(S.uur, 100), maand: G.maand(), weer: JSON.parse(JSON.stringify(G.weer, (k, v) => typeof v === 'number' ? r1(v, 100) : typeof v === 'function' ? undefined : v)), pak: G.uit.g, voertuig: P.voertuig?.type ?? (P.fiets ? 'fiets' : null), stap: verhaal.stapNu()?.id ?? null, zij: verhaal.v().zij?.id ?? null,
+  vogels: G.vogels.map(v => [Math.hypot(v.pos.x - P.x, v.pos.z - P.z), v]).filter(q => q[0] < 90).sort((a, b) => a[0] - b[0]).slice(0, 12).map(([d, v]) => [v.sp.id, v.st, r1(d), r1(v.pos.x), r1(v.pos.y), r1(v.pos.z)]), tempo: tempo(), keus: S.opties.beeld ?? 'auto', beeld: { trap: b.trap, w: b.w, h: b.h, ms: r1(b.gem * 1000) }, ritme: G.ritmeStand(), venster: [innerWidth, innerHeight, devicePixelRatio], plaat: foto, teken: telling, geheugen: [i.memory.geometries, i.memory.textures, Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6)], scherm: opScherm(), fouten: [...fouten] }; }
+/** geeft 'ja', 'bezig' of 'nee' (kan hier niet bewaard worden) */
+export async function meld(zeg) {
+  if (bezig) return zeg('bezig'); bezig = true; try {
+    const vak = G.opslag.vak, R = { ...stand(), spoor: [] }; R.mensen = mensen(); nr ||= ((await vak('foutjes'))?.n ?? 0) + 1; const doc = 'foutje-' + nr % MAX, bewaar = () => vak(doc, JSON.parse(JSON.stringify(R)));
+    R.nr = nr; if (!await bewaar()) { nr = 0; return zeg('nee'); } await vak('foutjes', { n: nr }); nr++; zeg('ja');
+    for (let i = 0; i < 24; i++) { await wacht(250); if (document.hidden) break; R.spoor.push([ik(), mensen(20).slice(0, 8)]); if (i === 11) R.plaat2 = plaat(); } R.tempo2 = tempo(); await bewaar();
+  } catch (e) { nr = 0; zeg('nee'); } finally { bezig = false; } }
+export const test = { stand, plaat, mensen, tempo };

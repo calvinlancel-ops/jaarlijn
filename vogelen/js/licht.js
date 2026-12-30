@@ -28,8 +28,8 @@ if (LICHT) {
 }
 /** de schaduwkaart als echte dieptekaart: dan mengt de videochip vier meetpunten in één keer, in plaats van vier keer uitpakken en vergelijken in elk materiaal */
 export function schaduwKaart(ren, zon) {
-  if (!LICHT) return; const s = zon.shadow, n = s.mapSize.x, d = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter;
-  const k = s.map = new THREE.WebGLRenderTarget(n, n, { depthTexture: d, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), T = k.textures; Object.defineProperty(k, 'texture', { get: () => ren.getRenderTarget() === k ? T[0] : d, set: v => { T[0] = v; } }); s.camera.updateProjectionMatrix();
+  if (!LICHT) return; const s = zon.shadow, n = s.mapSize.x, d = new THREE.DepthTexture(n, n, THREE.UnsignedShortType); /* zestien bits: vier millimeter nauwkeurig, en half zoveel te lezen en te kopiëren */ d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter;
+  const k = s.map = new THREE.WebGLRenderTarget(n, n, { depthTexture: d, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), T = k.textures; Object.defineProperty(k, 'texture', { get: () => ren.getRenderTarget() === k ? T[0] : d, set: v => { T[0] = v; } }); s.camera.updateProjectionMatrix();
 }
 /** brandt er ergens een lamp? Zo niet, dan slaat elk materiaal de hele lampenlus in één keer over (afstand -1 van de zaklamp is het sein) */
 let LMP = null, lampN = 0; export function lampSein(scene, zak) { if (!LICHT) return; if (!LMP || ++lampN % 120 === 0) { LMP = []; scene.traverse(o => { if ((o.isPointLight || o.isSpotLight) && o !== zak) LMP.push(o); }); } let aan = zak.intensity > 0; for (const l of LMP) if (l.intensity > 0 && l.visible) { aan = true; break; } zak.distance = aan ? 90 : -1; }
