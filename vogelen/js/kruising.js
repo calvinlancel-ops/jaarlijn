@@ -1,7 +1,7 @@
 // Kruisingen: een zijweg komt met ronde hoeken uit op de doorgaande weg, een fietspad stopt aan de rand, en waar drie grote wegen samenkomen ligt een rotonde.
 import * as THREE from '../vendor/three.module.min.js';
 import { bouw, buis, bol, doos, gevelMat, cil, keisteen } from './modellen.js';
-const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), T2 = Math.PI * 2, af = Math.hypot, hoek = a => Math.atan2(Math.sin(a), Math.cos(a));
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), T2 = Math.PI * 2, af = (a, b) => Math.sqrt(a * a + b * b), hoek = a => Math.atan2(Math.sin(a), Math.cos(a));
 // hier past geen rotonde: huizen, water of een viaduct vlakbij
 const KRAP = [[2599, -3857], [3415, -63], [3431, -51]], VASTR = [[-180, 900, 13]];
 export let KR = { rond: [], mond: [], stad: [], knip: new Map(), over: [] };
@@ -9,7 +9,7 @@ export let KR = { rond: [], mond: [], stad: [], knip: new Map(), over: [] };
 const lengtes = w => { const S = [0]; for (let i = 1; i < w.length; i++) S.push(S[i - 1] + af(w[i][0] - w[i - 1][0], w[i][1] - w[i - 1][1])); return S; };
 const op = (w, S, s) => { let i = 1; while (i < S.length - 1 && S[i] < s) i++; const u = (s - S[i - 1]) / (S[i] - S[i - 1] || 1), a = w[i - 1], b = w[i]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, i - 1 + u]; };
 function bij(w, S, x, z, s0 = -1e9, s1 = 1e9) { // [afstand, plek langs de lijn, kant]
-  let b = [1e9, 0, 0]; const st = (S.length - 1) / S.at(-1), i0 = Math.max(1, Math.floor(s0 * st) - 3), i1 = Math.min(w.length, Math.ceil(s1 * st) + 4); for (let i = i0; i < i1; i++) { if (S[i] < s0 || S[i - 1] > s1) continue; const [a, c] = w[i - 1], dx = w[i][0] - a, dz = w[i][1] - c, l2 = dx * dx + dz * dz || 1, u = cl(((x - a) * dx + (z - c) * dz) / l2), X = x - a - dx * u, Z = z - c - dz * u, d = af(X, Z); if (d < b[0]) b = [d, S[i - 1] + (S[i] - S[i - 1]) * u, dx * Z - dz * X]; } return b;
+  let b = 1e18, bi = 0, bu = 0, bk = 0; const st = (S.length - 1) / S[S.length - 1], i0 = Math.max(1, Math.floor(s0 * st) - 3), i1 = Math.min(w.length, Math.ceil(s1 * st) + 4); for (let i = i0; i < i1; i++) { if (S[i] < s0 || S[i - 1] > s1) continue; const p = w[i - 1], q = w[i], a = p[0], c = p[1], dx = q[0] - a, dz = q[1] - c, l2 = dx * dx + dz * dz || 1; let u = ((x - a) * dx + (z - c) * dz) / l2; u = u < 0 ? 0 : u > 1 ? 1 : u; const X = x - a - dx * u, Z = z - c - dz * u, d = X * X + Z * Z; if (d < b) { b = d; bi = i; bu = u; bk = dx * Z - dz * X; } } return bi ? [Math.sqrt(b), S[bi - 1] + (S[bi] - S[bi - 1]) * bu, bk] : [1e9, 0, 0];
 }
 // twee randen die met een ronde hoek in elkaar overlopen; a en b: afstand buiten de rand
 const samen = (a, b, r) => Math.max(r, Math.min(a, b)) - af(Math.max(r - a, 0), Math.max(r - b, 0));

@@ -47,8 +47,11 @@ const P = THREE.Object3D.prototype, reken = P.updateMatrixWorld, erbij = P.add; 
 // wat we van een voorwerp onthouden zit in één bakje van steeds dezelfde vorm: dat leest een stuk vlugger dan losse velden op duizenden verschillende dingen
 class Stand { constructor(o) { this.id = o.id % 24; this.wak = nr; this.uit = 0; this.zicht = 0; this.ouder = null; this.p = o.position; this.q = o.quaternion; this.s = o.scale; this.eigen = o.updateMatrixWorld !== vlug; this.fig = !!o.isFiguur; const n = NaN; this.a = n; this.b = n; this.c = n; this.d = n; this.e = n; this.f = n; this.g = n; this.h = n; this.i = n; this.j = n; } }
 const stand = o => o.stand_ ??= new Stand(o);
-if (LICHT) P.add = function (...L) { for (const o of L) if (o?.stand_ && o.stand_.wak !== Infinity) o.stand_.wak = nr; return erbij.apply(this, L); };
-P.updateMatrixWorld = function (dwing) { if (this.isBone) { tel++; return reken.call(this, dwing); } if (!binnen) return reken.call(this, dwing); if (!LICHT) { if (!this.visible && (nr + this.id) % 24) { if (dwing) this.matrixWorldNeedsUpdate = true; return; } return reken.call(this, dwing); }
+if (LICHT) P.add = function (...L) { for (const o of L) if (o?.stand_ && o.stand_.wak !== Infinity) o.stand_.wak = nr; for (let o = this; o && o.leeg_; o = o.parent) o.leeg_ = 0; for (let o = this; o; o = o.parent) if (o.ruim_) o.ruim_ = null; return erbij.apply(this, L); };
+// een bot waar alleen botten aan hangen: daar valt niets te tekenen, three hoeft er niet langs (Gt in three.module.min.js kijkt naar leeg_). Komt er toch iets aan, dan zoeken we het opnieuw uit
+const leeg = o => { let e = o.isBone ? 1 : 2; for (const c of o.children) if (leeg(c) === 2) e = 2; return o.leeg_ = e; };
+export const beeldNr = () => nr;
+P.updateMatrixWorld = function (dwing) { if (this.isBone) { tel++; if (LICHT && !this.leeg_) leeg(this); return reken.call(this, dwing); } if (!binnen) return reken.call(this, dwing); if (!LICHT) { if (!this.visible && (nr + this.id) % 24) { if (dwing) this.matrixWorldNeedsUpdate = true; return; } return reken.call(this, dwing); }
   const r = this.stand_ ?? stand(this), zie = this.visible; if (!zie && (nr + r.id) % 24) { if (dwing) this.matrixWorldNeedsUpdate = true; r.uit = 1; return; }
   if (nr - r.wak > 90 && !dwing && !wek && (nr + r.id) % 6) return;
   if (r.fig && nr > 60 && (nr + r.id) % 5 && buitenBeeld(this.matrixWorld.elements)) { if (dwing) this.matrixWorldNeedsUpdate = true; r.uit = 1; tel++; return; }
@@ -64,6 +67,8 @@ const KK = { x: 0, z: 0, fx: 0, fz: 0, t: 0, aan: false }, kd = new THREE.Vector
 const kijkt = cam => { const e = cam.matrixWorld.elements; cam.getWorldDirection(kd); const l = Math.hypot(kd.x, kd.z); if (!(KK.aan = !!cam.isPerspectiveCamera && l > .8)) return; KK.x = e[12]; KK.z = e[14]; KK.fx = kd.x / l; KK.fz = kd.z / l; KK.t = Math.tan(cam.fov * .00873) * cam.aspect / l + .06; };
 /** staat dit al een tijdje stil, met alles eraan? Dan mag zijn schaduw bewaard blijven (vastschaduw.js) */
 export const stilStaat = o => { const r = o.stand_; return !!r && r.wak !== Infinity && nr - r.wak > 40; };
+/** alleen het grote beeld van de wereld wordt gesnoeid, niet de spiegeling of een foto */
+export const snoeit = () => kortAan;
 /** dit gaat zo bewegen: elk beeld meenemen */
 export const wakker = o => { if (o) stand(o).wak = Infinity; };
 const vlug = P.updateMatrixWorld;
@@ -73,6 +78,6 @@ function tel_(alle) { sinds = 0; vlag++; const L = []; for (let i = 0, n = alle.
 /** wordt de korte lijst bij het volgende beeld opnieuw gemaakt? Alleen dan kan er in de wereld iets bij komen */
 export const straks = g => !bak || g !== bak || nr < 41 || sinds >= 3 || g.children.length !== lang;
 export function dun(ren, wereld) { if (!LICHT) return; const echt = ren.render; ren.render = function (sc, cam) { if (sc !== wereld || !bak || nr < 40) return echt.call(this, sc, cam); kijkt(cam); const alle = bak.children; if (++sinds > 3 || alle.length !== lang) tel_(alle); lang = alle.length; const L = kort, n = L.length; bak.children = L;
-  try { echt.call(this, sc, cam); } finally { KK.aan = false; bak.children = alle; if (L.length > n) alle.push(...L.splice(n)); } }; }
-let lang = -1;
+  kortAan = true; try { echt.call(this, sc, cam); } finally { kortAan = false; KK.aan = false; bak.children = alle; if (L.length > n) alle.push(...L.splice(n)); } }; }
+let lang = -1, kortAan = false;
 export function spaar(scene) { let n = 0; if (LICHT) scene.matrixAutoUpdate = false; /* de scène zelf staat altijd op nul. Rekende hij zichzelf elk beeld uit, dan dwong hij alles eronder tot hetzelfde en sliep er nooit iets */ scene.updateMatrixWorld = function (dwing) { nr++; wek = 0; binnen = n++ > 30; /* de eerste beelden alles, dan staat alles op zijn plek */ try { reken.call(this, dwing); } finally { binnen = false; } }; }

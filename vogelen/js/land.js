@@ -2,7 +2,7 @@
 import * as ruigte from './ruigte.js';
 import * as puin from './puin.js';
 import { tint as verteTint, leeg } from './nieuwegrond.js';
-import * as THREE from '../vendor/three.module.min.js';
+import { bijPunt } from './vlug.js'; import * as THREE from '../vendor/three.module.min.js';
 import { VORM } from './aankleding.js';
 import { buis, bouw, keisteen } from './modellen.js';
 import { wegMat } from './groen.js';
@@ -25,7 +25,7 @@ function grasTint0(g, x, z) {
 const CR = Math.cos(.42), SR = Math.sin(.42), draai = (x, z) => [x * CR + z * SR, -x * SR + z * CR], terug = (u, v) => [u * CR - v * SR, u * SR + v * CR];
 // ───── bomen en struiken in lijnen en groepen ─────
 export function bomen(zet, vrij, { GROEVE, inDal }) {
-  const ok = (x, z, m = 2.2) => Math.abs(x) < HALF - 20 && Math.abs(z) < HALF - 20 && wegAf(x, z) > m && grond(x, z) > .4 && slootDip(x, z) < .02 && !nat(x, z) && !leeg(x, z) && !vrij.some(p => Math.hypot(p[0] - x, p[1] - z) < 24) && !HOEVEN.some(p => Math.hypot(p[0] - x, p[1] - z) < 40) && Math.hypot(x - GROEVE[0], z - GROEVE[1]) > GROEVE[2] + 28;
+  const vrij24 = bijPunt(vrij, 24), hoeve = bijPunt(HOEVEN, 40), ok = (x, z, m = 2.2) => Math.abs(x) < HALF - 20 && Math.abs(z) < HALF - 20 && wegAf(x, z) > m && !vrij24(x, z) && !hoeve(x, z) && grond(x, z) > .4 && slootDip(x, z) < .02 && !nat(x, z) && !leeg(x, z) && Math.hypot(x - GROEVE[0], z - GROEVE[1]) > GROEVE[2] + 28;
   const meidoorn = (x, z, k) => { const h = hash(x * 5, z * 5); if (h < .07) return zet(h < .025 ? 'beuk' : 'loof', x, z, .72 + h * 3); zet('struik', x, z, .95 + hash(z * 3, x * 3) * .6 + k); };
   // heuvelland: heggen en graften om de weitjes, met af en toe een doorgang
   const lijn = (f, n0, n1, g, stap, zet2) => { for (let t = n0; t < n1; t += stap) { const [x, z] = f(t); if (zone(x, z) !== g || !ok(x, z) || g === 'heuvel' && inDal(x, z) && noise(x / 60, z / 60) < .4) continue; if (Math.floor(t / 7) % 9 === 4) continue; zet2(x, z, t); } };

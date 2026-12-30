@@ -2,11 +2,11 @@
 // De grove afwisseling van alle vier de grondsoorten zit samen in één plaat (tGm), en een grondsoort die er niet ligt wordt ook niet opgezocht.
 import * as THREE from '../vendor/three.module.min.js';
 import { WEISTIP } from './weide.js';
-import { VLOED } from './vloedlijn.js';
+import { VLOED } from './vloedlijn.js'; import { schets } from './foto.js';
 export const tGm = { value: null };
 /** beelden: gras, blad, zand, aarde. Alleen hun helderheid telt, elk in een eigen kleurkanaal */
 export function mengPlaat(L) {
-  const n = 512, uit = new Uint8Array(n * n * 4), c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d', { willReadFrequently: true }); L.forEach((b, k) => { if (!b) return; x.drawImage(b, 0, 0, n, n); const d = x.getImageData(0, 0, n, n).data; for (let i = 0; i < n * n; i++) uit[i * 4 + k] = d[i * 4 + 1]; });
+  const n = 512, uit = new Uint8Array(n * n * 4), c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d', { willReadFrequently: true }); L.forEach((t, k) => { if (!t.image) return; schets(x, t, n, n); const d = x.getImageData(0, 0, n, n).data; for (let i = 0; i < n * n; i++) uit[i * 4 + k] = d[i * 4 + 1]; });
   const t = new THREE.DataTexture(uit, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return tGm.value = t;
 }
 // weiland: korte en lange zode, sappige plekken, boterbloemen, vertrapte plekken, koepaadjes en plassen na regen

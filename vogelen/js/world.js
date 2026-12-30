@@ -48,7 +48,7 @@ import { punt as taart, PUNT } from './blik.js';
 import { Vastspul } from './vastspul.js';
 import { Luchtruim } from './omvliegen.js';
 import { FIJN, fijnU } from './fijn.js';
-import './lussen.js'; import { Binnen } from './binnen.js';
+import './lussen.js'; import { bijPunt } from './vlug.js'; import { Binnen } from './binnen.js';
 import { kraam, winkels, winkelSoort, rails, halte } from './markt.js';
 import { LAND, plekZone, plekHoogte, WEGEN3, DEKKEN, grachtRijen, bijGracht, vastLand, GRACHTZ, parkBoom, LAAN, bouwGracht, bouwHaven, bouwKasteel } from './plekken.js';
 
@@ -415,9 +415,10 @@ export class World {
     this.bomenG = new Bomen(this.ren, this.g, this.laag);
     const zet = (t, x, z, s) => { if ((t !== 'struik' || hash(x * 5, z * 3) < .6) && openPlek(x, z) > 0) { const g = zone(x, z); if (g === 'bos' || g === 'naald') { R(); return; } } s *= .86 + hash(z * 2, x * 4) * .3; const y = grond(x, z) - .08, g = zone(x, z), BZ = q => q === 'bos' || q === 'naald', dicht = BZ(g) && s > .85 && t !== 'struik' && BZ(zone(x + 13, z)) && BZ(zone(x - 13, z)) && BZ(zone(x, z + 13)) && BZ(zone(x, z - 13)), m = this.bomenG.kies(t, hash(x * 3, z * 5), g, dicht, hash(z, x)), K = this.bomenG.modellen[m].K, v = .8 + hash(x * 9, z * 9) * .36, b = { t, x, z, y, s, r: K.r * s, cy: y + K.cy * s, ch: K.ch * s, sr: K.sr * s, h: R() * 7, m, k: [v * (.88 + hash(z * 7, x) * .26), v * (.97 + hash(x, z * 7) * .06), v * (.8 + hash(x * 7, z) * .28)] }; this.bomen.push(b); const q = Math.floor(x / 20) + ',' + Math.floor(z / 20); (this.vak.get(q) ?? this.vak.set(q, []).get(q)).push(b); };
     const vrij = [...PLEKKEN.map(p => [p.x, p.z]), ...OPEN, [STEEN[0], STEEN[1]], [STEEN[0] - 18, STEEN[1]], BOOTHUIS, BRON, ...GEHEIM.slice(1, 4).map(g => [g.x, g.z])], rij = (x, z, m) => STADRIJ.some(b => x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m);
+    const vrij11 = bijPunt(vrij, 11), vrij13 = bijPunt(vrij, 13);
     this.plant = (x0, z0, x1, z1, wijd) => {
     for (let z = z0; z < z1; z += 7) for (let x = x0; x < x1; x += 7) { if (wijd && !buiten(x, z)) continue;
-      const a = hash(x, z), X = x + (hash(z, x) - .5) * 6, Z = z + (hash(x + 5, z) - .5) * 6; if (opWeg(X, Z) || grond(X, Z) < .12 || V.kaal(X, Z)) continue; const g = zone(X, Z), n = noise(X / 45, Z / 45), s = .75 + hash(x, z + 9) * .55; if (vrij.some(p => Math.hypot(p[0] - X, p[1] - Z) < 11) || pad.padBij(X, Z) < 1.3 || bijGracht(X, Z, 2) || Math.abs(X - PARK.x) < 33 && Math.abs(Math.abs(Z - GRACHTZ) - 24) < 12) continue;
+      const a = hash(x, z), X = x + (hash(z, x) - .5) * 6, Z = z + (hash(x + 5, z) - .5) * 6; if (opWeg(X, Z) || grond(X, Z) < .12 || V.kaal(X, Z)) continue; const g = zone(X, Z), n = noise(X / 45, Z / 45), s = .75 + hash(x, z + 9) * .55; if (vrij11(X, Z) || pad.padBij(X, Z) < 1.3 || bijGracht(X, Z, 2) || Math.abs(X - PARK.x) < 33 && Math.abs(Math.abs(Z - GRACHTZ) - 24) < 12) continue;
       if (g === 'bos') { if (a < .4 && n > .25) zet(a < .07 ? 'berk' : a < .19 ? 'beuk' : 'loof', X, Z, s * (a < .19 && a > .07 ? 1.05 : 1.2)); else if (a > .87) zet('struik', X, Z, s * 1.3); }
       else if (g === 'naald') { if (a < .42 && n > .2) zet(a < .03 ? 'berk' : a < .03 + .3 * ss(.45, .62, noise(X / 90, Z / 90)) ? 'spar' : 'den', X, Z, s * 1.15); else if (a > .95) zet('struik', X, Z, s); }
       else if (g === 'veen') { if (a < .045 && n > .42) zet('berk', X, Z, s * .62); else if (a > .96) zet('struik', X, Z, s * .7); }
@@ -436,7 +437,7 @@ export class World {
       else if (g === 'akker') { if (!binnenVeld(X, Z, 3) && !(Math.abs(X - VELD.poort[0] - 2) < 11 && Math.abs(Z - 1052) < 12) && Math.abs(((Z % 150) + 150) % 150 - 3) < 4 && a < .5) zet(a < .1 ? 'loof' : 'struik', X, Z, s); }
     }
     if (!this.laag) for (let z = z0 + 3.5; z < z1; z += 7) for (let x = x0 + 3.5; x < x1; x += 7) { if (wijd && !buiten(x, z)) continue; // laptop: jonge bomen en struiken onder de grote, zodat je er niet doorheen kijkt
-      const X0 = x + (hash(z * 3, x) - .5) * 5, Z0 = z + (hash(x * 3 + 5, z) - .5) * 5, g = zone(X0, Z0); if (g !== 'bos' && g !== 'naald') continue; const a = hash(x * 5 + 1, z * 3), n = noise(X0 / 45, Z0 / 45), o = noise(X0 / 17 + 9, Z0 / 17), s = .75 + hash(x, z * 7) * .55; if (n < .22 || opWeg(X0, Z0) || grond(X0, Z0) < .12 || pad.padBij(X0, Z0) < 1.6 || vrij.some(p => Math.hypot(p[0] - X0, p[1] - Z0) < 13)) continue;
+      const X0 = x + (hash(z * 3, x) - .5) * 5, Z0 = z + (hash(x * 3 + 5, z) - .5) * 5, g = zone(X0, Z0); if (g !== 'bos' && g !== 'naald') continue; const a = hash(x * 5 + 1, z * 3), n = noise(X0 / 45, Z0 / 45), o = noise(X0 / 17 + 9, Z0 / 17), s = .75 + hash(x, z * 7) * .55; if (n < .22 || opWeg(X0, Z0) || grond(X0, Z0) < .12 || pad.padBij(X0, Z0) < 1.6 || vrij13(X0, Z0)) continue;
       if (g === 'bos') { if (a < .2 + o * .28) zet(a < .09 ? 'berk' : a < .24 ? 'beuk' : 'loof', X0, Z0, s * (.42 + hash(z, x * 9) * .38)); else if (a > .97 - o * .24) zet('struik', X0, Z0, s * 1.15); }
       else if (a < .12 + o * .3) zet(a < .25 ? 'spar' : 'den', X0, Z0, s * (.34 + hash(z, x * 9) * .42)); else if (a > .97) zet('struik', X0, Z0, s * .8); }
       for (const [t, x, z, s, kern] of EIGENBOOM) if (!wijd === !!(kern & 1) && x >= x0 && x < x1 && z >= z0 && z < z1 && (kern & 2 ? wegAf(x, z) > .4 : !opWeg(x, z))) zet(t, x, z, s);
@@ -537,7 +538,7 @@ export class World {
   }
   doos(g, w, h, d, x, y, z, kl, ry = 0) { const m = new THREE.Mesh(this.unit ??= new THREE.BoxGeometry(1, 1, 1), this.stof(kl)); m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); if (w * h * d > .3) this.muren.push(m); return m; }
   dak(g, w, h, d, y, kl, gevel) { // zadeldak, nok langs z
-    const s = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [0, h]].map(p => new THREE.Vector2(...p))), m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), gevel ? [this.stof(gevel), this.stof(kl)] : this.stof(kl)); m.position.set(0, y, -d / 2); m.castShadow = true; g.add(m); this.muren.push(m);
+    const s = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [0, h]].map(p => new THREE.Vector2(...p))), m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), gevel ? [this.stof(gevel), this.stof(kl)] : this.stof(kl)); m.position.set(0, y, -d / 2); m.castShadow = true; g.add(m); this.muren.push(m); (this.dakL ??= []).push([m, w, h, d]);
   }
   huis(x, z, ry, k = 0, groot = 1) { (this.erven ??= []).push({ x, z, ry, w: 7 * groot, d: 9.5 * groot, groot, k });
     const g = new THREE.Group(), w = 7 * groot, d = 9.5 * groot, h = (groot > 1.2 ? 2.6 : 3.2); g.position.set(x, grond(x, z), z); g.rotation.y = ry; const muur = [0x94705c, 0x9c7864, 0x7c6052, 0xe4ddcc][k % 4], dakk = [0xa4745a, 0x5a5c60, 0x946a54][k % 3];

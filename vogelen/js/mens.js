@@ -1,6 +1,6 @@
 // Mensen: vrije MakeHuman-modellen (CC0) met botten. Lopen, rennen, fietsen, stilstaan en door een kijker kijken worden uitgerekend, niet afgespeeld.
 import './hoekpunt.js';
-import { bytes } from './voorwerk.js';
+import { bytes } from './voorwerk.js'; import { fotoP } from './foto.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { RELIEF, RELIEF_N, wind, licht } from './groen.js';
 import { gelaat, U as gelU } from './gelaat.js';
@@ -208,8 +208,8 @@ function inboord(P, ax, n, K) {
 }
 async function laad() {
   maakWeefsel();
-  const lader = new THREE.TextureLoader(); await Promise.all(Array.from({ length: AANTAL }, async (_, i) => {
-    const [h, t] = await Promise.all([haren.stuk('lijven.txt', i), lader.loadAsync(BASIS + `m${i}.webp`)]), b = bytes(h.b).buffer, n0 = h.n; h.b = 0; let o = 0; const lees = (T, k) => { const a = new T(b, o, k); o += a.byteLength; return a; };
+  await Promise.all(Array.from({ length: AANTAL }, async (_, i) => {
+    const [h, t] = await Promise.all([haren.stuk('lijven.txt', i), fotoP(BASIS + `m${i}.webp`, true)]), b = bytes(h.b).buffer, n0 = h.n; h.b = 0; let o = 0; const lees = (T, k) => { const a = new T(b, o, k); o += a.byteLength; return a; };
     const q = lees(Uint16Array, n0 * 3); let uv = lees(Uint16Array, n0 * 2); const IX = h.i.map(k => lees(Uint16Array, k)), mi = h.vorm.map(v => lees(Uint16Array, v[1])); let si = lees(Uint8Array, n0 * 4), sw = lees(Uint8Array, n0 * 4); const nr = lees(Int8Array, n0 * 3), dl = lees(Uint8Array, n0 * 2), md = h.vorm.map(v => lees(Int8Array, v[1] * 3)); let P = new Float32Array(n0 * 3), nor = new Int8Array(n0 * 4), ax = new Uint8Array(n0 * 4); for (let v = 0; v < n0; v++) { for (let k = 0; k < 3; k++) { P[v * 3 + k] = h.mn[k] + q[v * 3 + k] / 65535 * (h.mx[k] - h.mn[k]); nor[v * 4 + k] = nr[v * 3 + k]; } ax[v * 4] = dl[v * 2]; ax[v * 4 + 1] = dl[v * 2 + 1]; }
     if (i === 3) for (let v = 0; v < n0; v++) { const a = uv[v * 2] / 65535 * 1536, b = uv[v * 2 + 1] / 65535 * 1024; if (ax[v * 4] === 1 && a > 385 && a < 540 && b > 268 && P[v * 3 + 1] < 1.0) ax[v * 4] = 2; } // een reep broek bij het kruis stond te boek als trui en kreeg daardoor een zigzagrand en de verkeerde kleur
     { const I0 = {}; h.namen.forEach((q, k) => I0[q] = k); sorteer(P, ax, IX, n0, h.kop, I0); }
