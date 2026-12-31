@@ -5,7 +5,7 @@ export const VRAAG = [null, 'Wie was Kees, en waarom plakte hij zijn boekje dich
 // ───── een telefoontje aan het begin van een stap: [wie, zin, zin…] ─────
 const jij = (v, a, b) => v.k.jij ? a : b;
 export const BEL = {
-  blad1: ['riet', 'Met Riet. Vijf soorten al? Dan mag je de eerste bladzijde proberen.', 'De grutto, in de Gruttopolder. Er staat een gele cirkel op je kaart, en daar ergens loopt hij.', 'Hij roept zijn eigen naam. Dat is aardig van hem.'],
+  blad1: ['riet', 'Met Riet. Vijf soorten al? Dan mag je op zoek naar de grutto.', 'Hij zit in de Gruttopolder. Er staat een gele cirkel op je kaart, en daar ergens loopt hij.', 'Hij roept zijn eigen naam. Dat is aardig van hem.'],
   riet2: ['riet', 'Met Riet. Kom je even langs bij de opvang, in Elzerdorp?', 'Er zit een torenvalk in mijn schuurtje en ik heb een klus voor je. Een echte.'],
   zee: ['samira', 'Samira hier. Mooi geteld, daar kan ik wat mee.', 'Ga nu eens naar Strand Zilt, helemaal tot aan het water. Daar rent een klein wit vogeltje voor de golven uit.', 'Kees kon er uren naar kijken. Hij werd er rustig van. Ik word er vooral moe van.'],
   bram1: ['samira', 'Nog even dit. Er loopt een jongen over het strand met een camera als een kanon. Dat is Bram.', 'Hij gaat je vragen waar het nest ligt. Denk goed na voordat je iets zegt.'],

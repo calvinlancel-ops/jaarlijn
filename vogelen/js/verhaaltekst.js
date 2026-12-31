@@ -74,12 +74,13 @@ const harm1 = async (z, v) => {
   const b = await z.kies(['Hoe komt dat?', 'Doe je er zelf iets aan?']);
   if (b === 0) await z.zeg('Droger land, eerder maaien, minder insecten. En ja, ik deed daar zelf aan mee. Van de lucht kan ik mijn koeien niet voeren.');
   else { await z.zeg('Ik laat een stuk nat en ik maai laat. Dat kost me geld. Maar toen Kees wegbleef, wilde ik niet degene zijn die ermee stopte.'); z.band('harm', 1); }
-  await z.zeg('Als je echt wilt snappen wat hij zag, ga dan morgenvroeg eens in het riet staan, bij die hut van hem. Daar zit iets wat klinkt als een schip in de mist.');
-  await z.zeg('En daarna naar de kust en het bos. Maar zorg eerst dat je een stuk of acht soorten kent.');
+  if (z.ken('roerdomp')) await z.zeg('Die misthoorn in het riet, bij zijn hut, die heb je al gevonden, hè? Dan snap je waarom hij voor dag en dauw opstond.');
+  else await z.zeg('Als je echt wilt snappen wat hij zag, ga dan morgenvroeg eens in het riet staan, bij die hut van hem. Daar zit iets wat klinkt als een schip in de mist.');
+  await z.zeg(z.n < 8 ? 'En daarna naar de kust en het bos. Maar zorg eerst dat je een stuk of acht soorten kent.' : 'Je kent al aardig wat soorten, hoor ik. Dan mag je van mij naar de kust en het bos.');
 };
 const riet2 = async (z, v) => {
   await z.zeg('Kom binnen, kijk niet naar de rommel. Er zit een torenvalk in het fietsschuurtje.');
-  await z.zeg(`Acht soorten al, hoor ik. ${v.b.harm > 0 ? 'En Harm vond je aardig. Dat zegt hij één keer per tien jaar.' : 'Harm bromde wat over je. Dat doet hij bij iedereen.'}`);
+  await z.zeg(`${z.n < 13 ? 'Acht soorten al, hoor ik.' : 'Zoveel soorten al, en je bent hier nog maar net.'} ${v.b.harm > 0 ? 'En Harm vond je aardig. Dat zegt hij één keer per tien jaar.' : 'Harm bromde wat over je. Dat doet hij bij iedereen.'}`);
   const a = await z.kies(['Wat zocht Kees eigenlijk?', 'Waarom liet hij alles achter?']);
   await z.zeg(a === 0 ? 'Hij schreef op wat er verdween en wat er terugkwam. Dat kun je alleen zien als je heel lang kijkt.' : 'Omdat iemand het af moet maken, denk ik. Hij kon het zelf niet meer.');
   await z.zeg('Zijn leven lang zag hij de kemphaan en de zomertortel minder worden. Maar de lepelaar en de zeearend kwamen terug. Het is niet alleen maar verdrietig.');
@@ -319,7 +320,7 @@ const storm = async (z, v) => {
 export const STAPPEN = [null, [
   { id: 'boek', t: 'boek', kort: 'Pak het boekje in de hut', lang: 'Op de plank voor het raam van de kijkhut ligt een oud veldboekje. Loop ernaartoe en pak het.' },
   { id: 'riet1', t: 'praat', wie: 'riet', bij: 'hut', lang: 'Achter de hut, aan het eind van het houten pad, staat iemand op je te wachten.', scene: riet1 },
-  { id: 'vijf', t: 'soorten', n: 5, lang: 'Eerst kijken, dan pas praten. Breng vijf soorten op naam. Rond de hut, in de polder en in het dorp zit genoeg.' },
+  { id: 'vijf', t: 'soorten', n: 5, lang: 'Breng vijf soorten op naam. Loop de hut in en kijk door het raam: op de plas zwemmen er genoeg. In de polder en in het dorp mag ook.' },
   { id: 'blad1', t: 'vogel', sp: 'grutto', plek: 'polder', kort: 'Zoek de grutto', lang: 'Op de eerste dichtgeplakte bladzijde staat: Gruttopolder, grutto. Vind hem en bekijk hem door je kijker, dan mag de bladzijde open.' },
   { id: 'harm1', t: 'praat', wie: 'harm', lang: 'In de Gruttopolder staat een boer naar je te kijken. Hij kende Kees.', scene: harm1 },
   { id: 'moeras', t: 'vogel', sp: 'roerdomp', plek: 'hut', kort: 'Het moeras in: zoek de roerdomp', lang: 'De volgende bladzijde gaat over het riet bij de kijkhut. Daar zit een vogel die je bijna nooit ziet. Hem herkennen aan zijn geluid telt ook.' },
