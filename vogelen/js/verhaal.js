@@ -169,7 +169,7 @@ const eigen = {}; function vogelStap() {
 // ───── is de stap klaar? ─────
 let telT = 0; function klaarStap(dt) {
   const st = stapNu(), s = v(); if (!st || G.spel.praat) return;
-  if (st.t === 'soorten' && G.aantal() >= st.n || st.t === 'ga' && af(plekVan(st.plek).x, plekVan(st.plek).z, P.x, P.z) < 330 && P.z < -1640 && !P.voertuig) return volgende();
+  if (st.t === 'soorten' && G.aantal() >= st.n || st.t === 'ga' && af(plekVan(st.plek).x, plekVan(st.plek).z, P.x, P.z) < 420 && P.z < -1600 && !P.voertuig) return volgende(); /* zodra je op de steiger van het eiland staat */
   if (st.t === 'foto' && !st.vers && st.ids.some(id => (G.S.soorten[id]?.ster ?? 0) >= st.ster) && (st.id !== 'sneeuwuil' || s.uil)) return volgende();
   if (st.t === 'licht') { if (!lichtAan && af(150, -262, P.x, P.z) < 42 && !P.voertuig && !G.spel.film) { lichtAan = 1; G.meld('filmpje', 'licht', () => voer('', st.scene, null, volgende)); } return; }
   if (st.t === 'vanzelf' && (vanzelf -= dt) < 0) { vanzelf = 6; if (!P.voertuig) voer('', st.scene, null, volgende); return; }
@@ -232,7 +232,7 @@ export function naarPlek(st) { if (spr(st) || st.t === 'eigen' || st.t === 'ga' 
 export const doelNu = () => { const st = stapNu(); if (!st || v().uit || !maandGoed(st)) return null; const q = haak.verhaalDoel(); if (q) return q; if (st.t === 'boek') return { x: 150.6, z: -264, naam: 'Kijkhut' }; const p = st.t === 'vogel' || st.bij ? plekVan(st.plek ?? st.bij) : naarPlek(st); return p ? { x: p.x, z: p.z, naam: p.naam } : null; };
 export const titel = st => st.kort ?? (spr(st) ? `Praat met ${MENSEN[st.wie].naam}` : st.t === 'soorten' ? `Breng ${st.n} soorten op naam` : st.t === 'tel' ? `Bekijk ${st.n} ${st.wat}` : st.t === 'spoor' ? st.i ? 'Zoek het tweede spoor' : 'Zoek een spoor van de uil' : st.t === 'vanzelf' ? 'Wacht af' : kort(st));
 export const stappen = () => zijNu()?.stappen ?? STAPPEN[v().h] ?? [];
-export const reisDoel = () => { const st = stapNu(); if (!st) return null; if (st.bij === 'jou') return null; const id = samenAan(st) && typeof st.doel === 'string' ? st.doel : spr(st) ? st.bij ?? MENSEN[st.wie].thuis : st.t === 'vogel' ? st.plek : st.bij ? st.bij : st.t === 'duel' ? G.meldingen.find(m => m.sp.id === rivaal.stand().nu?.id)?.pl.id : st.t === 'ga' ? 'wad' : ['spoor', 'foto'].includes(st.t) && v().h === 5 ? 'eiland' : naarPlek(st)?.id ?? null; return id && open(id) ? plekVan(id) : null; };
+export const reisDoel = () => { const st = stapNu(); if (!st) return null; if (st.bij === 'jou') return null; const id = samenAan(st) && typeof st.doel === 'string' ? st.doel : spr(st) ? st.bij ?? MENSEN[st.wie].thuis : st.t === 'vogel' ? st.plek : st.bij ? st.bij : st.t === 'duel' ? G.meldingen.find(m => m.sp.id === rivaal.stand().nu?.id)?.pl.id : st.t === 'ga' ? P.z < -1120 ? null : 'wad' : ['spoor', 'foto'].includes(st.t) && v().h === 5 ? 'eiland' : naarPlek(st)?.id ?? null; return id && open(id) ? plekVan(id) : null; };
 
 // ───── lus ─────
 export function begin() { maakHekken(); const s = v(); s.g ??= 1; for (const g of GEBIEDEN) if (g?.n && G.aantal() >= g.n) s.g = Math.max(s.g, g.n); G.W.los ??= []; hekStap(0); mensStap(); dingStap(); }
