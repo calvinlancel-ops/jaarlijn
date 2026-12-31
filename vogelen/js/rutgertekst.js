@@ -1,6 +1,6 @@
 // Rutger Valk: de eerste leerling van Kees, en nu jouw tegenstander. Alleen tekst; rutger.js laat het gebeuren.
 // Vogelnamen staan nooit in wat hij zegt, die zie je op het scherm: dan klopt de stem altijd.
-export const NAAM = 'Rutger', NR = 0, LAK = '#a97b30' /* zijn auto */, LEEN = '#8f9fc4' /* de auto van zijn moeder, voor als de zijne van jou is */;
+export const NAAM = 'Rutger', NR = 0, LAK = '#b88c34' /* zijn auto */, LEEN = '#8f9fc4' /* de auto van zijn moeder, voor als de zijne van jou is */;
 /** hoe hij eruitziet: altijd hetzelfde, op een sjaal in de winter na */
 export const uiterlijk = (koud, warm) => ({ vast: 'rutger', nr: NR, vorm: 2, kapsel: 'scheiding', haar: 5, huid: 1, baard: 0, stop: 1, jas: warm ? '#e6dcc2' : '#8a9aa0', broek: '#6b5a40', ...(warm ? { mouw: .3 } : { stuk: 'parka', stukk: '#33595c', stuko: 1 }), sjaal: koud ? LAK : 0, pet: 'plat:#8a6a34', bril: 0, tas: 0, schouder: 1, kijker: 1, maat: 1.02, gang: 'haast' });
 
@@ -21,7 +21,7 @@ export const ZEGT = {
   betaal: ['Dank je. Ik koop er een taart van. Eentje voor één persoon.', 'Netjes betaald. Dat zie je niet vaak meer.'],
   koffie: ['Jij betaalt de koffie. Drie euro. Ik neem hem zwart.', 'Een koffie, graag. Drie euro, en geen praatje erbij.'],
   krijt: ['Geen geld bij je? Dan houd ik het tegoed. Dat vind ik bijna nog leuker.'],
-  precies: ['Afspraak is afspraak. Ik zag er een die jij nog niet hebt. Hij staat op je kaart, op de meter.', 'Hier, voor de winnaar. Precies waar hij zit. Loop zachtjes.', 'Ik geef je er een van mij. Hij zit er nog wel een paar dagen, hij heeft het daar naar zijn zin.', 'Ik zet er een op je kaart. Precies goed, want ik kan niet slordig verliezen.'],
+  /* de eerste twee passen altijd, de andere alleen als jij wint */ precies: ['Afspraak is afspraak. Ik zag er een die jij nog niet hebt. Hij staat op je kaart, op de meter.', 'Ik geef je er een van mij. Hij zit er nog wel een paar dagen, hij heeft het daar naar zijn zin.', 'Hier, voor de winnaar. Precies waar hij zit. Loop zachtjes.', 'Ik zet er een op je kaart. Precies goed, want ik kan niet slordig verliezen.'],
   gebied: ['Troostprijs. Ergens in dat gebied zit er een die jij niet hebt. Zoeken mag je zelf.', 'Ik zag er een die jij mist. Ik zeg welke hoek. De rest moet je lopen.', 'Je krijgt een stukje kaart van me. Niet het hele kruisje, ik ben Sinterklaas niet.'],
   geentip: ['Ik wilde je er een geven. Maar alles wat hier nu zit, heb jij al. Ga eens naar huis.'],
   dag: ['Tot gauw. Ik zeg niet waar.', 'Ik moet door. Er zit er ergens een op me te wachten.', 'Kijk goed uit bij het oversteken. Je bent mijn enige tegenstander.', 'Zo. Door.', 'Tot de volgende. Ik win dan.'],
