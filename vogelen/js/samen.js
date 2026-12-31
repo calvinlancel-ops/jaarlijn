@@ -9,7 +9,7 @@ const { THREE, P, spel, haak, scene } = G, af = (a, b, c, d) => Math.hypot(a - c
 const $ = document.createElement('div'); $.id = 'samen'; $.setAttribute('aria-live', 'polite'); document.body.append($);
 let nu = null; /* { …o, q: de loper, Z: de zin of keuze die nu loopt } */ export const bezig = () => nu, wie = () => nu?.id;
 // ───── plaats in een voertuig: naast je. In de boot zit je metgezel op het bankje voorin, met zijn gezicht naar je toe
-const STOEL = { auto: [.36, .16, .5, .36], jeep: [.36, .3, .44, .4], busje: [.38, .32, -.52, .5], boot: [.3, .06, -1.6, .5, Math.PI] };
+const STOEL = { auto: [.36, .16, .5, .36], jeep: [.36, .3, .44, .4], wagen: [.36, .16, .5, .36], busje: [.38, .32, -.52, .5], boot: [.3, .06, -1.6, .5, Math.PI] };
 export const plaats = () => !P.voertuig || !!STOEL[P.voertuig.type];
 
 // ───── lopen ─────
@@ -94,4 +94,5 @@ export function stap(dt) {
 // aan de lus: elk beeld, anders schokt iemand die naast je loopt. En wie samen loopt te praten, loopt wat rustiger. Met Shift ren je gewoon door
 let vastgemaakt = 0; const tred = () => nu && !nu.af && !nu.q.uit && !P.laag && (P.fiets || !G.invoer.ren) && af(nu.q.x, nu.q.z, P.x, P.z) < 16 ? P.fiets ? G.S.spul.ebike ? .38 : .52 : .64 : 1;
 function koppel() { if (vastgemaakt) return; vastgemaakt = 1; const oud = haak.speler, sl = haak.slib; haak.speler = dt => { oud?.(dt); stap(dt); }; haak.slib = () => (sl?.() ?? 1) * tred(); }
+/* zo loopt iedereen die niet zomaar rechtuit moet: rutger.js gebruikt het ook */ export const loop = { ga, staan, vast };
 export const test = { vrijePlek, STOEL };

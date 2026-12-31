@@ -177,7 +177,7 @@ let telT = 0; function klaarStap(dt) {
   if (st.t === 'heen') { const p = plekVan(st.bij); if (af(p.x, p.z, P.x, P.z) < st.r && !P.voertuig && !P.fiets && P.snel < 4) { if (st.scene) voer('', st.scene, null, volgende); else volgende(); } return; }
   if (st.t === 'stil') { const p = plekVan(st.bij), goed = af(p.x, p.z, P.x, P.z) < 190 && !P.voertuig && !P.fiets, was = s.stil ?? 0; s.stil = goed && P.snel < .15 ? was + dt : 0; if (s.stil >= st.n) return volgende(); if ((s.stil | 0) !== (was | 0)) G.meld('verhaal'); return; }
   if (st.t === 'dier') { if ((telT -= dt) > 0) return; telT = .4; for (const d of G.W.kudde.L) if (d.soort === st.soort && d.m && af(d.x, d.z, P.x, P.z) < (G.uit.g === 'oog' ? 45 : st.r)) { const h = Math.atan2(-(d.x - P.x), -(d.z - P.z)) - P.yaw; if (Math.abs(Math.atan2(Math.sin(h), Math.cos(h))) < (G.uit.g === 'oog' ? .4 : .12)) return volgende(); } return; }
-  if (st.t === 'duel') { const r = rivaal.stand(); if (r.jij > (s.zij.jij ?? 0)) return volgende(); if (!r.nu || r.nu.klaar) rivaal.duel(); return; }
+  if (st.t === 'duel') { const r = rivaal.stand(); if (r.jij > (s.zij.jij ?? 0)) return volgende(); if (!r.nu || r.nu.klaar || r.nu.wie) rivaal.duel(); return; }
   if (st.t === 'nacht' && G.dag < .35 && (telT -= dt) < 0) { telT = .4; const d = G.doelwit; if (d && G.uit.g !== 'oog' && G.bekend(d.sp.id) && st.ids.includes(d.sp.id)) return volgende(); }
   if (st.t === 'vogel') { if (bladVan(st) && s.bl[st.plek]) return volgende(); return; }
   if ((st.t === 'tel' || st.t === 'uil') && (telT -= dt) < 0) { telT = .4; const d = G.doelwit; if (d && G.uit.g !== 'oog' && d.licht > .22 && G.gezien(d.sp.id)) tel(d.sp); }
