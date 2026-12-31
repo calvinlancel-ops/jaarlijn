@@ -82,7 +82,7 @@ export function zing(song, vol = 1, pan = 0, ver = 0, naar = null) {
 // ───── echte opnamen (zelfde als in de quiz) ─────
 const pak = new Map(), klank = new Map(); // pakketten en gedecodeerde fragmenten, elk met een maximum
 const beperk = (m, n) => { while (m.size > n) m.delete(m.keys().next().value); };
-function pakket(n) { let p = pak.get(n); if (p) { pak.delete(n); pak.set(n, p); return p; } p = fetch(`media/g${String(n).padStart(2, '0')}.mp3`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }); p.catch(() => setTimeout(() => pak.delete(n), 20000)); pak.set(n, p); beperk(pak, 7); return p; }
+function pakket(n) { let p = pak.get(n); if (p) { pak.delete(n); pak.set(n, p); return p; } p = fetch(`media/g${String(n).padStart(2, '0')}.mp3`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }); p.catch(() => setTimeout(() => pak.delete(n), 20000)); pak.set(n, p); beperk(pak, 7); return p; }
 export const klanken = sp => KLANK[sp.id] ?? [], heeft = sp => !!KLANK[sp.id];
 const laadEen = (sp, i) => { const id = sp.id + i, k = klank.get(id); if (k) { klank.delete(id); klank.set(id, k); return k; } const [, n, a, l] = KLANK[sp.id][i], e = { b: null, fout: false }; klank.set(id, e); beperk(klank, 48); e.p = pakket(n).then(b => new Promise((ja, nee) => { const p = ctx.decodeAudioData(b.slice(a, a + l), ja, nee); p?.catch?.(() => { }); })).then(b => { e.b = b; }, () => { e.fout = true; setTimeout(() => klank.delete(id), 20000); }); return e; };
 export function laad(sp) { if (ctx && KLANK[sp.id]) KLANK[sp.id].forEach((_, i) => laadEen(sp, i)); }
