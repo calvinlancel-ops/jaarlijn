@@ -1,6 +1,7 @@
 // Een gesprek in beeld: de wereld loopt door, je kijkt de ander aan en kiest onderin wat je zegt.
 import * as G from './game.js';
 import { Vector3 } from '../vendor/three.module.min.js';
+import { nat } from './world.js';
 import * as stem from './stem.js';
 import * as spoel from './doorspoelen.js';
 import { letter } from './toetsen.js';
@@ -26,6 +27,7 @@ export function stap(dt) {
   if (n.kop) { // kijk de ander aan: het gezicht komt midden in de ruimte boven het tekstvak, ook als daar drie antwoorden bij komen
     if (!(n.maatT-- > 0)) { n.maatT = 8; const t = $('praat').getBoundingClientRect().top / innerHeight; n.vrij = t > .2 && t < 1 ? t : .8; } const b = n.mens?.bot?.[n.mens.m?.I?.hoofd]; if (b && n.mens.wrap?.visible) { b.getWorldPosition(hoofd); hoofd.y += .085; } else hoofd.copy(n.kop);
     const dx = hoofd.x - P.x, dz = hoofd.z - P.z, d = Math.max(.8, Math.hypot(dx, dz)), k = 1 - Math.exp(-dt * 5), e = Math.atan2(-dx, -dz) - P.yaw, hoog = Math.atan((1 - 2 * Math.min(.44, Math.max(.27, n.vrij * .57))) * Math.tan(G.cam.fov * Math.PI / 360)); P.yaw += Math.atan2(Math.sin(e), Math.cos(e)) * k; P.pitch += (Math.atan2(hoofd.y - P.y, d) - hoog - P.pitch) * k;
+    const ruim = Math.min(1.7, Math.max(1.05, .33 / (1.36 * n.vrij * Math.tan(G.cam.fov * Math.PI / 360)))), m = Math.min(dt * 1.3, ruim - Math.hypot(dx, dz)); if (m > .002 && !P.voertuig && !P.zit) { const l = Math.hypot(dx, dz) || 1, x = P.x - dx / l * m, z = P.z - dz / l * m; if (!G.W.botst(x, z, .3, P.gy ?? 0) && !nat(x, z)) { P.x = x; P.z = z; } } /* sta je met je neus tegen iemand aan, dan zet je een stapje terug: zo past het hele gezicht boven het tekstvak */
   }
 }
 export function tik() { const n = nu; if (!n || performance.now() < n.dicht) return; if (n.fase === 'typt') n.n = 1e4; else if (n.fase === 'wacht' && n.door) { spoel.hoorde(n.soort === 'zelf' ? '' : n.naam, n.vol); const f = n.door; n.door = null; f(); } }

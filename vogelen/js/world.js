@@ -75,6 +75,7 @@ const warp = (x, z) => [(noise(x / 130, z / 130) - .5) * 90, (noise(x / 130 + 40
 
 /** 0 = zeereep vol helm, 1 = het luwe binnenduin met mos en struikjes */
 export const duinDeel = (x, z) => x > -800 && z < -1300 ? ss(-.34, -.02, (z - EIL.z) / EIL.b + (noise(x / 40, z / 40) - .5) * .3) : z > -1145 ? ss(-945, -875, x + (noise(x / 40, z / 40) - .5) * 70) : ss(.38, .62, noise(x / 60, z / 60));
+export const GEBIEDIN = { zuiden: 'In het warme zuiden', zee: 'Op zee', strand: 'Op het strand', duin: 'In de duinen', wad: 'Op het wad', weiland: 'In het weiland', plas: 'Op het open water', riet: 'In het riet', bos: 'In het loofbos', naald: 'In het naaldbos', heide: 'Op de heide', dorp: 'In het dorp', stad: 'In de stad', haven: 'In de haven', akker: 'Op de akkers', rivier: 'In de uiterwaarden', heuvel: 'In het heuvelland', veen: 'In het hoogveen', park: 'Op het landgoed' };
 export const GEBIED = { zuiden: 'Het warme zuiden', zee: 'Noordzee', strand: 'Strand', duin: 'Duinen', wad: 'Wad', weiland: 'Weiland', plas: 'Open water', riet: 'Rietmoeras', bos: 'Loofbos', naald: 'Naaldbos', heide: 'Heide', dorp: 'Dorp', stad: 'Stad', haven: 'Haven', akker: 'Akkers', rivier: 'Uiterwaarden', heuvel: 'Heuvelland', veen: 'Hoogveen', park: 'Landgoed' };
 const beekPeil = (x, z) => V.peil9(x, z) ?? veldPeil(x, z) ?? beekPeil0(x, z);
 // open plekken in het bos: ongeveer één per 190 meter, waar ooit een paar bomen omgewaaid zijn. Geeft 0 (dicht bos) tot 1 (midden op de plek)
