@@ -2,7 +2,7 @@
 import './hoekpunt.js';
 import { bytes } from './voorwerk.js'; import { fotoP } from './foto.js';
 import * as THREE from '../vendor/three.module.min.js';
-import { RELIEF, RELIEF_N, wind, licht } from './groen.js';
+import { RELIEF, wind, licht } from './groen.js';
 import { gelaat, U as gelU } from './gelaat.js';
 import { babbel } from './lippen.js';
 import * as haren from './haren.js';
@@ -161,7 +161,7 @@ function stof(mat, i, o) { const m = kop0(i, o.vorm);
         else if (haar) { float licht = 1. - .75 * smoothstep(.12, .45, lum); gH += lum * .006 * licht * clamp(1.25 - px / .0011, .1, 1.); hG = 1.; float st = mix(.5, n3(vec3(vP.x * 420., vP.y * 22., vP.z * 420.)), clamp(1.3 - px / .0011, 0., 1.)); gH += st * .0007 * licht; diffuseColor.rgb *= (.8 + .36 * n3(vec3(vP.x * 90., vP.y * 9., vP.z * 90.))) * (.82 + .36 * st); }
         else if (oogw) { hG = 1.1; diffuseColor.rgb *= .92 + .16 * n3(vP * 900.); } else { gH += lum * .004; hG = dl > 6.5 ? .6 : dl > 5.5 ? 0. : .25; }${MODDER} }` + (LAPTOP ? DRAAD + HAND + weerhuid.GEZICHT : '')) + NA)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= diffuseColor.rgb;');
-    if (!ver) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', RELIEF_N + (LAPTOP ? '\n normal = weefN(-vViewPosition, normal);' : '')).replace('#include <opaque_fragment>', `{ vec3 V = normalize(vViewPosition); float rnd = pow(1. - max(dot(normal, V), 0.), 3.);
+    if (!ver) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if (!gl_FrontFacing && huid) normal = -normal; /* op de rand van kaak en neus piept net een achterkantje van de huid: die kreeg licht van de verkeerde kant en werd een los wit stipje */\n normal = relief(-vViewPosition, normal, gH);' + (LAPTOP ? '\n normal = weefN(-vViewPosition, normal);' : '')).replace('#include <opaque_fragment>', `{ vec3 V = normalize(vViewPosition); float rnd = pow(1. - max(dot(normal, V), 0.), 3.);
       #if NUM_DIR_LIGHTS > 0
         vec3 l = directionalLights[0].direction, lk = directionalLights[0].color; ${weerhuid.DOORSCHIJN} if (haar) { vec3 om = (viewMatrix * vec4(0., -1., 0., 0.)).xyz, T = normalize(om - normal * dot(om, normal) + .001); vec3 h = normalize(V + l); float th = dot(T, h), s1 = sqrt(max(0., 1. - pow(th + .12, 2.))), s2 = sqrt(max(0., 1. - pow(th - .1, 2.))), zij = smoothstep(-.3, .5, dot(normal, l)); outgoingLight += lk * zij * (diffuseColor.rgb * pow(s2, 28.) * .26 + pow(s1, 140.) * .024 * (.4 + 1.5 * lum)) * ao; }
         else { float g = max(dot(normal, normalize(V + l)), 0.); outgoingLight += lk * hG * ao * (pow(g, 22.) * .07 + (hG > 1. ? pow(g, 160.) * .5 : 0.)); if (oogw) outgoingLight += vec3(.16, .19, .22) * lk * smoothstep(.2, .75, (inverseTransformDirection(normal, viewMatrix)).y) * .04; if (huid) outgoingLight += diffuseColor.rgb * vec3(.2, .08, .05) * lk * exp(-pow((dot(normal, l) + .04) / .22, 2.)) * .2 * ao; }
