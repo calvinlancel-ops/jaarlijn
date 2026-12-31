@@ -1,4 +1,5 @@
 // De binnenkant van de auto: dashboard met roosters en knoppen, stoelen met naden, deuren, je motorkap en drie spiegels die echt achteruit kijken.
+import { neven } from './poort.js';
 import * as THREE from '../vendor/three.module.min.js';
 let G = null; import('./game.js').then(m => { G = m; }); // niet gewoon invoeren: modellen.js wordt als een van de eerste gelezen, en dan zou het hele spel in de verkeerde volgorde starten
 import { VUIL } from './groen.js';
@@ -25,7 +26,7 @@ function achteruit(auto) {
   const nu = performance.now(), snel = Math.abs(G.P.voertuig?.v ?? 0) > .3; if (nu - laatst < (G.beeldStand().trap > 3 ? 160 : 70) && nu > laatst || !snel && !vuil && nu - laatst < 1500) return; laatst = nu; vuil = 0; const { ren, scene, cam, W } = G;
   cm ??= new THREE.PerspectiveCamera(27, BW / BH, .5, 900); cm.position.set(0, 1.12, 1.6).applyMatrix4(auto.matrixWorld); naar.set(0, .72, 12).applyMatrix4(auto.matrixWorld); cm.lookAt(naar); cm.updateMatrixWorld();
   const uit = [], weg = o => { if (o?.visible) { o.visible = false; uit.push(o); } }; weg(auto); weg(cam); for (const r of W.ringen) for (const k in r.nm) weg(r.nm[k]); for (const [o, x, z] of W.afstand) if (Math.hypot(x - cm.position.x, z - cm.position.z) > 340) weg(o);
-  const oud = ren.getRenderTarget(), auS = ren.shadowMap.autoUpdate, nS = ren.shadowMap.needsUpdate; ren.shadowMap.autoUpdate = ren.shadowMap.needsUpdate = false; ren.setRenderTarget(rt); ren.clear(); ren.render(scene, cm); ren.setRenderTarget(oud); ren.shadowMap.autoUpdate = auS; ren.shadowMap.needsUpdate = nS; for (const o of uit) o.visible = true;
+  const oud = ren.getRenderTarget(), auS = ren.shadowMap.autoUpdate, nS = ren.shadowMap.needsUpdate; ren.shadowMap.autoUpdate = ren.shadowMap.needsUpdate = false; ren.setRenderTarget(rt); ren.clear(); neven(true); try { ren.render(scene, cm); } finally { neven(false); } ren.setRenderTarget(oud); ren.shadowMap.autoUpdate = auS; ren.shadowMap.needsUpdate = nS; for (const o of uit) o.visible = true;
 }
 const zichtbaar = (g, S) => { G.cam.getWorldDirection(kijk); const h = Math.atan(Math.tan(G.cam.fov * Math.PI / 360) * G.cam.aspect) + .12; return S.some(p => { nr.set(...p).applyMatrix4(g.matrixWorld).sub(G.cam.position).normalize(); return kijk.dot(nr) > Math.cos(Math.min(1.5, Math.hypot(h, G.cam.fov * Math.PI / 360))); }); };
 
