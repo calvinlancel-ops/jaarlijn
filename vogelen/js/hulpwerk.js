@@ -14,7 +14,7 @@ let na = null; const doe = {
   kaart(q, mee) { const k = kitVan(q); k.hi = LEEG; klaarzetten(k, q.heeft); alles(B.maakKaarten(k, q.wil)); k.hi = null; return stukken(k, q.heeft, mee); },
   dons(q, mee) { return P.inpak(kitVan(q).dons[q.w](), mee); },
   lijf(q) { const { P: p, X, SI, SW, ix } = q.geo, a = array => ({ array, count: array.length / 4, getX: i => array[i * 4] }); LIJVEN.set(q.b, { geo: [{ attributes: { position: { array: p, count: p.length / 3, getX: i => p[i * 3], getY: i => p[i * 3 + 1], getZ: i => p[i * 3 + 2] }, aX: a(X), skinIndex: a(SI), skinWeight: a(SW) }, index: { array: ix } }], kop: q.kop.map(v => H.punt3(v)), I: q.I, namen: q.namen }); },
-  haar(q, mee) { return H.inDeel(H.maakLos(LIJVEN.get(q.b), q.E, q.stijl, q.nr, q.vf), v => P.inpak(v, mee), mee); },
+  haar(q, mee) { return H.inDeel(H.maakLos(LIJVEN.get(q.b), q.E, q.stijl, q.nr, q.vf, q.vol), v => P.inpak(v, mee), mee); },
   lijn(q) { return H.lijnNu(LIJVEN.get(q.b), q.E, q.stijl, q.nr, q.vf); },
   jas(q, mee) { return P.inpak(J.maakLos(LIJVEN.get(q.b), q.stuk), mee); },
   dier(q, mee) { return P.inpak(D.maakLos(q.soort, q.zaad, q.wat), mee); },

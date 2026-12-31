@@ -75,11 +75,12 @@ export const snoeit = () => kortAan;
 export const wakker = o => { if (o) stand(o).wak = Infinity; };
 const vlug = P.updateMatrixWorld;
 // De wereld is één groep met zevenduizend dingen, waarvan er een paar honderd aan staan. Bij het tekenen krijgt de videokaart alleen die te zien; om de paar beelden kijken we wie erbij komt.
+let neven_ = false; /** een tussenbeeld, zoals de spiegeling: daarin staan water en grote dingen even uit, dus die mag de korte lijst niet opnieuw maken. Anders viel het water een paar beelden weg */ export const neven = v => { neven_ = v; };
 let bak = null, kort = [], sinds = 99, vlag = 0; export const vol = g => { if (VOL) { bak = g; sinds = 99; g.matrixAutoUpdate = false; /* staat op nul en blijft daar. Vroeg iets in de wereld naar zijn plek, dan rekende three deze groep opnieuw uit, en daarmee alle zevenduizend dingen erin */ } };
 function tel_(alle) { sinds = 0; vlag++; const L = []; for (let i = 0, n = alle.length; i < n; i++) { const c = alle[i]; if (!c.visible) continue; const r = c.stand_ ?? stand(c); if (r.zicht !== vlag - 1) { r.uit = 1; if (r.wak !== Infinity) r.wak = nr; } r.zicht = vlag; L.push(c); } kort = L; }
 /** wordt de korte lijst bij het volgende beeld opnieuw gemaakt? Alleen dan kan er in de wereld iets bij komen */
 export const straks = g => !bak || g !== bak || nr < 41 || sinds >= 3 || g.children.length !== lang;
-export function dun(ren, wereld) { if (!VOL) return; const echt = ren.render; ren.render = function (sc, cam) { if (sc !== wereld || !bak || nr < 40) return echt.call(this, sc, cam); kijkt(cam); const alle = bak.children; if (++sinds > 3 || alle.length !== lang) tel_(alle); lang = alle.length; const L = kort, n = L.length; bak.children = L;
+export function dun(ren, wereld) { if (!VOL) return; const echt = ren.render; ren.render = function (sc, cam) { if (sc !== wereld || !bak || nr < 40) return echt.call(this, sc, cam); kijkt(cam); const alle = bak.children; if (!neven_ && (++sinds > 3 || alle.length !== lang)) { tel_(alle); lang = alle.length; } const L = kort, n = L.length; bak.children = L;
   kortAan = true; try { echt.call(this, sc, cam); } finally { kortAan = false; KK.aan = false; bak.children = alle; if (L.length > n) alle.push(...L.splice(n)); } }; }
 let lang = -1, kortAan = false;
 export function spaar(scene) { let n = 0; if (VOL) scene.matrixAutoUpdate = false; /* de scène zelf staat altijd op nul. Rekende hij zichzelf elk beeld uit, dan dwong hij alles eronder tot hetzelfde en sliep er nooit iets */ scene.updateMatrixWorld = function (dwing) { nr++; wek = 0; binnen = n++ > 30; /* de eerste beelden alles, dan staat alles op zijn plek */ try { reken.call(this, dwing); } finally { binnen = false; } }; }

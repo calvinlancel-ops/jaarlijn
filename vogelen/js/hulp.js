@@ -47,6 +47,7 @@ const kaalLijf = g => { const a = g.attributes; return { P: a.position.array, X:
 function wachtMens(mens, zet, d) { return q => { const g = d(q); try { zet(g); } finally { mens.samen?.(); if (!--mens.bouwt) mens.wrap.visible = true; } }; }
 function mensDeel(mens, t, key, extra, d, zet) { if (!deel(t, key, extra, wachtMens(mens, zet, d))) return false; mens.bouwt = (mens.bouwt ?? 0) + 1; mens.wrap.visible = false; return true; }
 kapsel.later.f = (mens, key, m, E, stijl, nr, vf, zet) => mensDeel(mens, 'haar', key, { B: m, E: [...E], stijl, nr, vf: vf ? { id: vf.id, inham: vf.inham, kruin: vf.kruin } : null }, q => q && kapsel.uitDeel(q, uitpak), zet);
+kapsel.later.vol = (key, m, E, stijl, nr, vf, zet) => deel('haar', key, { B: m, E: [...E], stijl, nr, vol: true, vf: vf ? { id: vf.id, inham: vf.inham, kruin: vf.kruin } : null }, q => zet(q && kapsel.uitDeel(q, uitpak).haar));
 kapsel.later.lijn = (L, m, E, stijl, nr, vf) => deel('lijn', nr + stijl + (vf?.id ?? '') + (vf?.inham ?? 0), { B: m, E: [...E], stijl, nr, vf: vf ? { id: vf.id, inham: vf.inham, kruin: vf.kruin } : null }, q => L.set(q ?? kapsel.lijnNu(m, E, stijl, nr, vf)));
 kledij.later.f = (mens, key, B, stuk, zet) => mensDeel(mens, 'jas', key, { B, stuk }, q => q && uitpak(q), zet);
 mens.baklater.f = (key, werk, f) => deel('bak', key, { werk }, f);

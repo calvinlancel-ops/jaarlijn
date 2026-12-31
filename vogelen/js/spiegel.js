@@ -1,7 +1,7 @@
 // Spiegelbeeld in stil water: de wereld nog eens klein getekend, vanaf onder de waterspiegel. Alleen als er stil water in beeld is.
 import { SPORT } from './verte.js';
 import * as THREE from '../vendor/three.module.min.js';
-import { waterU } from './water.js';
+import { waterU } from './water.js'; import { neven } from './poort.js';
 import { licht } from './groen.js';
 import { weer } from './weer.js';
 import { peil, grond, vloer, zone } from './world.js';
@@ -19,5 +19,5 @@ export function spiegel(ren, scene, cam, W, { aan, schaal = .4, vol = false, weg
   waterU.uSpM.value.multiplyMatrices(sc.projectionMatrix, sc.matrixWorldInverse); // gespiegelde kijkrichting: hiermee vindt het water zijn plek in het beeld terug
   vlak.setFromNormalAndCoplanarPoint(op.set(0, 1, 0), doel.set(p.x, hoog - .03 - .07 * waterU.uHoog.value /* een vogel in een golfdal ligt lager dan de spiegel */, p.z)).applyMatrix4(sc.matrixWorldInverse); v4.set(vlak.normal.x, vlak.normal.y, vlak.normal.z, vlak.constant); const e = sc.projectionMatrix.elements; q4.set((Math.sign(v4.x) + e[8]) / e[0], (Math.sign(v4.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); v4.multiplyScalar(2 / v4.dot(q4)); e[2] = v4.x; e[6] = v4.y; e[10] = v4.z + 1; e[14] = v4.w; sc.projectionMatrixInverse.copy(sc.projectionMatrix).invert(); // alles onder water valt weg
   const uit = []; for (const o of [...cam.children.filter(o => !o.isLight) /* de lamp blijft staan: een ander aantal lichten betekent voor elk materiaal een tweede shader */, W.waterMesh, W.golfM, ...W.stilWater, ...W.schuim, ...(W.klein ?? []), ...weg]) if (o?.visible) { o.visible = false; uit.push(o); } for (const r of W.ringen) for (const k in r.nm) if (r.nm[k].visible) { r.nm[k].visible = false; uit.push(r.nm[k]); } for (const [o, x, z, r1] of W.afstand) if (o.visible && Math.hypot(x - p.x, z - p.z) > (straat && r1 < 900 ? 130 : 520)) /* een plas spiegelt alleen wat dichtbij staat, en verder weg de grote dingen */ { o.visible = false; uit.push(o); }
-  const g = kijkgat.uGat.value.w, l = kijkgat.uLaag.value.w; kijkgat.uGat.value.w = kijkgat.uLaag.value.w = 0; const tex = waterU.tSp.value; waterU.tSp.value = null; const str = licht.uStr.value; licht.uStr.value = 0; ren.setRenderTarget(rt); ren.clear(); ren.render(scene, sc); ren.setRenderTarget(null); waterU.tSp.value = tex; licht.uStr.value = str; kijkgat.uGat.value.w = g; kijkgat.uLaag.value.w = l; for (const o of uit) o.visible = true;
+  const g = kijkgat.uGat.value.w, l = kijkgat.uLaag.value.w; kijkgat.uGat.value.w = kijkgat.uLaag.value.w = 0; const tex = waterU.tSp.value; waterU.tSp.value = null; const str = licht.uStr.value; licht.uStr.value = 0; ren.setRenderTarget(rt); ren.clear(); neven(true); try { ren.render(scene, sc); } finally { neven(false); } ren.setRenderTarget(null); waterU.tSp.value = tex; licht.uStr.value = str; kijkgat.uGat.value.w = g; kijkgat.uLaag.value.w = l; for (const o of uit) o.visible = true;
 }

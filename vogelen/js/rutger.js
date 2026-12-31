@@ -132,7 +132,8 @@ function seconde(s) {
 }
 function stap(dt) { if (spel.titel || spel.film || !G.S) return; T_ += dt; const s = st(); if (!spel.praat && !ZUID.aan) s.t += dt; if ((sT -= dt) < 0) { sT = 1; seconde(s); } if (q) qStap(dt); }
 { const oud = haak.verhaal; haak.verhaal = dt => { oud?.(dt); stap(dt); }; }
-{ const oud = haak.verhaalActie; haak.verhaalActie = () => { if (!spel.praat && !P.voertuig && G.uit.g === 'oog') { if (q?.f === 'staat' && af(q.x, q.z, P.x, P.z) < 3.3) return { t: 'verhaal', tekst: 'Praat met Rutger', f: gesprek }; const b = V.rivaal.bramNu(); if (b?.rutger && af(b.x, b.z, P.x, P.z) < 3) return { t: 'verhaal', tekst: 'Praat met Rutger', f: () => praat.start({ naam: T.NAAM, mens: b.m, kop: kopVan(b.m), scene: async z => { await z.zeg(pak('praat')); } }) }; } return oud?.() ?? null; }; }
+{ const oud = haak.wilJou; haak.wilJou = id => id === 'rutger' ? q?.f === 'staat' : oud?.(id); } /* dan mag je ook met je kijker in de hand op hem af */
+{ const oud = haak.verhaalActie; haak.verhaalActie = () => { if (!spel.praat && !P.voertuig) { if (q?.f === 'staat' && af(q.x, q.z, P.x, P.z) < 3.3) return { t: 'verhaal', wie: 'rutger', tekst: 'Praat met Rutger', f: gesprek }; const b = V.rivaal.bramNu(); if (b?.rutger && af(b.x, b.z, P.x, P.z) < 3) return { t: 'verhaal', tekst: 'Praat met Rutger', f: () => praat.start({ naam: T.NAAM, mens: b.m, kop: kopVan(b.m), scene: async z => { await z.zeg(pak('praat')); } }) }; } return oud?.() ?? null; }; }
 /** waar staat hij op je kaartje? */ export const merk = () => q && (q.riep || q.vast) && ['staat', 'praat', 'komt', 'stapt'].includes(q.f) ? q.f === 'stapt' ? q.e : q : null;
 
 // ───── praten en vergelijken ─────

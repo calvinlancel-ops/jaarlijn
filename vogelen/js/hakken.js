@@ -59,5 +59,5 @@ export function stap(dt) {
   if (!(T ??= deel())) return; if (!plek.klaar && G.W.bomenG) { plek.klaar = 1; zoek(); } vliegStap(dt);
   if (bezig) { const t = bezig, gaat = werk(t, dt), v = t.v; if (v.toneel && v.st === 'zit' && !v.klaar) { if (v.afst < 160) v.m.leef(dt); v.duw(); } if (!gaat) { if (v.toneel) los(v); v.m.lijf.rotation.z = 0; bezig = null; } }
   if ((zT -= dt) < 0) { zT = .6; for (const p of plek) { const d = af(p.x, p.z, P.x, P.z); if (d < 60) toon(p); else if (p.m && d > 85) ruim(p); if (d < 4) zien(p); } }
-  if ((wT -= dt) > 0 || bezig) return; wT = 6; const mn = G.maand(); if (G.dag < .5 || G.weer.regen > .3 || G.weer.koud > .8 || G.spel.praat || G.W.binnen.nu || mn === 7 || mn === 8) return; for (const p of plek) { const d = af(p.x, p.z, P.x, P.z); if (d > 10 && d < 60 && P.snel < 2.5) { begin(p); return; } }
+  if ((wT -= dt) > 0 || bezig) return; wT = 6; const mn = G.maand(); if (G.dag < .5 || G.weer.regen > .3 || G.weer.koud > .8 || G.spel.praat || G.W.binnen.nu || mn < 2 || mn > 6) return; /* een nestholte hak je in het voorjaar */ for (const p of plek) { const d = af(p.x, p.z, P.x, P.z); if (d > 10 && d < 60 && P.snel < 2.5) { begin(p); return; } }
 }
