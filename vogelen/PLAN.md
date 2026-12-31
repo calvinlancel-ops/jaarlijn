@@ -440,3 +440,17 @@ Verhaal
 - `samen.js`, `meetekst.js`: iemand loopt, fietst of rijdt een stuk met je mee en praat door. Jij houdt de besturing, antwoorden gaat met 1, 2 of 3 en niets zeggen mag ook.
 - `zijtekst2.js` (tekst en stappen) en `zijwereld.js` (wat er in de wereld bij staat): vijf nieuwe zijverhalen. Olie op het strand, de laatste korhaan, een nacht vast op Vlierplaat, de nachtbeller en de verkiezingen in Merelstad. De uitslag van de verkiezingen blijft zichtbaar in de polder en op de hei.
 - Nieuwe mensen: Fenna en Dorien Kuiper. Hun stem staat in `gereedschap/spreek.py`; na een tekstwijziging `zinnen.mjs`, `spreek.py` en `stempak.py` opnieuw draaien.
+
+## Ronde 22: Rutger, de rivaal
+
+Verhaal
+- `rutgertekst.js`: alles wat Rutger Valk zegt, hoe hij eruitziet, zijn appjes, de telefoontjes van Riet op De Grote Dag en het blaadje van Kees. Vogelnamen staan nooit in wat hij hardop zegt. `zinnen.mjs` leest dit bestand apart: alles is van hem, op `RIET` en `KEESBLAD` na.
+- `rutger.js`: zijn lijst, waar hij opduikt, hoe hij loopt en rijdt, de ontmoetingen en De Grote Dag. Stand in `G.S.rutger` (`st()` vult aan wat ontbreekt, dus een oude stand werkt gewoon). `m` telt de gesprekken en bepaalt welk stuk van het verhaal er komt: 0 kennismaken, 1 gewoon, 2 over Kees, 3 de vogel die niet kan, 4 een slechte week, 5 het voorstel, daarna De Grote Dag, het blaadje, en gewone ontmoetingen zonder eind.
+- Zijn tempo volgt dat van jou (`doelAantal`): tussen 0,65 en 1,2 keer wat jij nieuw hebt. Hoe goed hij het doet ligt per ronde vast (`zaad`), dus opnieuw laden verandert de uitslag niet. `s.open` bewaart een vergelijking die nog niet is afgerekend.
+- Een tip (`maakTip`) is een gewone melding met `hou` (gaat niet weg tot hij gevonden of verlopen is), `wie: 'Rutger'` en soms `vaag` ([x, z, straal]: dan zie je op de kaart alleen een cirkel, maar de vogel zit op `m.x, m.z`).
+- `rivaal.js`: de race om een zeldzame vogel is van Rutger zodra je hem kent. Bram heeft hem alleen nog in zijn eigen verhaal (`duel`). Oude standen tegen Bram staan onderaan op de bladzijde van Rutger.
+
+Uiterlijk
+- `rutgerscherm.js`: de boekjes naast elkaar, de drie vogels, zijn bladzijde (Boekje, knop Jij en Rutger) en het blaadje van Kees. De Grote Dag gebruikt het opdrachtvak via `haak.eigenOpdracht`.
+- De auto van Kees (`wagen` in `leven.js`): de prijs van De Grote Dag. Vogels schrikken er minder van als je stilstaat en blijft zitten (`hut` in `SOORT`).
+- `belletje.js` (`roep`): iemand roept je één keer, onder in beeld, zonder dat je hoeft op te nemen.
