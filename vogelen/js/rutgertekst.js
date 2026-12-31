@@ -1,6 +1,6 @@
 // Rutger Valk: de eerste leerling van Kees, en nu jouw tegenstander. Alleen tekst; rutger.js laat het gebeuren.
 // Vogelnamen staan nooit in wat hij zegt, die zie je op het scherm: dan klopt de stem altijd.
-export const NAAM = 'Rutger', NR = 0, LAK = '#c9901f' /* zijn auto */, LEEN = '#8f9fc4' /* de auto van zijn moeder, voor als de zijne van jou is */;
+export const NAAM = 'Rutger', NR = 0, LAK = '#a97b30' /* zijn auto */, LEEN = '#8f9fc4' /* de auto van zijn moeder, voor als de zijne van jou is */;
 /** hoe hij eruitziet: altijd hetzelfde, op een sjaal in de winter na */
 export const uiterlijk = (koud, warm) => ({ vast: 'rutger', nr: NR, vorm: 2, kapsel: 'scheiding', haar: 5, huid: 1, baard: 0, stop: 1, jas: warm ? '#e6dcc2' : '#8a9aa0', broek: '#6b5a40', ...(warm ? { mouw: .3 } : { stuk: 'parka', stukk: '#33595c', stuko: 1 }), sjaal: koud ? LAK : 0, pet: 'plat:#8a6a34', bril: 0, tas: 0, schouder: 1, kijker: 1, maat: 1.02, gang: 'haast' });
 
