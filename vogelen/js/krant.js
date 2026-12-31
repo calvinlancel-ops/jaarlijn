@@ -6,7 +6,7 @@ import { inMaand } from './species.js';
 import { weerStap } from './weer.js';
 import * as winters from './winters.js';
 import { prent as beeld, lui } from './gids.js';
-const { P, SPECIES, BY_ID, PLEKKEN, SEIZOEN, haak } = G, hf = t => t.startsWith('ij') ? 'IJ' + t.slice(2) : t[0].toUpperCase() + t.slice(1), kl = s => s.naam.toLowerCase(), af = (a, b, c, d) => Math.hypot(a - c, b - d);
+const { P, SPECIES, BY_ID, PLEKKEN, SEIZOEN, haak } = G, hf = t => t.startsWith('ij') ? 'IJ' + t.slice(2) : t[0].toUpperCase() + t.slice(1), kl = s => s.klein, af = (a, b, c, d) => Math.hypot(a - c, b - d);
 const hus = (a, b = 0) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }, uit = (L, a, b) => L[hus(a, b) * L.length | 0];
 const gebiedZin = id => { const n = GEBIED[id].toLowerCase(); return (/^het /.test(n) ? '' : /^(noordzee|duinen|heide|stad|haven|akkers|uiterwaarden)$/.test(n) ? 'de ' : 'het ') + n; };
 const boek = () => G.S.krant ??= { l: [], gelezen: 0 };

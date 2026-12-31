@@ -32,7 +32,7 @@ export const ZEGT = {
 
 // ───── de gesprekken met een begin en een eind ─────
 export const eerste = async (z, q) => {
-  await z.vertel(q.auto ? 'Naast een oude, okergele auto staat een man achter een telescoop. Hij kijkt niet op.' : 'Een man met een telescoop staat doodstil naast het pad. Hij kijkt niet op.');
+  await z.vertel(q.auto ? 'Naast een oude, okergele auto staat een man met een telescoop. Hij steekt zijn hand op: wachten.' : 'Een man met een telescoop staat naast het pad. Hij steekt zijn hand op: wachten.');
   await z.zeg('Niet bewegen. … Ja, nu mag het weer.');
   await z.zeg('Rutger Valk. En jij hebt het boekje van Kees.');
   const a = await z.kies(['Hoe weet jij dat?', 'Klopt. Wil je het zien?', 'En wie ben jij dan?']);

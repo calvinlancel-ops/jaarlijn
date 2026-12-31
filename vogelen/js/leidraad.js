@@ -16,7 +16,7 @@ export function kring() {
 export const binnen = (k = kring()) => !!k && af(k) < k.r;
 
 // welke vogels van je lijstje zitten hier nu?
-let hierT = -9, hierL = ''; export function hier() { const t = performance.now(); if (t - hierT < 5000) return hierL; hierT = t; const L = W.hierNu().map(o => o.q.naam.toLowerCase()); return hierL = L.length ? L.length > 1 ? L.slice(0, -1).join(', ') + ' of ' + L.at(-1) : L[0] : ''; }
+let hierT = -9, hierL = ''; export function hier() { const t = performance.now(); if (t - hierT < 5000) return hierL; hierT = t; const L = W.hierNu().map(o => o.q.klein); return hierL = L.length ? L.length > 1 ? L.slice(0, -1).join(', ') + ' of ' + L.at(-1) : L[0] : ''; }
 
 // ───── telefoontjes ─────
 export const laatste = () => W.v().gesp?.id === W.stapNu()?.id ? W.v().gesp : null;

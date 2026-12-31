@@ -9,7 +9,7 @@ export const zinnen = kant => ({
   legedraad: v => ['De draad is leeg', 'Hier zaten honderden zwaluwen. Vannacht zijn ze vertrokken naar Afrika.', 2],
   plukkendesperwer: v => ['Een sperwer met prooi', `Kijk ${kant(v.pos)}, in het gras. Hij schermt zijn vangst af met zijn vleugels. Kom je dichterbij, dan is hij weg.`, 3],
   bel: v => [`${v.sp.naam} op warme lucht`, `Kijk ${kant(v.pos)} omhoog. Hij draait rondjes zonder te slaan en zeilt straks kilometers ver weg.`, 3],
-  pesten: v => ['Ruzie in de lucht', `Kijk ${kant(v.pos)} omhoog. Kraaien jagen een ${v.sp.naam.toLowerCase()} weg.`, 5],
-  schuilen: v => ['Schuilen voor de regen', `${v.sp.cm > 60 ? `De ${v.sp.naam.toLowerCase()} trekt zijn kop in` : `${v.sp.naam === 'Huismus' ? 'De mussen' : 'Kleine vogels'} kruipen diep in de struiken`}, ${kant(v.pos)}.`, 2],
+  pesten: v => ['Ruzie in de lucht', `Kijk ${kant(v.pos)} omhoog. Kraaien jagen een ${v.sp.klein} weg.`, 5],
+  schuilen: v => ['Schuilen voor de regen', `${v.sp.cm > 60 ? `De ${v.sp.klein} trekt zijn kop in` : `${v.sp.naam === 'Huismus' ? 'De mussen' : 'Kleine vogels'} kruipen diep in de struiken`}, ${kant(v.pos)}.`, 2],
   laagzwaluw: v => ['Zwaluwen laag over het water', `Bij regen vliegen de insecten laag. Kijk ${kant(v.pos)}.`, 2],
 });

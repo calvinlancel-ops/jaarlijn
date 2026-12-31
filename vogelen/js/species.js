@@ -14,6 +14,7 @@ import { ERBIJ } from './oog.js';
 import D from './data.js';
 import nieuw from './soorten2.js';
 
+export const EIGEN = /^(Turkse|Canadese|Amerikaanse|Siberische|Iberische|Europese|Mongoolse|Pontische|Kaspische|Aziatische|Provençaalse|Turkestaanse|Daurische|Humes|Pallas'|Raddes|Swinhoes|Ross'|Dougalls|Forsters|Temmincks|Bairds|Bonapartes|Cetti's|Stejnegers)$/; /* deze woorden houden hun hoofdletter, ook midden in een zin */
 export const SPECIES = [];
 const S = (id, naam, latijn, cm, arch, look, info) => SPECIES.push({ id, naam, latijn, cm, arch, look, ...info });
 
@@ -328,7 +329,7 @@ export const inMaand = (s, m) => s.d.m[m - 1] !== '0';
 { const rgb = c => [0, 2, 4].map(i => parseInt(c.length === 3 ? c[i / 2] + c[i / 2] : c.slice(i, i + 2), 16)), ver = (a, b) => { a = rgb(a); b = rgb(b); return a.reduce((t, q, i) => t + Math.abs(q - b[i]), 0) / 3; };
   for (const { look: L } of SPECIES) for (const k of ['v', 'j', 'wi', 'zo']) { const q = L[k]; if (!q?.w || q.fly || !L.fly || !L.w) continue; const f = L.fly.split(' '); if (ver(f[0], L.w) > 32 || ver(q.w, L.w) < 5) continue; q.fly = [q.w, ...f.slice(1)].join(' '); q.vlb = L.fly; } }
 for (const s of SPECIES) {
-  const d = s.d = D[s.id]; if (!d) throw Error('geen gegevens: ' + s.id); s.naam = d.n; s.latijn = d.la; s.cm = d.cm; s.z = d.z; s.tekst ??= d.kort; s.song ??= ROEP[s.fam] ?? '3800>4200:.1 _.12 3800>4200:.1';
+  const d = s.d = D[s.id]; if (!d) throw Error('geen gegevens: ' + s.id); s.naam = d.n; s.klein = d.n.split(' ').map(w => EIGEN.test(w) ? w : w.toLowerCase()).join(' '); s.latijn = d.la; s.cm = d.cm; s.z = d.z; s.tekst ??= d.kort; s.song ??= ROEP[s.fam] ?? '3800>4200:.1 _.12 3800>4200:.1';
   s.ti ??= 'ds'; s.fl ??= 1; s.flush ??= 9; s.plekken = s.plek.split(',').map(p => p.split('/')); { const h = { waterspreeuw: 'heuvel/oever', 'grote-gele-kwikstaart': 'heuvel/oever', ijsvogel: 'heuvel/oever', raaf: 'heuvel/lucht', 'zwarte-wouw': 'heuvel/lucht', wespendief: 'heuvel/lucht' }[s.id]; if (h) s.plekken.push(h.split('/')); } { const e = ERBIJ[s.id]; if (e) s.plekken.push(e.split('/')); } // het beekdal en het veen
 }
 export const PUNTEN = [0, 10, 20, 40, 100, 250];

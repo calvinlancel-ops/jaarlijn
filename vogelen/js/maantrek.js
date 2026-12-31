@@ -30,4 +30,4 @@ export function stap(dt) {
     if ((e.roep -= dt) < 0) { e.roep = rnd(1.6, 3.4); if (e.eerste && zicht) geluid.vogel(BY_ID[e.id], 'r', { vol: .16, pan: rnd(-.3, .3), ver: .55, wet: .25 }, null, 4); }
     if (u > MR * 1.9) { e.o.removeFromParent(); L.splice(i, 1); } }
 }
-function klaar() { const t = teller; teller = null; stT = 0; if (t.n < 4) return; const R = Object.entries(t.S).sort((a, b) => b[1] - a[1]), naam = ([id, n]) => `${n} × ${BY_ID[id].naam.toLowerCase()}`; G.S.maanmax = Math.max(G.S.maanmax ?? 0, t.n); G.meld('toast', `<b>${t.n} vogels voor de maan</b>${R.slice(0, 3).map(naam).join(', ')}${R.length > 3 ? ' en meer' : ''}.`, 'goed', 7000); }
+function klaar() { const t = teller; teller = null; stT = 0; if (t.n < 4) return; const R = Object.entries(t.S).sort((a, b) => b[1] - a[1]), naam = ([id, n]) => `${n} × ${BY_ID[id].klein}`; G.S.maanmax = Math.max(G.S.maanmax ?? 0, t.n); G.meld('toast', `<b>${t.n} vogels voor de maan</b>${R.slice(0, 3).map(naam).join(', ')}${R.length > 3 ? ' en meer' : ''}.`, 'goed', 7000); }
