@@ -454,3 +454,12 @@ Uiterlijk
 - `rutgerscherm.js`: de boekjes naast elkaar, de drie vogels, zijn bladzijde (Boekje, knop Jij en Rutger) en het blaadje van Kees. De Grote Dag gebruikt het opdrachtvak via `haak.eigenOpdracht`.
 - De auto van Kees (`wagen` in `leven.js`): de prijs van De Grote Dag. Vogels schrikken er minder van als je stilstaat en blijft zitten (`hut` in `SOORT`).
 - `belletje.js` (`roep`): iemand roept je één keer, onder in beeld, zonder dat je hoeft op te nemen.
+
+Uit het naspelen
+- Rutger roept pas als hij echt getekend kan worden (`gereed` in `poort.js`), en de ondertitel zegt aan welke kant hij staat.
+- Je kunt iemand aanspreken terwijl je de verrekijker vasthebt (`haak.wilJou`).
+- Het opdrachtvak wijst altijd naar het verhaal, ook als je zelf een ander doel op de kaart hebt gezet (`haak.verhaalDoel`).
+- `s.klein` (`species.js`): de naam van een soort midden in een zin. Eigennamen (`EIGEN`) houden hun hoofdletter.
+- `mens.js`: achterkantjes van de huid die langs een rand piepen krijgen hun normaal omgedraaid, anders lichten ze op als losse witte stipjes. `gelaat.js` zoekt letterlijk naar de regel met `relief(`: laat die staan.
+- Stemmen: `s61` tot en met `s66` zijn opnieuw verdeeld in pakketten tot 1,9 MB. Een bijgewerkte versie mag hoogstens 256 bestanden hebben, dit zijn er 255.
+- Na elke ronde `voorwerk.mjs` draaien, ook als er aan de wereld niets lijkt te zijn veranderd: anders meldt het spel dat het voorwerk niet past en rekent het alles zelf uit.
