@@ -1,11 +1,11 @@
 // De motor onder "Het boekje van Kees": hoofdstukken, mensen, zoektochten naar vogels, afzettingen en wat er open is.
-import { Mens } from './mens.js';
+import { Mens, mode } from './mens.js';
 import * as G from './game.js';
 import * as L from './leven.js';
 import * as praat from './praat.js';
 import { vrij, teken, richting } from './tips.js';
 import { BY_ID, SPECIES, inMaand } from './species.js';
-import { zone, grond, vloer as loopHoogte, opWeg, PLEKKEN, BRUGGEN, rivierZ, GEUL, inZin } from './world.js';
+import { zone, grond, vloer as loopHoogte, opWeg, PLEKKEN, BRUGGEN, rivierZ, GEUL, inZin, vindPlek } from './world.js';
 import * as mo from './modellen.js';
 import { HOOFDSTUK, GEBIEDEN, MENSEN, STAPPEN, JOU, LOS, MEE, BLAD } from './verhaaltekst.js';
 import { plaatje } from './birdmodel.js';
@@ -17,9 +17,12 @@ import * as kees from './kees.js';
 import * as leidraad from './leidraad.js';
 import * as samen from './samen.js';
 import * as zijwereld from './zijwereld.js';
+import './zijwereld3.js';
+import { ZIJ3 } from './zijtekst3.js';
+import { uiterlijk } from './rutgertekst.js';
 import { ZIJ2 } from './zijtekst2.js';
 import { zetVerbod } from './nadoen.js';
-const { THREE, P, scene, haak } = G, af = (a, b, c, d) => Math.hypot(a - c, b - d), V = (x, y, z) => new THREE.Vector3(x, y, z), plekVan = id => PLEKKEN.find(p => p.id === id);
+const { THREE, P, scene, haak } = G, af = (a, b, c, d) => Math.hypot(a - c, b - d), V = (x, y, z) => new THREE.Vector3(x, y, z), plekVan = vindPlek;
 export { HOOFDSTUK, GEBIEDEN, MENSEN, BLAD, kees, leidraad, samen };
 /* een stap waarbij je iemand aanspreekt: praten, of samen op pad */ const spr = st => st?.t === 'praat' || st?.t === 'samen', samenAan = st => samen.bezig()?.stap === st && !samen.bezig().q.uit, /* waar staat hij of zij in deze stap? op: een plek die alleen in een zijverhaal bestaat */ bijVan = st => st.op ?? st.bij ?? MENSEN[st.wie].thuis;
 
@@ -29,7 +32,7 @@ const leeg = () => ({ h: 1, s: 0, k: {}, b: {}, bl: {}, tel: [], g: 1, pl: 3 });
 const PLAATS = {}; STAPPEN.forEach((L, h) => L?.forEach((q, i) => PLAATS[q.id] = [h, i])); export const voorbij = (id, s = v()) => { const p = PLAATS[id]; return s.h > p[0] || s.h === p[0] && s.s > p[1]; }, bezigMet = (id, s = v()) => s.h === PLAATS[id][0] && s.s === PLAATS[id][1];
 const OUD = { 1: ['boek', 'riet1', 'vijf', 'blad1', 'harm1', 'acht'], 2: ['riet2', 'samira1', 'kust', 'bram1', 'leeg', 'bos', 'twintig', 'samira2'], 3: ['harm2', 'weide', 'wfoto', 'uil', 'licht', 'ilse1', 'tweeendertig', 'harm3'], 4: ['riet3', 'bram2', 'trek', 'wad', 'vijfenveertig', 'riet4', 'evert1'] };
 export const v = () => { const s = G.S.verhaal ??= leeg(); if (!s.k || !s.b || !s.bl || !s.tel) { s.k ??= {}; s.b ??= {}; s.bl ??= {}; s.tel ??= []; } if (s.pl !== 2 && s.pl !== 3) { if (s.h === 2 && s.s > 3 || s.h === 3 && s.s > 3) s.s++; s.pl = 2; } if (s.pl === 2) { s.pl = 3; const id = OUD[s.h]?.[s.s]; if (id) s.s = PLAATS[id][1]; } return s; }; // oude spellen: er zijn stappen bij gekomen, dus zoek op naam waar je was
-const ZIJ = { ...ZIJ1, ...NA, ...ZIJ2 }; hier.v = v; const mag = z => (v().h > 5 || z.vroeg && v().h >= z.vroeg) && (!z.als || !!z.als(v())); // sommige zijverhalen kunnen al tijdens de hoofdlijn
+const ZIJ = { ...ZIJ1, ...NA, ...ZIJ2, ...ZIJ3 }; hier.v = v; hier.open = id => open(id); hier.dag = () => G.S.dag; hier.rut = () => G.S.rutger?.m ?? 0; const mag = z => (v().h > 5 || z.vroeg && v().h >= z.vroeg) && (!z.als || !!z.als(v())); // sommige zijverhalen kunnen al tijdens de hoofdlijn
 export const isAf = st => !!PLAATS[st.id] && voorbij(st.id); /* deze stap is klaar */ export const zijNu = () => { const z = ZIJ[v().zij?.id]; return z && mag(z) ? z : null; }, zijPast = id => !ZIJ[id].als || !!ZIJ[id].als(v()), zijKan = id => !v().zij && !!ZIJ[id] && mag(ZIJ[id]) && !v().zijaf?.[id], zijVan = mens => Object.keys(ZIJ).find(id => (ZIJ[id].mens ?? id) === mens && zijKan(id)), zijVrij = mens => !!zijVan(mens) && !(STAPPEN[v().h]?.[v().s]?.wie === mens) && samen.wie() !== mens; export const zijStop = () => { const s = v(); s.tel = s.zij?.tel ?? []; /* wat je voor het hoofdverhaal al had geteld */ s.zij = null; G.bewaar(); G.meld('verhaal'); ruimMensen(); }; export { ZIJ, rivaal };
 let jou = null, jouT = 0; // de plek waar Riet staat als ze je het boekje komt brengen
 export const stapNu = () => zijNu()?.stappen[v().zij.s] ?? (jou && v().h === 1 ? JOU[v().s] : null) ?? STAPPEN[v().h]?.[v().s] ?? null, klaar = () => v().h > 5, bladen = () => Object.keys(v().bl).length;
@@ -80,12 +83,12 @@ function mensPlek(id, bij = MENSEN[id].thuis) { if (bij[0] === '@') return eens(
 
 // ───── mensen ─────
 const mensen = new Map(); let T = 0, wT = 0;
-const JAS = { riet: 0, harm: '#4c5a40', samira: '#2f4a3a', gerrit: '#3a3a34', bram: '#c8501e', ilse: 0, winston: '#24405a', kees: '#5a5a3c', evert: '#8d9094', fenna: '#7a5a2c', dorien: 0 };
+const JAS = { riet: 0, harm: '#4c5a40', samira: '#2f4a3a', gerrit: '#3a3a34', bram: '#c8501e', ilse: 0, winston: '#24405a', kees: '#5a5a3c', evert: '#8d9094', fenna: '#7a5a2c', dorien: 0, teun: 0 };
 function wie() { // wie staat er waar?
-  const s = v(), st = stapNu(), staan = st?.staan?.(s), uit = {}; for (const id in MENSEN) { if (samen.wie() === id || MENSEN[id].apart && !(spr(st) && st.wie === id) && !staan?.[id]) continue; if (id === 'kees' && !(klaar() || st?.id === 'kees1') || id === 'bram' && bramWeg && !(spr(st) && st.wie === 'bram')) continue; let bij = bijWie(id); if (staan?.[id]) bij = staan[id]; else if (spr(st) && st.wie === id && (st.op || st.bij)) bij = bijVan(st); else if (id === 'riet' && jou) bij = 'jou'; else if (id === 'riet' && s.h === 1 && s.s < 3) bij = 'hut'; else if (id === 'bram' && s.h === 4 && s.s === 1) bij = 'heide'; if (s.h === 5 && s.s > 0 && s.s < 6 && s.k.mee === id) bij = 'eiland'; uit[id] = bij; } return uit;
+  const s = v(), st = stapNu(), staan = st?.staan?.(s), uit = {}; for (const id in MENSEN) { if (samen.wie() === id || MENSEN[id].apart && !(spr(st) && st.wie === id) && !staan?.[id]) continue; if (id === 'kees' && !(klaar() || st?.id === 'kees1') || id === 'bram' && bramWeg && !(spr(st) && st.wie === 'bram')) continue; let bij = MENSEN[id].staat ?? bijWie(id); if (staan?.[id]) bij = staan[id]; else if (spr(st) && st.wie === id && (st.op || st.bij)) bij = bijVan(st); else if (id === 'riet' && jou) bij = 'jou'; else if (id === 'riet' && s.h === 1 && s.s < 3) bij = 'hut'; else if (id === 'bram' && s.h === 4 && s.s === 1) bij = 'heide'; if (s.h === 5 && s.s > 0 && s.s < 6 && s.k.mee === id) bij = 'eiland'; uit[id] = bij; } return uit;
 }
 let bramWeg = false; function ruimMensen() { const p = plekVan('strand'); if (af(p.x, p.z, P.x, P.z) > 130) bramWeg = !!haak.bramWeg?.(); const w = wie(); for (const [id, m] of mensen) if (w[id] !== m.bij) { m.m.removeFromParent(); m.s.removeFromParent(); mensen.delete(id); } }
-const nieuwMens = (id, d = MENSEN[id]) => { const m = new Mens({ vast: id, buiten: 1, nr: d.nr, jas: JAS[id] || undefined, kijker: d.kijker, pet: ['kees', 'harm', 'winston', 'gerrit', 'evert'].includes(id) ? { evert: '#5c5f64', gerrit: '#26282a', kees: '#4c4a3a', harm: '#3a5a34', winston: '#1c2c40' }[id] : null, tas: id === 'samira' ? '#4a4634' : 0, maat: { kees: .97, ilse: .98, fenna: .93 }[id] ?? 1 }); m.fijnhaar = 1; return m; };
+const nieuwMens = (id, d = MENSEN[id]) => { const m = new Mens(id === 'rutger' ? { ...uiterlijk(mode.koud, mode.warm, !!v().zijaf?.pech) } : { vast: id, buiten: 1, nr: d.nr, jas: JAS[id] || undefined, kijker: d.kijker, pet: ['kees', 'harm', 'winston', 'gerrit', 'evert', 'teun'].includes(id) ? { teun: '#b9b09a', evert: '#5c5f64', gerrit: '#26282a', kees: '#4c4a3a', harm: '#3a5a34', winston: '#1c2c40' }[id] : null, tas: id === 'samira' ? '#4a4634' : 0, maat: { kees: .97, ilse: .98, fenna: .93 }[id] ?? 1 }); m.fijnhaar = 1; return m; };
 function mensStap() { ruimMensen(); const w = wie(); for (const id in w) { const bij = w[id]; if (mensen.has(id)) continue; const q = bij === 'eiland' && !klaar() ? eens('mee', () => { const a = spoorPlek(1); return { ...plekBij(a.x, a.z, 4, 1), kijk: 0 }; }) : mensPlek(id, bij); if (af(q.x, q.z, P.x, P.z) > 210) continue; const d = MENSEN[id], m = nieuwMens(id, d), y = loopHoogte(q.x, q.z); m.position.set(q.x, y, q.z); m.rotation.y = q.kijk; scene.add(m); zetMens(id, bij, m, q, y); } ruimVer(); }
 function zetMens(id, bij, m, q, y) { const d = MENSEN[id]; if (id === 'gerrit') { const l = m.gl_ ??= glansje(); l.position.set(.3, 1.0, -.35); l.scale.set(.55, .55, 1); m.add(l); } const s = new THREE.Sprite(teken('verhaal')); scene.add(s); mensen.set(id, { id, bij, m, s, x: q.x, z: q.z, y, kijk: q.kijk, zit: q.zit, naam: d.naam, wissel: 3 }); }
 function ruimVer() { for (const [id, m] of mensen) if (af(m.x, m.z, P.x, P.z) > 300) { m.m.removeFromParent(); m.s.removeFromParent(); mensen.delete(id); } }
@@ -106,7 +109,7 @@ function voer(naam, scene_, mens, na) {
 }
 let losT = 0; export function spreek(id) { const m = mensen.get(id); if (!m) return; if (zijVrij(id)) { v().zij = { id: zijVan(id), s: 0, tel: v().tel }; v().tel = []; } const st = stapNu(); if (st?.t === 'samen' && zoektJou(id)) { loopMee(m, st, st); return; } if (zoektJou(id)) { const h = v().h, n = v().s; voer(m.naam, st.scene, m, () => { if (v().h !== h || v().s !== n) return; if (st.bij === 'jou') { v().s = 1; if (st.geef) setTimeout(() => G.meld('boekje'), 500); } volgende(); const st2 = stapNu(); if (st2?.mee?.wie === id && !samen.bezig()) loopMee(m, st2, st2.mee); }); return; }
   /* wie er in deze stap alleen maar bij staat, heeft het over wat er nu gebeurt */ const tus = st?.tussen?.(v())[id]; if (tus) { voer(m.naam, async z => { await z.zeg(tus[losT++ % tus.length]); }, m); return; }
-  if (!LOS[id]) return; const s = v(), eil = m.bij === 'eiland' && !!MEE[id] && !klaar(), na = klaar() ? DAARNA[id]?.(s.k, { m: G.maand(), plek: m.bij }) ?? [] : [], L_ = eil ? [MEE[id]] : na.length ? id === 'kees' || id === 'ilse' && s.k.kiesaf === 'dorien' ? na : [...na, ...LOS[id](s)] : LOS[id](s), los = L_[losT++ % L_.length], u = id === 'ilse' && !s.k.jij ? 'u' : 'je'; voer(m.naam, async z => { if (eil) await z.zeg(los); else await kees.gesprek(id, los)(z, s); if (kees.koud(id, s)) return; if (st?.t === 'praat' && st.wie === id && !maandGoed(st)) await z.zeg(`Kom in ${G.MAAND[st.naar - 1]} nog eens langs. Dan moet ik ${u} iets laten zien.`); if (spr(st) && st.wie !== id && !['kees', 'fenna', 'dorien'].includes(st.wie)) await z.zeg(`${MENSEN[st.wie].naam} zoekt ${u} trouwens. ${st.bij === 'jou' ? 'Ze loopt hier rond' : st.bij === 'hut' ? 'Bij de kijkhut' : 'Bij ' + inZin(plekVan(st.bij ?? MENSEN[st.wie].thuis))}.`); }, m); }
+  if (!LOS[id]) return; const s = v(), eil = m.bij === 'eiland' && !!MEE[id] && !klaar(), na = klaar() ? DAARNA[id]?.(s.k, { m: G.maand(), plek: m.bij }) ?? [] : [], L_ = eil ? [MEE[id]] : na.length ? id === 'kees' || id === 'ilse' && s.k.kiesaf === 'dorien' ? na : [...na, ...LOS[id](s)] : LOS[id](s), los = L_[losT++ % L_.length], u = id === 'ilse' && !s.k.jij ? 'u' : 'je'; voer(m.naam, async z => { if (eil) await z.zeg(los); else await kees.gesprek(id, los)(z, s); if (kees.koud(id, s)) return; if (st?.t === 'praat' && st.wie === id && !maandGoed(st)) await z.zeg(`Kom in ${G.MAAND[st.naar - 1]} nog eens langs. Dan moet ik ${u} iets laten zien.`); if (spr(st) && st.wie !== id && !['kees', 'fenna', 'dorien', 'teun', 'rutger'].includes(st.wie)) await z.zeg(`${MENSEN[st.wie].naam} zoekt ${u} trouwens. ${st.bij === 'jou' ? 'Ze loopt hier rond' : st.bij === 'hut' ? 'Bij de kijkhut' : 'Bij ' + inZin(plekVan(st.bij ?? MENSEN[st.wie].thuis))}.`); }, m); }
 
 // ───── spullen in de wereld ─────
 const doek = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -238,6 +241,6 @@ export const reisDoel = () => { const st = stapNu(); if (!st) return null; if (s
 export function begin() { maakHekken(); const s = v(); s.g ??= 1; for (const g of GEBIEDEN) if (g?.n && G.aantal() >= g.n) s.g = Math.max(s.g, g.n); G.W.los ??= []; hekStap(0); mensStap(); dingStap(); }
 haak.verhaal = dt => { T += dt; praat.stap(dt); hekStap(dt); mensLoop(dt); dingLoop(); rivaal.stap(dt); rivaal.loop(dt); kees.stap(dt); jouStap(dt); leidraad.stap(dt); samenStap(); zijwereld.stap(dt); if ((wT -= dt) < 0) { wT = .6; mensStap(); dingStap(); vogelStap(); polderStap(); } klaarStap(dt); zoekStap(dt); zoekVogel(dt); };
 haak.verhaalBegin = begin;
-einde.koppel(); zijwereld.koppel({ v, stapNu, volgende, voer, maandGoed, mensPlek, plekBij, glansje, doek, tijdGoed, vrij: zijKan, begin: id => { v().zij = { id, s: 0, tel: v().tel }; v().tel = []; G.bewaar(); G.meld('verhaal'); } });
+einde.koppel(); zijwereld.koppel({ v, stapNu, volgende, voer, maandGoed, mensPlek, plekBij, glansje, doek, tijdGoed, vrij: zijKan, mens: id => mensen.get(id), begin: id => { v().zij = { id, s: 0, tel: v().tel }; v().tel = []; G.bewaar(); G.meld('verhaal'); } });
 // de vogel die je nu zoekt wordt niet nagedaan: anders loop je achter een spreeuw aan
 zetVerbod(id => { const st = stapNu(); return !!st && (st.sp === id || !!st.ook?.includes(id) || st.t !== 'soorten' && !!st.ids?.includes(id)); });

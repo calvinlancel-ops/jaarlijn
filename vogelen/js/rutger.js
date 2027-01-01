@@ -9,6 +9,7 @@ import * as praat from './praat.js';
 import * as App from './groepsapp.js';
 import * as T from './rutgertekst.js';
 import { loop, bezig as samenBezig } from './samen.js'; import { gereed } from './poort.js';
+import { hier } from './natekst.js';
 import { Mens, klaar as mensKlaar, mode } from './mens.js';
 import { inzittende } from './chauffeur.js';
 import { klein } from './dagboek.js';
@@ -77,7 +78,7 @@ function onderweg(s) {
 // ───── daar is hij ─────
 let q = null, lijf_ = null, kleed = '', T_ = 0, sT = 1, addT = 0, kanT = 0, geduld = 0, ophalen = 0; /* q: hoe hij er nu bij staat { m, x, z, y, h, v, f: wat hij doet, e: zijn auto, st: de telescoop } */
 export const nu = () => q;
-function lijf() { const k = `${+mode.koud}${+mode.warm}`; if (!lijf_ || k !== kleed) { kleed = k; lijf_ = new Mens(T.uiterlijk(mode.koud, mode.warm)); lijf_.kanPlu = false; } const m = lijf_; m.grijp = null; m.buk = 0; m.praat = 0; m.lip = null; m.kijkt = false; m.px0 = undefined; m.visible = true; return m; }
+function lijf() { const bril = !!V.v().zijaf?.pech, k = `${+mode.koud}${+mode.warm}${+bril}`; if (!lijf_ || k !== kleed) { kleed = k; lijf_ = new Mens(T.uiterlijk(mode.koud, mode.warm, bril)); lijf_.kanPlu = false; } const m = lijf_; m.grijp = null; m.buk = 0; m.praat = 0; m.lip = null; m.kijkt = false; m.px0 = undefined; m.visible = true; return m; }
 const wagen = () => { const m = mo.auto(G.S.spul.wagen ? 'hatch' : 'station', G.S.spul.wagen ? T.LEEN : T.LAK), pop = inzittende(3); pop.position.set(...mo.zitplek(G.S.spul.wagen ? 'hatch' : 'station')); m.kast.add(pop); return { soort: 'auto', m, pop, v: 0, wil: 0, min: 2.5, off: w => w < 3 ? 1.3 : 1.5, r: 1.6, blok: 0, echt: 1, rutger: 1 }; };
 function parkeer(a) { const e = wagen(); Object.assign(e, { a: a.n, b: a.m, t: 0, x: a.x, z: a.z, h: a.h, zij: a.zij, stil: 1 }); e.pop.visible = false; e.y = vloer(a.x, a.z); const s = Math.sin(a.h), c = Math.cos(a.h), ho = (f, o) => vloer(a.x - s * f + c * o, a.z - c * f - s * o); e.kx = Math.atan2(ho(1.2, 0) - ho(-1.2, 0), 2.4); e.m.position.set(a.x, e.y, a.z); e.m.rotation.set(e.kx, a.h, Math.atan2(ho(0, .8) - ho(0, -.8), 1.6)); scene.add(e.m); L.verkeer.push(e); return e; }
 const weg_ = e => { if (!e) return; e.m.removeFromParent(); const i = L.verkeer.indexOf(e); if (i >= 0) L.verkeer.splice(i, 1); };
@@ -120,7 +121,8 @@ function qStap(dt) { if (q.x && q.f !== 'haalt' && af(q.x, q.z, P.x, P.z) > 420)
 const onweer = () => G.weer.wind > .84 || !!G.weer.onweer || G.weer.regen > .62, rustig = () => !spel.praat && !spel.pauze && !spel.film && !spel.titel && !spel.samen && G.uit.g === 'oog' && !bel.bezig();
 /* is er een stap van het verhaal vlakbij, dan gaat die voor */ const verhaalBij = () => { const D = L.nav.nu; if (D && ['verhaal', 'klus'].includes(D.soort) && af(D.x, D.z, P.x, P.z) < 85) return true; for (const [id, m] of V.personen) if (V.zoektJou(id) && af(m.x, m.z, P.x, P.z) < 70) return true; return (G.S.klus?.tot ?? 0) > 0; };
 const opEiland = () => { const p = PLEKKEN.reduce((a, b) => af(a.x, a.z, P.x, P.z) < af(b.x, b.z, P.x, P.z) ? a : b); return NIET.has(p.id); };
-export const kan = () => rustig() && !bel.wacht() && !samenBezig() && !ZUID.aan && !G.W.binnen.nu && !G.inHut() && !P.zit && !P.laag && !P.boekOpen && G.dag > .4 && G.S.uur > 7 && G.S.uur < G.SEIZOEN[G.seizoen()].neer - .8 && !onweer() && !P.voertuig?.vaart && !(L.zoek.ster > 0) && !haak.rutgerRace?.() && !verhaalBij() && !opEiland();
+/* staat hij al in een verhaal, dan loopt er niet nog een rond */ const inVerhaal = () => ['pech', 'veen'].includes(V.v().zij?.id); hier.berm = (n, m, a) => berm(n, m, a); hier.rutgerVrij = () => !q && !st().open && !['plan', 'loopt', 'uit'].includes(st().gd?.st) && !st().klus;
+export const kan = () => rustig() && !inVerhaal() && !bel.wacht() && !samenBezig() && !ZUID.aan && !G.W.binnen.nu && !G.inHut() && !P.zit && !P.laag && !P.boekOpen && G.dag > .4 && G.S.uur > 7 && G.S.uur < G.SEIZOEN[G.seizoen()].neer - .8 && !onweer() && !P.voertuig?.vaart && !(L.zoek.ster > 0) && !haak.rutgerRace?.() && !verhaalBij() && !opEiland();
 const wacht0 = () => G.aantal() >= 12 ? 110 : 600; // de eerste keer: heb je al een lijstje, dan komt hij gauw
 const wil = s => !kent() ? G.aantal() >= 8 && !V.komtRiet() && V.voorbij('riet1') && s.t > wacht0() : s.t > TUSSEN && s.jn.length + s.hn.length >= 3 && !['loopt', 'uit'].includes(s.gd?.st);
 /** komt hij zo langs? Dan begint er nu geen wedstrijd om een zeldzame vogel */ haak.rutgerKomt = () => { const s = st(); return !!q || s.t > TUSSEN - 180 && s.jn.length + s.hn.length > 1 || ['plan', 'loopt', 'uit'].includes(s.gd?.st); };

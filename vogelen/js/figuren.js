@@ -11,9 +11,10 @@ const FIG = {
   evert: { petk: 'plat:#5c5f64', vorm: 2, stuk: 'wol', stukk: '#7d8186', stuko: 1, dwing: { jas: '#c9c4b6', effen: 1 }, broek: '#3a3c40', huid: 0 },
   dorien: { kapsel: 'krul', haar: 3, vorm: 1, bril: 1, stuk: 'wol', stukk: '#2f6f8f', stuko: 1, jas: '#efe9dc', effen: 1, broek: '#2b2f3a', huid: 2 },
   fenna: { kind: 1, gang: 'gewoon', kapsel: 'pony', haar: 6, bril: 0, schouder: 0, stuk: 'parka', stukk: '#7a5a2c', stuko: 0, broek: '#2f3a4c', huid: 0, petk: 0 },
+  teun: { haar: 2, vorm: 1, baard: 4, bril: 0, petk: 'plat:#b9b09a', stuk: '', jas: '#8d98a2', effen: 1, broek: '#56544c', huid: 1 },
   kees: { haar: 1, vorm: 0, bril: 0, baard: 5, petk: 'vissers:#5c5a44', jas: '#5a5a3c', broek: '#4a4436', huid: 2 },
 };
 // buiten in de kou gaat er een jas over de vaste kleren, in dezelfde kleuren
-const KOU = { riet: { stuk: 'parka', stuko: 0, sjaal: '#7a2f2a' }, harm: { stuk: 'parka', stukk: '#3a4a34', stuko: 0 }, samira: { stuk: 'parka', stukk: '#34503f', stuko: 0, sjaal: '#b8a88a' }, bram: { stuko: 0 }, ilse: { stuko: 0 }, winston: { stuk: 'wol', stukk: '#1c2c40', stuko: 0 }, evert: { stuko: 0 }, kees: { stuk: 'parka', stukk: '#4f4f38', stuko: 0 } };
+const KOU = { riet: { stuk: 'parka', stuko: 0, sjaal: '#7a2f2a' }, harm: { stuk: 'parka', stukk: '#3a4a34', stuko: 0 }, samira: { stuk: 'parka', stukk: '#34503f', stuko: 0, sjaal: '#b8a88a' }, bram: { stuko: 0 }, ilse: { stuko: 0 }, winston: { stuk: 'wol', stukk: '#1c2c40', stuko: 0 }, teun: { stuk: 'wol', stukk: '#6a6658', stuko: 0, sjaal: '#8a3a2c' }, evert: { stuko: 0 }, kees: { stuk: 'parka', stukk: '#4f4f38', stuko: 0 } };
 /** vult aan wat er over een vaste figuur bekend is */
 export function figuur(o, koud) { const f = FIG[o.vast]; if (!f || o.kind) return o; if (koud && o.buiten) for (const k in KOU[o.vast]) o[k] ??= KOU[o.vast][k]; const { petk, dwing, ...q } = f; for (const k in q) o[k] ??= q[k]; o.effen ??= 1; /* altijd dezelfde trui, ook in een filmpje */ if (dwing) Object.assign(o, dwing); if (o.pet && petk) o.pet = petk; return o; }

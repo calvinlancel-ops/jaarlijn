@@ -9,7 +9,7 @@ export function korrel(t) {
     .replace(N3, (h, naam) => (n++, `float ${naam}(vec3 p) { vec3 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); ivec2 j = ivec2(i.xy) + ivec2(37, 17) * int(i.z); vec4 k = mix(texelFetch(tKorrel, j & 255, 0), texelFetch(tKorrel, (j + ivec2(37, 17)) & 255, 0), f.z); return ${HAAL}; }`));
   return n && a.includes('precision highp float;') ? a.replace('precision highp float;', BIJ) : t;
 }
-// het plaatje hangt op de allerlaatste plek van de videokaart; three gebruikt alleen de eerste zestien, dus het blijft er gewoon hangen
+// het plaatje hangt op de op één na laatste plek van de videokaart: three gebruikt de eerste zestien voor materialen en de allerlaatste als kladplek, dus hier blijft het hangen
 let plek = 0; function hang(gl) {
   const M = 256, v = new Uint8Array(M * M), D = new Uint8Array(M * M * 4); let s = 90210; for (let i = 0; i < v.length; i++) { s = Math.imul(s ^ s >>> 15, 1 | s); s = s + Math.imul(s ^ s >>> 7, 61 | s) ^ s; v[i] = (s ^ s >>> 14) >>> 24; s = s + 0x6D2B79F5 | 0; }
   for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) { const o = (y * M + x) * 4, x1 = x + 1 & 255, y1 = (y + 1 & 255) * M; D[o] = v[y * M + x]; D[o + 1] = v[y * M + x1]; D[o + 2] = v[y1 + x]; D[o + 3] = v[y1 + x1]; }
@@ -18,7 +18,7 @@ let plek = 0; function hang(gl) {
 }
 /** sluit het aan op een tekenaar: vanaf nu gaat elk programma langs korrel() */
 export function sluitKorrel(ren) {
-  const gl = ren.getContext(), bron = gl.shaderSource; plek = gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS) - 1; if (plek < 16) return; hang(gl); ren.domElement.addEventListener('webglcontextrestored', () => hang(gl)); gl.shaderSource = (s, t) => bron.call(gl, s, korrel(t));
+  const gl = ren.getContext(), bron = gl.shaderSource; plek = gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS) - 2; if (plek < 16) return; hang(gl); ren.domElement.addEventListener('webglcontextrestored', () => hang(gl)); gl.shaderSource = (s, t) => bron.call(gl, s, korrel(t));
 }
 /** een programma dat net af is, weten laten waar het plaatje hangt */
 export function wijs(ren, p) { if (plek < 16) return; const gl = ren.getContext(), l = gl.getUniformLocation(p.program, 'tKorrel'); if (!l) return; const nu = gl.getParameter(gl.CURRENT_PROGRAM); gl.useProgram(p.program); gl.uniform1i(l, plek); if (ren.info.programs.some(q => q.program === nu)) gl.useProgram(nu); /* het vorige kan net opgeruimd zijn */ }

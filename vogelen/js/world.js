@@ -31,7 +31,7 @@ import * as V from './uithoek.js';
 import * as Z9 from './zuidland.js';
 import { KERN, damBij, buiten, wijdZone, wijdHoogte, WEGEN4, HOEVEN2, BRUG, GEHUCHT, kaalZand, FORT, KOOI } from './wijd.js';
 import { oordZone, oordHoogte, holte, PLANK, bolVak, moerasD, VERGETEN, GEHEIM, STEEN, BOOTHUIS, BRON } from './oord.js';
-import { bouwMolen, bouwOorden, oordBomen, bolBloei, zetDek, molen } from './oorden.js';
+import { bouwMolen, bouwOorden, oordBomen, bolBloei, zetDek, molenStap } from './oorden.js';
 import * as kruising from './kruising.js';
 import { streek, relief, VLONDER, STEIGER, WEGEN2, oogBij } from './oog.js';
 import { huisGevel, kerkGevel, torenGevel, keisteen, rotsMat, havenlicht } from './modellen.js';
@@ -264,6 +264,7 @@ export const PLEKKEN = [
 ];
 PLEKKEN[9].z = rivierZ(300) - 62; ruigte.KORT.push(...PLEKKEN.map(p => [p.x, p.z]));
 // de naam van een plek midden in een zin: 'bij de Gruttopolder', 'bij het Wijde Meer'
+/* plekken die alleen in een verhaal meedoen: je kunt erheen, maar ze staan niet als vogelplek in je gids */ const VERHAALPLEK = [{ id: 'molen', naam: 'Molen De Vlinder', x: -572.4, z: -121.3, r: 34, kijk: -.4, zones: ['weiland'] }]; export const vindPlek = id => PLEKKEN.find(p => p.id === id) ?? VERHAALPLEK.find(p => p.id === id);
 export const inZin = p => { const n = p.naam.replace(/^(De|Het|Kijkhut|Uiterwaard|Groeve|Haven|Eiland|Beekdal|Landgoed|Hunebedden|Eendenkooi|Camping|Tankstation|Industriehaven|Vuilstort|Gemaal|Sportpark|Veerpont|Kassengebied|Volkstuinen|Startpunt) /, m => m.toLowerCase()), l = { wad: 'de', polder: 'de', heide: 'de', bos: 'het', haven: 'de', hunebed: 'de', eiland: 'het', oog: 'het', snelweg: 'het', zeehaven: 'de', stort: 'de', gemaal: 'het', sport: 'het', pont: 'de', kassen: 'het', tuinen: 'de', pier: 'de', wadloop: 'het' }[p.id]; return l && !/^(de|het) /.test(n) ? l + ' ' + n : n; };
 // ───── kleuren per seizoen ─────
 const C = h => new THREE.Color(h);
@@ -298,7 +299,6 @@ let sd = 7; const R = () => { sd = (sd * 16807) % 2147483647; return sd / 214748
 export { licht };
 const TULP = ['#d8242c', '#f2c81e', '#f08ab0', '#f6f2ea', '#7a3a9a', '#f07a24'];
 export const HOEVEN = [[880, -1480, .4], [2180, -1650, 1.1], [1080, -2230, .2], [1760, -2260, 1.4], [1250, 1330, .7], [950, 1700, 1.2], [-620, 1750, .5], [-660, 2100, 1.3], [400, 2200, .2], [2250, 620, 1], [1650, 420, .5], [-620, 40, .3], [-330, -500, 1.2], [330, 300, .2], [-650, 960, 1.4], [150, 1080, .5], [600, 1250, .9], ...HOEVEN2]; // boerderijen: x, z, draai
-const molenDraai = molen.draai;
 export const EDEL = [[965, -735, 6], [3420, -905, 7], [3150, -560, 5]]; // roedels edelherten: [x, z, hindes]
 const bosje = (x, z) => Math.hypot(x - GROEVE[0], z - GROEVE[1]) < GROEVE[2] + 24 ? 0 : ruigte.bosje(x, z, grond, noise, inDal(x, z) ? beekBij(x, z)?.d ?? 99 : -1);
 export const grondsoort = (x, z) => { const g = zone(x, z); return g === 'heuvel' && bosje(x, z) > .5 ? 'bos' : g; }; // onder de bomen in het heuvelland ligt ook een bosbodem
@@ -692,7 +692,7 @@ fijn.add(huisGevel(k, w, d, h, muur)); huisFijn(this, g, fijn, k, w, d, h); fijn
     const n = k ? this.lantaarns.map(l => [Math.hypot(l[0] - x, l[1] - z), l]).filter(l => l[0] < 60).sort((a, b) => a[0] - b[0]) : []; const e = this.binnen?.bij(x, z, 3); this.winkelG?.avond(k); this.lampen.forEach((p, i) => { p.paal = null; if (e && !i) { p.position.set(e.x, e.y + 2.4, e.z); p.intensity = 9 + 9 * k; return; } p.sterk = 60 * k; p.paal = n[i]?.[1] ?? null; /* nacht.js laat hem mee haperen */ p.intensity = n[i] ? 60 * k * (this.lampF?.(n[i][1]) ?? 1) : 0; if (n[i]) p.position.set(n[i][1][0], grond(n[i][1][0], n[i][1][1]) + 4.7, n[i][1][1]); }); this.mGevel.emissiveIntensity = k * .9; }
   zichtbaar(x, z) { const V = this.verder ?? 1, k = V > 1 ? 1 : fijnheid.ver, kv = .5 + .5 * k; /* grond en verre bomen reiken tot waar de mist dicht is, huizen en spullen korter */ for (const [m, a, b, r1, r0, vast] of this.afstand) { const d = Math.hypot(a - x, b - z); if (vast) { m.visible = d < vast; continue; } Zacht.zet(m, d < ((r1 < 0 ? r1 : r1 * V) + (r0 ? 0 : 130)) * (r1 > 1400 ? kv : k) && d >= (r0 ? (r0 + 130) * k : 0)); } }
   update(t, dt) {
-    wind.value = t; this.wieken.rotation.z = -t * .5; if (molenDraai.length) for (const [o, k] of molenDraai) o.rotation.y = t * .5 * k;
+    wind.value = t; molenStap(this, dt);
     if (!branding.golf.aan) this.schuim.forEach((s, i) => { const f = (t * .09 + i / 4) % 1; s.position.x = -26 + f * 30 + getij.stand * (getij.stand > 0 ? 34 : 16); s.material.opacity = Math.sin(f * Math.PI) * .85; s.position.y = getij.stand + .1 + Math.max(0, f - .8) * .6; });
   }
 }

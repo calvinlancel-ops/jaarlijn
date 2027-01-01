@@ -27,6 +27,8 @@ export const MENSEN = {
   dorien: { naam: 'Dorien Kuiper', wie: 'Wil huizen bouwen in Merelstad', nr: 4, thuis: 'stad', apart: 1 },
   fenna: { naam: 'Fenna', wie: 'Dochter van Harm, veertien jaar', nr: 4, thuis: 'polder', apart: 1 },
   kees: { naam: 'Kees', wie: 'Telde hier veertig jaar vogels', nr: 1, thuis: 'hut', kijker: 1 },
+  teun: { naam: 'Teun', wie: 'Molenaar van De Vlinder', nr: 0, thuis: 'molen', staat: '@molen' },
+  rutger: { naam: 'Rutger', wie: 'Eerste leerling van Kees, en jouw tegenstander', nr: 0, thuis: 'dorp', kijker: 1, apart: 1 },
 };
 
 const KUST = ['scholekster', 'zilvermeeuw', 'bonte-strandloper', 'drieteenstrandloper', 'kokmeeuw', 'bergeend', 'lepelaar', 'kleine-mantelmeeuw', 'stormmeeuw', 'wulp', 'tureluur', 'rosse-grutto', 'aalscholver', 'visdief', 'eider', 'rotgans', 'bontbekplevier', 'zilverplevier', 'kanoet', 'steenloper', 'grote-mantelmeeuw'];
@@ -374,6 +376,7 @@ export const LOS = {
   bram: v => v.k.bram === 'openbaar' ? ['Laat me maar even.'] : v.k.bram === 'apart' ? ['Ik heb gisteren een uur gekeken zonder te filmen. Gek gevoel. Goed gevoel.'] : ['Heb je al op volgen gedrukt?', 'Mijn lens kostte meer dan mijn auto.'],
   ilse: v => ['Er zit een slechtvalk op het stadhuis. Sinds ' + (v.k.jij ? 'jij' : 'u') + ' hier was, kijk ik elke dag even omhoog.', 'Ik lees nu de brieven van de heer Verhoef. Jaargang 1994. Hij had humor.'],
   winston: v => v.h > 5 ? ['Hij is weer mee geweest. Heen grapjes, terug grapjes.'] : ['Als de zeehonden op de plaat liggen, blijf ik uit de buurt. Dat is ook varen.', 'Wind uit het noorden, dan komt er wat aan.'],
+  teun: v => v.zijaf?.molen ? v.k.molen === 'hier' ? ['Ik zeg er niets van. Ik zit hier alleen maar. … Die linkerhand moet hoger.', 'Gisteren heeft ze brood gebakken. Je kunt er een muur mee bouwen, maar het smaakt.', 'De uil is vannacht drie keer heen en weer geweest. Ik heb het meel dus goed bewaakt.'] : ['Op zondag draait hij. De rest van de week kijk ik hoe hij stilstaat. Dat kan hij ook goed.', 'Er zit nu een bad op de zolder. Ik heb er één keer in gezeten. Warm. Meer zeg ik niet.', 'Harm belde. De uil heeft een muis op zijn laars gelegd. Hij was er stil van.'] : ['Wind uit het westen. Daar houdt hij van.', 'Niet onder de wieken door lopen. Ze lijken langzaam, maar dat is een grapje van ze.', 'Hij maalt al driehonderd jaar. Hij heeft nog nooit een dag vrij gevraagd.'],
   kees: () => ['Ik tel nog. Maar nu alleen als ik er zin in heb.', 'Weet je wat het mooiste is? Dat er morgen weer iets anders zit.', 'Een roerdomp hoor je pas als je stopt met luisteren.'],
 };
 export const MEE = { samira: 'Ik heb nog niets gezien. Maar de meeuwen zijn onrustig. Dan zit er iets.', bram: 'Ik film niet, kijk maar. Handen leeg. Jij gaat voor.' };

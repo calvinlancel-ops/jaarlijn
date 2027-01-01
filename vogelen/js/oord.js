@@ -2,6 +2,7 @@
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 const rz = x => 640 + 70 * Math.sin(x / 260) + 25 * Math.sin(x / 97);
 export const MOLEN = [-560, -150], STEEN = [-330, 494], MOERAS = [-218, -470, 74], BRON = [1888, 1512], BOOTHUIS = [470, rz(470) - 47];
+/** sta je in de molen? y: je oog boven de grond daar */ export const inMolen = (x, z, y = 0) => y < 5.5 && Math.hypot(x - MOLEN[0], z - MOLEN[1]) < 4.8;
 export const TERPEN = [[-620, 40], [-330, -500], [880, -1480], [1080, -2230]];
 export const BOL = [-764, 190, -644, 352], VERGETEN = [1480, 330, 19];
 export const GEHEIM = [

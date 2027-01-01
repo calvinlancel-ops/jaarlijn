@@ -4,14 +4,14 @@ import * as G from './game.js';
 import * as mo from './modellen.js';
 import * as geluid from './audio.js';
 import { BirdMesh } from './birdmodel.js';
-import { grond, nat, vloer, loopHoogte, PLEKKEN } from './world.js';
+import { grond, nat, vloer, loopHoogte, vindPlek } from './world.js';
 import { zeepeil } from './getij.js';
 import { vleugelstand } from './vlucht.js';
 import { OLIE, BELT } from './zijtekst2.js';
 import * as belletje from './belletje.js';
 import { Mens } from './mens.js';
 import { vraag } from './voorraad.js';
-const { THREE, P, spel, haak, scene, BY_ID } = G, af = (a, b, c = P.x, d = P.z) => Math.hypot(a - c, b - d), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), hoek = a => Math.atan2(Math.sin(a), Math.cos(a)), rnd = (a, b) => a + Math.random() * (b - a), greep = L => L[Math.random() * L.length | 0], plek = id => PLEKKEN.find(p => p.id === id);
+const { THREE, P, spel, haak, scene, BY_ID } = G, af = (a, b, c = P.x, d = P.z) => Math.hypot(a - c, b - d), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), hoek = a => Math.atan2(Math.sin(a), Math.cos(a)), rnd = (a, b) => a + Math.random() * (b - a), greep = L => L[Math.random() * L.length | 0], plek = vindPlek;
 let W = null, nu = null; const eenmaal = {}, mk = (k, f) => eenmaal[k] ??= f(), stof = () => mk('stof', () => new THREE.MeshLambertMaterial({ vertexColors: true }));
 const rond = (sc, na = W.volgende) => W.voer('', sc, null, na);
 function bouw(D) { const m = new THREE.Mesh(mo.bouw(D), stof()); m.castShadow = true; return m; }
@@ -222,7 +222,7 @@ const bouwsel = {}; let bT = 0; function gevolg(dt) {
 // ───── de lus ─────
 function ruim() { if (!nu) return; nu.k.ruim?.(nu); for (const g of nu.los ?? []) { g.removeFromParent(); g.weg?.(); } nu = null; }
 export function stap(dt) {
-  if (!W) return; gevolg(dt); weerStap(); vastStap(dt); belStap(dt); fotoStap(dt); stoot(); for (let i = nazwemmen.length; i--;) { const q = nazwemmen[i]; q.t += dt; for (const b of q.V) zeewaarts(b, dt, 20 + q.t); if (q.t > 70 || af(q.V[0].x, q.V[0].z) > 300) { for (const b of q.V) b.m.removeFromParent(); nazwemmen.splice(i, 1); } }
+  if (!W) return; gevolg(dt); weerStap(); vastStap(dt); belStap(dt); fotoStap(dt); for (const f of kit.extra) f(dt); stoot(); for (let i = nazwemmen.length; i--;) { const q = nazwemmen[i]; q.t += dt; for (const b of q.V) zeewaarts(b, dt, 20 + q.t); if (q.t > 70 || af(q.V[0].x, q.V[0].z) > 300) { for (const b of q.V) b.m.removeFromParent(); nazwemmen.splice(i, 1); } }
   const st = W.stapNu(), aan = st?.t === 'eigen' && !W.v().uit ? st : null; if (nu && nu.st !== aan) ruim(); if (!aan || !W.maandGoed(aan)) return; nu ??= { st: aan, k: SOORT[aan.soort], t: 0 }; if (spel.pauze) return; nu.t += dt; nu.k.stap(nu, dt);
 }
 export const doel = () => { if (!nu) return null; const q = nu.k.doel?.(nu), p = plek(nu.st.bij); if (q && af(q.x, q.z) < 330) return { ...q, soort: 'verhaal' }; return p && af(p.x, p.z) > 60 ? { x: p.x, z: p.z, naam: p.naam, soort: 'verhaal', stil: 1 } : null; };
@@ -230,4 +230,5 @@ export const actie = () => { const a = nu && !spel.praat && nu.k.actie?.(nu); re
 export const kort = st => SOORT[st.soort]?.kort?.(nu) ?? null;
 /* voor gesprekken onderweg */ export const extra = { geraapt: () => op().length };
 export function koppel(w) { W = w; }
+/* gereedschap voor zijwereld3.js: dezelfde lus, nieuwe stappen */ export const kit = { SOORT, PLEK, neer, hard, rond, vlek, bouw, mk, kijktNaar, hk, naast, zoSta, zetWieken: null, get W() { return W; }, get nu() { return nu; }, extra: [] };
 export const test = { get nu() { return nu; }, SOORT, PLEK, vuil, doos, hk, bouwsel, HEI, KIJK, TOUW, TENT, BORD, PLANK, KAMP, get kamp() { return kamp; } };
