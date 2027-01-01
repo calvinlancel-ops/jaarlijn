@@ -23,7 +23,7 @@ function werk(dt) {
   if (r.f === 'weg') { r.f = 'terug'; r.u = 0; }
   if (r.vis?.st && r.f !== 'pak' && r.f !== 'slik') { r.f = 'pak'; r.u = 0; }
   if (r.f === 'pak') { const p = r.vis?.o.position; if (!p) { r.f = 'wacht'; return true; } const l = af(p.x, p.z, v.pos.x, v.pos.z), R = v.r * 1.02; if (l > R + .05 && !r.p) { m.opDoel = 0; loop(v, p.x + (v.pos.x - p.x) / l * R, p.z + (v.pos.z - p.z) / l * R, .95, dt); if (r.u > 8) { visWeg(); r.f = 'wacht'; } } else { wijs(v, p.x, p.z, dt, 5); r.p = (r.p ?? 0) + dt; m.pik(r.p < .5 ? r.p * .5 : r.p < .62 ? .25 + (r.p - .5) * 6.2 : 1); if (r.p > .72) { r.p = 0; visWeg(); geef(v, 'vis', 1e9); v.eet.l *= 1.15; m.pik(0); r.f = 'slik'; r.u = 0; if (!r.meld) { r.meld = 1; T.meld('gedrag', 'kraamvis', v); } } } }
-  else if (r.f === 'slik') { m.pik(0); m.opDoel = r.u < 1 ? .3 : .95; m.steek = r.u > 1 && r.u < 2.4 ? .5 + .5 * Math.sin(r.u * 9) : 0; if (r.u > 2.2 && v.eet) neem(v); if (r.u > 3.4) { m.opDoel = 0; m.steek = 0; r.f = 'terug'; r.u = 0; } }
+  else if (r.f === 'slik') { if (r.u < .9) { m.pik(0); m.opDoel = .3; } else if (v.eet) v.eet.duur = 0; /* omdraaien en doorslikken: gewoonte.js */ if (!v.eet || r.u > 9) { m.opDoel = 0; m.steek = 0; r.f = 'terug'; r.u = 0; } }
   else if (r.f === 'opzij') { const er = loop(v, r.ox, r.oz, .42, dt); m.opDoel = .25; if (er || r.u > 6) { r.f = 'wacht'; r.u = 0; r.stil = 2; } }
   else if (r.f === 'terug') { const [x, z] = [r.x, r.z], bezet = af(x, z, P.x, P.z) < 2.6; if (bezet || loop(v, x, z, .5, dt) || r.u > 30) { r.f = 'wacht'; r.u = 0; r.stil = 1.5; } }
   else { // stil en ineengedoken, met één oog op de visboer

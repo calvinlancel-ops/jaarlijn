@@ -1,5 +1,6 @@
 // Zinnen bij wat vogels uitspoken: ui.js toont ze de eerste keren dat je iets ziet. [kop, tekst, hoe vaak]
 export const zinnen = kant => ({
+  slok: v => ['Een vis door de hals', `Kijk ${kant(v.pos)} naar zijn hals. Hij kauwt niet: de vis glijdt heel naar beneden en je ziet de bobbel zakken.`, 2],
   koekoekei: v => ['Een koekoek legt een ei', `Kijk ${kant(v.pos)}, laag bij het riet. Ze ruilt een ei in het nest van een kleine karekiet en is zo weer weg.`, 3],
   koekoeksjong: v => ['Een koekoeksjong', `Kijk ${kant(v.pos)}, laag in het riet. De kleine karekiet voert een jong dat veel groter is dan hijzelf.`, 4],
   pestvogels: v => ['Pestvogels', `Een hele groep eet bessen, ${kant(v.pos)}. Ze komen uit Scandinavië en zijn niet schuw.`, 3],

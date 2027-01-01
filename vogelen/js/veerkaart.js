@@ -126,7 +126,7 @@ export function* vlerkkaarten(k, g, dik = 1) { // één grote en één middelste
 // De veer zelf, per beeldpunt
 export const KAART_V = 'attribute vec4 aKl, aKp, aKr, aKc; varying vec4 vKp; varying vec3 vKl, vKr, vKc; varying vec2 vKm; varying float vZt;\n';
 // veren overeind (bindMatrix[3][3] - 1) en de wind die van achteren onder de punten komt
-export const KAART_ZET = `float kt = aV.y * aV.y, kzet = max(0., bindMatrix[3][3] - 1.); transformed += normal * kt * kzet * (.018 + .02 * fract(aV.z));
+export const KAART_ZET = `float kt = aV.y * aV.y, kzet = mod(max(0., bindMatrix[3][3] - 1.), 64.); transformed += normal * kt * kzet * (.018 + .02 * fract(aV.z));
  if (uWv.w > .01) { vec3 kw = normalize(uWv.xyz * mat3(modelMatrix)) * uWv.w; float kf = .5 + .5 * sin(uWt * 9. + aV.z * 41. + position.x * 7.); transformed += (kw * .25 + normal * (.12 + max(0., kw.x) * .9)) * kf * kt * .012 * uWv.w; }\n`;
 // Schouderveren liggen altijd bovenop: hun diepte schuift een haarbreedte naar je toe, anders prikken de dekveren van de vleugel er in driehoekjes en streepjes doorheen
 export const KAART_DIEP = `#include <project_vertex>\n if (aV.z > 1.5) { vec4 kd = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + .016 * length(modelMatrix[0].xyz), 1.); gl_Position.z = kd.z / kd.w * gl_Position.w; }`;
