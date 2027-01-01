@@ -23,10 +23,11 @@ export function zangkans(sp, m, uur, op, neer, plek, kleed) { // 0…1
   if (plek === 'grond' && !['weide', 'hoen', 'ral', 'lijster', 'mus'].includes(sp.fam)) k *= .25; return cl(k) * piek * (sp.z > 3 ? .3 : 1);
 }
 const ROEPT = { gans: 1.6, meeuw: 1.3, kraai: 1.2, mees: 1.3, mus: 1.6, zwaluw: 1, stern: 1.4, weide: .9, steltl: .8, strandl: .8, eend: .5, zwaan: .4, roof: .18, reiger: .12, fuut: .2, uil: .15, duif: .1, ral: .7, specht: .8, pieper: .7, kwik: .9, vink: .8, lijster: .6, stam: .8 };
+let stil = 0; /** er hangt een roofvogel boven het veld: zangvogels houden s tellen hun snavel */ export const zwijg = s => { stil = Math.max(stil, s); };
 let gemeld = -1, opK = null; export const opKoor = f => { opK = f; }; let straks = null, zt = 0, rt = 2.5, sinds = 9; const zangers = new Set(); let pogen = 0;
 // o: { x, z, y, yaw, maand, uur, op, neer, dag, bos, snel, doof } ; hoor(v, d, richting) meldt het aan het scherm
 export function koor(dt, vogels, o, hoor) {
-  geluid.bij(v => plaatsing(v, o)); if ((zt -= dt) > 0) return; const D = .25; zt = D; sinds += D; if (o.doof) return;
+  geluid.bij(v => plaatsing(v, o)); if ((zt -= dt) > 0) return; const D = .25; zt = D; sinds += D; if (o.doof) return; if (stil > 0) { stil -= D; return; }
   for (const v of zangers) if (v.klaar || !v.m.parent || (v.st !== 'zit' && !v.zangvlucht) || v.afst > bereik(v.sp) * 1.1) { zangers.delete(v); v.zb = 0; }
   const nacht = o.uur < o.op - 1.2 || o.uur > o.neer + 1, ad = o.uur - o.op, oc = ad > -1.2 && ad < 1.4 ? cl((ad + 1.35) * 1.1, .25, 1) : Math.exp(-(((ad - 1.4) / 1.5) ** 2)), lente = o.maand >= 3 && o.maand <= 6 ? 1 : .35, doel = Math.round(nacht ? 1.4 : (1.3 + 4.2 * oc + 1 * Math.exp(-(((o.neer - o.uur - .6) / 1.3) ** 2))) * (.45 + .55 * lente) * (1 - .75 * (o.regen ?? 0)));
   const druk = geluid.stemmen(), koorT = !nacht && ad < 1.5 && lente === 1, max = nacht ? 2 : koorT ? 5 : 3; if (koorT && gemeld !== o.dag && zangers.size > 3) { const L = [...new Set([...zangers].filter(v => v.zong && !['uil', 'nacht'].includes(v.sp.fam)).map(v => v.sp.id))]; if (L.length > 3) { gemeld = o.dag; opK?.(L); } }

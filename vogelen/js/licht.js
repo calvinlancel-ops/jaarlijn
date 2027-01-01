@@ -62,6 +62,7 @@ export function luchtPlaat(hemel) {
    #include <colorspace_fragment>
   }` });
 }
+/** de twee luchtplaten waar het beeld tussen overvloeit; in hun vierde kanaal staat hoeveel wolk er hangt. Leeg als de lucht niet op een plaat staat */ export const platen = () => uLu;
 // is de kleur aan de einder of bovenin merkbaar anders dan op de plaat (net gereisd, of het uur versprong)?
 let sinds = 0; const KL = ['hor', 'top'], anders = () => KL.some(k => { const a = bronU[k]?.value, b = vast[k]?.value; return a && b && Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) > .05; });
 /** elk beeld een strook lucht. Is de plek, het uur of het weer in één keer veranderd, dan de hele lucht opnieuw */

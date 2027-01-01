@@ -23,7 +23,7 @@ import { krimp, krimpRonde, krimpStap, luiStap } from './krimp.js';
 import { ruimFijn } from './huizen.js';
 import * as omvliegen from './omvliegen.js';
 import * as lichaam from './lichaam.js'; import * as vloei from './vloei.js'; import * as gebaren from './gebaren.js'; import * as vogelschaduw from './vogelschaduw.js'; import * as waterlijn from './waterlijn.js'; import * as zittak from './zittak.js';
-import { maakNabewerk, SFEER, TRAP, kan as kanNa } from './nabewerk.js';
+import { pas as maandlicht } from './maandlicht.js'; import { maakNabewerk, SFEER, TRAP, kan as kanNa } from './nabewerk.js';
 import { laadMensen, oog, weerZet } from './mens.js';
 import * as Zacht from './zacht.js';
 import { ruikleed } from './ruitijd.js'; import { KEUZE, BEGIN, fijnheid, uFr, LICHT, VOL, geladen } from './stand.js'; import { klus, vul as vulPot, pot } from './pot.js'; import { pas as bewaakt, mis as misGing } from './doorloop.js'; import * as Stuk from './stukwerk.js';
@@ -125,6 +125,7 @@ function licht() {
   hemelU.pool.value = th ? 0 : w.pool * u.nacht.value; u.dek.value = mixN(u.dek.value, .82, hemelU.pool.value);
   const nacht = el < -3; zon.color.set(nacht ? '#8fa8e0' : '#ff9a50').lerp(new THREE.Color('#fff1da'), nacht ? 0 : ss(-1, 22, el)); zon.intensity = (nacht ? .34 + .72 * ma.k : 3.9 * ss(-3, 9, el)) * (1 - .9 * ss(.5, .97, bw)) * (1 - .35 * w.mist); zonr.copy(nacht ? ma.k > .02 ? hemelU.maan.value : new THREE.Vector3(.45, .55, .4).normalize() : r); if (zonr.y < .09) zonr.y = .09;
   lucht.color.copy(K('#5a6e9c', '#c8b4b8', '#d4e4f2', g, h)); kaats.lerp(new THREE.Color(KAATS[zone(P.x, P.z)] ?? '#8d8464'), .12); lucht.groundColor.copy(K('#1c2230', '#6e6050', '#8d8464', g, h)).lerp(kaats, .85 * h * (1 - bw * .6)); lucht.color.lerp(grauw.setRGB(.63, .645, .65).multiplyScalar(dag * .9 + .1), bw * .85 * h); lucht.intensity = (1.0 + .5 * dag) * (1 + .46 * bw); if (w.wit) lucht.groundColor.lerp(new THREE.Color('#aab4c2'), .7 * dag * w.wit); if (hemelU.pool.value > .02) lucht.color.lerp(new THREE.Color('#4f9a7c'), .4 * hemelU.pool.value); lichtB = th ? .32 : lucht.intensity; ren.toneMappingExposure = 1.02 + .25 * (1 - dag);
+  if (!th) maandlicht({ maand: maand(), deel: ((S.dag - 1) % DAGEN + S.uur / 24) / DAGEN, h, bw, u, zon, lucht, mist: scene.fog });
   waterLicht({ top: u.top.value, hor: u.hor.value, zon: zonr, zonk: zon.color.clone().multiplyScalar(zon.intensity * (nacht ? 1 + 3.2 * ma.k : 1)), diep: K('#0b1018', '#3a3f44', '#2f4a4c', g, h), ondiep: K('#141a20', '#6a6256', '#6f7a5e', g, h) }); zonLicht.uZon.value.copy(zonr); zonLicht.uZonK.value.copy(zon.color).multiplyScalar(zon.intensity * (nacht ? .1 : 1)); zonLicht.uLh.value.copy(u.hor.value).multiplyScalar(.9); zonLicht.uLt.value.copy(u.top.value).multiplyScalar(.9); W.mHut.forEach(m => m.emissiveIntensity = .16 * dag + (S.hut?.heb.lamp ? .34 * (1 - dag) : 0));
   if (fijnheid.ver < 1 && !th) { const k = .5 + .5 * fijnheid.ver; scene.fog.near = Math.floor(scene.fog.near * k) + scene.fog.near % 1; scene.fog.far = Math.floor(scene.fog.far * k) + scene.fog.far % 1; } // minder ver zicht: de einder vervaagt eerder
   if (spel.hoog) { scene.fog.near *= spel.hoog; scene.fog.far *= spel.hoog; }

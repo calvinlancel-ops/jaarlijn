@@ -3,7 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { WEISTIP } from './weide.js';
 import { VLOED } from './vloedlijn.js'; import { schets } from './foto.js';
-import { ZAND } from './zandrelief.js';
+import { ZAND } from './zandrelief.js'; import { BOSLICHT } from './bosgrond.js';
 export const tGm = { value: null };
 /** beelden: gras, blad, zand, aarde. Alleen hun helderheid telt, elk in een eigen kleurkanaal */
 export function mengPlaat(L) {
@@ -30,15 +30,15 @@ export const KOP = 'uniform sampler2D tGm; vec3 schuin(sampler2D t, vec2 q, floa
 export const GRONDLICHT = `{ vec2 p = vP.xz, dgx = dFdx(p), dgy = dFdy(p), da = dot(dgx, dgx) > dot(dgy, dgy) ? dgx : dgy; float af = length(vViewPosition), dl = max(1e-7, length(da)), lz = log2(max(abs(dgx.x * dgy.y - dgx.y * dgy.x) / dl, dl * .36) + 1e-7) + .45 /* iets zachter: zonder beelden over elkaar trilt fijne korrel bij elke stap */, vlN = normalize((vec4(vNormal, 0.) * viewMatrix).xyz).y, pv = clamp(vG.w - 1., 0., 1.), opb = 0., bz = zeeDeel(p), by = vP.y - uGetij * bz, beek = step(8.5, vNb); if (beek > .5) by = 9. - vNb; bool boven = by > -.25 || bz > .02;
       vec4 m1 = texture2D(tGm, p / 13.), m2 = texture2D(tGm, p.yx / 7.9 + .37), m3 = texture2D(tGm, p.yx / 71. + .13), m4 = texture2D(tGm, p / 223.);
       if (max(abs(p.x + 150.), abs(p.y - 1800.)) < 345.) { vec2 ax = dFdx(p), ay = dFdy(p); float dt = ax.x * ay.y - ax.y * ay.x, gx = dFdx(pv), gy = dFdy(pv), hl = length(vec2(gx * ay.y - gy * ax.y, gy * ax.x - gx * ay.x)) / max(1e-9, abs(dt)), pd = hl > .004 ? (pv - .5) / hl : (pv > .5 ? 9. : -9.), pm = max(.004, sqrt(abs(dt))); opb = smoothstep(.055 + pm, .055 - pm * .3, abs(pd)) * smoothstep(.72, .6, m1.w) * smoothstep(.4, .1, pm); pv = smoothstep(-pm - .01, pm + .01, pd); }
-      vec4 w = clamp(vG, 0., 1.); w = max(w + (m1.wxyz + m2.wxyz - 1.) * 6. * w * (1. - w), 0.); vec3 gr = vec3(.42), bl = gr, za = gr, aa = gr;
+      vec4 w = clamp(vG, 0., 1.); w = max(w + (m1.wxyz + m2.wxyz - 1.) * 6. * w * (1. - w), 0.); vec3 gr = vec3(.42), bl = gr, za = gr, aa = gr, rb = gr;
       if (boven) { if (w.x > .02) { gr = schuin(tG0, p / 2.3, lz + 8.8, da / 6.90); gr = mix(vec3(dot(gr, vec3(.33))), gr, .45); gr = mix(gr, gr * (m2.x / max(.12, gr.g)), .3); }
-       if (w.y > .02) { bl = schuin(tG1, p / 2.1, lz + 8.93, da / 6.30); bl = mix(vec3(dot(bl, vec3(.33))), bl, vec3(.62, .5, .3)); }
+       if (w.y > .02) { bl = schuin(tG1, p / 2.1, lz + 8.93, da / 6.30); rb = bl; bl = mix(vec3(dot(bl, vec3(.33))), bl, vec3(.62, .5, .3)); }
        if (w.z > .02) { za = schuin(tG2, p / 3.1, lz + 8.37, da / 9.30); za = mix(za, za * (m2.z / max(.12, za.g)), .3); }
        if (w.w > .02) { aa = schuin(tG3, p / 2.7, lz + 8.57, da / 8.10); aa = mix(aa, aa * (m2.w / max(.12, aa.g)), .3); } }
       vec4 hh = vec4(gr.g, bl.g, za.g, aa.g) * .55 + w; float mh = max(max(hh.x, hh.y), max(hh.z, hh.w)) - .22; w = max(hh - mh, 0.) * step(.01, w); w /= max(1e-3, w.x + w.y + w.z + w.w);
       vec3 d = gr * w.x + bl * w.y + za * w.z + aa * w.w, kl = vec3(.35); if (pv > .01) kl = schuin(tG4, p.yx / 1.7, lz + 8.23, da.yx / 5.10); gH = mix((gr.g - .5) * w.x * .022 + (bl.g - .5) * w.y * .035 + (za.g - .5) * w.z * .05 + (aa.g - .48) * w.w * .045, (kl.g - .35) * .03, pv); float gv = m3.w + m3.x;
       vec3 dd = d * 2.; diffuseColor.rgb *= mix(dd * (.72 + .3 * dd), kl * 2.4 * (.8 + .4 * m2.w), pv) * (.62 + .38 * gv); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.30, .29, .27) * (.75 + .5 * m2.w), opb);
-      { float ve = clamp((m4.w + m4.x - 1.) * 2.2 + (m1.w + m1.y - 1.) * 1.1, -.5, .5) * w.x * (1. - pv); diffuseColor.rgb *= vec3(1.) + ve * vec3(.62, .34, .3); float mo = w.y * smoothstep(1.05, 1.32, m1.w + m2.x + (bl.g - .4) * .3); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.105, .135, .035) * (.5 + 1.1 * bl.g) * (.7 + .3 * gv), mo * .8); }
+      { float ve = clamp((m4.w + m4.x - 1.) * 2.2 + (m1.w + m1.y - 1.) * 1.1, -.5, .5) * w.x * (1. - pv); diffuseColor.rgb *= vec3(1.) + ve * vec3(.62, .34, .3); ${BOSLICHT} float mo = w.y * smoothstep(1.0, 1.24, m1.w + m2.x + (bl.g - .4) * .3); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.105, .135, .035) * (.5 + 1.1 * bl.g) * (.7 + .3 * gv), mo * .8); }
       gWM = clamp(.72 + gv * .4, 0., 1.) * (1. - .8 * w.y * smoothstep(.95, 1.25, m2.w + m1.x + bl.g * .35)); gDof = 1. - (1. - pv) * (.76 * w.y + .78 * w.x); gGlad = .55 + .3 * w.y + .3 * pv; float lu = dot(diffuseColor.rgb, vec3(.3, .6, .1)); if (uDauw > .01) diffuseColor.rgb = mix(diffuseColor.rgb, lu * vec3(1.2, 1.3, 1.34) + .025, uDauw * .42 * w.x * (1. - pv));
       float PL = max(uNat, uPl); if (PL > .01) { float pd = (1. - PL) * .14 + pv * (.05 + .07 * (1. - PL)); gPlas = max(pv, (1. - w.x) * (1. - .92 * w.y) * .5) * smoothstep(1.06, .86, gv + pd) * smoothstep(0., .25, PL) * smoothstep(.88, .965, vlN); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.3, .6, .1))) * vec3(.4, .38, .35), gPlas * (.4 + .45 * pv)); /* een plas is donker en laat de kleur van de steen maar half zien; met alleen de weerschijn erop werd het paarse waas */ }
       if (uDroog > .01) diffuseColor.rgb = mix(diffuseColor.rgb, lu * vec3(1.42, 1.14, .62), uDroog * .62 * w.x * (1. - step(p.x, -940.) * step(3500., p.y)) * (1. - pv) * smoothstep(.62, 1.12, gv + .16)); diffuseColor.rgb *= mix(1., .66 - .16 * gPlas, uNat);
