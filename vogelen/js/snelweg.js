@@ -3,6 +3,7 @@ import * as G from './game.js';
 import * as mo from './modellen.js';
 import { THREE, D, C, C8, B, S, M, V, rij, toon, buis, bouw, veel, vloerplaat, vlakMat, kaalvlak, vast, vel, schrijf, plak, zicht, loop, hash, noise, grond, trekkop, oplegger, container, CKL, gevelMat, lak, box, cil, bol, D90, T2, cl, af, rnd, kies, ss, steenMat, trekkers } from './vertegerei.js';
 import { baan, HART, BREED, WEST, OOST, VIA, VIAH, BAANH, TANK } from './verte.js';
+import { onderViaduct } from './muurwerk.js';
 import { bordje } from './plaatsen.js';
 import { klink } from './dorpsleven.js';
 import { Mens } from './mens.js';
@@ -36,8 +37,9 @@ function mond(W, x, k) { const [X, Z] = naast(x, 0), g = new THREE.Group(); g.po
 // het viaduct over de weg
 function viaduct(W) { const z0 = baan(VIA), g = new THREE.Group(), L = [], bt = '#aaa79e'; g.position.set(VIA, 0, z0); L.push(D(bt, 0, VIAH - .62, 0, 11, .5, 50), D('#8e8b83', 0, VIAH - .95, 0, 8.6, .3, 48), ...[-3.4, -1.1, 1.1, 3.4].map(x => D('#98958c', x, VIAH - 1.2, 0, .5, .7, 48)));
   for (const s of [-1, 1]) { L.push(D(bt, s * 5.2, VIAH + .08, 0, .5, .4, 50), D('#7e7b73', s * 5.48, VIAH - .4, 0, .06, .9, 50)); for (let i = 0; i <= 25; i++) L.push(D('#3f6a86', s * 5.2, VIAH + .75, -24.6 + i * 1.97, .07, 1.1, .07)); for (const h of [.5, .8, 1.3]) L.push(D('#3f6a86', s * 5.2, VIAH + h, 0, .05, .05, 49.4)); vast(W, VIA, z0, 0, s * 5.2, 0, .2, 25, VIAH - .5, VIAH + 1.4); }
-  for (const x of [-3, 0, 3]) { L.push(C(bt, x, (VIAH - 1.4) / 2, 0, .5, VIAH - 1.4)); W.obst.push([VIA + x, z0, .55]); } L.push(D(bt, 0, VIAH - 1.7, 0, 8.4, .6, 1.3)); for (const s of [-1, 1]) { L.push(D(bt, 0, VIAH - 3, s * 22.6, 11.4, 5, 1.6), D('#96938a', 0, 3, s * 19.6, 10.6, .3, 7.2, [s * .75, 0, 0])); for (const e of [-1, 1]) L.push(D(bt, e * 6, VIAH - 2.6, s * 26, .6, 6, 8)); }
+  for (const x of [-3, 0, 3]) { L.push(C(bt, x, (VIAH - 1.4) / 2, 0, .5, VIAH - 1.4)); W.obst.push([VIA + x, z0, .55]); } L.push(D(bt, 0, VIAH - 1.7, 0, 8.4, .6, 1.3)); for (const s of [-1, 1]) { L.push(D(bt, 0, VIAH - 3, s * 22.6, 11.4, 5, 1.6), D('#96938a', 0, 4.78, s * 18.5, 11.2, .3, 8.7, [-s * .698, 0, 0]), D('#8b8880', 0, 1.62, s * 15.16, 11.6, 1, .55), ...rij(3, i => [D('#7c7972', 0, 4.78 + (i - 1) * 1.45 + .118, s * (18.5 + (i - 1) * 1.73 - .1), 11.2, .02, .03, [-s * .698, 0, 0])])); for (const e of [-1, 1]) L.push(D(bt, e * 6, VIAH - 2.6, s * 26, .6, 6, 8)); }
   for (let i = 0; i < 30; i++) L.push(D(toon('#6e6a60', .8 + hash(i, 1) * .4), (hash(i, 2) < .5 ? -1 : 1) * 5.52, VIAH - .5 - hash(i, 5) * .2, -24 + hash(i, 3) * 48, .015, .3 + hash(i, 4) * .5, .08 + hash(i, 6) * .22)); const m = M(L); g.add(m); W.g.add(g); zicht(W, g, 1900); const w = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 49.8).rotateX(-D90), vlakMat('asfalt', 2.2, [.68, .68, .71])); w.position.set(VIA, VIAH + .03, z0); w.receiveShadow = true; W.g.add(w); zicht(W, w, 1900); W.g.add(Object.assign(M([D('#e4e4de', VIA, VIAH + .045, z0, .12, .01, 48)]), { castShadow: false })); for (const x of [-4.3, 4.3]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 49.8).rotateX(-D90), W.stof(0x9a7061)); q.position.set(VIA + x * .94, VIAH + .06, z0); q.receiveShadow = true; W.g.add(q); }
+  onderViaduct(W, VIA, z0, VIAH); for (const s of [-1, 1]) kaalvlak(W, VIA - 5.7, Math.min(z0 + s * 14.8, z0 + s * 24), VIA + 5.7, Math.max(z0 + s * 14.8, z0 + s * 24));
   for (const s of [-1, 1]) for (const x of [-4.4, 0, 4.4]) W.richels.push(V(VIA + x, VIAH - 1.38, z0 + s * 20.6)); }
 // ───── tankstation en wegrestaurant ─────
 const pomp = [], tafels = [];
