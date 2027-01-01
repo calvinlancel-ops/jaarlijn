@@ -23,8 +23,8 @@ export const TRAP = LAPTOP ? [
   { naam: 'hoog', s: 1, mp: 3.2, ao: 1, gl: 1, sch: 2, sp: .7, ta: 1, lp: 18, gr: .85, bo: .82, px: .8 },
   { naam: 'middel', s: .92, mp: 2.1, ao: 1, gl: 1, sch: 2, sp: .5, ta: 1, lp: 12, gr: .68, bo: .68, px: 1 },
   { naam: 'licht', s: .8, mp: 1.3, ao: 0, gl: 1, sch: 2, sp: .4, ta: 1, lp: 8, gr: .75, bo: .55, ver: .8, px: 1.2 },
-  { naam: 'zuinig', s: .64, mp: .8, ao: 0, gl: 0, sch: 3, sp: 0, ta: 0, lp: 0, gr: .65, bo: .5, ver: .7, ms: 2, px: 1.6 },
-  { naam: 'heel licht', s: .5, mp: .45, ao: 0, gl: 0, sch: 6, sp: 0, ta: 0, lp: 0, gr: .55, bo: .4, ver: .55, ms: 0, px: 2.4 }]
+  { naam: 'zuinig', s: .64, mp: .8, ao: 0, gl: 0, sch: 3, sp: 0, ta: 1, lp: 0, gr: .65, bo: .5, ver: .7, ms: 0, px: 1.6 },
+  { naam: 'heel licht', s: .5, mp: .45, ao: 0, gl: 0, sch: 6, sp: 0, ta: 1, lp: 0, gr: .55, bo: .4, ver: .55, ms: 0, px: 2.4 }]
   : LICHT ? [
   { naam: 'hoog', s: 1, mp: 2.1, ao: 1, gl: 1, sch: 2, sp: .4, ta: 0, gr: 1, bo: .8, ver: .9, px: 1 },
   { naam: 'middel', s: 1, mp: 1.5, ao: 0, gl: 1, sch: 2, sp: .3, gr: 1, bo: .68, ver: .75, ms: 2, px: 1.2 },

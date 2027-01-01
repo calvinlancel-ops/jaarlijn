@@ -22,9 +22,9 @@ const BOT = [['kopy', 3, 'y', .3], ['kopx', 3, 'x', .3], ['halsy', 2, 'y', .22],
 function zet(v, o, p, x) { const L = v.vlo; let q = L[v.vln]; if (!q) q = L[v.vln] = [0, 0, 0]; v.vln++; q[0] = o; q[1] = p; q[2] = o[p]; o[p] += x; } // onthoud de ruwe stand en leg het restant erbij
 export function voor(L) { for (const v of L) { if (v.vkz?.length) { for (const [b, q, p] of v.vkz) { b.quaternion.copy(q); b.position.copy(p); } v.vkz.length = 0; } const n = v.vln; if (n) { const q = v.vlo; for (let i = n; i--;) q[i][0][q[i][1]] = q[i][2]; v.vln = 0; } if (v.st === 'zit' && !v.toneel && !v.nest && !v.regie && v.m) v.m.lijf.rotation.x = v.m.lijf.rotation.z = 0; } } // het gedrag telt bij de helling op: begin elk beeld bij nul, anders draait een meeuw in de wind langzaam op zijn kop
 const wis = v => { v.vkn = null; for (const n in v.vk) v.vk[n].n = 0; v.vkb = 0; };
-export function na(L, dt) { if (dt > 0) for (const v of L) if (!v.klaar) stap(v, Math.min(dt, .06)); }
-function stap(v, dt) {
-  const m = v.m, K = v.vk ??= {}; v.vlo ??= []; v.vln = 0; if (v.afst > 120 || !m.visible || v.vkm !== m || v.afst > 12 && nietTeZien(m, .8)) { v.vkm = m; wis(v); return; }
+export function na(L, dt, ver = 120) { if (dt > 0) for (const v of L) if (!v.klaar) stap(v, Math.min(dt, .06), ver); }
+function stap(v, dt, ver) {
+  const m = v.m, K = v.vk ??= {}; v.vlo ??= []; v.vln = 0; if (v.afst > ver || !m.visible || v.vkm !== m || v.afst > 12 && nietTeZien(m, .8)) { v.vkm = m; wis(v); return; }
   const k = m.kit, S = k.schaal, cm = v.sp.cm, w = hz(cm) * eigen(v), kan = n => K[n] ??= nieuw(), vl = m.vl.visible, zit = !vl, dob = zit && !!m.mDob?.visible, H = vl ? m.mVl : dob ? m.mDob : m.mZit, B = H.B, R = rust(H.rig), r = v.r;
   // plek: bij neerkomen en opvliegen schuift het lijf door in plaats van te verspringen. Verder dan anderhalve meter is het een andere plek
   { const P = m.position, y0 = zit ? (dob ? 0 : m.zit.position.y) * S : 0, ax = K.x; if (ax?.n && Math.hypot(P.x - ax.r, P.z - K.z.r, P.y + y0 - K.y.r) > 1.5 + r * 3) wis(v);

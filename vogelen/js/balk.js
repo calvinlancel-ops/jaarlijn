@@ -1,4 +1,17 @@
-// De laadbalk op het beginscherm. Hij loopt nooit terug, en schuift tussen twee meldingen zachtjes door zodat je ziet dat het spel nog bezig is
-let stand = 0; const el = () => document.getElementById('laad');
+// De laadbalk op het beginscherm. Hij loopt nooit terug, en schuift tussen twee meldingen zachtjes door zodat je ziet dat het spel nog bezig is.
+// Het spel onthoudt hoe lang jouw laptop er de vorige keren over deed, per versie (licht of mooi). Daarmee loopt de balk gelijk op met de tijd en staat eronder hoe lang het nog duurt.
+const SLEUTEL = 'sj-duur', lees = () => { try { return JSON.parse(localStorage.getItem(SLEUTEL)) ?? {}; } catch { return {}; } }, VAK = 20;
+let stand = 0, soort = '', klaar = false, weg = typeof document !== 'undefined' && document.hidden, oud = null, tik = 0, echt = 0; const nuT = () => performance.now() / 1000, mijn = [], el = () => document.getElementById('laad');
+try { addEventListener('visibilitychange', () => { if (document.hidden) weg = true; }); } catch { }
+/** welke versie laadt er? Licht en mooi duren heel verschillend */
+export function versie(s) { soort = s; oud = lees()[s] ?? null; toon(); }
+// oud: voor elk twintigste deel van het laden hoeveel tellen het de vorige keer duurde tot daar. Gaat het nu vlugger of trager, dan schuift de rest naar verhouding mee
+const toen = q => { const i = q * VAK, a = Math.min(VAK, Math.floor(i)), b = Math.min(VAK, a + 1); return oud[a] + (oud[b] - oud[a]) * (i - a); };
+/** hoeveel tellen nog, of null als het spel dat nog niet weet */
+export function rest() { if (!oud || klaar || oud[VAK] < 3) return null; const t0 = mijn.at(-1)?.[1] ?? 0, a = toen(echt), over = oud[VAK] - a, k = a > 4 ? Math.max(.5, Math.min(2.2, t0 / a)) : 1; return Math.max(0, over * k - (nuT() - t0)); }
+export const inWoorden = s => s > 105 ? `Nog ongeveer ${Math.round(s / 60)} minuten` : s > 75 ? 'Nog ruim een minuut' : s > 52 ? 'Nog ongeveer een minuut' : s > 42 ? 'Nog ongeveer drie kwart minuut' : s > 27 ? 'Nog ongeveer een halve minuut' : s > 17 ? 'Nog ongeveer twintig seconden' : s > 8 ? 'Nog ongeveer tien seconden' : s > 3 ? 'Nog een paar tellen' : 'Bijna klaar';
+function toon() { const d = el(); if (!d || klaar) return; const r = rest(); let q = stand; if (r !== null) { const t = nuT(); q = stand = Math.max(stand, Math.min(.99, t / Math.max(.1, t + r))); } const p = Math.round(q * 100); d.style.setProperty('--q', q); d.setAttribute('aria-valuenow', p); d.children[2].textContent = p + '%'; const s = d.children[3]; if (s) { const w = r === null ? '' : inWoorden(r); if (s.textContent !== w) s.textContent = w; } }
 /** w: waar het spel mee bezig is, q: hoe ver, van 0 tot 1 */
-export function balk(w, q) { const d = el(); if (!d) return; stand = Math.max(stand, Math.min(1, q)); const p = Math.round(stand * 100); d.style.setProperty('--q', stand); d.setAttribute('aria-valuenow', p); d.children[1].textContent = w; d.children[2].textContent = p + '%'; }
+export function balk(w, q) { const d = el(); if (!d || klaar) return; q = Math.min(1, q); if (q > echt || !mijn.length) { echt = Math.max(echt, q); mijn.push([echt, nuT()]); } if (!oud) stand = Math.max(stand, q); d.children[1].textContent = w; toon(); tik ||= setInterval(toon, 500); }
+/** het laden is klaar: onthoud hoe het liep. Stond het tabblad weg, dan telt deze keer niet */
+export function af() { if (klaar) return; klaar = true; clearInterval(tik); const tot = nuT(); if (weg || !soort || mijn.length < 3) return; mijn.push([1, tot]); const L = [0]; for (let i = 1, j = 0; i <= VAK; i++) { const q = i / VAK; while (j < mijn.length - 1 && mijn[j][0] < q) j++; const [q1, t1] = mijn[j], [q0, t0] = mijn[Math.max(0, j - 1)]; L.push(+(q1 > q0 ? t0 + (t1 - t0) * Math.min(1, (q - q0) / (q1 - q0)) : t1).toFixed(2)); } L[VAK] = +tot.toFixed(2); const A = lees(), v = A[soort]; A[soort] = v && v.length === L.length ? L.map((t, i) => +(t * .65 + v[i] * .35).toFixed(2)) : L; try { localStorage.setItem(SLEUTEL, JSON.stringify(A)); } catch { } }
