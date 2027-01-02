@@ -42,5 +42,5 @@ export function pas({ bron, hoofd, camera, e, pas, w, h, rust, fr }) {
   const g = mLeg.uniforms; g.tK.value = bron.texture; g.tS.value = rt.texture; g.tD.value = hoofd.depthTexture; g.uP.value.copy(q.uP.value); g.px.value.set(1 / rt.width, 1 / rt.height); pas(mLeg, vol); return vol;
 }
 const zk2 = new THREE.Color();
-export function stap(dt) { const W = G.weer, t = G.uit.g === 'warmte' || G.W.binnen?.nu || G.beeldStand().trap > 3 ? 0 : W.slier ?? 0; sterk += (t - sterk) * Math.min(1, dt * (Math.abs(t - sterk) > .5 ? 3 : .6)); if (t < .02 && sterk < .02) return; vul(); const v = .35 + W.wind * 1.7; dx -= v * dt; dz -= v * .55 * dt; dt2 = (dt2 + dt * .5) % 4000; }
+export function stap(dt) { const W = G.weer, t = G.uit.g === 'warmte' || G.W.binnen?.dicht || G.beeldStand().trap > 3 ? 0 : W.slier ?? 0; sterk += (t - sterk) * Math.min(1, dt * (Math.abs(t - sterk) > .5 ? 3 : .6)); if (t < .02 && sterk < .02) return; vul(); const v = .35 + W.wind * 1.7; dx -= v * dt; dz -= v * .55 * dt; dt2 = (dt2 + dt * .5) % 4000; }
 export const test = { get m() { return mLoop; }, get leg() { return mLeg; }, get sterk() { return sterk; }, get klaar() { return klaar; }, nu() { while (!klaar || rij >= 0) vul(); sterk = G.weer.slier; } };

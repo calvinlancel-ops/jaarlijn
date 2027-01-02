@@ -474,7 +474,7 @@ function zoekDoel() {
 // Daglijst: elke soort die je vandaag door de kijker herkent telt mee
 const dl = () => { if (S.dl.dag !== S.dag) S.dl = { dag: S.dag, l: [] }; return S.dl; };
 export const dagLijst = () => ({ n: dl().l.length, record: S.rec });
-export function dagZie(sp) { const d = dl(); if (d.l.includes(sp.id)) return; d.l.push(sp.id); if (d.l.length > S.rec) S.rec = d.l.length; }
+export function dagZie(sp) { haak.ziet?.(sp); const d = dl(); if (d.l.includes(sp.id)) return; d.l.push(sp.id); if (d.l.length > S.rec) S.rec = d.l.length; }
 export const nuTijd = () => tijd;
 export function erkend(sp, hoe, half) { if (ZUID.aan) { boek9(S, sp, hoe); bewaar(); geluid.tik.goed(); meld('lijst'); return 0; } const e = S.soorten[sp.id] ?? {}, nieuw = !S.soorten[sp.id]; let p = 0; if (hoe === 'gehoord') { if (nieuw) { p = PUNTEN[sp.z] / 2; e.gehoord = 1; } } else if (!e.gezien) { p = PUNTEN[sp.z] * (e.gehoord ? .5 : 1); e.gezien = 1; } if (half) p *= half === true ? .5 : half; dagZie(sp); p = Math.round(p); if (nieuw) { e.dag = S.dag; e.sz = seizoen(); e.waar = zone(P.x, P.z); e.x = Math.round(P.x); e.z = Math.round(P.z); } S.soorten[sp.id] = e; S.punten += p; if (nieuw || hoe !== 'gehoord') meld('soort', sp, p, hoe); bewaar(); geluid.tik.goed(); meld('lijst'); return p; }
 export function mis(v) { if (v) v.fout = (v.fout ?? 0) + 1; geluid.tik.fout(); bewaar(); meld('lijst'); }

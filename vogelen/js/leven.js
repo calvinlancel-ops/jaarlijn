@@ -254,6 +254,7 @@ G.op('foto', r => { if (r.beter && r.ster > 3) verdien(r.ster * r.sp.z * 2, 'fot
 export const WINKEL = [
   { id: 'jas', naam: 'Camouflagejas', prijs: 180, wat: 'Vogels laten je een derde dichterbij komen.' }, { id: 'tele', naam: 'Telelens 800 mm', prijs: 320, wat: 'Verder inzoomen met je camera, dus meer sterren.' }, { id: 'recorder', naam: 'Richtmicrofoon', prijs: 220, wat: 'Je hoort en herkent vogels van verder weg.' },
   { id: 'ebike', naam: 'E-bike', prijs: 260, wat: 'Je fiets gaat bijna anderhalf keer zo snel.' }, { id: 'kijker', naam: 'Verrekijker 12×50', prijs: 280, wat: 'Meer vergroting en een rustiger beeld.' }, { id: 'jeep', naam: 'Terreinwagen', prijs: 950, wat: 'Van jou. Rijdt ook goed op zand en gras, en je kunt hem overal laten brengen.' },
+  { id: 'zeehuis', naam: 'Vissershuisje in Zilt', prijs: 1200, wat: 'Van jou, met een bedstee, een kachel en een telescoop voor het raam. Naast de strekdam.' },
 ];
 export function koop(id) { const w = WINKEL.find(w => w.id === id); if (!w || S().spul[id] || S().geld < w.prijs) return false; S().geld -= w.prijs; S().spul[id] = 1; spullen(); geluid.tik.kassa(); if (id === 'jeep') roepJeep(); meld('geld', -w.prijs); G.bewaar(); return true; }
 export function spullen() { const g = G.GEREEDSCHAP, s = S().spul; if (s.tele) g.camera.x[1] = 36; if (s.kijker) g.kijker.x = [7, 26]; }
