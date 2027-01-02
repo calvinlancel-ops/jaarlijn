@@ -38,7 +38,7 @@ let spelT = 0;
 { const oud = haak.verhaal; haak.verhaal = dt => { oud?.(dt); stap(dt); }; }
 // ───── wat je er kunt doen ─────
 export function kijk() { P.x = X(KIJKER.x + .68); P.z = Z(KIJKER.z); P.yaw = D90; P.pitch = -.01; P.vx = P.vz = 0; P.naar = null; G.pak('scope'); }
-/** zet je wakker voor het raam */ export function wek(naar) { naar(); P.x = X(-1.38); P.z = Z(.34); P.yaw = D90; P.pitch = -.03; st().n++; G.bewaar(); const w = G.waterstand(), n = Object.keys(st().l).length; setTimeout(() => G.meld('toast', `<b>Goedemorgen</b>${w.zin[0].toUpperCase() + w.zin.slice(1)}. ${n ? `Op je huislijst ${n === 1 ? 'staat 1 soort' : `staan ${n} soorten`}.` : 'De telescoop staat voor het raam.'}`, '', 6000), 2600); }
+/** zet je wakker voor het raam */ export function wek(naar) { naar(); P.x = X(-1.38); P.z = Z(.34); P.yaw = D90; P.pitch = -.03; st().n++; G.bewaar(); const w = G.waterstand(), n = Object.keys(st().l).length, A = haak.tijdnoot?.(); setTimeout(() => G.meld('toast', A?.wanneer.startsWith('Vandaag') ? `<b>Goedemorgen</b>${A.wanneer}` : `<b>Goedemorgen</b>${w.zin[0].toUpperCase() + w.zin.slice(1)}. ${n ? `Op je huislijst ${n === 1 ? 'staat 1 soort' : `staan ${n} soorten`}.` : 'De telescoop staat voor het raam.'}`, '', 6000), 2600); }
 let scherm = null; export const metScherm = f => { scherm = f; };
 { const oud = haak.verhaalActie; haak.verhaalActie = () => { const a = oud?.(); if (a || spel.praat || P.voertuig || ZUID.aan || G.uit.g !== 'oog' || af(PLEK.x, PLEK.z, P.x, P.z) > 12) return a; const wat = (tekst, f) => ({ t: 'verhaal', tekst, f });
   if (!mijn()) return af(X(BORD.x), Z(BORD.z), P.x, P.z) < 2.6 || Math.abs(P.z - Z(1)) < 1.4 && P.x > X(3.6) && P.x < X(5.6) ? wat('Bekijk wat het huisje kost', () => scherm?.koop()) : null;

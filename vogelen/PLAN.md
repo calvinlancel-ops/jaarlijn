@@ -463,3 +463,29 @@ Uit het naspelen
 - `mens.js`: achterkantjes van de huid die langs een rand piepen krijgen hun normaal omgedraaid, anders lichten ze op als losse witte stipjes. `gelaat.js` zoekt letterlijk naar de regel met `relief(`: laat die staan.
 - Stemmen: `s61` tot en met `s66` zijn opnieuw verdeeld in pakketten tot 1,9 MB. Een bijgewerkte versie mag hoogstens 256 bestanden hebben, dit zijn er 255.
 - Na elke ronde `voorwerk.mjs` draaien, ook als er aan de wereld niets lijkt te zijn veranderd: anders meldt het spel dat het voorwerk niet past en rekent het alles zelf uit.
+
+## Ronde 23: sneller, en een huisje aan zee
+
+Snelheid
+- `stukwerk.js`: zwaar werk dat maar één keer gebeurt staat in de rij en gaat in stukjes van een paar milliseconden. Nieuw zwaar werk hoort hier, niet in `stap`.
+- `doorloop.js`: `deel(naam, f)` bewaakt elk onderdeel. Gaat er iets stuk, dan slaat alleen dat onderdeel een beeld over, en na herhaling blijft het uit. Fouten komen in `foutjes`.
+- `vooraf.js`: wijs je een plek aan op de kaart, dan maakt het spel die alvast klaar. Reizen gaat daarna sneller.
+- Het beeld schaalt op (`nabeeld.js`) en wordt scherp zodra je stilstaat. `poort.js` laat verre dingen slapen. Slapende groepen in groepen: zie `diep`.
+
+Uiterlijk
+- `maandlicht.js`, `zwevend.js`, `vliegspoor.js`, `roofglijd.js`, `randdonker.js`, `bosgrond.js`, `muurwerk.js`: elk één ding, elk uit te zetten in een lage stand.
+- `praatbeeld.js`: wisselt tijdens een gesprek van beeld. Wie wijst: `kijktNaar`.
+
+Vogels
+- `slok.js`, `geeuwmond.js`, `moetrek.js`, `nestdief.js`, `aflossen.js`, `overgave.js`, `kip.js`. Gedrag dat je kunt zien meldt zich met `G.meld('gedrag', …)`.
+
+Verhaal en spel
+- `zijtekst3.js` en `zijwereld3.js`: het veen, de molenaar en de dag met Rutger. Een gast in een ander verhaal staat op zijn plek met `haak.extraStaan`.
+- `wedden.js`: een weddenschap met Rutger. De inzet gaat er bij het begin af. Zolang de weddenschap loopt komt Rutger niet langs en is er geen race.
+- `afspraak.js`: overmorgen op een vast uur bij de hut. Wie te laat komt krijgt één nieuwe kans. `haak.tijdnoot` laat het scherm met de tijd waarschuwen.
+- `zeehuis.js` (het gebouw, staat in `W.binnen.L` met `leeg` en `zicht`), `zeehuisspel.js` (wat je er doet) en `zeehuisscherm.js`. Gekocht is `G.S.spul.zeehuis`; de huislijst staat in `G.S.zeehuis`. `W.binnen.dicht` is leeg als je binnen uitzicht hebt: modules die iets buiten tekenen vragen dáárnaar, niet naar `nu`.
+- 's Ochtends trekt er vanuit het huisje altijd iets langs over zee (`haak.vroegeZee` in `zeetrek.js`), ook zonder wind.
+- Een deur die open kan moet `material.userData.zacht` hebben, anders maakt `vastspul.js` er een muur van.
+
+Groepsapp
+- Een bericht telt alleen als ongelezen als het over jou gaat: geef dan `jij` mee aan `App.stuur`.
