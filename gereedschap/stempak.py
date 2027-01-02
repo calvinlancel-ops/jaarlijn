@@ -3,7 +3,7 @@
 # erbij: de pakketten die er al zijn blijven zoals ze zijn (de speler hoeft ze niet opnieuw op te halen), nieuwe zinnen komen in extra, grotere pakketten in de volgorde van het verhaal.
 import sys, json, os, re, subprocess, numpy as np, soundfile as sf; from concurrent.futures import ThreadPoolExecutor
 import spreek as P
-lijst, wav, uit = sys.argv[1:4]; L = json.load(open(lijst)); ERBIJ = sys.argv[4:] == ['erbij']; MAX = 1_900_000 if ERBIJ else 420_000
+lijst, wav, uit = sys.argv[1:4]; L = json.load(open(lijst)); ERBIJ = sys.argv[4:] == ['erbij']; MAX = 2_300_000 if ERBIJ else 420_000
 def som(t):
     h = 0x811c9dc5
     for c in t: h = ((h ^ ord(c)) * 0x01000193) & 0xffffffff
