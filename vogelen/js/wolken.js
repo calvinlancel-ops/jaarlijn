@@ -54,11 +54,13 @@ let ruimte; function ruimtePlaat() {
 }
 export const wolkU = { get tW() { return { value: veldPlaat() }; }, get tR() { return { value: ruimtePlaat() }; }, uSch: { value: 0 }, uDik: { value: 1 }, uBos: { value: 1 }, uFr, uBui: { value: 0 } };
 // Eerst met grote passen tot de rand van een wolk, dan een stap terug en met kleine passen naar binnen. Licht komt van de zon door de wolk heen, de onderkant is vlak en grijs
-export const wolkGlsl = `
-uniform sampler2D tW; uniform highp sampler3D tR; uniform float uFr, uBui; uniform float uSch, uDik, uBos;
-float veld(vec2 p) { return textureLod(tW, p / ${RONDE}., 0.).b; }
+/** staat er in deze richting een wolk voor? Ook voor de sterren (hemel.js): die rekenen het per ster uit */ export const wolkKern = `float veld(vec2 p) { return textureLod(tW, p / ${RONDE}., 0.).b; }
 float romp(vec3 p, float h, float dek) { return veld(p.xz) - dek - .02 - .36 * h * h - .05 * h - .16 * smoothstep(.1, 0., h); }
 float dicht(vec3 p, float h, float dek) { float q = romp(p, h, dek); if (q < -.3) return q; vec3 n = p * vec3(1., 1.15, 1.); return q + (textureLod(tR, n / 1050., 0.).r - .52) * .62 + (textureLod(tR, n / 330. + .37, 0.).g - .5) * (.16 + .1 * h); }
+float dekte(vec3 r, float dek, vec2 cp) { float dikte = mix(620., 170., smoothstep(.32, .1, dek)), t0 = ${HOOG}. / (r.y + .055), lang = dikte / (r.y + .1), q = -1.; vec3 o = vec3(cp.x + uSch, 0., cp.y) + vec3(r.x, 0., r.z) * t0; for (int i = 0; i < 6; i++) { float h = .06 + float(i) * .15; q = max(q, dicht(o + vec3(r.x * h * lang, h * dikte, r.z * h * lang), h, dek)); } return smoothstep(-.02, .05, q); }`;
+export const wolkGlsl = `
+uniform sampler2D tW; uniform highp sampler3D tR; uniform float uFr, uBui; uniform float uSch, uDik, uBos;
+${wolkKern}
 vec4 stapel(vec3 r, vec3 zr, float dek, vec3 licht, vec3 schaduw, vec2 cp, float ru) {
   if (uFr < .5) ru = mix(.5, ru, .1); /* geen beelden over elkaar: dan liever een gladde rand dan korrel */
   float dikte = mix(620., 170., smoothstep(.32, .1, dek)), ry = r.y + .055, t0 = ${HOOG}. / ry, lang = dikte / (r.y + .1), ds = lang / ${LICHT ? '26.' /* de lucht staat daar op een plaat en ververst in stroken: dan kan het twee keer zo fijn, en worden kleine wolkjes laag aan de lucht geen streepjes */ : VOL ? '12.' : '8.'}, fijn = max(ds * ${LICHT ? '.45' : '.28'}, 16.), t = ru * ds, al = 0., diep = 0.; vec3 kl = vec3(0.), o = vec3(cp.x + uSch, 0., cp.y) + vec3(r.x, 0., r.z) * t0; vec2 rv = r.xz; bool in_ = false; float gw = 1.; // gw: een rand die de grove stap maar net raakt, komt zacht op in plaats van in stippen

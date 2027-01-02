@@ -3,7 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { enkel } from './lui.js'; import { wandel } from './wandel.js';
 import { dekvlak, dekDeel, dikker } from './sneeuw.js';
-const PP = new THREE.Vector3(), klaar = new WeakSet(), LEEG = { a: globalThis.leegbak ?? new Float32Array(0) }, los = function () { this.array = LEEG.a; }, HAP = 6000;
+const PP = new THREE.Vector3(), klaar = new WeakSet(), LEEG = { a: globalThis.leegbak ?? new Float32Array(0) }, DICHT = { set() { globalThis.leegproef?.(this); }, get: () => false, configurable: true }, los = function () { this.array = LEEG.a; Object.defineProperty(this, 'needsUpdate', DICHT); /* wat leeg is mag nooit opnieuw verstuurd worden: dan weigert de tekenaar elk beeld dat erna komt */ }, HAP = 6000;
 const DEEL = { position: 3, normal: 3, color: 3, uv: 2 }, vast = g => { const a = g.attributes, k = Object.keys(a); return a.position && a.normal && !g.groups.length && g.drawRange.count === Infinity && !g.morphAttributes.position && k.every(n => a[n].isBufferAttribute && !a[n].isInstancedBufferAttribute && a[n].itemSize === DEEL[n] && a[n].array instanceof Float32Array && a[n].usage === THREE.StaticDrawUsage && !a[n].version); };
 let tab = new Int32Array(1 << 16);
 /** pakt één vorm in, in hapjes: na elk hapje mag er iets anders tussendoor. o: { fijn: lak spiegelt, dus een fijnere richting; houd: de vorm wordt later nog gelezen } */
