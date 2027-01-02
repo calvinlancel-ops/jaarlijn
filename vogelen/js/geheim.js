@@ -10,7 +10,7 @@ const zoekM = q => G.meldingen.find(m => m.sp.id === q.id && af(m.x, m.z, q.x, q
 // open keuze: nog niet verteld en niet beloofd te zwijgen
 export const open = () => lijst().find(q => q.k === 'open' && q.tot > nu()) ?? null;
 G.op('soort', (sp, p, hoe) => {
-  if (sp.z < 4 || hoe === 'gehoord' || sp.id === 'sneeuwuil') return; let v = null, d = 400; for (const q of G.vogels) if (q.sp === sp) { const e = q.pos.distanceTo(G.cam.position); if (e < d) { d = e; v = q; } } let m = G.meldingen.find(q => q.sp === sp && af(q.x, q.z, P.x, P.z) < 420);
+  if (sp.z < 4 || hoe === 'gehoord' || sp.id === 'sneeuwuil' || G.vogels.some(q => q.sp === sp && q.verhaal)) return; /* in een zijverhaal hoort die keuze bij het verhaal zelf */ let v = null, d = 400; for (const q of G.vogels) if (q.sp === sp) { const e = q.pos.distanceTo(G.cam.position); if (e < d) { d = e; v = q; } } let m = G.meldingen.find(q => q.sp === sp && af(q.x, q.z, P.x, P.z) < 420);
   if (m?.bekend || G.S.rivaal?.nu?.id === sp.id) { setTimeout(() => A.reageer(sp, hoe), 6000); return; } // iedereen weet het al
   if (!m) { if (!v) return; const pl = PLEKKEN.reduce((a, b) => af(a.x, a.z, v.pos.x, v.pos.z) < af(b.x, b.z, v.pos.x, v.pos.z) ? a : b), k = v.plek; m = { sp, pl, plek: { ...k, pos: v.pos.clone() }, x: v.pos.x, z: v.pos.z, tot: nu() + 20, van: nu(), n: 1, zin: 'op de plek waar jij hem vond', nacht: !sp.ti.includes('d'), v }; if (k.soort === 'lucht') m.plek.soort = 'grond'; G.meldingen.unshift(m); }
   m.tot = Math.max(m.tot, nu() + 14); lijst().unshift({ id: sp.id, x: +m.x.toFixed(1), z: +m.z.toFixed(1), pl: m.pl.id, d: G.S.dag, u: nu(), tot: m.tot, k: 'open', f: 0 }); while (lijst().length > 12) lijst().pop(); G.bewaar(); setTimeout(() => G.meld('geheim', sp, m), 6500);
