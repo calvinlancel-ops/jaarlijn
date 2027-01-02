@@ -415,7 +415,7 @@ function plaats(sp, plek, vast, aantal) {
 }
 // Welke soort zit hier nu? Gewogen met dezelfde kansen per maand en zeldzaamheid als in de telling en de quiz
 const lijsten = new Map(); function kansen(g) { const t = tijdvak(), m = maand(), k = g + m + t + gedrag.winters.sleutel(); let L = lijsten.get(k); if (!L) { if (lijsten.size > 60) lijsten.clear(); let som = 0; L = { s: [], w: [] }; for (const s of SPECIES) if (actief(s) && s.plekken.some(p => p[0] === g) && (s.id !== 'sneeuwuil' || haak.uilvrij?.() !== false)) { som += gewicht(s, m) * gedrag.winters.factor(s.id) * (t === 'n' && !s.ti.includes('n') ? .25 : 1); L.s.push(s); L.w.push(som); } lijsten.set(k, L); } return L; }
-export function kiesSoort(x, z) { const g = zone(x, z), L = kansen(g); if (!L.s.length) return [null, g]; for (let p = 0; p < 3; p++) { const t = rnd(L.w.at(-1)), i = L.w.findIndex(w => w > t), s = L.s[i]; if (p === 2 || !vogels.some(v => v.sp === s) || Math.random() < .25) return [s, g]; } }
+export function kiesSoort(x, z) { const g = zone(x, z), L = kansen(g); const wens = haak.wens?.(g); if (wens && Math.random() < .07 && actief(wens) && !vogels.some(v => v.sp === wens)) return [wens, g]; if (!L.s.length) return [null, g]; for (let p = 0; p < 3; p++) { const t = rnd(L.w.at(-1)), i = L.w.findIndex(w => w > t), s = L.s[i]; if (p === 2 || !vogels.some(v => v.sp === s) || Math.random() < .25) return [s, g]; } }
 export const kansHier = (sp, g) => { const L = kansen(g), i = L.s.indexOf(sp); return i < 0 ? 0 : (L.w[i] - (L.w[i - 1] ?? 0)) / L.w.at(-1); };
 let spT = 0, trekT = .5;
 // rond zonsopkomst in de lente zitten de eerste zangers er altijd

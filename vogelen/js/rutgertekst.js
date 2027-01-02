@@ -150,3 +150,13 @@ export const WELKOM = [['riet', 'Ik heb Rutger er ook maar bij gezet. Hij wilde 
 export const GEMIST = 'Ik stond er bij zonsopkomst. Jij niet. Kies maar een nieuwe dag.', GEVONDEN = ['Gevonden? Zie je wel dat hij er zat.', 'Ja, die bedoelde ik.', 'Netjes. Had ik dinsdag al.'];
 // ───── wie is er het eerst bij een zeldzame vogel? Alleen op het scherm ─────
 export const RACE = { roep: ['Ik rijd al. Jij?', 'Wie er het eerst is. Ik zeg verder niets.', 'Deze is van mij. Tenzij je nu gaat lopen.', 'Schoenen aan. Ik heb ze al aan.'], winst: ['Jij was er eerder. Ik stond achter een trekker. Een heel lange trekker.', 'Goed. Jij eerst. Hij zit er mooi bij, dat wel.', 'Ik was er bijna. Bijna telt niet, zei Kees.'], verlies: ['Ik heb hem. Kom gerust kijken, hij zit er nog.', 'Te laat. Maar ga wel, hij is het waard.', 'Mijn punt. Neem de tijd, dat doe je toch al.'] };
+// ───── een weddenschap om één vogel: wat hij aan de telefoon zegt, en wat hij ondertussen typt ─────
+export const WED = {
+  durf: 'Als je durft: kies zelf een vogel en leg geld neer. Wie hem het eerst vindt, krijgt alles. Het kan in je boekje, bij mijn bladzijde.',
+  aan: ['Die? Goed. Tot de zon onder is. Riet houdt het geld vast, want jou vertrouw ik niet.', 'Aangenomen. Ik heb mijn schoenen al aan.', 'Weet je het zeker? Ik ken daar een plek voor. Dat had je beter eerst kunnen vragen.'],
+  morgen: ['Morgen dan. Zodra de zon op is, en geen minuut eerder. Ik ken jou.', 'Goed, morgen. Ik zet de wekker. Twee wekkers.'],
+  winst: [['Je hebt hem. Ik hoor het net van Riet. Het geld is van jou.', 'Ik zat er tweehonderd meter naast. Vraag niet hoe lang.'], ['Jij was eerder. Ik stond in het goede gebied, maar met mijn rug ernaartoe.', 'Riet geeft je het geld. Ze lachte, dus dat had ze zien aankomen.'], ['Goed gevonden. Dat zeg ik één keer, en alleen aan de telefoon.']],
+  verlies: [['Ik heb hem. Hij zat gewoon waar hij moest zitten.', 'Het geld gaat naar mij. Maar hij zit er nog, dus ga vooral kijken.'], ['Gevonden. Een half uur stilstaan en hij liep zo tevoorschijn. Dat is het hele geheim.'], ['Die is voor mij. Kees zei altijd: kijk eerst waar hij eet. Dat heb ik dus gedaan.']],
+  gelijk: [['De zon is onder. Ik heb niets. Jij ook niet, zegt Riet.', 'We krijgen allebei ons geld terug. De vogel heeft gewonnen.'], ['Klaar voor vandaag. Negen uur gezocht, en ik heb vooral een heel natte trui.', 'Je krijgt je geld terug van Riet. Ik ook. Zullen we het er verder niet over hebben?']],
+  app: [['Nog niets. Wel natte sokken.', 'Ik sta goed. Denk ik. Jij?', 'Iemand vroeg of ik iets kwijt was. Ja, een vogel.'], ['Ik hoorde hem net. Bijna zeker. Jij hebt hem toch nog niet?', 'Hij is hier. Ik voel het. Ik zie alleen nog niks.', 'Eerste boterham op. Nu begint het pas.']],
+};
