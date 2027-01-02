@@ -12,6 +12,7 @@ const uit = () => { nu = null; stem.zetBelt(0); toon(); };
 /** iemand langs de weg roept je iets toe: dezelfde regel onderin, maar zonder telefoon. false = er belt net iemand */
 let roept = null; export function roep(wie, tekst) { if (nu || roept || !kan() || spel.samen) return false; const r = roept = { t: 0, min: 1.4 + tekst.length * .055, af: 0 }; toon(wie.naam + (wie.bij ? ', ' + wie.bij : ''), tekst); stem.zetBelt(1); stem.zeg(tekst, wie.naam, wie.nr ?? 0, () => { r.af = 1; }, { hard: .95, bel: 1 }); return true; }
 function roepStap(dt) { const r = roept; r.t += dt; const weg = !kan(); if (!weg && (r.t < r.min || !r.af && r.t < r.min + 7)) return; roept = null; if (weg && !spel.praat) stem.zwijg(); stem.zetBelt(0); toon(); }
+/* wie reist hoort degene langs de weg niet meer */ G.op('reis', () => { if (!roept) return; roept = null; stem.zwijg(); stem.zetBelt(0); toon(); });
 export function stop() { const n = nu; if (!n) return; uit(); stem.zwijg(); n.klaar?.(false); }
 export function weg() { rij.length = 0; stop(); }
 let rust = 0; export function stap(dt) {

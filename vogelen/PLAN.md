@@ -468,7 +468,7 @@ Uit het naspelen
 
 Snelheid
 - `stukwerk.js`: zwaar werk dat maar één keer gebeurt staat in de rij en gaat in stukjes van een paar milliseconden. Nieuw zwaar werk hoort hier, niet in `stap`.
-- `doorloop.js`: `deel(naam, f)` bewaakt elk onderdeel. Gaat er iets stuk, dan slaat alleen dat onderdeel een beeld over, en na herhaling blijft het uit. Fouten komen in `foutjes`.
+- `doorloop.js`: `deel(naam, f)` bewaakt elk onderdeel. Gaat er iets stuk, dan slaat alleen dat onderdeel een beeld over. Gebeurt het vaker, dan staat het even stil en begint het opnieuw, met een steeds langere pauze. Fouten komen in `foutjes`.
 - `vooraf.js`: wijs je een plek aan op de kaart, dan maakt het spel die alvast klaar. Reizen gaat daarna sneller.
 - Het beeld schaalt op (`nabeeld.js`) en wordt scherp zodra je stilstaat. `poort.js` laat verre dingen slapen. Slapende groepen in groepen: zie `diep`.
 

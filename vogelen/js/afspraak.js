@@ -33,7 +33,7 @@ function klim(o, u, dt, kant) { const q = opStam(u); if (o.op === undefined) { c
 function af_(o, dt) { if (o.op === undefined) return true; o.opk -= dt * 2.2; o.x -= Math.sin(o.h) * dt * .9; o.z -= Math.cos(o.h) * dt * .9; if (o.opk > 0) return false; o.op = undefined; G.plons(o.x, peil(o.x, o.z) ?? 0, o.z); return true; }
 const piep = o => klink(o.jong ? '4300>5000:.1 _.07 4500>5200:.12' : '3100>3500:.13 _.1 3300>3600:.16', o.x, o.z, o.jong ? .2 : .16, 38);
 function gezinStap(dt) {
-  const { m, j } = K, t = K.t += dt, [a, b] = j; if (K.draai > 0 && !spel.praat) { K.draai -= dt; const e = hoek(Math.atan2(P.x - 147.4, P.z + 274) - P.yaw); P.yaw += e * Math.min(1, dt * 2.6); P.pitch += (-.23 - P.pitch) * Math.min(1, dt * 2.6); }
+  if (af(P.x, P.z, ...HUT) > 55) K.t = 99; /* je liep of reisde weg */ const { m, j } = K, t = K.t += dt, [a, b] = j; if (K.draai > 0 && !spel.praat) { K.draai -= dt; const e = hoek(Math.atan2(P.x - 147.4, P.z + 274) - P.yaw); P.yaw += e * Math.min(1, dt * 2.6); P.pitch += (-.23 - P.pitch) * Math.min(1, dt * 2.6); }
   if (!K.solo && K.i < T.KIJK.length && t > T.KIJK[K.i][0] && (bel.roep({ ...T.WIE }, T.KIJK[K.i][1]) || t > T.KIJK[K.i][0] + 7)) K.i++;
   if ((K.p = (K.p ?? 11) - dt) < 0 && t < 62) { K.p = 2.2 + Math.random() * 3.5; const o = Math.random() < .8 ? j[Math.random() * 2 | 0] : m; if (o.wat !== 'onder') piep(o); }
   /* de moeder */
