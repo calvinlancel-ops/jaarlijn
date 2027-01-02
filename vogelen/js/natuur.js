@@ -11,7 +11,7 @@ const C = new THREE.Color(), O = new THREE.Object3D(), D90 = Math.PI / 2, rnd = 
 const hoop = (P, N, K, I, U) => { const g = new THREE.BufferGeometry(), f = (n, a, k) => a && g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); f('position', P, 3); f('color', K, 3); f('uv', U, 2); g.setIndex(I); if (N) f('normal', N, 3); else g.computeVertexNormals(); return g; };
 const n3 = (x, y, z) => noise(x * 3.1 + z * 1.7, y * 3.3 - z * 2.3);
 // ── stam en stronk: schors met mos op de bovenkant en jaarringen op de kop
-function stam(staand) {
+export function stam(staand) {
   const P = [], K = [], I = [], U = [], M = 16, R = staand ? 7 : 22, L = staand ? .55 : 3.6, mos = new THREE.Color('#b8e04a'), sch = new THREE.Color('#b9a68c'), hout = new THREE.Color('#e0c79a');
   for (let i = 0; i <= R; i++) for (let j = 0; j <= M; j++) { const t = i / R, a = j / M * 6.2832, k = Math.cos(a), s = Math.sin(a), w = staand ? 1 + .75 * (1 - t) ** 3 * (.6 + .4 * Math.sin(a * 5 + 1)) : 1.12 - t * .32, n = n3(k + t * L, s, t * L * .8), r = (staand ? .24 : .25) * w * (.86 + n * .3); const p = staand ? [k * r, t * L - .06, s * r] : [(t - .5) * L, r * k + .17 + Math.sin(t * 5) * .05, s * r + Math.sin(t * 3.1) * .16]; P.push(...p); U.push(j / M * 2, t * L * .7);
     const op = staand ? cl((t - .55) * 1.6 + (n - .5) * 1.6) : cl((k - .1) * 1.3 + (n3(t * 7, k, s) - .5) * 2.6); C.copy(sch).multiplyScalar((staand ? .55 + t * .5 : .55 + .45 * cl(k * .5 + .6))).lerp(mos, op * .85); K.push(C.r, C.g, C.b); if (i && j) { const e = i * (M + 1) + j; staand ? I.push(e - M - 2, e - 1, e - M - 1, e - M - 1, e - 1, e) : I.push(e - M - 2, e - M - 1, e - 1, e - M - 1, e, e - 1); } }
