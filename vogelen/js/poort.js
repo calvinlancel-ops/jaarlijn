@@ -53,17 +53,19 @@ if (VOL) P.add = function (...L) { for (const o of L) if (o?.stand_ && o.stand_.
 // een bot waar alleen botten aan hangen: daar valt niets te tekenen, three hoeft er niet langs (Gt in three.module.min.js kijkt naar leeg_). Komt er toch iets aan, dan zoeken we het opnieuw uit
 const leeg = o => { let e = o.isBone ? 1 : 2; for (const c of o.children) if (leeg(c) === 2) e = 2; return o.leeg_ = e; };
 export const beeldNr = () => nr;
+// wat stilstaat slaapt, en wordt om de zes beelden bekeken. Zit het in iets dat zelf ook slaapt (wieken in een molen), dan om de 24: anders vielen hun beurten nooit samen en bleef het voor altijd staan. diep: hoeveel slapers er boven dit ding zitten
+let diep = 0;
 P.updateMatrixWorld = function (dwing) { if (this.isBone) { tel++; if (VOL && !this.leeg_) leeg(this); return reken.call(this, dwing); } if (!binnen) return reken.call(this, dwing); if (!VOL) { if (!this.visible && (nr + this.id) % 24) { if (dwing) this.matrixWorldNeedsUpdate = true; return; } return reken.call(this, dwing); }
   const r = this.stand_ ?? stand(this), zie = this.visible; if (!zie && (nr + r.id) % 24) { if (dwing) this.matrixWorldNeedsUpdate = true; r.uit = 1; return; }
-  if (nr - r.wak > 90 && !dwing && !wek && (nr + r.id) % 6) return;
+  const sl = nr - r.wak > 90; if (sl && !dwing && !wek && (diep === 0 ? (nr + r.id) % 6 : diep === 1 && ((nr / 6 | 0) + r.id) % 4)) return;
   if (r.fig && nr > 60 && (nr + r.id) % 5 && nietTeZien(this.matrixWorld.elements, 1.9)) { if (dwing) this.matrixWorldNeedsUpdate = true; r.uit = 1; tel++; return; }
-  const t0 = tel, wk = zie && r.uit; if (wk) { r.uit = 0; wek++; } /* net weer in beeld: alles eronder meteen nakijken */
+  const t0 = tel, wk = zie && r.uit; if (wk) { r.uit = 0; wek++; } /* net weer in beeld: alles eronder meteen nakijken */ const d0 = diep; if (sl && diep < 2) diep++;
   if (r.eigen || !this.matrixWorldAutoUpdate) { tel++; reken.call(this, dwing); }
   else { const { p, q, s } = r; /* wie stil staat houdt zijn matrix: vergelijken kost veel minder dan uitrekenen */
     if (this.matrixAutoUpdate && (p.x !== r.a || p.y !== r.b || p.z !== r.c || q._x !== r.d || q._y !== r.e || q._z !== r.f || q._w !== r.g || s.x !== r.h || s.y !== r.i || s.z !== r.j)) { if (nr - r.wak > 90) r.wak = Infinity; /* bleek toch te bewegen: die laten we niet meer slapen */ r.a = p.x; r.b = p.y; r.c = p.z; r.d = q._x; r.e = q._y; r.f = q._z; r.g = q._w; r.h = s.x; r.i = s.y; r.j = s.z; this.updateMatrix(); }
     const ou = this.parent; if (r.ouder !== ou) { r.ouder = ou; this.matrixWorldNeedsUpdate = true; } if (this.matrixWorldNeedsUpdate || dwing) { if (ou === null) this.matrixWorld.copy(this.matrix); else this.matrixWorld.multiplyMatrices(ou.matrixWorld, this.matrix); this.matrixWorldNeedsUpdate = false; dwing = true; tel++; }
     const C = this.children; for (let i = 0, n = C.length; i < n; i++) C[i].updateMatrixWorld(dwing); }
-  if (wk) wek--; if (tel !== t0 && r.wak !== Infinity) r.wak = nr; };
+  diep = d0; if (wk) wek--; if (tel !== t0 && r.wak !== Infinity) r.wak = nr; };
 // mensen, dieren en vogels hebben elk tientallen botten. Wie achter je staat of buiten de kijker valt, rekenen we maar om de vijf beelden helemaal door
 const KK = { x: 0, z: 0, fx: 0, fz: 0, t: 0, aan: false }, kd = new THREE.Vector3(); const buitenBeeld = e => { if (!KK.aan) return false; const x = e[12] - KK.x, z = e[14] - KK.z, v = x * KK.fx + z * KK.fz; return v < -5 || Math.abs(x * KK.fz - z * KK.fx) > Math.max(0, v) * KK.t + 5; };
 /** staat dit lijf (met deze matrix) buiten beeld of helemaal achter een huis? Dan hoeft zijn houding niet elk beeld opnieuw */
@@ -85,4 +87,4 @@ export const straks = g => !bak || g !== bak || nr < 41 || sinds >= 3 || g.child
 export function dun(ren, wereld) { if (!VOL) return; const echt = ren.render; ren.render = function (sc, cam) { if (sc !== wereld || !bak || nr < 40) return echt.call(this, sc, cam); kijkt(cam); const alle = bak.children; if (!neven_ && (++sinds > 3 || alle.length !== lang)) { tel_(alle); lang = alle.length; } const L = kort, n = L.length; bak.children = L;
   kortAan = true; try { echt.call(this, sc, cam); } finally { kortAan = false; KK.aan = false; bak.children = alle; if (L.length > n) alle.push(...L.splice(n)); } }; }
 let lang = -1, kortAan = false;
-export function spaar(scene) { let n = 0; if (VOL) scene.matrixAutoUpdate = false; /* de scène zelf staat altijd op nul. Rekende hij zichzelf elk beeld uit, dan dwong hij alles eronder tot hetzelfde en sliep er nooit iets */ scene.updateMatrixWorld = function (dwing) { nr++; wek = 0; binnen = n++ > 30; /* de eerste beelden alles, dan staat alles op zijn plek */ try { reken.call(this, dwing); } finally { binnen = false; } }; }
+export function spaar(scene) { let n = 0; if (VOL) scene.matrixAutoUpdate = false; /* de scène zelf staat altijd op nul. Rekende hij zichzelf elk beeld uit, dan dwong hij alles eronder tot hetzelfde en sliep er nooit iets */ scene.updateMatrixWorld = function (dwing) { nr++; wek = diep = 0; binnen = n++ > 30; /* de eerste beelden alles, dan staat alles op zijn plek */ try { reken.call(this, dwing); } finally { binnen = false; } }; }

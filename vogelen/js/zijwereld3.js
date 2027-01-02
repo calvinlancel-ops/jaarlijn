@@ -9,7 +9,7 @@ import { kit } from './zijwereld.js';
 import { paar } from './handen.js';
 import { ROEP, TUUR } from './zijtekst3.js';
 import { hier } from './natekst.js';
-import { molen, zakGeo, jute } from './oorden.js';
+import { molen, zakGeo, jute, houtStof } from './oorden.js';
 import { MOLEN } from './oord.js';
 import { weekdag } from './sportpark.js';
 import { HOEVEN, NET, vindPlek, grond, vloer, loopHoogte, nat, wegAf } from './world.js';
@@ -104,8 +104,9 @@ SOORT.malen = {
 // ───── een kist voor de kerkuil ─────
 const HOF = [-330, -500], HR = () => HOEVEN.find(q => q[0] === HOF[0] && q[1] === HOF[1])[2], opHof = (x, z) => { const r = HR(), c = Math.cos(r), s = Math.sin(r); return { x: HOF[0] + x * c + z * s, z: HOF[1] - x * s + z * c }; };
 /* waar de kist hangt: tussen de staldeuren van Harm, of op de stelling van de molen. ry: waar het gat heen kijkt (+z van de kist) */ const KIST = () => W.v().k.molen === 'hier' ? mk('kistM', () => ({ ...opMolen(4.42, 0), y: MY() + 8.1, ry: MRY + D90 })) : mk('kistH', () => ({ ...opHof(0, -8.32), y: grond(...HOF) + 2.12, ry: HR() + Math.PI }));
-const uilenkist = (ladder) => { const h = '#b9925e', h2 = '#a07c4c', g = bouw([[mo.doos, h, [0, 0, -.2], , [.92, .5, .03]], [mo.doos, h2, [0, -.25, .03], , [.92, .03, .5]], ...[-1, 1].map(k => [mo.doos, h2, [k * .445, 0, .03], , [.03, .5, .5]]), /* voorkant rond het gat */ [mo.doos, h, [-.16, 0, .27], , [.58, .5, .03]], [mo.doos, h, [.39, 0, .27], , [.14, .5, .03]], [mo.doos, h, [.225, -.17, .27], , [.19, .16, .03]], [mo.doos, h, [.225, .2, .27], , [.19, .11, .03]], [mo.doos, '#16110c', [.225, .025, .2], , [.3, .3, .02]], [mo.doos, '#6d5334', [0, .29, .05], [.16, 0, 0], [1.02, .03, .66]], /* plankje voor de deur */ [mo.doos, h2, [.16, -.13, .42], , [.5, .025, .3]], mo.buis([.16, -.15, .5], [.16, -.27, .29], .014, '#6d5334'), ...[-.3, .3].map(x => [mo.doos, '#7d7f80', [x, .16, .288], , [.018, .018, .006]])]); return g; };
-const ladder = h => { const D = []; for (const k of [-1, 1]) D.push(mo.buis([k * .2, 0, .95], [k * .17, h, .1], .024, '#b9a06c')); for (let i = 1; i < h / .29; i++) { const t = i * .29 / h; D.push(mo.buis([-.2, h * t, .95 - .85 * t], [.2, h * t, .95 - .85 * t], .015, '#a8905c')); } return bouw(D); };
+const opHout = g => { g.traverse(o => { if (o.isMesh) o.material = houtStof(); }); return g; };
+const uilenkist = (ladder) => { const h = '#b9925e', h2 = '#a07c4c', g = bouw([[mo.doos, h, [0, 0, -.2], , [.92, .5, .03]], [mo.doos, h2, [0, -.25, .03], , [.92, .03, .5]], ...[-1, 1].map(k => [mo.doos, h2, [k * .445, 0, .03], , [.03, .5, .5]]), /* voorkant rond het gat */ [mo.doos, h, [-.16, 0, .27], , [.58, .5, .03]], [mo.doos, h, [.39, 0, .27], , [.14, .5, .03]], [mo.doos, h, [.225, -.17, .27], , [.19, .16, .03]], [mo.doos, h, [.225, .2, .27], , [.19, .11, .03]], [mo.doos, '#16110c', [.225, .025, .2], , [.3, .3, .02]], [mo.doos, '#6d5334', [0, .29, .05], [.16, 0, 0], [1.02, .03, .66]], /* plankje voor de deur */ [mo.doos, h2, [.16, -.13, .42], , [.5, .025, .3]], mo.buis([.16, -.15, .5], [.16, -.27, .29], .014, '#6d5334'), ...[-.3, .3].map(x => [mo.doos, '#7d7f80', [x, .16, .288], , [.018, .018, .006]])]); return opHout(g); };
+const ladder = h => { const D = []; for (const k of [-1, 1]) D.push(mo.buis([k * .2, 0, .95], [k * .17, h, .1], .024, '#b9a06c')); for (let i = 1; i < h / .29; i++) { const t = i * .29 / h; D.push(mo.buis([-.2, h * t, .95 - .85 * t], [.2, h * t, .95 - .85 * t], .015, '#a8905c')); } return opHout(bouw(D)); };
 const hangKist = () => { const k = KIST(), g = new THREE.Group(); g.add(uilenkist()); g.position.set(k.x, k.y, k.z); g.rotation.y = k.ry; scene.add(g); return g; }, opY = () => W.v().k.molen === 'hier' ? P.y - MY() > 5.6 : true, kistVoet = () => { const k = KIST(); return { x: k.x + Math.sin(k.ry) * 1.15, z: k.z + Math.cos(k.ry) * 1.15 }; };
 SOORT.kast = {
   stap(n) { if (W.v().k.molen === 'hier' || n.l || af(...HOF) > 160) return; const k = KIST(); n.l = neer(n, hard(ladder(2.5), [0, .6, .22]), k.x + .62 * Math.cos(k.ry), k.z - .62 * Math.sin(k.ry), k.ry, loopHoogte(kistVoet().x, kistVoet().z)); },

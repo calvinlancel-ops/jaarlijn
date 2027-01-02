@@ -112,7 +112,7 @@ const hemel = new THREE.Mesh(new THREE.SphereGeometry(1000, 32, 20), hemelMat); 
 export let W; export let dag = 1; // 0 nacht … 1 dag
 let lichtB = 1, flits = 0, flitsT = 9; const mixN = (a, b, t) => a + (b - a) * t;
 const K = (a, b, c, t1, t2) => (t2 > 0 ? new THREE.Color(b).lerp(new THREE.Color(c), t2) : new THREE.Color(a).lerp(new THREE.Color(b), t1));
-const kaats = new THREE.Color('#8d8464'), KAATS = { weiland: '#7f9a48', heuvel: '#7f9a48', rivier: '#7f9850', riet: '#8c9058', bos: '#5f6a3a', naald: '#62603c', strand: '#cdb88c', duin: '#bfae80', wad: '#93886c', heide: '#84706a', akker: '#917a56', stad: '#96877c', dorp: '#86885c', haven: '#8c8a84', plas: '#5e747c', veen: '#7a7448' }; // licht dat de grond terugkaatst
+const kaats = new THREE.Color('#8d8464'), KAATS = { weiland: '#86925c', heuvel: '#86925c', rivier: '#86915f', riet: '#8d8e62', bos: '#616847', naald: '#62603c', strand: '#cdb88c', duin: '#bfae80', wad: '#93886c', heide: '#84706a', akker: '#917a56', stad: '#96877c', dorp: '#86885c', haven: '#8c8a84', plas: '#5e747c', veen: '#7a7448' }; // licht dat de grond terugkaatst
 export const zetSfeer = () => SFEER.set({ film: 1, fris: 2 }[S.opties.sfeer] ?? 0, S.opties.sfeerK ?? .7);
 const grauw = new THREE.Color(); // bewolkt daglicht is bijna kleurloos: schors, steen en asfalt mogen niet blauw worden
 function licht() {
